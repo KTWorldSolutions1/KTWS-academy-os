@@ -21,7 +21,7 @@ export default function EmployeeOnboardingDemo(){
  const blockers=onboardingCompletionBlockers(gate);
  return <main className="employee-onboarding" style={{minHeight:'100vh',background:'#edf3f8',color:'#132b42',fontFamily:'Inter,system-ui,sans-serif',padding:'clamp(14px,3vw,36px)'}}>
   <div style={{maxWidth:1200,margin:'0 auto'}}>
-   <header style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',flexWrap:'wrap',marginBottom:24}}>
+   <header style={{display:'flex',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:24}}>
     <div><div style={{fontSize:12,letterSpacing:2,fontWeight:800,color:'#3378a6'}}>LONE STAR TRUCK DRIVING ACADEMY</div><h1 style={{margin:'6px 0',fontSize:'clamp(25px,3vw,38px)'}}>Employee Onboarding Center</h1><div style={{color:'#4e6579'}}>Executive walkthrough · synthetic demonstration · all campuses</div></div>
     <button type="button" onClick={()=>location.assign('/')} style={button('white','#173d62')}><ArrowLeft size={17}/> Back to Academy OS</button>
    </header>

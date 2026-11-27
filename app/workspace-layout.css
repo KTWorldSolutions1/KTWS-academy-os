@@ -136,3 +136,93 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.employee-onboarding header {
+  align-items: flex-start;
+  font-size: 1rem;
+  letter-spacing: normal;
+  margin-block-end: 20px;
+}
+
+.employee-onboarding header h1 {
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  line-height: 1.15;
+}
+
+.employee-onboarding a {
+  color: #17567e;
+}
+
+.onboarding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.onboarding-page-header > .onboarding-actions {
+  align-self: center;
+}
+
+.onboarding-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(1.125rem, 2vw, 1.375rem);
+  line-height: 1.3;
+}
+
+.onboarding-panel-intro,
+.onboarding-queue-empty {
+  margin: 0 0 16px;
+  color: #536b7e;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.onboarding-queue-empty {
+  border: 1px dashed #bfd3e1;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.onboarding-case-form > label:not(:has(input[type='checkbox'])) {
+  grid-template-rows: 1fr auto;
+}
+
+.onboarding-case-form :is(input:not([type='checkbox']), select) {
+  min-block-size: 48px;
+}
+
+.onboarding-contact-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  background: #f2f7fb;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.onboarding-contact-form > :is(strong, label, button, input[aria-label='Your legal signature']) {
+  grid-column: 1 / -1;
+}
+
+.employee-onboarding input[type='file'] {
+  display: block;
+  inline-size: 100%;
+}
+
+@media (max-width: 540px) {
+  .onboarding-page-header > .onboarding-actions {
+    inline-size: 100%;
+  }
+
+  .onboarding-page-header > .onboarding-actions button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .onboarding-contact-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

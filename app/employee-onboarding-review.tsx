@@ -30,15 +30,15 @@ export default function EmployeeOnboardingReview({caseId,role,status,onChange}:{
  <p style={{fontSize:13,color:'#54718a'}}>Only authorized HR personnel can open tax, bank and identity documents. Campus managers may review the personnel checklist without automatically receiving access to those files.</p>
  {role==='Owner'&&<form onSubmit={e=>{e.preventDefault();void action({action:'grant',email:hrEmail,group:grantGroup,enabled:true})}} style={{background:'#f2f7fb',padding:12,borderRadius:10,display:'grid',gap:8}}>
   <strong>Owner-controlled restricted HR access</strong>
-  <input type="email" placeholder="Authorized HR employee email" required value={hrEmail} onChange={e=>setHrEmail(e.target.value)} style={input}/>
-  <select value={grantGroup} onChange={e=>setGrantGroup(e.target.value as any)} style={input}><option value="payroll">Payroll and tax forms</option><option value="eligibility">I-9 and identity records</option></select>
-  <div style={{display:'flex',gap:8}}><button type="submit" disabled={busy} style={button}>Grant explicit access</button><button type="button" disabled={busy} onClick={()=>void action({action:'grant',email:hrEmail,group:grantGroup,enabled:false})} style={button}>Revoke access</button></div>
+  <input type="email" aria-label="Authorized HR employee email" placeholder="Authorized HR employee email" required value={hrEmail} onChange={e=>setHrEmail(e.target.value)} style={input}/>
+  <select aria-label="Restricted document group" value={grantGroup} onChange={e=>setGrantGroup(e.target.value as any)} style={input}><option value="payroll">Payroll and tax forms</option><option value="eligibility">I-9 and identity records</option></select>
+  <div className="onboarding-actions"><button type="submit" disabled={busy} style={button}>Grant explicit access</button><button type="button" disabled={busy} onClick={()=>void action({action:'grant',email:hrEmail,group:grantGroup,enabled:false})} style={button}>Revoke access</button></div>
  </form>}
- <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{(['personnel','payroll','eligibility'] as const).map(group=><a key={group} target="_blank" rel="noopener noreferrer" href={'/api/employee-onboarding/documents?caseId='+caseId+'&printGroup='+group} style={{padding:'9px 12px',background:'#f0f6fa',borderRadius:9,fontSize:13}}>Print {group==='eligibility'?'separate I-9':group} file index</a>)}</div>
+ <div className="onboarding-actions">{(['personnel','payroll','eligibility'] as const).map(group=><a key={group} target="_blank" rel="noopener noreferrer" href={'/api/employee-onboarding/documents?caseId='+caseId+'&printGroup='+group} style={{padding:'9px 12px',background:'#f0f6fa',borderRadius:9,fontSize:13}}>Print {group==='eligibility'?'separate I-9':group} file index</a>)}</div>
  <div style={{display:'grid',gap:8}}>{docs.map(d=><article key={d.id} style={{border:'1px solid #d5e3ed',borderRadius:10,padding:12}}>
   <strong>{d.formName}</strong> <small>({d.group} · v{d.version})</small>
   <p style={{fontSize:12}}>{d.verifiedAt?'HR verified':'Pending HR verification'} {d.verificationNote}</p>
-  <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+  <div className="onboarding-actions">
   <a target="_blank" rel="noopener noreferrer" href={'/api/employee-onboarding/documents?caseId='+caseId+'&documentId='+d.id}>Download private original</a>
   {['Employee submitted','HR review','Corrections requested'].includes(status)&&<><button type="button" disabled={busy} onClick={()=>void action({action:'verify',documentId:d.id,confirmedOriginal:true,note:'Original and signature reviewed'})} style={button}>Verify</button>
   <button type="button" disabled={busy} onClick={()=>{const note=window.prompt('Explain required corrections for the employee:');if(note)void action({action:'reject',documentId:d.id,note})}} style={button}>Request correction</button></>}

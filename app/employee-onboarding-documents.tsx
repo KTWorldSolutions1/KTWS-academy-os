@@ -63,7 +63,7 @@ export default function EmployeeOnboardingDocuments({caseId,status}:Props){
      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}><strong>{f.label}</strong><small style={{color:done?.verifiedAt?'#187c69':'#54738b'}}>{done?.verifiedAt?'HR verified':done?'Uploaded · review pending':optional?'Alternative satisfied':'Not uploaded'}</small></div>
      {done&&<a href={'/api/employee-onboarding/documents?caseId='+encodeURIComponent(caseId)+'&documentId='+encodeURIComponent(done.id)} target="_blank" rel="noopener noreferrer">Open your printable copy (v{done.version})</a>}
      {done?.verificationNote?.startsWith('Correction:')&&<p style={{color:'#943b3b'}}>{done.verificationNote}</p>}
-     {f.id==='emergency-contact'&&open&&!done?.verifiedAt&&<form onSubmit={e=>void saveEmergency(e)} style={{padding:12,background:'#f2f7fb',borderRadius:10,display:'grid',gap:8}}>
+     {f.id==='emergency-contact'&&open&&!done?.verifiedAt&&<form className="onboarding-contact-form" onSubmit={e=>void saveEmergency(e)}>
       <strong>Complete this form directly online</strong>
       <input aria-label="Emergency contact full name" required placeholder="Contact full name" maxLength={150} value={emergency.contactName} onChange={e=>setEmergency({...emergency,contactName:e.target.value})} style={input}/>
       <input aria-label="Relationship" required placeholder="Relationship to employee" maxLength={80} value={emergency.relationship} onChange={e=>setEmergency({...emergency,relationship:e.target.value})} style={input}/>
