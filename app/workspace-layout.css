@@ -1,0 +1,138 @@
+/* Shared workspace controls must shrink with their content area. */
+.formgrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.formgrid > *,
+.sectionhead > *,
+.accountbar > * {
+  min-inline-size: 0;
+}
+
+.formgrid :is(input, select, textarea),
+.tablewrap {
+  max-inline-size: 100%;
+}
+
+.accountbar {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.accountbar > span,
+.sectionhead :is(h1, h2, h3) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .formgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .accountbar {
+    justify-content: flex-start;
+  }
+}
+
+/* Onboarding uses a light surface inside the dark Academy OS shell. */
+.employee-onboarding {
+  color-scheme: light;
+  overflow-wrap: anywhere;
+}
+
+.employee-onboarding :is(header, section, article, form, label) {
+  min-inline-size: 0;
+}
+
+.employee-onboarding header {
+  height: auto;
+  position: static;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.employee-onboarding header > div {
+  min-inline-size: 0;
+  flex-wrap: wrap;
+}
+
+.employee-onboarding header p {
+  margin: 6px 0 0;
+}
+
+.employee-onboarding label {
+  margin: 0;
+  color: inherit;
+  line-height: 1.45;
+}
+
+.employee-onboarding :is(input, select, textarea, button, a) {
+  max-inline-size: 100%;
+}
+
+.employee-onboarding :is(input, select, textarea) {
+  min-inline-size: 0;
+  color: #19354b;
+  background: #fff;
+}
+
+.employee-onboarding input[type='checkbox'] {
+  flex: 0 0 auto;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 3px 0 0;
+  accent-color: #176fa8;
+}
+
+.employee-onboarding button {
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.onboarding-case-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.onboarding-case-layout.queue-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.onboarding-case-layout > section > h2 {
+  margin-block: 0 12px;
+}
+
+.onboarding-case-layout svg {
+  flex-shrink: 0;
+}
+
+.onboarding-case-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+}
+
+.onboarding-case-form > label:has(input[type='checkbox']),
+.onboarding-case-form > button {
+  grid-column: 1 / -1;
+}
+
+.onboarding-case-form > button {
+  justify-content: center;
+}
+
+@media (max-width: 840px) {
+  .onboarding-case-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .onboarding-case-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

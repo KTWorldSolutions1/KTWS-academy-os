@@ -35,7 +35,7 @@ export default function EmployeeOnboardingCases({role}:{role:string}){
   }catch(e:any){setError(e.message)}finally{setWorking(false)}
  }
  const mayCreate=['Owner','Regional admin','Campus manager'].includes(role);
- return <main style={{minHeight:'100vh',padding:'clamp(16px,3vw,38px)',fontFamily:'Inter,system-ui,sans-serif',background:'#eef3f8',color:'#19354b'}}>
+ return <main className="employee-onboarding" style={{minHeight:'100vh',padding:'clamp(16px,3vw,38px)',fontFamily:'Inter,system-ui,sans-serif',background:'#eef3f8',color:'#19354b'}}>
  <div style={{maxWidth:1150,margin:'0 auto'}}>
  <header style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:15,flexWrap:'wrap'}}>
  <div><small style={{color:'#3177a5',letterSpacing:2,fontWeight:700}}>LONE STAR · EMPLOYEE OPERATIONS</small><h1 style={{margin:'6px 0'}}>Employee Onboarding Center</h1><p>Accepted offers, campus ownership and accountable next steps.</p></div>
@@ -44,9 +44,9 @@ export default function EmployeeOnboardingCases({role}:{role:string}){
  <div style={{background:'#e2eff8',border:'1px solid #b6cfe0',borderRadius:12,padding:16,margin:'16px 0'}} role="note"><strong>Secure launch in stages:</strong> This screen records non-financial hiring-case details only. Invitation delivery is only available after school security and signing acceptance. Confidential documents can be uploaded and reviewed only after approved security gates; electronic signature certification, automated payroll activation and bundled PDF exports remain separate release tasks. Do not paste identity numbers or bank details into the fields.</div>
  {message&&<p role="status" style={{color:'#18715e'}}>{message}</p>}
  {error&&<p role="alert" style={{color:'#a62c36'}}>{error}</p>}
- <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(310px,1fr))',gap:16,alignItems:'start'}}>
+ <div className={mayCreate?'onboarding-case-layout':'onboarding-case-layout queue-only'}>
  {mayCreate&&<section style={panel}><h2 style={{display:'flex',alignItems:'center',gap:10}}><UserPlus size={22}/> Open a hiring case</h2><p style={{fontSize:14,color:'#536b7e'}}>Only after the candidate officially accepts the offer. This is not the employment application.</p>
- <form onSubmit={submit} style={{display:'grid',gap:12}}>
+ <form className="onboarding-case-form" onSubmit={submit}>
  <label style={field}>Employee name<input required minLength={2} maxLength={120} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} style={input}/></label>
  <label style={field}>Employee email<input required type="email" maxLength={254} value={form.email} onChange={e=>setForm({...form,email:e.target.value})} style={input}/></label>
  <label style={field}>Telephone (optional)<input maxLength={40} value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} style={input}/></label>

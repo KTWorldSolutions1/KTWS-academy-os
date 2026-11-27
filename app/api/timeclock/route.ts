@@ -19,7 +19,10 @@ async function context(){
  const db=database();
  const rows:any=await db.prepare("SELECT id,payload FROM records WHERE owner='academy-owner' AND kind='staff'").all();
  const employees=rows.results.map((r:any)=>({...JSON.parse(r.payload),id:r.id})).filter((r:any)=>r.status==='Active');
- const me=employees.find((e:any)=>String(e.email||'').toLowerCase()===access.user.email.toLowerCase());
+ const loginEmail=access.user.email.toLowerCase();
+ const matches=employees.filter((e:any)=>String(e.email||'').toLowerCase()===loginEmail||
+  (access.role==='Owner'&&e.ownerTimeClockEmail===loginEmail));
+ const me=matches.length===1?matches[0]:undefined;
  return {access,db,employees,me,manager:managerRoles.has(access.role)};
 }
 function visible(employee:any,ctx:any){

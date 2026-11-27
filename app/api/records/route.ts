@@ -33,6 +33,16 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
   const protectedKeys=['name','status','campusId','classId','cohort','email','phone','address','tuition','fundingType','sponsor','registrationStatus','yardClearance','drugScreen','documents','ssn','dob','licenseNumber','clpNumber'];
   if(protectedKeys.some(key=>r[key]!==undefined&&JSON.stringify(r[key])!==JSON.stringify(old[key])))return Response.json({error:'Instructor access is limited to training records. Enrollment, contact, funding and graduation changes require school administration.'},{status:403});
  }
+ if(r.kind==='staff'&&(r.ownerTimeClockEmail||'')!==(old?.ownerTimeClockEmail||'')){
+  const loginEmail=access.user.email.toLowerCase();
+  if(access.role!=='Owner'||(r.ownerTimeClockEmail!==''&&r.ownerTimeClockEmail!==loginEmail)){
+   return Response.json({error:'Owners may link only their own signed-in email for time clock access.'},{status:403});
+  }
+  if(r.ownerTimeClockEmail&&proposed.some(x=>x.kind==='staff'&&x.id!==r.id&&
+   (String(x.email||'').toLowerCase()===loginEmail||x.ownerTimeClockEmail===loginEmail))){
+   return Response.json({error:'This login already belongs to another employee time-clock profile.'},{status:409});
+  }
+ }
  if(r.kind==='students'&&r.yardClearance!==old?.yardClearance&&!['Owner','Regional admin','Campus manager'].includes(access.role))return Response.json({error:'Only school management can record drug-screen clearance for yard eligibility.'},{status:403});if(old&&r.kind==='staff-unavailability')return Response.json({error:'Staff availability entries are permanent history. Create a separate restored entry instead of editing.'},{status:403});
  if(r.kind==='shifts'){
   if(r.status==='Completed')return Response.json({error:'Work schedules are plans, not clock punches. Verified timesheet completion is not available here.'},{status:403});
