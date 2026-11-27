@@ -35,7 +35,15 @@ import * as studentBilling from '../app/api/student/billing/route';
 import * as employeeOnboarding from '../app/api/employee-onboarding/route';
 import * as onboardingPortal from '../app/api/employee-onboarding/portal';
 import * as onboardingDocuments from '../app/api/employee-onboarding/documents';
-const worker={async fetch(req:Request,e:any){return bindings.run(e,async()=>{try{const u=new URL(req.url),ip=req.headers.get('CF-Connecting-IP')||'unknown';if(u.pathname==='/api/health'&&req.method==='GET')return Response.json({ok:true,service:'academy-os',release:__ACADEMY_RELEASE_SHA__},{headers:{'Cache-Control':'no-store'}});if(u.pathname==='/api/auth/me'&&req.method==='GET'&&!req.headers.get('cookie')?.match(/(?:^|;\s*)academy_session=/))return Response.json({error:'Sign in required'},{status:401,headers:{'Cache-Control':'no-store'}});const db=database();if(req.method==='POST'&&u.pathname!=='/api/billing/webhook'&&!allowedOrigin(req))return Response.json({error:'Invalid origin'},{status:403});if(Number(req.headers.get('Content-Length')||0)>12_000_000)return new Response('Too large',{status:413});
+const worker={async fetch(req:Request,e:any){return bindings.run(e,async()=>{try{const u=new URL(req.url),ip=req.headers.get('CF-Connecting-IP')||'unknown';if(/^\/leadership-preview\/?$/.test(u.pathname)&&(req.method==='GET'||req.method==='HEAD')){
+ const asset=await e.ASSETS.fetch(req);
+ const headers=new Headers(asset.headers);
+ headers.set('X-Robots-Tag','noindex, nofollow');
+ headers.set('Referrer-Policy','no-referrer');
+ headers.set('X-Content-Type-Options','nosniff');
+ headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'");
+ return new Response(asset.body,{status:asset.status,headers});
+}if(u.pathname==='/api/health'&&req.method==='GET')return Response.json({ok:true,service:'academy-os',release:__ACADEMY_RELEASE_SHA__},{headers:{'Cache-Control':'no-store'}});if(u.pathname==='/api/auth/me'&&req.method==='GET'&&!req.headers.get('cookie')?.match(/(?:^|;\s*)academy_session=/))return Response.json({error:'Sign in required'},{status:401,headers:{'Cache-Control':'no-store'}});const db=database();if(req.method==='POST'&&u.pathname!=='/api/billing/webhook'&&!allowedOrigin(req))return Response.json({error:'Invalid origin'},{status:403});if(Number(req.headers.get('Content-Length')||0)>12_000_000)return new Response('Too large',{status:413});
 if(u.pathname==='/api/auth/login'&&req.method==='POST')return authenticate(req,ip);
 if(u.pathname==='/api/auth/activate'&&req.method==='POST')return activate(req,ip);
 if(u.pathname==='/api/auth/logout'&&req.method==='POST'){const raw=req.headers.get('cookie')?.match(/(?:^|;\s*)academy_session=([^;]+)/)?.[1];if(raw)await db.prepare('DELETE FROM sessions WHERE token=?').bind(digest(raw)).run();return Response.json({ok:true},{headers:{'Set-Cookie':sessionCookie('',0)}});}

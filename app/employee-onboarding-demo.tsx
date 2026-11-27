@@ -13,7 +13,7 @@ const steps=[
 ] as const;
 const sample={name:'Jordan Example',email:'jordan.example@invalid.example',phone:'(336) 555-0147',campus:'Greensboro',position:'CDL Instructor',start:'2026-11-23'};
 const forms=['Personal information','Emergency contact','Federal W-4','North Carolina NC-4','Form I-9 Section 1','Direct deposit','Policies and handbook','Instructor licensing packet'];
-export default function EmployeeOnboardingDemo(){
+export default function EmployeeOnboardingDemo({onBack}:{onBack?:()=>void}={}){
  const [step,setStep]=useState(0),[view,setView]=useState<'walkthrough'|'employee'|'hr'|'manager'>('walkthrough'),[completed,setCompleted]=useState<string[]>(['Personal information','Emergency contact','Policies and handbook']),[narration,setNarration]=useState(true);
  const s=steps[step],Icon=s.icon;
  const manager={role:'Campus manager',campusIds:['greensboro']};
@@ -23,7 +23,7 @@ export default function EmployeeOnboardingDemo(){
   <div style={{maxWidth:1200,margin:'0 auto'}}>
    <header style={{display:'flex',justifyContent:'space-between',gap:12,flexWrap:'wrap',marginBottom:24}}>
     <div><div style={{fontSize:12,letterSpacing:2,fontWeight:800,color:'#3378a6'}}>LONE STAR TRUCK DRIVING ACADEMY</div><h1 style={{margin:'6px 0',fontSize:'clamp(25px,3vw,38px)'}}>Employee Onboarding Center</h1><div style={{color:'#4e6579'}}>Executive walkthrough · synthetic demonstration · all campuses</div></div>
-    <button type="button" onClick={()=>location.assign('/')} style={button('white','#173d62')}><ArrowLeft size={17}/> Back to Academy OS</button>
+    <button type="button" onClick={onBack||(()=>location.assign('/'))} style={button('white','#173d62')}><ArrowLeft size={17}/> Back to Academy OS</button>
    </header>
    <div role="note" style={{padding:'12px 16px',border:'1px solid #adc6d8',borderRadius:12,background:'#e3f0fa',marginBottom:18,fontSize:14}}><strong>Presentation preview — no live employee records.</strong> This interactive demonstration models the approved workflow. It does not send messages, collect signatures, activate staff or certify production readiness.</div>
    <nav aria-label="Demo perspectives" style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:18}}>

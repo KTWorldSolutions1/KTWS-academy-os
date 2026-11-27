@@ -1,11 +1,12 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {Play,Pause,ChevronLeft,ChevronRight,X,RotateCcw,MousePointer2,Volume2,VolumeX,Video,Download,Maximize2,Minimize2,CheckCircle2,Camera,Hand,ShieldCheck} from 'lucide-react';
+import narration from './operator-narration.json';
 import type {RecordData as R} from '../lib/training';
 import {OPERATOR_STEPS,applyOperatorExample,sampleOperatorStudent,type OperatorStep} from '../lib/operator-demo';
 
 type Props={
- records:R[];role:string;demo:boolean;onNavigate:(page:string)=>void;onSelectCampus:(name:string)=>void;
+ records:R[];role:string;demo:boolean;publicTour?:boolean;onNavigate:(page:string)=>void;onSelectCampus:(name:string)=>void;
  onStudent:(id:string)=>void;onTrainingView:(name:string)=>void;saveMany:(rows:R[])=>Promise<boolean>;
  onClose:()=>void;onTrailer:()=>void;
 };
@@ -72,14 +73,34 @@ function clickRealPreflight(){
  if(btn&&!btn.disabled){btn.click();return true;}
  return false;
 }
-export default function OperatorDemo({records,role,demo,onNavigate,onSelectCampus,onStudent,onTrainingView,saveMany,onClose,onTrailer}:Props){
- const [position,setPosition]=useState(0),[playing,setPlaying]=useState(false),[voice,setVoice]=useState(true),[speed,setSpeed]=useState(.85),[minimized,setMinimized]=useState(false);
- const [note,setNote]=useState('Ready for a guided real-workspace walkthrough. Press Play to start. Every record is synthetic.'),[touched,setTouched]=useState(0),[clicking,setClicking]=useState(false);
+function clickNamed(root:ParentNode,pattern:RegExp){
+ const button=Array.from(root.querySelectorAll('button')).find(item=>pattern.test(item.textContent?.trim()||'')&&!item.disabled);
+ button?.click();
+}
+function demonstrateNewWorkflow(id:string){
+ if(id==='maneuver-grading'){
+  const select=Array.from(document.querySelectorAll<HTMLSelectElement>('.trainingcenter select')).find(item=>Array.from(item.options).some(option=>option.value==='Offset backing — right'));
+  if(select)setSelect(select,'Offset backing — right');
+ }else if(id==='testing-scheduler'){
+  clickNamed(document,/^Edit appointment$/);
+ }else if(id==='friday-reports'){
+  const card=Array.from(document.querySelectorAll('section.panel')).find(item=>item.querySelector('h2')?.textContent==='Campus manager');
+  if(card)clickNamed(card,/^Review and add feedback$/);
+ }else if(id==='onboarding'){
+  clickNamed(document,/^Employee view$/);
+ }
+}
+export default function OperatorDemo({records,role,demo,publicTour=false,onNavigate,onSelectCampus,onStudent,onTrainingView,saveMany,onClose,onTrailer}:Props){
+ const [position,setPosition]=useState(0),[playing,setPlaying]=useState(false),[voice,setVoice]=useState(true),[speed,setSpeed]=useState(publicTour?1:.85),[minimized,setMinimized]=useState(false);
+ const [note,setNote]=useState('Press Play to start the full tour, or jump to a step. All records are fictional.'),[touched,setTouched]=useState(0),[clicking,setClicking]=useState(false);
  const [pointer,setPointer]=useState({left:-80,top:-80,visible:false}),[fileUrl,setFileUrl]=useState(''),[fileType,setFileType]=useState('video/webm'),[recording,setRecording]=useState(false),[error,setError]=useState('');
  const latest=useRef({records,onNavigate,onSelectCampus,onStudent,onTrainingView,saveMany,onClose,onTrailer,role,demo});
  latest.current={records,onNavigate,onSelectCampus,onStudent,onTrainingView,saveMany,onClose,onTrailer,role,demo};
  const done=useRef(new Set<string>()),recorder=useRef<MediaRecorder|null>(null),stream=useRef<MediaStream|null>(null),chunks=useRef<Blob[]>([]),urlRef=useRef('');
  const step=OPERATOR_STEPS[position],isEnd=position===OPERATOR_STEPS.length-1;
+ const player=useRef<HTMLAudioElement>(null);
+ const cue=(narration as Record<string,{url:string;start:number;end:number}>)[step.id];
+ const stepLength=publicTour?(cue?Math.max(8500,(cue.end-cue.start)*1000+1900):Math.max(12000,step.voice.split(/\s+/).length*435+4000)):STEP_LENGTH;
  function stopCapture(){
   const r=recorder.current;if(r&&r.state!=='inactive')r.stop();
   stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;
@@ -138,32 +159,59 @@ export default function OperatorDemo({records,role,demo,onNavigate,onSelectCampu
      }
     }else setNote(example.message);
    }
-   if(!cancelled)focusOn(active);
+   if(!cancelled){demonstrateNewWorkflow(active.id);focusOn(active);}
   },850);
   t2=window.setTimeout(()=>{
    if(cancelled)return;
    if(isEnd){setPlaying(false);stopCapture();setNote('Tour complete. The visible changes were made only in synthetic sample mode.');}
    else setPosition(p=>Math.min(p+1,OPERATOR_STEPS.length-1));
-  },Math.round(STEP_LENGTH/speed));
+  },Math.round(stepLength/speed));
   return()=>{cancelled=true;for(const id of [t1,t2,t3,t4])window.clearTimeout(id);
    document.querySelectorAll('.operator-focus-target').forEach(el=>el.classList.remove('operator-focus-target'));
   };
- },[position,playing,speed,demo]);
+ },[position,playing,speed,demo,stepLength]);
  useEffect(()=>{
-  if(!voice||!playing||!demo||!('speechSynthesis' in window))return;
-  window.speechSynthesis.cancel();
-  const line=new SpeechSynthesisUtterance(step.voice);
-  line.lang='en-US';line.rate=Math.max(.7,Math.min(1.18,.88*speed));line.pitch=1;line.volume=.96;
-  window.speechSynthesis.speak(line);
-  return()=>window.speechSynthesis.cancel();
- },[position,playing,voice,speed,demo]);
+  if(!voice||!playing||!demo)return;
+  function speak(){
+   if(!('speechSynthesis' in window))return;
+   const synth=window.speechSynthesis;
+   synth.cancel();
+   const line=new SpeechSynthesisUtterance(step.voice);
+   line.lang='en-US';
+   line.voice=synth.getVoices().find(v=>/^en/i.test(v.lang)&&/siri|natural|enhanced|neural|premium/i.test(v.name))||null;
+   line.rate=Math.max(.7,Math.min(1.18,.95*speed));line.pitch=1;line.volume=.96;
+   synth.speak(line);
+  }
+  const audio=player.current;
+  let active=true;
+  let pauseTimer=0;
+  if(publicTour&&audio&&cue){
+   audio.currentTime=cue.start;
+   audio.playbackRate=speed;
+   void audio.play().then(()=>{
+    if(active)pauseTimer=window.setTimeout(()=>audio.pause(),(cue.end-cue.start)*1000/speed);
+   }).catch(()=>{if(active)speak();});
+  }else speak();
+  return()=>{active=false;window.clearTimeout(pauseTimer);audio?.pause();window.speechSynthesis?.cancel();};
+ },[position,playing,voice,speed,demo,publicTour,cue,step.voice]);
  useEffect(()=>()=>{
   const r=recorder.current;if(r&&r.state!=='inactive')r.stop();stream.current?.getTracks().forEach(t=>t.stop());
   if(urlRef.current)URL.revokeObjectURL(urlRef.current);
   if('speechSynthesis'in window)window.speechSynthesis.cancel();
   document.querySelectorAll('.operator-focus-target').forEach(el=>el.classList.remove('operator-focus-target'));
  },[]);
- function seek(n:number){setPosition(Math.max(0,Math.min(OPERATOR_STEPS.length-1,n)));setNote('Opening '+OPERATOR_STEPS[Math.max(0,Math.min(OPERATOR_STEPS.length-1,n))].title);}
+ function seek(n:number){
+  const target=Math.max(0,Math.min(OPERATOR_STEPS.length-1,n));
+  const scene=OPERATOR_STEPS[target];
+  setPosition(target);setNote('Opening '+scene.title);
+  if(!playing){
+   onNavigate(scene.page);
+   if(scene.campus)onSelectCampus(scene.campus);
+   if(scene.trainingView)onTrainingView(scene.trainingView);
+   const person=sampleOperatorStudent(records);
+   if(scene.studentDrawer&&person)window.setTimeout(()=>onStudent(person.id),150);
+  }
+ }
  function replay(){done.current.clear();setTouched(0);setPosition(0);setPlaying(true);}
  async function startRecording(){
   setError('');
@@ -191,27 +239,29 @@ export default function OperatorDemo({records,role,demo,onNavigate,onSelectCampu
  }
  if(!demo)return <div className="operator-tour-error" role="alert">Interactive walkthrough stopped: only synthetic demonstration data may be used. <button onClick={close}>Close</button></div>;
  return <>
-  <div aria-hidden="true" className={'operator-live-pointer'+(clicking?' is-clicking':'')} style={{left:pointer.left,top:pointer.top,opacity:pointer.visible?1:0}}><MousePointer2 size={26}/><span>OPERATOR</span></div>
+  {publicTour&&cue&&<audio ref={player} src={cue.url} preload="auto"/>}
+  <div aria-hidden="true" className={'operator-live-pointer'+(clicking?' is-clicking':'')} style={{left:pointer.left,top:pointer.top,opacity:pointer.visible?1:0}}><MousePointer2 size={26}/><span>DEMO GUIDE</span></div>
   <section className={'operator-tour'+(minimized?' minimized':'')} aria-label="Live Academy OS user walkthrough" role="region">
-   <header><div><span className="operator-rec-dot" aria-hidden="true"/><b>LIVE WORKSPACE OPERATOR</b><small>100 FICTIONAL STUDENTS · 50 PENDING FUNDING</small></div><div className="operator-header-actions"><button onClick={()=>setMinimized(x=>!x)} aria-label={minimized?'Expand walkthrough':'Minimize walkthrough'}>{minimized?<Maximize2 size={16}/>:<Minimize2 size={16}/>}</button><button onClick={close} aria-label="Close live walkthrough"><X size={18}/></button></div></header>
+   <header><div><span className="operator-rec-dot" aria-hidden="true"/><b>{publicTour?'FULL LEADERSHIP WALKTHROUGH':'LIVE WORKSPACE OPERATOR'}</b><small>{publicTour?'Guided tour · Fictional records':'100 FICTIONAL STUDENTS · 50 PENDING FUNDING'}</small></div><div className="operator-header-actions"><button onClick={()=>setMinimized(x=>!x)} aria-label={minimized?'Expand walkthrough':'Minimize walkthrough'}>{minimized?<Maximize2 size={16}/>:<Minimize2 size={16}/>}</button><button onClick={close} aria-label="Close live walkthrough"><X size={18}/></button></div></header>
    {!minimized&&<>
    <div className="operator-tour-progress"><span>STEP {position+1} OF {OPERATOR_STEPS.length}</span><span>{step.stage}</span></div>
    <progress value={position+1} max={OPERATOR_STEPS.length} aria-label="Tour completion"/>
+   {publicTour&&<label className="operator-chapter-picker">Jump to a step<select value={position} onChange={e=>seek(Number(e.target.value))}>{OPERATOR_STEPS.map((item,i)=><option key={item.id} value={i}>{i+1}. {item.title}</option>)}</select></label>}
    <div className="operator-tour-body"><h3>{step.title}</h3><p>{step.operatorAction}</p><div className="operator-example"><CheckCircle2 size={16}/><span><b>WHAT YOU CAN VERIFY ON THIS SCREEN</b>{step.evidence}</span></div>
    <div className="operator-live-note" role="status"><MousePointer2 size={17}/><span>{note}</span></div></div>
    <div className="operator-primary-controls">
     <button aria-label="Previous step" onClick={()=>seek(position-1)} disabled={position===0}><ChevronLeft size={20}/></button>
-    <button className="operator-play" onClick={()=>{if(isEnd&&!playing)replay();else setPlaying(x=>!x);}}>{isEnd&&!playing?<RotateCcw size={18}/>:playing?<Pause size={18}/>:<Play size={18}/>} {isEnd&&!playing?'Replay full tour':playing?'Pause / try it yourself':'Resume automatic operator'}</button>
+    <button className="operator-play" onClick={()=>{if(isEnd&&!playing)replay();else setPlaying(x=>!x);}}>{isEnd&&!playing?<RotateCcw size={18}/>:playing?<Pause size={18}/>:<Play size={18}/>} {isEnd&&!playing?'Replay full tour':playing?'Pause / try it yourself':publicTour?(position===0?'Play full walkthrough':'Resume walkthrough'):'Resume automatic operator'}</button>
     <button aria-label="Next step" onClick={()=>seek(position+1)} disabled={isEnd}><ChevronRight size={20}/></button>
    </div>
    <div className="operator-secondary-controls"><button onClick={()=>setVoice(x=>!x)} aria-pressed={voice}>{voice?<Volume2 size={16}/>:<VolumeX size={16}/>} {voice?'Narration on':'Voice narration'}</button>
     <label>Speed <select value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={.65}>Gentle · 0.65×</option><option value={.85}>Relaxed · 0.85×</option><option value={1}>Standard · 1×</option><option value={1.2}>Quick · 1.2×</option></select></label>
-    <button onClick={onTrailer}><Play size={15}/> Story trailer</button>
+    {!publicTour&&<button onClick={onTrailer}><Play size={15}/> Story trailer</button>}
    </div>
-   <div className="operator-capture"><div><b><Camera size={17}/> Record the actual interface</b><p>On desktop, select <b>This Tab</b> in the browser sharing dialog. Your video will capture the real Academy OS screens, operator cursor and demonstration actions—not a slide deck.</p></div>
+   {!publicTour&&<div className="operator-capture"><div><b><Camera size={17}/> Record the actual interface</b><p>On desktop, select <b>This Tab</b> in the browser sharing dialog. Your video will capture the real Academy OS screens, operator cursor and demonstration actions—not a slide deck.</p></div>
     {!recording?<button onClick={startRecording}><Video size={16}/> Record full click-through</button>:<button onClick={stopCapture}><Pause size={16}/> Stop & save recording</button>}
     {fileUrl&&<a href={fileUrl} download={'LoneStar_Actual_Operator_Walkthrough.'+(fileType.includes('mp4')?'mp4':'webm')}><Download size={16}/> Download recorded real-screen video</a>}
-   </div>
+   </div>}
    <div className="operator-footer"><span><ShieldCheck size={14}/> Sample-only actions · {touched} example record changes</span><button onClick={replay}><RotateCcw size={14}/> Restart</button></div>
    {error&&<div className="error" role="alert">{error}</div>}
    </>}
