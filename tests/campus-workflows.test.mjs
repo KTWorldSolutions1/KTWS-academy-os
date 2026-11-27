@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {campusWorkflowChange,reportFriday,reportId} from '../lib/campus-workflows.ts';
+import {today} from '../lib/training.ts';
+
+const campus={id:'gso',kind:'campuses',status:'Active',name:'Greensboro'};
+const student={id:'student',kind:'students',campusId:'gso',status:'Yard',name:'Sample Student'};
+const instructor={id:'lead',kind:'staff',campusIds:['gso'],status:'Active',accessRole:'Instructor',email:'lead@example.test'};
+const assignment={id:'weekly-setup:gso',kind:'weekly-report-setup',campusId:'gso',status:'Active',leadInstructorId:instructor.id};
+const now=new Date().toISOString();
+const records=[campus,student,instructor,assignment];
+const validate=(r,old,role,email,additional=[])=>campusWorkflowChange(r,old,[...records,...additional],role,email,now);
+assert.equal(reportFriday('2026-11-23'),'2026-11-27');
+assert.equal(reportFriday('2026-11-31'),'');
+assert.equal(validate(assignment,undefined,'Campus manager','manager@example.test'),null);
+const friday=reportFriday(today());
+const report={id:reportId('gso',friday,'Lead instructor'),kind:'weekly-reports',campusId:'gso',status:'Submitted',reportType:'Lead instructor',friday,results:'Training results',concerns:'No concerns',actions:'Next week’s plan'};
+assert.equal(validate({...report},undefined,'Instructor','other@example.test').status,403);
+assert.equal(validate(report,undefined,'Instructor',instructor.email),null);
+assert.equal(report.submittedAt,now);
+assert.equal(validate({...report,feedback:'Review on Monday'},report,'Owner','owner@example.test'),null);
+assert.equal(validate({...report,results:'Changed',feedback:'Review'},report,'Owner','owner@example.test').status,400);
+const booking={id:'test-one',kind:'test-bookings',campusId:'gso',studentId:student.id,status:'Scheduled',testType:'CDL skills test',date:today(),start:'09:00',end:'10:00',location:'Sample yard',examiner:'Sample Examiner'};
+assert.match(validate(booking,undefined,'Instructor',instructor.email).error,/ready/);
+const ready={id:'test-ready:student',kind:'test-readiness',campusId:'gso',studentId:student.id,status:'Ready',notes:'Instructor reviewed the training evidence'};
+assert.equal(validate(ready,undefined,'Instructor',instructor.email),null);
+assert.equal(validate(booking,undefined,'Instructor',instructor.email,[ready]),null);
+assert.equal(validate({...booking,id:'test-two'},undefined,'Instructor',instructor.email,[ready,booking]).status,409);
+console.log('PASS: campus test readiness, overlapping bookings, assigned lead submissions, and owner review.');

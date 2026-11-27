@@ -12,6 +12,7 @@ export const schoolSections:SchoolSection[]=[
   {id:'attention',label:'Active Alerts & Resolutions',help:'See why each school flag remains open and exactly how to resolve it'},
   {id:'school-notices',label:'Announcements & Closures',help:'Publish student portal banners and emergency closures'},
   {id:'operations',label:'Student Help',help:'Follow up when someone needs support'},
+  {id:'weekly-staff-reports',label:'Friday Staff Reports',help:'Submit required weekly reports and review Monday actions'},
   {id:'manager-brief',label:'Weekly Report',help:'A summary for school leaders'},
   {id:'insights',label:'School Numbers',help:'Compare student progress, inquiries, and campuses'},
   {id:'intelligence',label:'Writing Help',help:'Create drafts; AI connection may be off'}
@@ -34,6 +35,8 @@ export const schoolSections:SchoolSection[]=[
   {id:'closeout',label:'Daily Training Review',help:'Check lessons, logs and truck reports before going home'},
   {id:'dispatch',label:'Daily Training Plan',help:'Assign students, instructors, trucks and training areas'},
   {id:'courses',label:'Take Attendance',help:'Daily training, driving hours and tests'},
+  {id:'testing-scheduler',label:'Testing Scheduler',help:'Review readiness and book skills tests'},
+  {id:'maneuver-grading',label:'Maneuver Grading',help:'Grade straight-line backing, offset backing and the 90° alley dock'},
   {id:'lesson-checkoffs',label:'Lesson Checkoffs',help:'Approved lessons and student progress'},
   {id:'driver-playbook',label:'Instructor Schedule & Lesson Plans',help:'Open your daily lesson plan, full Class A theory coverage, practice blocks, assessments and training evidence; never show an unexplained blank canvas'},
   {id:'learning-diagnostics',label:'Knowledge Checks & Retakes',help:'Quizzes, weak topics and instructor-led practice'},
