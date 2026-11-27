@@ -1,1 +1,282 @@
-{}
+{
+  "dashboard": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 0,
+    "end": 10.376
+  },
+  "inquiry": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 10.376,
+    "end": 19.459
+  },
+  "funding-pending": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 19.459,
+    "end": 28.564
+  },
+  "payer": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 28.564,
+    "end": 36.957
+  },
+  "appointment": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 36.957,
+    "end": 45.662
+  },
+  "school-announcement": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 45.662,
+    "end": 55.707
+  },
+  "school-closure": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 55.707,
+    "end": 63.918
+  },
+  "staff-birthday": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 63.918,
+    "end": 72.363
+  },
+  "start-dates": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 72.363,
+    "end": 80.102
+  },
+  "student-file": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 80.102,
+    "end": 89.267
+  },
+  "request-files": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 89.267,
+    "end": 98.46
+  },
+  "portal-upload": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 98.46,
+    "end": 108.233
+  },
+  "review": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 108.233,
+    "end": 115.05
+  },
+  "photo-id": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 115.05,
+    "end": 123.705
+  },
+  "first-day": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 123.705,
+    "end": 133.696
+  },
+  "week-one": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 133.696,
+    "end": 147.687
+  },
+  "greensboro-classroom": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 147.687,
+    "end": 169.562
+  },
+  "practice-lab": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 169.562,
+    "end": 183.112
+  },
+  "daily-plan": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 183.112,
+    "end": 190.546
+  },
+  "knowledge-test": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 190.546,
+    "end": 199.763
+  },
+  "knowledge-report": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 199.763,
+    "end": 210.151
+  },
+  "knowledge-retest": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 210.151,
+    "end": 221.907
+  },
+  "daily-log": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 221.907,
+    "end": 231.759
+  },
+  "attendance-corrections": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 231.759,
+    "end": 248.922
+  },
+  "yard": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 248.922,
+    "end": 257.573
+  },
+  "maneuver-grading": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 257.573,
+    "end": 275.452
+  },
+  "dispatch": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 275.452,
+    "end": 283.853
+  },
+  "road": {
+    "url": "/leadership-walkthrough-1.mp3",
+    "start": 283.853,
+    "end": 292.97367346938694
+  },
+  "student-progress": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 0,
+    "end": 8.709
+  },
+  "testing-scheduler": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 8.709,
+    "end": 25.52
+  },
+  "graduation": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 25.52,
+    "end": 38.203
+  },
+  "student-career": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 38.203,
+    "end": 51.179
+  },
+  "billing": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 51.179,
+    "end": 61.534
+  },
+  "tuition-charge": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 61.534,
+    "end": 73.528
+  },
+  "remittance": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 73.528,
+    "end": 84.954
+  },
+  "reconcile": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 84.954,
+    "end": 93.927
+  },
+  "stripe": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 93.927,
+    "end": 104.754
+  },
+  "student-balance": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 104.754,
+    "end": 118.213
+  },
+  "team": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 118.213,
+    "end": 125.731
+  },
+  "staff-chat": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 125.731,
+    "end": 140.05
+  },
+  "staff": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 140.05,
+    "end": 148.607
+  },
+  "dallas": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 148.607,
+    "end": 157.007
+  },
+  "mansfield": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 157.007,
+    "end": 161.758
+  },
+  "leadership": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 161.758,
+    "end": 171.173
+  },
+  "timeclock": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 171.173,
+    "end": 185.787
+  },
+  "onboarding": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 185.787,
+    "end": 201.711
+  },
+  "staff-calendar": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 201.711,
+    "end": 211.573
+  },
+  "bulk-attendance": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 211.573,
+    "end": 221.364
+  },
+  "hours-audit": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 221.364,
+    "end": 231.808
+  },
+  "instructor-checklist": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 231.808,
+    "end": 241.133
+  },
+  "friday-reports": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 241.133,
+    "end": 260.937
+  },
+  "school-library": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 260.937,
+    "end": 272.245
+  },
+  "text-email": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 272.245,
+    "end": 284.045
+  },
+  "tpr-reporting": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 284.045,
+    "end": 299.457
+  },
+  "school-connections": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 299.457,
+    "end": 311.233
+  },
+  "finish": {
+    "url": "/leadership-walkthrough-2.mp3",
+    "start": 311.233,
+    "end": 324.7690476190466
+  }
+}

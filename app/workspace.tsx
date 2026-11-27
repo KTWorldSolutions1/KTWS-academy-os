@@ -1,7 +1,7 @@
 import EmployeeOnboardingDemo from './employee-onboarding-demo';
-import {reportFriday,reportId,reportTypes} from '../lib/campus-workflows';
+import {reportId,reportTypes} from '../lib/campus-workflows';
 import TestingScheduler from './testing-scheduler';
-import WeeklyStaffReports, {FridayReportsStatus} from './weekly-staff-reports';
+import WeeklyStaffReports, {defaultReportFriday,FridayReportsStatus} from './weekly-staff-reports';
 'use client';
 import {useState,useEffect} from 'react';
 import RolePreviewWorkspace from './role-preview-workspace';
@@ -123,7 +123,7 @@ sample.push({id:'demo-campus-1',kind:'campuses',name:'Greensboro • Sample camp
 sample.find(r=>r.id==='demo-campus-1')!.state='NC';sample.find(r=>r.id==='demo-campus-1')!.city='Greensboro';sample.push({id:'demo-campus-dallas',kind:'campuses',name:'Dallas • Sample campus',city:'Dallas',state:'TX',status:'Active'},{id:'demo-campus-mansfield',kind:'campuses',name:'Mansfield • Sample campus',city:'Mansfield',state:'TX',status:'Active'});sample.push(...megaCampusDemoRecords());
 sample.push({id:'demo-partner-employer',kind:'partners',name:'Sample regional carrier',status:'Prospect',campusId:'demo-campus-1',type:'Employer',relationshipStage:'Meeting scheduled',owner:'Sample admissions specialist',contact:'Sample training coordinator',nextContact:today(),estimatedSeats:6,touchpoints:[]},{id:'demo-partner-agency',kind:'partners',name:'Sample workforce partner',status:'Active',campusId:'demo-campus-1',type:'Workforce agency',relationshipStage:'Active partnership',owner:'Sample admissions specialist',nextContact:today(),estimatedSeats:4,touchpoints:[]},{id:'demo-referral',kind:'referrals',name:'Morgan Sample',status:'Received',campusId:'demo-campus-1',partnerId:'demo-partner-agency',owner:'Sample admissions specialist',program:'Class A',phone:'555-010-0199',followUp:today(),contactPermission:true,permissionNote:'Fictional applicant approved a school contact in this demonstration.'},{id:'demo-recruiting-event',kind:'appointments',name:'Sample campus recruiting open house',status:'Scheduled',campusId:'demo-campus-1',type:'Recruiting event',outreachEvent:true,date:today(),start:'16:00',end:'17:00',owner:'Sample event coordinator',room:'Sample campus lobby',budget:300,expectedAttendance:20});
 function publicSampleRecords(){
- const friday=reportFriday(today()),campusId='demo-campus-1';
+ const friday=defaultReportFriday('Owner'),campusId='demo-campus-1';
  const results=[
   ['Six inquiries, three applications and two starts.','One funding authorization is pending.','Check the funding decision on Monday.'],
   ['Four students practiced straight-line backing. Two need another offset session.','One truck was out for maintenance.','Put coached offsets on Monday’s yard schedule.'],
@@ -132,7 +132,7 @@ function publicSampleRecords(){
  const reports=reportTypes.map((reportType,index)=>({
   id:reportId(campusId,friday,reportType),kind:'weekly-reports',name:reportType+' weekly report',status:'Submitted',
   campusId,friday,reportType,results:results[index][0],concerns:results[index][1],actions:results[index][2],
-  submittedAt:new Date().toISOString(),submittedBy:'Fictional '+reportType,
+  submittedAt:friday+'T20:00:00.000Z',submittedBy:'Fictional '+reportType,
   ...(index===2?{feedback:'Monday: Confirm the backup truck and assign offset coaches before the afternoon yard block.'}:{})
  }));
  return [...structuredClone(sample),...reports,

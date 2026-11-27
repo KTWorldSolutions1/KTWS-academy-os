@@ -8,7 +8,7 @@ const reportFields={
  'Lead instructor':['Attendance, training progress, maneuvers, and testing readiness','Students needing coaching, missed time, or equipment concerns','Next week’s training and testing plan'],
  'Campus manager':['Campus performance, staffing, and operational updates','Issues requiring an owner decision or support','Monday discussion and corrective actions'],
 };
-function initialFriday(role:string){
+export function defaultReportFriday(role:string){
  const date=today();
  const day=new Date(date+'T12:00:00Z');
  const weekday=day.getUTCDay();
@@ -19,7 +19,7 @@ function initialFriday(role:string){
  return reportFriday(date);
 }
 export function FridayReportsStatus({records,role,onOpen}:{records:R[];role:string;onOpen:()=>void}){
- const friday=initialFriday(role);
+ const friday=defaultReportFriday(role);
  const campuses=records.filter(r=>r.kind==='campuses'&&r.status==='Active');
  if(!campuses.length)return null;
  return <section className="panel" aria-label="Friday staff report status">
@@ -33,7 +33,7 @@ export function FridayReportsStatus({records,role,onOpen}:{records:R[];role:stri
 export default function WeeklyStaffReports({records,role,busy,saveMany}:Props){
  const campuses=records.filter(r=>r.kind==='campuses'&&r.status==='Active');
  const [selectedCampus,setCampus]=useState('');
- const [friday,setFriday]=useState(()=>initialFriday(role));
+ const [friday,setFriday]=useState(()=>defaultReportFriday(role));
  const [open,setOpen]=useState('');
  const [feedback,setFeedback]=useState('');
  const [fields,setFields]=useState({results:'',concerns:'',actions:''});
