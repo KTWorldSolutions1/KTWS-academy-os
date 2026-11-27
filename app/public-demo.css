@@ -1,0 +1,42 @@
+.leadership-preview{min-height:100vh;background:#0c1521;color:#e9f1fa;padding:clamp(16px,4vw,44px);line-height:1.45;overflow-wrap:anywhere}
+.leadership-shell{max-width:1180px;margin:auto}
+.leadership-brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.leadership-brand small{display:block;color:#adbed0}
+.leadership-mark{display:grid;place-items:center;background:#284a68;color:#e7f2fc;border-radius:9px;width:42px;height:42px;flex:none}
+.leadership-preview-label{margin-left:auto;color:#adbed0;font-size:.875rem;text-align:right}
+.leadership-hero{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:linear-gradient(115deg,#243d55,#142536);border:1px solid #44617a;border-radius:20px;padding:clamp(18px,4vw,38px);margin-bottom:22px}
+.leadership-hero h1{font-size:clamp(1.8rem,4vw,3.15rem);line-height:1.1;margin:0 0 10px;font-weight:760;letter-spacing:-.025em}
+.leadership-hero p{color:#c8d6e3;max-width:630px;margin:0}
+.leadership-preview button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 13px;color:#e5f1fc;background:#1a3045;border:1px solid #46617a;border-radius:9px;min-height:42px;text-align:left}
+.leadership-preview button:hover:not(:disabled){background:#2e4a65}
+.leadership-preview button:disabled{opacity:.4;cursor:default}
+.leadership-preview button:focus-visible,.leadership-preview select:focus-visible,.leadership-preview summary:focus-visible{outline:3px solid #83bfe9;outline-offset:3px}
+.leadership-preview .leadership-play{background:#d1e8fc;color:#132b40;font-weight:750;border-color:#d1e8fc}
+.leadership-preview .leadership-play:hover{background:#e8f5ff}
+.leadership-workspace{display:grid;grid-template-columns:205px minmax(0,1fr);gap:16px;align-items:start}
+.leadership-chapters{display:grid;gap:7px}
+.leadership-chapters button{justify-content:flex-start;background:#142537}
+.leadership-preview button[aria-current],.leadership-preview button[aria-pressed=true]{background:#2e506d;border-color:#85b7d9}
+.leadership-stage{min-width:0;padding:clamp(15px,3vw,26px);background:#142334;border:1px solid #334f67;border-radius:16px}
+.leadership-stage-head{display:flex;justify-content:space-between;align-items:start;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+.leadership-stage-head h2{margin:0 0 7px;font-size:clamp(1.2rem,3vw,1.65rem)}
+.leadership-stage-head p,.leadership-detail p,.leadership-transcript p{margin:0;color:#c3d1df}
+.leadership-preview label{display:grid;gap:6px;margin:0;color:#c3d1df;min-width:0}
+.leadership-preview select{margin:0;min-height:42px;padding:8px 10px;color:#e9f1fa;background:#172d42;border:1px solid #567189;border-radius:9px;max-width:100%}
+.leadership-preview .leadership-field{max-width:280px;margin-bottom:12px}
+.leadership-metrics,.leadership-campus-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:10px;margin-bottom:12px}
+.leadership-metrics>div,.leadership-detail{border:1px solid #385773;background:#1a3045;border-radius:11px;padding:15px}
+.leadership-metrics span,.leadership-detail dt{color:#c3d2e1;font-size:.875rem}
+.leadership-metrics strong{display:block;font-size:clamp(1.25rem,3vw,1.8rem)}
+.leadership-campus-grid button{display:grid;justify-content:stretch;gap:4px}
+.leadership-campus-grid span,.leadership-detail>strong{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.leadership-campus-grid span{justify-content:space-between}
+.leadership-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.leadership-detail+.leadership-detail,.leadership-detail p{margin-top:10px}
+.leadership-detail dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin:12px 0}
+.leadership-detail dd{margin:2px 0 0}
+.leadership-transcript{margin:16px 0}
+.leadership-transcript summary{color:#b9ddf5;cursor:pointer}
+.leadership-transcript p{margin-top:8px}
+.leadership-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #385773;padding-top:14px}
+@media(max-width:700px){.leadership-workspace{grid-template-columns:minmax(0,1fr)}.leadership-chapters{grid-template-columns:repeat(2,minmax(0,1fr))}.leadership-chapters button{font-size:.875rem}.leadership-chapters svg{flex-shrink:0}}
