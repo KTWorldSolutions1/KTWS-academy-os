@@ -185,14 +185,25 @@ export default function OperatorDemo({records,role,demo,publicTour=false,onNavig
   const audio=player.current;
   let active=true;
   let pauseTimer=0;
-  if(publicTour&&audio&&cue){
+  function startAudio(){
+   if(!active||!audio||!cue)return;
    audio.currentTime=cue.start;
    audio.playbackRate=speed;
    void audio.play().then(()=>{
     if(active)pauseTimer=window.setTimeout(()=>audio.pause(),(cue.end-cue.start)*1000/speed);
    }).catch(()=>{if(active)speak();});
+  }
+  if(publicTour&&audio&&cue){
+   if(audio.readyState>=HTMLMediaElement.HAVE_METADATA&&audio.currentSrc===audio.src)startAudio();
+   else audio.addEventListener('loadedmetadata',startAudio,{once:true});
+   audio.addEventListener('error',speak,{once:true});
   }else speak();
-  return()=>{active=false;window.clearTimeout(pauseTimer);audio?.pause();window.speechSynthesis?.cancel();};
+  return()=>{
+   active=false;window.clearTimeout(pauseTimer);
+   audio?.removeEventListener('loadedmetadata',startAudio);
+   audio?.removeEventListener('error',speak);
+   audio?.pause();window.speechSynthesis?.cancel();
+  };
  },[position,playing,voice,speed,demo,publicTour,cue,step.voice]);
  useEffect(()=>()=>{
   const r=recorder.current;if(r&&r.state!=='inactive')r.stop();stream.current?.getTracks().forEach(t=>t.stop());
