@@ -16,4 +16,12 @@ const corrected={...student,sessions:[a,b,correction]};
 assert.equal(overlappingTrainingSession(corrected),null);
 assert.equal(validateRecord(corrected),null);
 assert.equal(instructionHours(corrected),3);
+const erroneous=session('extra','Classroom','07:00','15:00',8,{date:'2026-10-15'});
+const voided={id:'void',phase:erroneous.phase,date:erroneous.date,attendance:'Voided',hours:0,
+ instructor:'Test instructor',correctionOf:erroneous.id,correctionReason:'Classroom instruction did not take place'};
+const withVoid={...student,sessions:[a,erroneous,voided]};
+assert.equal(validateRecord(withVoid),null);
+assert.equal(instructionHours(withVoid,'Classroom'),2);
+assert.match(validateRecord({...withVoid,sessions:[a,erroneous,{...voided,date:a.date}]}),/same date and phase/);
+assert.match(validateRecord({...withVoid,sessions:[...withVoid.sessions,{...voided,id:'double-void'}]}),/active entry/);
 console.log('PASS: daily logs reject double-booking across phases; adjacent, different-day and audited correction records remain valid.');

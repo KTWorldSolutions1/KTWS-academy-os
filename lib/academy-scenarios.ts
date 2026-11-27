@@ -1,11 +1,10 @@
-import type {RecordData} from './training';
+import {activeSessions,type RecordData} from './training.ts';
 export type OperationalFlag={code:string;priority:'High'|'Medium';studentId:string;message:string;action:string};
 export function studentOperationalFlags(student:RecordData,referenceDate:string):OperationalFlag[]{
  if(student.kind!=='students'||['Graduated','Withdrawn'].includes(student.status))return [];
  const flags:OperationalFlag[]=[];
  const add=(code:string,priority:'High'|'Medium',message:string,action:string)=>flags.push({code,priority,studentId:student.id,message,action});
- const corrected=new Set((student.sessions||[]).map((s:any)=>s.correctionOf).filter(Boolean));
- const active=(student.sessions||[]).filter((s:any)=>!corrected.has(s.id));
+ const active=activeSessions(student);
  const sessions=active.filter((s:any)=>s.date===referenceDate);
  const weekday=new Date(referenceDate+'T12:00:00Z').getUTCDay();
  const isTrainingDay=weekday>=1&&weekday<=5;
