@@ -137,9 +137,9 @@ function publicSampleRecords(){
   submittedAt:friday+'T20:00:00.000Z',submittedBy:'Fictional '+reportType,
   ...(index===2?{feedback:'Monday: Confirm the backup truck and assign offset coaches before the afternoon yard block.'}:{})
  }));
- const instructor=sample.find(r=>yardInstructor(r,campusId));
- const rotations=instructor?[{id:'sample-yard-turn',kind:'yard-turns',name:'Jordan Ellis · Straight-line backing',campusId,date:today(),status:'Queued',studentId:'demo-1',employeeId:instructor.id,unitId:'demo-7',activity:'Straight-line backing',mode:'Driving',queuedAt:new Date().toISOString()}]:[];
- return [...structuredClone(sample),...reports,...rotations,
+ const instructor=sample.find(r=>yardInstructor(r,campusId))||{id:'sample-yard-instructor',name:'Sample yard instructor',kind:'staff',status:'Active',accessRole:'Instructor',campusIds:[campusId]};
+ const rotations=[{id:'sample-yard-turn',kind:'yard-turns',name:'Jordan Ellis · Straight-line backing',campusId,date:today(),status:'Queued',studentId:'demo-1',employeeId:instructor.id,unitId:'demo-7',activity:'Straight-line backing',mode:'Driving',queuedAt:new Date().toISOString()}];
+ return [...structuredClone(sample),...reports,...rotations,...(sample.some(r=>r.id===instructor.id)?[]:[instructor]),
   {id:'test-ready:demo-1',kind:'test-readiness',name:'Jordan Ellis readiness',status:'Ready',studentId:'demo-1',campusId,notes:'Sample instructor reviewed pre-trip, range and road evaluations.'},
   {id:'demo-booking-1',kind:'test-bookings',name:'Jordan Ellis skills test',status:'Scheduled',studentId:'demo-1',campusId,testType:'CDL skills test',date:friday,start:'09:00',end:'10:00',location:'Sample Greensboro test site',examiner:'Sample examiner'}];
 }
