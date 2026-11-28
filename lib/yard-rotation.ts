@@ -34,6 +34,7 @@ export function yardChange(r:R,old:R|undefined,all:R[],role:string,email:string,
  }
  const vehicle=all.find(x=>x.kind==='fleet'&&x.id===r.unitId&&x.campusId===r.campusId&&x.status==='Ready');
  if(!vehicle||unresolvedVehicleDefects(all,r.unitId).length)return blocking('Choose a ready campus truck with no unresolved defects.',409);
+ if(r.status==='Queued'&&all.some(x=>x.kind==='yard-turns'&&x.id!==r.id&&x.date===r.date&&x.studentId===r.studentId&&x.activity===r.activity&&x.mode===r.mode&&['Queued','In progress'].includes(x.status)))return blocking('This student already has this turn queued or in progress. Refresh the board.',409);
  if(r.status==='In progress'){
   if((staff.expiry&&staff.expiry<r.date)||instructorCredentialWarnings(all,staff.id,r.campusId,r.date).length)return blocking('An instructor credential requires review before starting.',409);
   if(all.some(x=>x.kind==='yard-turns'&&x.id!==r.id&&x.status==='In progress'&&(x.studentId===r.studentId||((r.mode==='Driving'&&x.mode!=='Observing'||x.mode==='Driving'&&r.mode!=='Observing')&&(x.unitId===r.unitId||x.employeeId===r.employeeId)))))return blocking('The student, truck, or instructor already has an active turn.',409);

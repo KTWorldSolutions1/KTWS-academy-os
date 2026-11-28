@@ -1,3 +1,4 @@
+import {yardChange,yardInstructor,yardKinds} from '../lib/yard-rotation';
 import YardRotation from './yard-rotation';
 import EmployeeOnboardingDemo from './employee-onboarding-demo';
 import {reportId,reportTypes} from '../lib/campus-workflows';
@@ -136,7 +137,9 @@ function publicSampleRecords(){
   submittedAt:friday+'T20:00:00.000Z',submittedBy:'Fictional '+reportType,
   ...(index===2?{feedback:'Monday: Confirm the backup truck and assign offset coaches before the afternoon yard block.'}:{})
  }));
- return [...structuredClone(sample),...reports,
+ const instructor=sample.find(r=>yardInstructor(r,campusId));
+ const rotations=instructor?[{id:'sample-yard-turn',kind:'yard-turns',name:'Jordan Ellis · Straight-line backing',campusId,date:today(),status:'Queued',studentId:'demo-1',employeeId:instructor.id,unitId:'demo-7',activity:'Straight-line backing',mode:'Driving',queuedAt:new Date().toISOString()}]:[];
+ return [...structuredClone(sample),...reports,...rotations,
   {id:'test-ready:demo-1',kind:'test-readiness',name:'Jordan Ellis readiness',status:'Ready',studentId:'demo-1',campusId,notes:'Sample instructor reviewed pre-trip, range and road evaluations.'},
   {id:'demo-booking-1',kind:'test-bookings',name:'Jordan Ellis skills test',status:'Scheduled',studentId:'demo-1',campusId,testType:'CDL skills test',date:friday,start:'09:00',end:'10:00',location:'Sample Greensboro test site',examiner:'Sample examiner'}];
 }
@@ -159,7 +162,13 @@ const records=allRecords.filter(r=>campusFilter==='All campuses'||campusOf(r,all
 async function load(){if(publicTour)return;setError('');try{const res=await fetch('/api/records');const data:any=await res.json();if(!res.ok)throw Error(data.error);setRecords(data.records);setAudit(data.audit);setWorkspaceRole(data.workspace?.role||'Owner');setWorkspaceCampusIds(data.workspace?.campusIds||[]);if(!loaded){const role=data.workspace?.role||'Owner';setWorkspaceView(role);setView(startModule(role));}setLoaded(true);}catch(e:any){setError(e.message);setLoaded(true);}}
 useEffect(()=>{load();},[]);
 useEffect(()=>{const onKeys=(event:KeyboardEvent)=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setQuickOpen(v=>!v);}};window.addEventListener('keydown',onKeys);return ()=>window.removeEventListener('keydown',onKeys);},[]);
-async function saveMany(list:R[]):Promise<boolean>{if(!list.length){await load();return true;}setBusy(true);setError('');try{for(const r of list){const problem=validateRecord(r)||validateAdmissions(r)||validateEnterprise(r)||validateGrowth(r);if(problem)throw Error(problem);}if(demo||publicTour){const generated=list.flatMap(r=>trainingFollowUps(records.find(x=>x.id===r.id),r,today(),()=>crypto.randomUUID()));setRecords(prev=>[...prev.filter(x=>!list.some(r=>r.id===x.id)),...list,...generated]);setNotice('Sample updated for this session.');}else{const res=await fetch('/api/records',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records:list})});const d:any=await res.json();if(!res.ok)throw Error(d.error);await load();if(selected){const updated=d.records?.find((r:R)=>r.id===selected.id);if(updated)setSelected(updated);}setNotice('Records saved.');}return true;}catch(e:any){setError(e.message);return false;}finally{setBusy(false);}}
+async function saveMany(list:R[]):Promise<boolean>{if(!list.length){await load();return true;}setBusy(true);setError('');try{for(const r of list){const problem=validateRecord(r)||validateAdmissions(r)||validateEnterprise(r)||validateGrowth(r);if(problem)throw Error(problem);}if(demo||publicTour){const proposed=[...allRecords.filter(x=>!list.some(r=>r.id===x.id)),...list];
+ const now=new Date().toISOString();
+ for(const r of list.filter(x=>yardKinds.includes(x.kind))){
+  const issue=yardChange(r,allRecords.find(x=>x.id===r.id),proposed,'Owner','fictional@demo.invalid',now);
+  if(issue)throw Error(issue.error);
+ }
+ const generated=list.flatMap(r=>trainingFollowUps(records.find(x=>x.id===r.id),r,today(),()=>crypto.randomUUID()));setRecords(prev=>[...prev.filter(x=>!list.some(r=>r.id===x.id)),...list,...generated]);setNotice('Sample updated for this session.');}else{const res=await fetch('/api/records',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records:list})});const d:any=await res.json();if(!res.ok)throw Error(d.error);await load();if(selected){const updated=d.records?.find((r:R)=>r.id===selected.id);if(updated)setSelected(updated);}setNotice('Records saved.');}return true;}catch(e:any){setError(e.message);return false;}finally{setBusy(false);}}
 async function save(r:R,close=true){const ok=await saveMany([r]);if(ok){if(demo)setSelected(r);if(close)setForm(null);}return ok;}
 function openStudent(id:string){const r=records.find(r=>r.id===id);if(r){setSelected(r);setTab(r.kind==='students'?'Student 360':'Overview');}else{setNotice('Student saved. Open Student records to view the new enrollment.');}}
 function go(v:string){if(v!=='maneuver-grading')setGradeTarget(null);setView(v);setSearch('');setFilter('All');setMenu(false);setSelected(null);}
