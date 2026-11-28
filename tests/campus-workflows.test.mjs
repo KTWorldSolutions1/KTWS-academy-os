@@ -26,3 +26,18 @@ assert.equal(validate(ready,undefined,'Instructor',instructor.email),null);
 assert.equal(validate(booking,undefined,'Instructor',instructor.email,[ready]),null);
 assert.equal(validate({...booking,id:'test-two'},undefined,'Instructor',instructor.email,[ready,booking]).status,409);
 console.log('PASS: campus test readiness, overlapping bookings, assigned lead submissions, and owner review.');
+
+const {yardChange,yardWeek}=await import('../lib/yard-rotation.ts');
+const truck={id:'truck',kind:'fleet',status:'Ready',campusId:'gso'};
+const yardRecords=[...records,truck];
+const turn={id:'turn',kind:'yard-turns',name:'Sample turn',status:'Queued',mode:'Driving',activity:'Straight-line backing',studentId:student.id,unitId:truck.id,employeeId:instructor.id,campusId:'gso',date:today()};
+assert.equal(yardChange(turn,undefined,yardRecords,'Instructor',instructor.email,now),null);
+assert.equal(yardChange({...turn},undefined,yardRecords,'Instructor','different@example.test',now).status,403);
+const started={...turn,status:'In progress'};
+assert.equal(yardChange(started,turn,yardRecords,'Instructor',instructor.email,now),null);
+assert.equal(started.startedAt,now);
+assert.equal(yardChange({...turn,id:'another',status:'In progress'},turn,[...yardRecords,started],'Instructor',instructor.email,now).status,409);
+const completed={...started,status:'Completed',notes:'Practiced mirror setup.'};
+assert.equal(yardChange(completed,started,yardRecords,'Instructor',instructor.email,new Date(Date.parse(now)+120000).toISOString()),null);
+assert.equal(yardWeek([completed],'gso',reportFriday(today())).driving,2);
+assert.equal(yardWeek([{...completed,mode:'Observing'}],'gso',reportFriday(today())).driving,0);

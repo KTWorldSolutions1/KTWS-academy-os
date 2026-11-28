@@ -1,3 +1,4 @@
+import {yardWeek} from '../lib/yard-rotation';
 import {useState} from 'react';
 import {activeCampusInstructor,reportAssignment,reportFriday,reportId,reportTypes} from '../lib/campus-workflows';
 import {today,type RecordData as R} from '../lib/training';
@@ -40,6 +41,7 @@ export default function WeeklyStaffReports({records,role,busy,saveMany}:Props){
  const campus=campuses.find(r=>r.id===selectedCampus)||campuses.find(r=>/greensboro/i.test(r.name))||campuses[0];
  if(!campus)return <p className="panel">No active campus is available in this view.</p>;
  const due=reportFriday(friday)===friday&&friday.length>0&&friday<=reportFriday(today());
+ const yard=yardWeek(records,campus.id,friday);
  const setup=reportAssignment(records,campus.id);
  const instructors=records.filter(r=>activeCampusInstructor(r,campus.id));
  const lead=instructors.find(r=>r.id===setup?.leadInstructorId);
@@ -64,6 +66,12 @@ export default function WeeklyStaffReports({records,role,busy,saveMany}:Props){
     {report?.results&&<><p><strong>{labels[0]}</strong><br/>{report.results}</p><p><strong>{labels[1]}</strong><br/>{report.concerns}</p><p><strong>{labels[2]}</strong><br/>{report.actions}</p><p className="muted">Submitted {submissionDate} by {report.submittedBy}</p></>}
     {report?.feedback&&<p><strong>Owner feedback and Monday action items</strong><br/>{report.feedback}</p>}
     {!report&&canSubmit&&open!==type&&<button type="button" onClick={()=>{reset();setOpen(type);}}>Prepare report</button>}
+    {type==='Lead instructor'&&(yard.turns>0||yard.updates.length>0||yard.coaching.length>0)&&<details>
+     <summary>Yard handoff · {yard.turns} turns · {yard.driving} driving min · {yard.observing} observation min</summary>
+     {yard.coaching.length>0&&<p><strong>Maneuver coaching</strong><br/>{yard.coaching.join('; ')}</p>}
+     {yard.updates.map(r=><p key={r.id}><strong>{r.date} · {records.find(s=>s.id===r.employeeId)?.name||r.name}</strong><br/>{r.notes}</p>)}
+     {!report&&canSubmit&&<button type="button" onClick={()=>{setOpen(type);setFields(f=>({...f,results:[f.results,'Yard: '+yard.turns+' completed turns, '+yard.driving+' driving minutes, '+yard.observing+' observation minutes.',yard.coaching.length?'Coaching: '+yard.coaching.join('; '):'',...yard.updates.map(r=>r.date+' · '+r.name+': '+r.notes)].filter(Boolean).join('\n').slice(0,4000)}));}}>Add yard handoff to draft</button>}
+    </details>}
     {!report&&canSubmit&&open===type&&<form onSubmit={async e=>{e.preventDefault();if(await saveMany([{id:reportId(campus.id,friday,type),kind:'weekly-reports',name:type+' weekly report',campusId:campus.id,status:'Submitted',reportType:type,friday,...fields}]))reset();}}>
      {(['results','concerns','actions'] as const).map((key,i)=><label key={key}>{labels[i]}<textarea required value={fields[key]} maxLength={4000} onChange={e=>setFields({...fields,[key]:e.target.value})}/></label>)}
      <button className="primary" disabled={busy}>Submit Friday report</button>

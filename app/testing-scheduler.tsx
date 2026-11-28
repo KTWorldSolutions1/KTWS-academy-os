@@ -1,3 +1,4 @@
+import {studentTestingChecks} from '../lib/yard-rotation';
 import {useState} from 'react';
 import {campusOf} from '../lib/enterprise';
 import {testingStatuses,testingTypes} from '../lib/campus-workflows';
@@ -27,8 +28,8 @@ export default function TestingScheduler({records,busy,saveMany}:Props){
    <h2>Student test readiness</h2>
    <p className="muted">Record an instructor’s readiness review before booking an official test. Mock tests can be scheduled during training.</p>
    <label className="standalone">Filter by readiness<select value={readinessFilter} onChange={e=>setReadinessFilter(e.target.value)}><option>All students</option>{readinessChoices.map(x=><option key={x}>{x}</option>)}</select></label>
-   <div className="tablewrap"><table><thead><tr><th>Student</th><th>Current stage</th><th>Readiness</th><th>Review or book</th></tr></thead><tbody>
-    {students.filter(pupil=>readinessFilter==='All students'||(readinessFor(pupil.id)?.status||'Needs review')===readinessFilter).map(pupil=><tr key={pupil.id}><td>{pupil.name}</td><td>{pupil.status}</td><td>{readinessFor(pupil.id)?.status||'Needs review'}{readinessFor(pupil.id)?.notes&&<small style={{display:'block'}}>{readinessFor(pupil.id)?.notes}</small>}</td><td><div className="reportactions"><button type="button" onClick={()=>selectStudent(pupil.id)}>Review readiness<span className="sr-only"> for {pupil.name}</span></button><button type="button" onClick={()=>startBooking(pupil)}>Book test<span className="sr-only"> for {pupil.name}</span></button></div></td></tr>)}
+   <div className="tablewrap"><table><thead><tr><th>Student</th><th>Current stage</th><th>Readiness</th><th>Follow-up checks</th><th>Review or book</th></tr></thead><tbody>
+    {students.filter(pupil=>readinessFilter==='All students'||(readinessFor(pupil.id)?.status||'Needs review')===readinessFilter).map(pupil=><tr key={pupil.id}><td>{pupil.name}</td><td>{pupil.status}</td><td>{readinessFor(pupil.id)?.status||'Needs review'}{readinessFor(pupil.id)?.notes&&<small style={{display:'block'}}>{readinessFor(pupil.id)?.notes}</small>}</td><td><details><summary>Review blockers</summary><ul>{studentTestingChecks(pupil).map(check=><li key={check}>{check}</li>)}{readinessFor(pupil.id)?.status==='Ready'&&!bookings.some(r=>r.studentId===pupil.id&&r.status==='Scheduled')&&<li>Office: choose a test appointment.</li>}</ul></details></td><td><div className="reportactions"><button type="button" onClick={()=>selectStudent(pupil.id)}>Review readiness<span className="sr-only"> for {pupil.name}</span></button><button type="button" onClick={()=>startBooking(pupil)}>Book test<span className="sr-only"> for {pupil.name}</span></button></div></td></tr>)}
    </tbody></table></div>
    {!students.length&&<p>No active students in this campus view.</p>}
   </section>

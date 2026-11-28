@@ -237,3 +237,10 @@
   max-width: 100%;
   margin: 0;
 }
+
+.yard-rotation button { min-height: 44px; }
+.yard-rotation fieldset { margin: 12px 0; border: 1px solid var(--school-border); border-radius: 10px; min-width: 0; }
+.yard-students { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.yard-students label { margin: 0; min-height: 44px; }
+.yard-turn { border-top: 1px solid var(--school-border); padding: 12px 0; overflow-wrap: anywhere; }
+.yard-turn p { margin: 4px 0 8px; }

@@ -36,6 +36,7 @@ export const schoolSections:SchoolSection[]=[
   {id:'dispatch',label:'Daily Training Plan',help:'Assign students, instructors, trucks and training areas'},
   {id:'courses',label:'Take Attendance',help:'Daily training, driving hours and tests'},
   {id:'testing-scheduler',label:'Testing Scheduler',help:'Review readiness and book skills tests'},
+  {id:'yard-rotation',label:'Yard Rotation Board',help:'Queue students, track individual wheel time and submit yard updates'},
   {id:'maneuver-grading',label:'Maneuver Grading',help:'Grade straight-line backing, offset backing and the 90° alley dock'},
   {id:'lesson-checkoffs',label:'Lesson Checkoffs',help:'Approved lessons and student progress'},
   {id:'driver-playbook',label:'Instructor Schedule & Lesson Plans',help:'Open your daily lesson plan, full Class A theory coverage, practice blocks, assessments and training evidence; never show an unexplained blank canvas'},
