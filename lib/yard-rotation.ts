@@ -1,3 +1,4 @@
+import {transferHold} from './school-transfers.ts';
 import {campusOf} from './enterprise.ts';
 import {activeSessions,instructionHours,today,type RecordData as R} from './training.ts';
 import {instructorCredentialWarnings} from './staff-credentials.ts';
@@ -23,6 +24,7 @@ export function yardChange(r:R,old:R|undefined,all:R[],role:string,email:string,
  if(!yardActivities.includes(r.activity)||!['Driving','Observing','Pre-trip'].includes(r.mode)||(r.activity==='Pre-trip inspection')!==(r.mode==='Pre-trip'))return blocking('Choose a valid activity and participation type.');
  if(r.endedAt!=null||r.minutes!=null||(!old&&r.startedAt!=null))return blocking('Turn timestamps and minutes are recorded by the server.');
  if(r.status==='Cancelled')return null;
+ if(r.status!=='Completed'){const hold=transferHold(all,r.studentId,'Yard',r.date);if(hold)return blocking(hold,409);}
  if(r.date!==today()&&r.status!=='Completed')return blocking('New turns and starts must be recorded on the current training day.');
  const student=all.find(x=>x.kind==='students'&&x.id===r.studentId&&campusOf(x,all)===r.campusId&&['Yard','Road'].includes(x.status));
  if(!student)return blocking('Choose a student currently assigned to Yard or Road.');
