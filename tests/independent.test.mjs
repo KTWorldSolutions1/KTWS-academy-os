@@ -26,6 +26,12 @@ try{
  assert.equal((await send('/api/accounts/invite',{staffId:employee.id,delivery:'Email',confirmSend:true},cookie)).status,503);
  const originalFetch=globalThis.fetch;let mailBody;process.env.RESEND_API_KEY='test-not-real';process.env.SCHOOL_EMAIL_FROM='school@test.example';
  try{globalThis.fetch=async (url,options)=>{assert.equal(url,'https://api.resend.com/emails');mailBody=JSON.parse(options.body);return new Response('{}',{status:200});};const result=await json(await send('/api/accounts/invite',{staffId:employee.id,delivery:'Email',confirmSend:true},cookie));assert.equal(result.status,200,JSON.stringify(result.body));assert.equal(result.body.delivery,'Accepted');assert.equal(result.body.link,undefined);assert.deepEqual(mailBody.to,[employee.email]);assert.match(mailBody.text,/https:\/\/academy\.test\/activate#token=/); }finally{globalThis.fetch=originalFetch;delete process.env.RESEND_API_KEY;delete process.env.SCHOOL_EMAIL_FROM;}
+ const coOwner={id:crypto.randomUUID(),kind:'staff',name:'Second Owner',status:'Active',email:'second-owner@test.example',accessRole:'School owner',campusIds:[]};
+ assert.equal((await send('/api/records',{records:[coOwner]},cookie)).status,200);
+ const ownerInvite=await json(await send('/api/accounts/invite',{staffId:coOwner.id},cookie));assert.equal(ownerInvite.status,200,JSON.stringify(ownerInvite.body));
+ const secondOwner=await json(await send('/api/auth/activate',{token:ownerInvite.body.link.split('#token=')[1],password:'another unique owner password'}));assert.equal(secondOwner.status,200);
+ assert.equal((await json(await send('/api/auth/me',null,secondOwner.cookie))).body.role,'Owner');
+ const ownerRecords=(await json(await send('/api/records',null,secondOwner.cookie))).body.records;assert.ok(ownerRecords.some(r=>r.id===sa.id)&&ownerRecords.some(r=>r.id===sb.id));
  const invite=await json(await send('/api/accounts/invite',{staffId:employee.id},cookie));assert.equal(invite.status,200);
  const empToken=invite.body.link.split('#token=')[1];const emp=await json(await send('/api/auth/activate',{token:empToken,password:'instructor unique school password'}));assert.equal(emp.status,200);
  assert.equal((await send('/api/readiness')).status,401);
