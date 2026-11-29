@@ -1,3 +1,4 @@
+import {transferTprHold} from '../../../../lib/school-transfers';
 import {getWorkspaceAccess} from '../../../../lib/workspace-access';
 import {database} from '../../../../lib/storage';
 import {env} from '../../../../cloudflare/runtime';
@@ -25,6 +26,8 @@ export async function POST(req:Request){
   if(!studentRow||!campusRow)return ok({error:'School student/campus not found'},404);
   const student=JSON.parse(studentRow.payload),campus=JSON.parse(campusRow.payload);
   if(student.campusId!==campusId||campus.status!=='Active')return ok({error:'Campus and student mismatch'},403);
+  const transferRows=await db.prepare("SELECT payload FROM records WHERE owner='academy-owner' AND kind='school-transfers' AND json_extract(payload,'$.studentId')=?").bind(studentId).all();
+  const transferIssue=transferTprHold(transferRows.results.map((x:any)=>JSON.parse(x.payload)),studentId,area(b.training?.trainingType||'Theory'));if(transferIssue)return ok({ready:false,issues:[transferIssue],transmitted:false},b.action==='submit'?409:200);
   const f:TrainingForm=b.training;
   const error=validateTrainingForm(f, String(campus.tprLocationId||''));
   const evidence=tprEvidenceReview(student,{...campus,id:campusId},area(f?.trainingType||'Theory'));

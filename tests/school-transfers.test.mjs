@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {validateTransfer,transferChange,transferHours,transferHold,transferTprHold,transferCapacity,transferChecks,providerPaths} from '../lib/school-transfers.ts';
+const campus={id:'c',kind:'campuses',name:'Greensboro',status:'Active'},student={id:'s',kind:'students',name:'Fictional student',status:'Enrollment pending',campusId:'c',program:'Class A CDL',sessions:[]};
+const base={id:'x',kind:'school-transfers',name:'Handoff',status:'Hold',studentId:'s',campusId:'c',originSchool:'Example school',batchRef:'batch',reported:{theory:50,range:50,driving:5,observation:10,night:1},accepted:{theory:50,range:50,driving:5,observation:10,night:1},checks:{}};
+assert.equal(validateTransfer(base),null);assert.equal(transferHours(base,student).find(x=>x.key==='driving').remaining,20);
+assert.ok(transferHold([base],'s','Road'));assert.ok(transferTprHold([base],'s','Public road'));assert.equal(transferHold([base],'other','Road'),null);
+assert.ok(validateTransfer({...base,status:'Released'}));
+const released={...base,status:'Released',checks:Object.fromEntries(Object.keys(transferChecks).map(k=>[k,true])),providerPath:providerPaths[0],dmvRef:'NC written reference',providerRef:'provider written reference',agreementRef:'signed agreement reference',creditCutoff:'2026-11-01'};
+assert.equal(transferChange(released,base,[campus,student,released],'manager','2026-11-28T00:00:00Z'),null);
+assert.equal(transferHours(released,student).find(x=>x.key==='driving').remaining,15);assert.equal(transferHold([released],'s','Road'),null);assert.ok(transferTprHold([released],'s','Public road'));
+assert.ok(transferHold([{...released,providerPath:providerPaths[1]}],'s','Road'));
+assert.ok(validateTransfer({...released,accepted:{...released.accepted,night:6}}));
+assert.ok(transferChange({...released,campusId:'other'},base,[campus,student],'manager','2026-11-28T00:00:00Z'));
+assert.equal(transferCapacity(10,2,2).rotations,2);assert.equal(transferCapacity(10,2,1).seats,3);assert.equal(transferCapacity(10,0,1).rotations,null);
+console.log('Inter-school transfer policy tests passed');

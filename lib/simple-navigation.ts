@@ -33,6 +33,7 @@ export const schoolSections:SchoolSection[]=[
  ]},
  {id:'training',label:'Classes & Training',help:'Classroom, attendance, permit, yard, road and testing',pages:[
   {id:'closeout',label:'Daily Training Review',help:'Check lessons, logs and truck reports before going home'},
+  {id:'school-transfers',label:'Inter-school transfers',help:'Review originating school handoff, prior credit, road capacity and training release'},
   {id:'dispatch',label:'Daily Training Plan',help:'Assign students, instructors, trucks and training areas'},
   {id:'courses',label:'Take Attendance',help:'Daily training, driving hours and tests'},
   {id:'testing-scheduler',label:'Testing Scheduler',help:'Review readiness and book skills tests'},

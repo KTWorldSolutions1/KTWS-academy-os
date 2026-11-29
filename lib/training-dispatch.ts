@@ -1,3 +1,4 @@
+import {transferHold} from './school-transfers.ts';
 import {activeSessions,type RecordData as R} from './training.ts';
 import {instructorCredentialWarnings} from './staff-credentials.ts';
 import {unavailableForLesson} from './staff-availability.ts';
@@ -68,6 +69,7 @@ export function dispatchRecordProblem(r:R,all:R[],role:string,date:string){
  }
  if(r.kind!=='training-assignments')return null;
  if(r.status==='Cancelled')return null; // Always let authorized managers take an existing lesson off the schedule, including after an instructor leaves.
+ const transferIssue=transferHold(all,r.studentId,r.phase);if(transferIssue)return {status:409,error:transferIssue};
  const student=all.find(x=>x.kind==='students'&&x.id===r.studentId);
  const instructor=all.find(x=>x.kind==='staff'&&x.id===r.employeeId);
  if(!student||student.campusId!==r.campusId||['Withdrawn','Graduated'].includes(student.status))return {status:400,error:'Choose an active student from this campus.'};
