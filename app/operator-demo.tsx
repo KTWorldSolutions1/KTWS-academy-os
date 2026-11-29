@@ -6,7 +6,7 @@ import type {RecordData as R} from '../lib/training';
 import {OPERATOR_STEPS,applyOperatorExample,sampleOperatorStudent,type OperatorStep} from '../lib/operator-demo';
 
 type Props={
- records:R[];role:string;demo:boolean;publicTour?:boolean;onNavigate:(page:string)=>void;onSelectCampus:(name:string)=>void;
+ records:R[];role:string;demo:boolean;publicTour?:boolean;initialStep?:string;onNavigate:(page:string)=>void;onSelectCampus:(name:string)=>void;
  onStudent:(id:string)=>void;onTrainingView:(name:string)=>void;saveMany:(rows:R[])=>Promise<boolean>;
  onClose:()=>void;onTrailer:()=>void;
 };
@@ -78,7 +78,13 @@ function clickNamed(root:ParentNode,pattern:RegExp){
  button?.click();
 }
 function demonstrateNewWorkflow(id:string){
- if(id==='maneuver-grading'){
+ if(id==='transfer-review'){
+  const card=document.querySelector('[data-transfer-case="demo-transfer-case-07"]');if(card)clickNamed(card,/^Review \/ edit$/);
+ }else if(id==='transfer-release'){
+  const root=document.querySelector('.school-transfer-center');if(root)clickNamed(root,/^Cancel$/);
+ }else if(id==='transfer-capacity'){
+  const root=document.querySelector('.school-transfer-center');if(root){clickNamed(root,/^Cancel$/);for(const input of Array.from(root.querySelectorAll<HTMLInputElement>('[data-transfer-capacity]'))){const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')?.set;setter?.call(input,'2');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}}
+ }else if(id==='maneuver-grading'){
   const select=Array.from(document.querySelectorAll<HTMLSelectElement>('.trainingcenter select')).find(item=>Array.from(item.options).some(option=>option.value==='Offset backing — right'));
   if(select)setSelect(select,'Offset backing — right');
  }else if(id==='testing-scheduler'){
@@ -90,8 +96,8 @@ function demonstrateNewWorkflow(id:string){
   clickNamed(document,/^Employee view$/);
  }
 }
-export default function OperatorDemo({records,role,demo,publicTour=false,onNavigate,onSelectCampus,onStudent,onTrainingView,saveMany,onClose,onTrailer}:Props){
- const [position,setPosition]=useState(0),[playing,setPlaying]=useState(false),[voice,setVoice]=useState(true),[speed,setSpeed]=useState(publicTour?1:.85),[minimized,setMinimized]=useState(false);
+export default function OperatorDemo({records,role,demo,publicTour=false,initialStep,onNavigate,onSelectCampus,onStudent,onTrainingView,saveMany,onClose,onTrailer}:Props){
+ const [position,setPosition]=useState(()=>Math.max(0,OPERATOR_STEPS.findIndex(s=>s.id===initialStep))),[playing,setPlaying]=useState(false),[voice,setVoice]=useState(true),[speed,setSpeed]=useState(publicTour?1:.85),[minimized,setMinimized]=useState(false);
  const [note,setNote]=useState('Press Play to start the full tour, or jump to a step. All records are fictional.'),[touched,setTouched]=useState(0),[clicking,setClicking]=useState(false);
  const [pointer,setPointer]=useState({left:-80,top:-80,visible:false}),[fileUrl,setFileUrl]=useState(''),[fileType,setFileType]=useState('video/webm'),[recording,setRecording]=useState(false),[error,setError]=useState('');
  const latest=useRef({records,onNavigate,onSelectCampus,onStudent,onTrainingView,saveMany,onClose,onTrailer,role,demo});
@@ -253,7 +259,7 @@ export default function OperatorDemo({records,role,demo,publicTour=false,onNavig
   {publicTour&&cue&&<audio ref={player} src={cue.url} preload="auto"/>}
   <div aria-hidden="true" className={'operator-live-pointer'+(clicking?' is-clicking':'')} style={{left:pointer.left,top:pointer.top,opacity:pointer.visible?1:0}}><MousePointer2 size={26}/><span>DEMO GUIDE</span></div>
   <section className={'operator-tour'+(minimized?' minimized':'')} aria-label="Live Academy OS user walkthrough" role="region">
-   <header><div><span className="operator-rec-dot" aria-hidden="true"/><b>{publicTour?'FULL LEADERSHIP WALKTHROUGH':'LIVE WORKSPACE OPERATOR'}</b><small>{publicTour?'Guided tour · Fictional records':'100 FICTIONAL STUDENTS · 50 PENDING FUNDING'}</small></div><div className="operator-header-actions"><button onClick={()=>setMinimized(x=>!x)} aria-label={minimized?'Expand walkthrough':'Minimize walkthrough'}>{minimized?<Maximize2 size={16}/>:<Minimize2 size={16}/>}</button><button onClick={close} aria-label="Close live walkthrough"><X size={18}/></button></div></header>
+   <header><div><span className="operator-rec-dot" aria-hidden="true"/><b>{publicTour?'FULL LEADERSHIP WALKTHROUGH':'LIVE WORKSPACE OPERATOR'}</b><small>{publicTour?'Guided tour · Fictional records':'100 BASE + 10 TRANSFERS · 50 PENDING FUNDING'}</small></div><div className="operator-header-actions"><button onClick={()=>setMinimized(x=>!x)} aria-label={minimized?'Expand walkthrough':'Minimize walkthrough'}>{minimized?<Maximize2 size={16}/>:<Minimize2 size={16}/>}</button><button onClick={close} aria-label="Close live walkthrough"><X size={18}/></button></div></header>
    {!minimized&&<>
    <div className="operator-tour-progress"><span>STEP {position+1} OF {OPERATOR_STEPS.length}</span><span>{step.stage}</span></div>
    <progress value={position+1} max={OPERATOR_STEPS.length} aria-label="Tour completion"/>

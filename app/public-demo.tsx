@@ -5,5 +5,6 @@ export default function PublicDemo(){
  useEffect(()=>{
   document.title='Academy OS · Full leadership walkthrough';
  },[]);
- return <Academy publicTour/>;
+ const requested=new URLSearchParams(window.location.search).get('view');
+ return <Academy publicTour initialDemoPage={requested==='school-transfers'?requested:undefined}/>;
 }

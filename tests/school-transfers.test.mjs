@@ -13,3 +13,12 @@ assert.ok(validateTransfer({...released,accepted:{...released.accepted,night:6}}
 assert.ok(transferChange({...released,campusId:'other'},base,[campus,student],'manager','2026-11-28T00:00:00Z'));
 assert.equal(transferCapacity(10,2,2).rotations,2);assert.equal(transferCapacity(10,2,1).seats,3);assert.equal(transferCapacity(10,0,1).rotations,null);
 console.log('Inter-school transfer policy tests passed');
+
+import {transferDemoRecords,demoReleaseExample} from '../lib/school-transfer-demo.ts';
+import {OPERATOR_STEPS,applyOperatorExample} from '../lib/operator-demo.ts';
+const sample=transferDemoRecords(),demoCases=sample.filter(x=>x.kind==='school-transfers');
+assert.equal(sample.filter(x=>x.kind==='students').length,10);assert.equal(demoCases.length,10);assert.equal(demoCases.filter(x=>x.status==='Released').length,6);assert.ok(demoCases.every(x=>x.demoOnly&&validateTransfer(x)===null));
+const demoCampus={id:'demo-campus-1',kind:'campuses',name:'Greensboro',status:'Active'};
+const demoUpdate=demoReleaseExample(sample);assert.ok(demoUpdate);assert.equal(transferChange(demoUpdate,demoCases[6],[demoCampus,...sample.filter(x=>x.id!==demoUpdate.id),demoUpdate],'fictional','2026-11-28T18:00:00Z'),null);
+assert.ok(transferHold(sample,demoCases[6].studentId,'Road'));assert.equal(transferHold([demoUpdate],demoUpdate.studentId,'Road'),null);assert.ok(transferTprHold([demoUpdate],demoUpdate.studentId,'Public road'));
+assert.equal(applyOperatorExample('transfer-release',sample).updates[0].status,'Released');assert.equal(OPERATOR_STEPS.filter(x=>x.page==='school-transfers').length,4);
