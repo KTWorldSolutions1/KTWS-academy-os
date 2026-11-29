@@ -21,6 +21,11 @@ try{
  const sa={id:crypto.randomUUID(),kind:'students',name:'Student A',status:'Classroom',campusId:ca.id,sessions:[],documents:[]},sb={...sa,id:crypto.randomUUID(),name:'Student B',campusId:cb.id};
  const employee={id:crypto.randomUUID(),kind:'staff',name:'Instructor',status:'Active',email:'instructor@test.example',accessRole:'Instructor',campusIds:[ca.id]};
  const saved=await json(await send('/api/records',{records:[ca,cb,sa,sb,employee]},cookie));assert.equal(saved.status,200,JSON.stringify(saved.body));
+ assert.equal((await send('/api/accounts/invite',{staffId:employee.id,delivery:'Email',confirmSend:true})).status,403);
+ delete process.env.RESEND_API_KEY;delete process.env.SCHOOL_EMAIL_FROM;
+ assert.equal((await send('/api/accounts/invite',{staffId:employee.id,delivery:'Email',confirmSend:true},cookie)).status,503);
+ const originalFetch=globalThis.fetch;let mailBody;process.env.RESEND_API_KEY='test-not-real';process.env.SCHOOL_EMAIL_FROM='school@test.example';
+ try{globalThis.fetch=async (url,options)=>{assert.equal(url,'https://api.resend.com/emails');mailBody=JSON.parse(options.body);return new Response('{}',{status:200});};const result=await json(await send('/api/accounts/invite',{staffId:employee.id,delivery:'Email',confirmSend:true},cookie));assert.equal(result.status,200,JSON.stringify(result.body));assert.equal(result.body.delivery,'Accepted');assert.equal(result.body.link,undefined);assert.deepEqual(mailBody.to,[employee.email]);assert.match(mailBody.text,/https:\/\/academy\.test\/activate#token=/); }finally{globalThis.fetch=originalFetch;delete process.env.RESEND_API_KEY;delete process.env.SCHOOL_EMAIL_FROM;}
  const invite=await json(await send('/api/accounts/invite',{staffId:employee.id},cookie));assert.equal(invite.status,200);
  const empToken=invite.body.link.split('#token=')[1];const emp=await json(await send('/api/auth/activate',{token:empToken,password:'instructor unique school password'}));assert.equal(emp.status,200);
  assert.equal((await send('/api/readiness')).status,401);
