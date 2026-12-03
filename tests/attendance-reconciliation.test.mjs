@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {reconcileAttendance} from '../lib/attendance-reconciliation.ts';
+import {activeSessions,instructionHours,preserveHistory} from '../lib/training.ts';
+const student={id:'s',kind:'students',name:'Fictional student',status:'Yard',sessions:[]};
+const input={from:'2026-11-30',to:'2026-12-02',instructor:'Confirming instructor',source:'Instructor confirmed full days and category totals.',rangeHours:2,observationHours:6,moveToYard:true,choices:{s:{attendance:'Present',mood:'yellow',notes:'Needs coaching.'}}};
+const run=(s=student,i=input)=>reconcileAttendance([s],i,'2026-12-03T02:00:00Z','2026-12-02')[0];
+const first=run();assert.equal(activeSessions(first).length,6);assert.equal(instructionHours(first,'Yard'),6);assert.equal(activeSessions(first).filter(s=>s.mode==='Observation').reduce((n,s)=>n+s.hours,0),18);assert.ok(first.sessions.every(s=>!s.start&&!s.end&&!s.studentOperatedVehicle));
+const second=run(first);assert.equal(activeSessions(second).length,6);assert.equal(instructionHours(second),6);assert.equal(preserveHistory(first,second),null);assert.equal(second.sessions.filter(s=>s.attendance==='Voided').length,6);
+const absent=run(student,{...input,choices:{s:{attendance:'Absent',mood:'green'}}});assert.equal(instructionHours(absent),0);assert.ok(absent.sessions.every(s=>s.hours===0&&!s.mood));assert.throws(()=>run(absent),/absence/);
+const unrated=run(student,{...input,choices:{s:{attendance:'Present'}}});assert.ok(unrated.sessions.every(s=>!s.mood));
+assert.throws(()=>run(student,{...input,to:'2026-12-03'}),/completed dates/);
+assert.throws(()=>run(student,{...input,rangeHours:-1}),/nonnegative/);
+assert.throws(()=>run(student,{...input,choices:{}}),/Select/);
+assert.throws(()=>run(student,{...input,from:'2026-02-30'}),/completed dates/);
+const original={...student,sessions:[{id:'old',date:'2026-11-30',phase:'Yard',hours:8,attendance:'Present',mode:'Instruction',instructor:'Original instructor'}]};assert.equal(preserveHistory(original,run(original)),null);
+console.log('Attendance reconciliation tests passed');
