@@ -14,3 +14,7 @@ assert.throws(()=>run(student,{...input,choices:{}}),/Select/);
 assert.throws(()=>run(student,{...input,from:'2026-02-30'}),/completed dates/);
 const original={...student,sessions:[{id:'old',date:'2026-11-30',phase:'Yard',hours:8,attendance:'Present',mode:'Instruction',instructor:'Original instructor'}]};assert.equal(preserveHistory(original,run(original)),null);
 console.log('Attendance reconciliation tests passed');
+
+const classroom=run(student,{...input,phase:'Classroom',rangeHours:4,observationHours:0});assert.equal(instructionHours(classroom,'Classroom'),12);assert.equal(instructionHours(classroom,'Yard'),0);assert.ok(classroom.sessions.every(s=>!s.start&&!s.end));
+assert.throws(()=>run(student,{...input,phase:'Classroom'}),/yard observation/);
+assert.throws(()=>run({...student,sessions:[{id:'prior',date:'2026-11-20',phase:'Classroom',attendance:'Present',hours:12,instructor:'Prior'},{id:'prior2',date:'2026-11-21',phase:'Classroom',attendance:'Present',hours:12,instructor:'Prior'},{id:'prior3',date:'2026-11-22',phase:'Classroom',attendance:'Present',hours:12,instructor:'Prior'},{id:'prior4',date:'2026-11-23',phase:'Classroom',attendance:'Present',hours:12,instructor:'Prior'}]},{...input,phase:'Classroom',rangeHours:4,observationHours:0}),/cap/);

@@ -1,6 +1,6 @@
-import {activeSessions,validateRecord,preserveHistory,today,type RecordData as R} from './training.ts';
+import {activeSessions,instructionHours,validateRecord,preserveHistory,today,type RecordData as R} from './training.ts';
 export type ReconciliationChoice={attendance:'Skip'|'Present'|'Absent'|'Excused';mood?:string;notes?:string};
-export type ReconciliationInput={from:string;to:string;instructor:string;source:string;rangeHours:number;observationHours:number;moveToYard:boolean;choices:Record<string,ReconciliationChoice>};
+export type ReconciliationInput={from:string;to:string;instructor:string;source:string;rangeHours:number;observationHours:number;moveToYard:boolean;phase?:'Classroom'|'Yard';choices:Record<string,ReconciliationChoice>};
 export function reconcileAttendance(students:R[],input:ReconciliationInput,now=new Date().toISOString(),lastDay=today()){
  const {from,to,instructor,source,rangeHours,observationHours}=input;
  const validDate=(d:string)=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
@@ -9,6 +9,9 @@ export function reconcileAttendance(students:R[],input:ReconciliationInput,now=n
  if(days.length>31)throw Error('Reconcile at most 31 days at a time.');
  if(!instructor.trim()||source.trim().length<20)throw Error('Enter the confirming instructor and a source / correction reason of at least 20 characters.');
  if(![rangeHours,observationHours].every(n=>Number.isFinite(n)&&n>=0)||rangeHours+observationHours>12)throw Error('Enter nonnegative hours totaling at most 12 per attended day.');
+ const phase=input.phase||'Yard';
+ if(!['Classroom','Yard'].includes(phase))throw Error('Choose Classroom or Yard.');
+ if(phase==='Classroom'&&observationHours!==0)throw Error('Classroom reconciliation does not credit yard observation.');
  const changes:R[]=[];
  for(const student of students){
   const choice=input.choices[student.id];if(!choice||choice.attendance==='Skip')continue;
@@ -26,9 +29,10 @@ export function reconcileAttendance(students:R[],input:ReconciliationInput,now=n
    const absent=choice.attendance!=='Present';
    const notes=[source.trim(),choice.notes?.trim()].filter(Boolean).join('\n');
    if(absent)sessions.push({...base,id:crypto.randomUUID(),phase:['Classroom','Yard','Road'].includes(student.status)?student.status:'Classroom',attendance:choice.attendance,hours:0,mode:'Instruction',notes,studentOperatedVehicle:false});
-   else for(const [mode,hours] of [['Instruction',rangeHours],['Observation',observationHours]] as const){if(hours>0)sessions.push({...base,id:crypto.randomUUID(),phase:'Yard',attendance:'Present',hours,mode,mood:choice.mood||undefined,notes,studentOperatedVehicle:false});}
+   else for(const [mode,hours] of [['Instruction',rangeHours],['Observation',observationHours]] as const){if(hours>0)sessions.push({...base,id:crypto.randomUUID(),phase,attendance:'Present',hours,mode,mood:choice.mood||undefined,notes,studentOperatedVehicle:false});}
   }
-  const next={...student,status:choice.attendance==='Present'&&input.moveToYard?'Yard':student.status,sessions};
+  const next={...student,status:choice.attendance==='Present'&&input.moveToYard&&phase==='Yard'?'Yard':student.status,sessions};
+  if(phase==='Classroom'&&choice.attendance==='Present'&&instructionHours(next,'Classroom')>Number(student.targetTheory||50))throw Error(student.name+' would exceed the planned classroom-hour cap. Review original records.');
   const error=preserveHistory(student,next)||validateRecord(next);if(error)throw Error(student.name+': '+error);
   changes.push(next);
  }
