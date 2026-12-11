@@ -41,6 +41,7 @@ try{
   assert.equal(body.model,'gpt-5-mini');
   assert.ok(!JSON.stringify(body).includes('PRIVATE STUDENT SHOULD NOT BE SENT'));
   assert.ok(!JSON.stringify(body).includes('student@test.example'));
+  if(JSON.parse(body.input).scenario==='App guidance'){const pages=JSON.parse(body.input).authorizedPages;assert.ok(pages.some(p=>p.label==='Take Attendance'));assert.ok(!pages.some(p=>p.label==='Campus Payroll Spreadsheet'));}
   providerCalls++;
   return Response.json({model:'test-model',output:[{type:'message',content:[{type:'output_text',text:'Review employer criteria before use.'}]}]});
  };
@@ -48,7 +49,8 @@ try{
  assert.equal((await send('/api/ai',{...request,context:'Student email: test@example.com'},employee.cookie)).status,400);
  assert.equal((await send('/api/ai',{...request,context:'SSN 123-45-6789'},employee.cookie)).status,400);
  assert.equal((await send('/api/ai',{...request,confirmNoPrivateData:false},employee.cookie)).status,400);
- for(let i=0;i<12;i++){
+ assert.equal((await send('/api/ai',{...request,scenario:'App guidance',context:'How do I take attendance?'},employee.cookie)).status,200);
+ for(let i=0;i<11;i++){
   const response=await asJson(send('/api/ai',request,employee.cookie));
   assert.equal(response.status,200,JSON.stringify(response.body));
   assert.equal(response.body.reviewRequired,true);
