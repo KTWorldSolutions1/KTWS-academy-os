@@ -6,6 +6,19 @@ export const criteria={Classroom:['Explains concept correctly','Applies concept 
 export const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
 export function activeSessions(s:RecordData){const all=s.sessions||[];const replaced=new Set(all.map((x:any)=>x.correctionOf).filter(Boolean));return all.filter((x:any)=>!replaced.has(x.id)&&x.attendance!=='Voided');}
 export function instructionHours(s:RecordData,phase?:string){return activeSessions(s).filter((x:any)=>['Present','Late','Left early'].includes(x.attendance)&&x.mode!=='Observation'&&(!phase||x.phase===phase)).reduce((n:number,x:any)=>n+Number(x.hours||0),0);}
+/** Recorded attendance includes observation; theory credit remains instruction only. */
+export function recordedTrainingHours(s:RecordData,phase?:string){return activeSessions(s).filter((x:any)=>['Present','Late','Left early'].includes(x.attendance)&&(!phase||x.phase===phase)).reduce((n:number,x:any)=>n+Number(x.hours||0),0);}
+/** Planning progress caps each category: excess yard time cannot replace road time. */
+export function categoryHourProgress(s:RecordData){
+ const sessions=activeSessions(s).filter((x:any)=>['Present','Late','Left early'].includes(x.attendance));
+ const sum=(test:(x:any)=>boolean)=>sessions.filter(test).reduce((n:number,x:any)=>n+Number(x.hours||0),0);
+ const theory=Number(s.targetTheory||50),yard=Number(s.targetYard||50),road=Number(s.targetRoad||60);
+ const drive=Number(s.targetRoadDriving||0),observe=Number(s.targetRoadObservation||0);
+ const roadCredit=drive+observe>0?Math.min(drive,sum(x=>x.phase==='Road'&&x.mode==='Student driving'&&x.studentOperatedVehicle===true))+Math.min(observe,sum(x=>x.phase==='Road'&&x.mode==='Observation')):Math.min(road,recordedTrainingHours(s,'Road'));
+ const target=theory+yard+(drive+observe>0?drive+observe:road);
+ const credited=Math.min(theory,instructionHours(s,'Classroom'))+Math.min(yard,recordedTrainingHours(s,'Yard'))+roadCredit;
+ return {target,credited,remaining:Math.max(0,target-credited),percent:target>0?Math.min(100,Math.round(credited/target*10000)/100):0};
+}
 export function latestDaily(s:RecordData,phase:string,day?:string){return activeSessions(s).filter((x:any)=>x.phase===phase&&(!day||x.date===day)).sort((a:any,b:any)=>(a.date+(a.createdAt||'')).localeCompare(b.date+(b.createdAt||''))).at(-1);}
 export function latestSkill(s:RecordData,skill:string){return (s.evaluations||[]).filter((x:any)=>x.skill===skill).at(-1);}
 export function latestFinal(s:RecordData){return (s.assessments||[]).filter((a:any)=>a.type==='Theory final').at(-1);}

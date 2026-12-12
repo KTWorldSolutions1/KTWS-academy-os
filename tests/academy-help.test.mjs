@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {helpMatches,studentHelpSummary} from '../lib/academy-help.ts';
 import {availableSchoolSections} from '../lib/simple-navigation.ts';
 import {buildDailySession} from '../lib/daily-session.ts';
-import {activeSessions,validateRecord,preserveHistory} from '../lib/training.ts';
+import {recordedTrainingHours,categoryHourProgress,activeSessions,validateRecord,preserveHistory} from '../lib/training.ts';
 const student={id:'fictional',kind:'students',name:'Example Learner',studentNumber:'999111',status:'Road',sessions:[]};
 const nav=availableSchoolSections('Instructor');
 assert.equal(helpMatches('How do I sign out?',nav,[]).signOut,true);
@@ -27,3 +27,10 @@ assert.match(validateRecord({...withDriving,sessions:[driving,overlap]}),/Overla
 const correction=buildDailySession(withDriving,{...base,end:'09:00'},'Road','2026-12-10','Example instructor','correction','2026-12-10T22:02:00Z');
 assert.equal(correction.correctionOf,driving.id);
 console.log('PASS: authorized local help, private field omission, separate road sessions, unrated attendance, overlap rejection and preserved corrections.');
+
+const extraYard={id:'yard',date:'2026-12-09',phase:'Yard',mode:'Instruction',hours:126,attendance:'Present'};
+const theory={id:'theory',date:'2026-11-10',phase:'Classroom',mode:'Instruction',hours:50,attendance:'Present'};
+const progress={...both,targetTheory:50,targetYard:50,targetRoad:60,targetRoadDriving:20,targetRoadObservation:40,sessions:[theory,extraYard,...both.sessions]};
+assert.equal(recordedTrainingHours(progress),178);
+assert.equal(recordedTrainingHours(progress,'Road'),2);
+assert.deepEqual(categoryHourProgress(progress),{target:160,credited:102,remaining:58,percent:63.75});
