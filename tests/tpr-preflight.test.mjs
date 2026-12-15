@@ -15,8 +15,13 @@ assert.equal(tprEvidenceReview({...student,theorySignoff:undefined},campus,'Theo
 assert.equal(tprEvidenceReview(student,campus,'Range').readyForStaffReview,false);
 assert.equal(tprEvidenceReview(student,campus,'Public road').readyForStaffReview,false);
 const yardSkills=skills.Yard.map((name,i)=>({id:'skill-'+i,phase:'Yard',skill:name,level:'Proficient',instructor:'Sample instructor',date:'2026-10-14'}));
-const range={...student,status:'Yard',evaluations:yardSkills,sessions:[...student.sessions,{id:'yard-log',phase:'Yard',attendance:'Present',hours:8,mode:'Instruction',instructor:'Sample instructor'}]};
+const range={...student,status:'Yard',evaluations:yardSkills,sessions:[...student.sessions,{id:'yard-log',phase:'Yard',attendance:'Present',hours:8,mode:'Student driving',studentOperatedVehicle:true,instructor:'Sample instructor'}]};
 assert.equal(tprEvidenceReview(range,campus,'Range').readyForStaffReview,true);
+for(const mode of ['Observation','Instruction']){
+ const notDriving={...range,sessions:range.sessions.map(x=>x.id==='yard-log'?{...x,mode,studentOperatedVehicle:false}:x)};
+ assert.equal(tprEvidenceReview(notDriving,campus,'Range').readyForStaffReview,false);
+ assert.ok(tprEvidenceReview(notDriving,campus,'Range').checks.some(x=>x.id==='range-driving'&&!x.present));
+}
 const roadSkills=skills.Road.map((name,i)=>({id:'road-'+i,phase:'Road',skill:name,level:'Proficient',instructor:'Sample instructor',date:'2026-10-14'}));
 const road={...range,status:'Road',evaluations:[...yardSkills,...roadSkills],sessions:[...range.sessions,{id:'road-log',phase:'Road',attendance:'Present',hours:2,mode:'Student driving',studentOperatedVehicle:true,instructor:'Sample instructor'}]};
 assert.equal(tprEvidenceReview(road,campus,'Public road').readyForStaffReview,true);
