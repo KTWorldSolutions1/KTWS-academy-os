@@ -30,6 +30,10 @@ export function tprEvidenceReview(s:R,campus:R|undefined,area:TprArea):TprReview
   add('skills','School-approved '+(area==='Range'?'yard':'road')+' skill review',missing.length===0,missing.length?'Skills without a recorded proficient evaluation: '+missing.join(', '):'Each local rubric item has an instructor evaluation. Verify the required federal units separately.');
   const done=activeSessions(s).some(x=>x.phase===phase&&['Present','Late','Left early'].includes(x.attendance)&&Number(x.hours)>0&&x.instructor);
   add('instructor','Actual instructor-attested training entries',done,'Planned lessons, observations and missing attendance do not automatically count.');
+  if(area==='Range'){
+   const actual=activeSessions(s).some(x=>x.phase==='Yard'&&['Present','Late','Left early'].includes(x.attendance)&&x.mode==='Student driving'&&x.studentOperatedVehicle===true&&Number(x.hours)>0&&typeof x.instructor==='string'&&x.instructor.trim());
+   add('range-driving','Actual student-operated range time',actual,'Range observation, stationary inspection and generic instruction are not proof of individual vehicle operation.');
+  }
   if(area==='Public road'){
    const sum=drivingTimeSummary(s);
    add('driving','Actual student-operated road time',sum.studentDrivingHours>0,'Observation hours are separate; do not invent a federal minimum-hour target.');
