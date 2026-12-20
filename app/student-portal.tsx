@@ -1,3 +1,4 @@
+import {secureLogout} from '../lib/secure-logout';
 'use client';
 import DriverPracticeLab from './driver-practice-lab';
 import {useEffect,useState} from 'react';
@@ -29,7 +30,7 @@ export default function StudentPortal({identity}:{identity:any}){
    window.location.assign(body.checkoutUrl);
   }catch(e:any){setPaymentError(e.message||'Could not start payment');setCheckoutBusy('');}
  }
-  async function logout(){await fetch('/api/auth/logout',{method:'POST'});location.assign('/student');}
+  async function logout(){await secureLogout('/student');}
  const openCharges=(student?.paymentSummary?.charges||[]).filter(c=>c.outstandingCents>=100);
  const payableCharges=openCharges.filter(c=>!c.paymentPending);
  const payable=Boolean(student?.studentOnlinePaymentsReady);

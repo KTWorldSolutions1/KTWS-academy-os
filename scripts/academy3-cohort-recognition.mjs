@@ -1,8 +1,5 @@
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {writeFileSync,mkdtempSync,rmSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {ceremonyReview} from '../lib/ceremony-recognition.ts';
 export const recognitionId='academy3-greensboro-2026-11-02-ceremony';
@@ -19,14 +16,22 @@ export function recognitionPlan(records,expectedFingerprint,now=new Date().toISO
  return {recognition,guards:[campus,cls,...students].map(r=>({id:r.id,revision:r.revision}))};
 }
 function execute(sql){
- const dir=mkdtempSync(join(tmpdir(),'academy3-'));
- try{const path=join(dir,'query.sql');writeFileSync(path,sql,{mode:0o600});const out=execFileSync('node',['node_modules/wrangler/bin/wrangler.js','d1','execute','ktws-academy-school','--remote','--json','--config','cloudflare/wrangler.jsonc','--file',path],{encoding:'utf8',maxBuffer:32*1024*1024,stdio:['ignore','pipe','pipe']});const result=JSON.parse(out);if(!Array.isArray(result)||result.some(x=>x.success===false))throw Error();return result.flatMap(r=>r.results||[]);}finally{rmSync(dir,{recursive:true,force:true});}
+ // --file uses D1's import API and returns only an import summary, never SELECT rows.
+ // --command uses the query API. Output is captured privately, never logged.
+ const out=execFileSync('node',['node_modules/wrangler/bin/wrangler.js','d1','execute','ktws-academy-school','--remote','--json','--config','cloudflare/wrangler.jsonc','--command',sql],{encoding:'utf8',maxBuffer:32*1024*1024,stdio:['ignore','pipe','pipe']});
+ const result=JSON.parse(out);if(!Array.isArray(result)||result.some(x=>x.success===false||!Array.isArray(x.results)))throw Error('Unexpected query response');return result.flatMap(r=>r.results);
 }
+
 const quote=x=>"'"+String(x).replaceAll("'","''")+"'";
 export async function main(){
  try{
   const previous=execute(`SELECT payload FROM records WHERE id=${quote(recognitionId)} AND owner='academy-owner' AND kind='ceremony-recognition'`);
-  if(previous.length===1){console.log('Ceremony recognition already present; student training records unchanged.');return;}
+  if(previous.length===1){
+   const stored=JSON.parse(previous[0].payload);
+   const audit=execute(`SELECT COUNT(*) AS count FROM audit WHERE owner='academy-owner' AND record_id=${quote(recognitionId)} AND action='Ceremony recognition'`);
+   if(stored.status!=='Recognized'||stored.studentIds?.length!==11||stored.ceremonyDate!=='2026-12-18'||audit[0]?.count!==1)throw Error('Existing recognition requires review');
+   console.log('Verified: 11 previously recognized cohort entries and their audit event; no repeated write.');return;
+  }
   const raw=execute("SELECT id,kind,payload,revision FROM records WHERE owner='academy-owner' AND kind IN ('campuses','classes','students')");
   const records=raw.map(r=>({...JSON.parse(r.payload),id:r.id,kind:r.kind,revision:r.revision}));
   const {recognition,guards}=recognitionPlan(records,EXPECTED_ROSTER);

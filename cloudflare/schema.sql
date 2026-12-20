@@ -213,3 +213,9 @@ BEGIN
  '{"kind":"ceremony-recognition","note":"Cohort recognition only; no training or certification changes"}',
  NEW.revision,'Owner-authorized Academy OS 3 migration',NEW.payload);
 END;
+
+-- Academy OS 3: account-scoped notification history and preferences; no private previews.
+CREATE TABLE IF NOT EXISTS academy_notification_preferences(account_id TEXT PRIMARY KEY,payload TEXT NOT NULL,updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS academy_notifications(id TEXT PRIMARY KEY,account_id TEXT NOT NULL,event_key TEXT NOT NULL,category TEXT NOT NULL,campus_id TEXT NOT NULL,record_id TEXT NOT NULL,record_kind TEXT NOT NULL,title TEXT NOT NULL,page TEXT NOT NULL,created_at TEXT NOT NULL,read_at TEXT,delivery_status TEXT NOT NULL,UNIQUE(account_id,event_key));
+CREATE INDEX IF NOT EXISTS idx_academy_notifications_account ON academy_notifications(account_id,created_at);
+CREATE TABLE IF NOT EXISTS academy_notification_sync(account_id TEXT PRIMARY KEY,synced_at TEXT NOT NULL);

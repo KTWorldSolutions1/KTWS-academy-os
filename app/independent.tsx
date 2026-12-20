@@ -1,3 +1,5 @@
+import {secureLogout} from '../lib/secure-logout';
+import NotificationCenter from './notification-center';
 import {useEffect,useState} from 'react';
 import WorkspaceErrorBoundary from './workspace-error-boundary';
 import Academy from './workspace';
@@ -17,4 +19,4 @@ if(location.pathname==='/employee-onboarding'&&user?.email&&['Owner','Campus man
 if(user?.role==='Agency representative')return <PartnerPortal identity={user}/>;
 if(user?.role==='Student')return <StudentPortal identity={user}/>;
 if(user===undefined)return <main className="loginpage"><p>Loading your school workspace…</p></main>;
-return <><div className="accountbar"><span>{user.email} • {user.role}</span>{['Owner','Campus manager','Regional admin','Admin assistant'].includes(user.role)&&<button onClick={()=>location.assign('/employee-onboarding')}>Employee onboarding</button>}{['Owner','Campus manager','Regional admin','Admin assistant'].includes(user.role)&&<button onClick={()=>location.assign('/onboarding-demo')}>Employee onboarding demo</button>}<button onClick={()=>location.assign('/account')}>Change password</button><button onClick={async()=>{await fetch('/api/auth/logout',{method:'POST'});location.assign('/login');}}>Sign out</button></div><WorkspaceErrorBoundary><Academy/></WorkspaceErrorBoundary></>;}
+return <><div className="accountbar"><NotificationCenter/><span>{user.email} • {user.role}</span>{['Owner','Campus manager','Regional admin','Admin assistant'].includes(user.role)&&<button onClick={()=>location.assign('/employee-onboarding')}>Employee onboarding</button>}{['Owner','Campus manager','Regional admin','Admin assistant'].includes(user.role)&&<button onClick={()=>location.assign('/onboarding-demo')}>Employee onboarding demo</button>}<button onClick={()=>location.assign('/account')}>Change password</button><button onClick={()=>secureLogout()}>Sign out</button></div><WorkspaceErrorBoundary><Academy/></WorkspaceErrorBoundary></>;}
