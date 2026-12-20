@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {localClock,retrieveOfficialSource,officialSources,monitorOfficialSources,runCampusIntelligence,generateCampusBriefing} from '../lib/campus-intelligence.ts';
+assert.deepEqual(localClock(new Date('2026-12-20T11:00:00Z'),'America/New_York'),{day:'2026-12-20',hour:6});
+assert.deepEqual(localClock(new Date('2026-07-20T10:00:00Z'),'America/New_York'),{day:'2026-07-20',hour:6});
+const raw=new DatabaseSync(':memory:');raw.exec(readFileSync('cloudflare/schema.sql','utf8'));
+const db={prepare(query){const s=raw.prepare(query);const binding=(...v)=>({async all(){return {results:s.all(...v)};},async first(){return s.get(...v)||null;},async run(){return {meta:{changes:s.run(...v).changes}};}});return {...binding(),bind:binding};},async batch(stmts){raw.exec('BEGIN');try{const out=[];for(const s of stmts)out.push(await s.run());raw.exec('COMMIT');return out;}catch(e){raw.exec('ROLLBACK');throw e;}}};
+let calls=0,edition='one';
+const fetcher=async(url,options)=>{calls++;assert(officialSources.some(s=>s.url===url),'Only public allowlisted URLs');assert.equal(options.redirect,'error');assert(!options.body,'Never send campus data externally');return new Response(url.endsWith('.pdf')?'%PDF-'+edition:'<html>commercial training '+edition+'</html>',{headers:{'content-type':url.endsWith('.pdf')?'application/pdf':'text/html'}});};
+const t=new Date('2026-12-20T10:00:00Z');
+let checks=await monitorOfficialSources(db,t,fetcher);assert(checks.every(s=>s.status==='Retrieved'&&s.change_state==='Baseline captured'));assert(checks.every(s=>s.effectiveDate===null));
+await monitorOfficialSources(db,t,fetcher);assert.equal(calls,3,'Per-hour deduplication');
+checks=await monitorOfficialSources(db,new Date('2026-12-20T11:00:00Z'),fetcher);assert(checks.every(s=>s.change_state==='No detected content change'));
+edition='two';checks=await monitorOfficialSources(db,new Date('2026-12-20T12:00:00Z'),fetcher);assert(checks.every(s=>s.change_state==='Content changed — verification required'));
+let failures=0;const broken=async()=>{failures++;throw Error('PRIVATE ERROR');};
+checks=await monitorOfficialSources(db,new Date('2026-12-20T13:00:00Z'),broken);assert(checks.every(s=>s.status==='Failed'));assert(!JSON.stringify(checks).includes('PRIVATE ERROR'));
+await monitorOfficialSources(db,new Date('2026-12-20T13:04:00Z'),broken);assert.equal(failures,3);
+await monitorOfficialSources(db,new Date('2026-12-20T13:15:00Z'),broken);await monitorOfficialSources(db,new Date('2026-12-20T13:30:00Z'),broken);assert.equal(failures,6,'At most one retry per source per hour');
+await assert.rejects(retrieveOfficialSource(officialSources[0],async()=>new Response('Access denied commercial',{headers:{'content-type':'text/html'}})),/Expected official/);
+await assert.rejects(retrieveOfficialSource(officialSources[0],async()=>new Response('commercial'.repeat(210000),{headers:{'content-type':'text/html'}})),/2 MB/);
+await assert.rejects(retrieveOfficialSource(officialSources[0],async()=>new Response('{}',{headers:{'content-type':'application/json'}})),/Unsupported/);
+const add=r=>raw.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,'2026-12-19T00:00:00Z')").run(r.id,r.kind,JSON.stringify(r));
+const g={id:'g',kind:'campuses',name:'Greensboro',status:'Active'},d={id:'d',kind:'campuses',name:'Dallas',status:'Active'};add(g);add(d);
+add({id:'s1',kind:'students',campusId:'g',name:'PRIVATE student',status:'Road'});add({id:'s2',kind:'students',campusId:'d',name:'Other private student',status:'Road'});
+assert.equal((await runCampusIntelligence(db,new Date('2026-12-21T10:45:00Z'),fetcher)).generated,0);
+assert.equal((await runCampusIntelligence(db,new Date('2026-12-21T11:00:00Z'),fetcher)).generated,1);
+assert.equal((await runCampusIntelligence(db,new Date('2026-12-21T11:15:00Z'),fetcher)).generated,0);
+let row=raw.prepare("SELECT payload FROM records WHERE kind='campus-briefings'").get();let report=JSON.parse(row.payload);assert.equal(report.metrics.activeStudents,1);assert.equal(report.sections.length,6);assert(report.priorities.length<=3);assert(!row.payload.includes('PRIVATE'));assert.equal(raw.prepare("SELECT COUNT(*) n FROM audit WHERE action='Campus intelligence generated'").get().n,1);
+await generateCampusBriefing(db,g,'America/New_York',new Date('2026-12-21T11:16:00Z'),true);assert.equal(raw.prepare("SELECT revision FROM records WHERE kind='campus-briefings'").get().revision,2);assert.equal(raw.prepare("SELECT COUNT(*) n FROM audit WHERE action='Campus intelligence generated'").get().n,2);
+await generateCampusBriefing(db,g,'America/New_York',new Date('2026-12-21T11:16:30Z'),true);assert.equal(raw.prepare("SELECT revision FROM records WHERE kind='campus-briefings'").get().revision,2);
+// Simulate another writer committing between the read and guarded batch.
+const racing={...db,async batch(stmts){raw.prepare("UPDATE records SET revision=revision+1 WHERE kind='campus-briefings'").run();return db.batch(stmts);}};
+await generateCampusBriefing(racing,g,'America/New_York',new Date('2026-12-21T11:18:00Z'),true);assert.equal(raw.prepare("SELECT COUNT(*) n FROM audit WHERE action='Campus intelligence generated'").get().n,2,'Rejected stale update must not create a false audit snapshot');
+raw.close();
+process.env.ACADEMY_TEST='true';process.env.PUBLIC_ORIGIN='https://academy.test';process.env.RECORDS_ENCRYPTION_KEY='ce'.repeat(32);process.env.ACADEMY_DATA_DIR=mkdtempSync(join(tmpdir(),'academy-intelligence-'));
+const {handle}=await import('../dist-server/index.js');
+const send=(body,cookie,path='/api/campus-intelligence?campus=g')=>handle(new Request('https://academy.test'+path,{method:body?'POST':'GET',headers:{Origin:'https://academy.test','Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},...(body?{body:JSON.stringify(body)}:{})}));
+const read=async p=>{const r=await p;return {status:r.status,body:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]};};
+try{
+ assert.equal((await send()).status,401);
+ const setup=spawnSync(process.execPath,['dist-server/setup-owner.js','owner@test.example'],{env:process.env,encoding:'utf8'});assert.equal(setup.status,0);
+ const owner=await read(send({token:setup.stdout.split('#token=')[1].trim(),password:'unique strong intelligence testing password'},null,'/api/auth/activate'));assert.equal(owner.status,200);
+ const manager={id:'staff-m',kind:'staff',name:'Fictional Manager',email:'manager@test.example',status:'Active',accessRole:'Campus manager',campusIds:['g']};
+ const instructor={...manager,id:'staff-i',email:'instructor@test.example',accessRole:'Instructor'};
+ assert.equal((await send({records:[g,d,manager,instructor]},owner.cookie,'/api/records')).status,200);
+ async function account(staff){const invite=await read(send({staffId:staff.id},owner.cookie,'/api/accounts/invite'));return read(send({token:invite.body.link.split('#token=')[1],password:'unique strong intelligence user password'},null,'/api/auth/activate'));}
+ const m=await account(manager),i=await account(instructor);
+ assert.equal((await send(null,m.cookie)).status,200);assert.equal((await send(null,m.cookie,'/api/campus-intelligence?campus=d')).status,403);assert.equal((await send(null,i.cookie)).status,403);
+ assert.equal((await send({action:'settings',settings:{enabled:true,timeZone:'BAD'}},m.cookie)).status,400);
+ assert.equal((await send({action:'settings',settings:{enabled:false,timeZone:'America/New_York'}},m.cookie)).status,200);
+ const result=await read(send(null,m.cookie));assert.equal(result.body.settings.enabled,false);
+ assert.equal((await send({records:[{id:'forged',kind:'campus-briefings',campusId:'g',name:'Fake',status:'Generated'}]},m.cookie,'/api/records')).status,400);
+ console.log('PASS: intelligence source failures/retries/change verification, bounded retrieval, DST schedule/deduplication, scoped metrics, revision audit races, manager/campus API isolation and settings.');
+}finally{rmSync(process.env.ACADEMY_DATA_DIR,{recursive:true,force:true});}

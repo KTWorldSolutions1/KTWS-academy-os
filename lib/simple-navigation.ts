@@ -15,7 +15,7 @@ export const schoolSections:SchoolSection[]=[
   {id:'weekly-staff-reports',label:'Friday Staff Reports',help:'Submit required weekly reports and review Monday actions'},
   {id:'manager-brief',label:'Weekly Report',help:'A summary for school leaders'},
   {id:'insights',label:'School Numbers',help:'Compare student progress, inquiries, and campuses'},
-  {id:'intelligence',label:'Writing Help',help:'Create drafts; AI connection may be off'}
+  {id:'intelligence',label:'Campus Intelligence',help:'Daily briefings, official-source checks and writing help'}
  ]},
  {id:'students',label:'Student Records',help:'Students, progress, private forms and ID cards',pages:[
   {id:'students',label:'Student List',help:'Profiles, paperwork and progress'},

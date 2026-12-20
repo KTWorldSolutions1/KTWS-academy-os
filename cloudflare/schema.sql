@@ -219,3 +219,8 @@ CREATE TABLE IF NOT EXISTS academy_notification_preferences(account_id TEXT PRIM
 CREATE TABLE IF NOT EXISTS academy_notifications(id TEXT PRIMARY KEY,account_id TEXT NOT NULL,event_key TEXT NOT NULL,category TEXT NOT NULL,campus_id TEXT NOT NULL,record_id TEXT NOT NULL,record_kind TEXT NOT NULL,title TEXT NOT NULL,page TEXT NOT NULL,created_at TEXT NOT NULL,read_at TEXT,delivery_status TEXT NOT NULL,UNIQUE(account_id,event_key));
 CREATE INDEX IF NOT EXISTS idx_academy_notifications_account ON academy_notifications(account_id,created_at);
 CREATE TABLE IF NOT EXISTS academy_notification_sync(account_id TEXT PRIMARY KEY,synced_at TEXT NOT NULL);
+
+-- Public source retrieval metadata. No raw source text or student data stored here.
+CREATE TABLE IF NOT EXISTS academy_source_checks(id TEXT PRIMARY KEY,source_id TEXT NOT NULL,hour_bucket TEXT NOT NULL,status TEXT NOT NULL,attempts INTEGER NOT NULL,checked_at TEXT NOT NULL,content_hash TEXT,change_state TEXT,http_status INTEGER,content_type TEXT,last_modified TEXT,error TEXT,UNIQUE(source_id,hour_bucket));
+CREATE INDEX IF NOT EXISTS idx_source_checks_recent ON academy_source_checks(source_id,checked_at);
+CREATE TABLE IF NOT EXISTS academy_intelligence_settings(campus_id TEXT PRIMARY KEY,enabled INTEGER NOT NULL,time_zone TEXT NOT NULL,updated_at TEXT NOT NULL,updated_by TEXT NOT NULL);
