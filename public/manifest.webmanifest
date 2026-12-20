@@ -1,7 +1,7 @@
 {
-  "name": "Lone Star Truck Driving Academy",
-  "short_name": "Lone Star",
-  "description": "Private school operations for authorized Lone Star employees",
+  "name": "Academy OS \u00b7 Lone Star",
+  "short_name": "Academy OS",
+  "description": "A KT World Solutions LLC product for secure campus operations",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,10 +9,18 @@
   "theme_color": "#146fa8",
   "icons": [
     {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "/icons/academy-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/academy-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
-  ]
+  ],
+  "id": "/",
+  "orientation": "any"
 }

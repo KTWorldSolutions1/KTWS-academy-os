@@ -60,6 +60,20 @@ jobs:
             echo "deploy=false" >> "$GITHUB_OUTPUT"
             echo "Superseded: tested $tested, current main $current. Safely skipping stale deployment."
           fi
+      - name: Require pre-change D1 recovery checkpoint
+        if: steps.latest.outputs.deploy == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/academy3-recovery-checkpoint.mjs
+      - name: Preserve recovery bookmark (no student data)
+        if: steps.latest.outputs.deploy == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: academy-pre-release-recovery-${{ github.run_id }}
+          path: release-recovery/checkpoint.json
+          retention-days: 7
+          if-no-files-found: error
       - name: Bootstrap absent encryption secret (preserve existing key)
         if: steps.latest.outputs.deploy == 'true'
         env:
@@ -72,6 +86,17 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler d1 execute ktws-academy-school --remote --config cloudflare/wrangler.jsonc --file cloudflare/schema.sql
+      - name: Apply guarded cohort ceremony recognition
+        if: steps.latest.outputs.deploy == 'true'
+        id: ceremony
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/academy3-cohort-recognition.mjs
+      - name: Report recognition outcome independently of code deployment
+        if: steps.latest.outputs.deploy == 'true'
+        run: echo 'Ceremony recognition step outcome — ${{ steps.ceremony.outcome }}. A blocked recognition requires management review; successful code deployment does not imply record correction.' >> "$GITHUB_STEP_SUMMARY"
       - name: Deploy Cloudflare Worker and assets
         if: steps.latest.outputs.deploy == 'true'
         env:

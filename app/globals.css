@@ -1303,3 +1303,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #68ccff}
 .driver-practice-lab caption{text-align:left;padding:12px 0;font-weight:600}
 .driver-practice-lab .tablewrap{margin-top:18px;overflow-x:auto}
 @media(max-width:700px){.driver-practice-lab .formgrid{grid-template-columns:1fr}.driver-practice-lab .curriculum-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.driver-practice-lab .subtabs button{min-height:44px}.driver-practice-lab>button{width:100%;justify-content:center}}
+
+.mobile-app-tools {padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#101e2b;color:#fff;font-size:14px;}
+.mobile-app-tools button {min-height:44px;margin:4px;border:1px solid #8cbce0;border-radius:8px;padding:8px 14px;color:#fff;background:#17496d;}
+.mobile-app-tools button:focus-visible {outline:3px solid #fff;outline-offset:3px;}
+.mobile-app-tools p {margin:8px 0;}

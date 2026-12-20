@@ -202,3 +202,14 @@ CREATE TABLE IF NOT EXISTS employee_onboarding_hr_grants(
  PRIMARY KEY(email,campus_id,group_name)
 );
 CREATE INDEX IF NOT EXISTS idx_employee_hr_grants ON employee_onboarding_hr_grants(campus_id,email,revoked_at);
+
+-- Academy OS 3: recognition is independent of student training/completion records.
+-- The audit is atomic with the recognition INSERT. No student payload is changed.
+CREATE TRIGGER IF NOT EXISTS academy_ceremony_recognition_audit
+AFTER INSERT ON records WHEN NEW.kind='ceremony-recognition'
+BEGIN
+ INSERT INTO audit(id,owner,record_id,action,at,payload,revision,actor,snapshot)
+ VALUES(NEW.id||'-audit',NEW.owner,NEW.id,'Ceremony recognition',NEW.updated,
+ '{"kind":"ceremony-recognition","note":"Cohort recognition only; no training or certification changes"}',
+ NEW.revision,'Owner-authorized Academy OS 3 migration',NEW.payload);
+END;

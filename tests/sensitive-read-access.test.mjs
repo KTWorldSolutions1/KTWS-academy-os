@@ -1,3 +1,4 @@
+import {DatabaseSync} from 'node:sqlite';
 import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
@@ -25,6 +26,12 @@ try{
  const staff=roles.map((role,i)=>({id:crypto.randomUUID(),kind:'staff',name:role,status:'Active',accessRole:role,email:'staff'+i+'@test.example',campusIds:[c1.id]}));
  const created=await json(send('/api/records',{records:[c1,c2,exam,settings,...staff]},owner.cookie));
  assert.equal(created.status,200,JSON.stringify(created.body));
+ const direct=new DatabaseSync(join(process.env.ACADEMY_DATA_DIR,'academy.sqlite'));
+ const ceremony={id:'fictional-ceremony',kind:'ceremony-recognition',name:'Fictional ceremony',status:'Recognized',campusId:c1.id,studentIds:['fictional-student'],reviews:{'fictional-student':['FICTIONAL_PRIVATE_REVIEW']}};
+ direct.prepare('INSERT INTO records VALUES(?,?,?,?,?,?)').run(ceremony.id,'academy-owner',ceremony.kind,JSON.stringify(ceremony),1,new Date().toISOString());
+ const elsewhere={...ceremony,id:'fictional-other-ceremony',campusId:c2.id};
+ direct.prepare('INSERT INTO records VALUES(?,?,?,?,?,?)').run(elsewhere.id,'academy-owner',elsewhere.kind,JSON.stringify(elsewhere),1,new Date().toISOString());
+ direct.close();
  const initial=(await json(send('/api/records',null,owner.cookie))).body.records;
  assert.ok(initial.some(x=>x.id===exam.id));
  assert.ok(initial.some(x=>x.id===settings.id));
@@ -38,6 +45,13 @@ try{
   if(!seesExam)assert.equal(JSON.stringify(list.body).includes(examSecret),false,user.accessRole+' must not see answer in audit');
   if(!seesSettings)assert.equal(JSON.stringify(list.body).includes(configSecret),false,user.accessRole+' must not see secret configuration in audit');
   assert.equal(list.body.records.some(x=>x.id===c2.id),false,user.accessRole+' cannot read Dallas');
+  const seesCeremony=['Instructor','Campus manager'].includes(user.accessRole);
+  assert.equal(list.body.records.some(x=>x.id===ceremony.id),seesCeremony,user.accessRole+' ceremony read');
+  assert.equal(list.body.records.some(x=>x.id===elsewhere.id),false,'No cross-campus ceremony disclosure');
+  if(!seesCeremony)assert.equal(JSON.stringify(list.body).includes('FICTIONAL_PRIVATE_REVIEW'),false,'No ceremony audit leakage');
+  const overwrite=await send('/api/records',{records:[{...ceremony,name:'Unapproved rewrite',revision:1}]},activated.cookie);
+  assert.notEqual(overwrite.status,200,'Ceremony history cannot be rewritten through general records');
+
  }
  console.log('PASS: owner-only configuration, instructor-only question banks, role and campus-scoped API response and audit protections.');
 }finally{rmSync(process.env.ACADEMY_DATA_DIR,{recursive:true,force:true});}

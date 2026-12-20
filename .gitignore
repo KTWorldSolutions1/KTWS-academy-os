@@ -7,3 +7,4 @@ dist-worker/
 dist-setup/
 .wrangler/
 cloudflare/test.local.json
+release-recovery/
