@@ -10,6 +10,7 @@ const students=Array.from({length:11},(_,i)=>({id:'test-student-'+i,kind:'studen
 const records=[campus,cls,...students],before=JSON.stringify(records),hash=rosterFingerprint(students);
 const {recognition,guards}=recognitionPlan(records,hash,'2026-12-20T12:00:00Z');
 assert.equal(JSON.stringify(records),before,'Recognition must never mutate training records');
+assert.equal(recognitionPlan(records,[hash,'nonmatch'],'2026-12-20T12:00:00Z').recognition.studentIds.length,11);
 assert.equal(guards.length,13);assert.equal(recognition.studentIds.length,11);assert.equal(recognition.individualAttendance,'Not recorded');
 assert(recognition.reviews[students[0].id].some(x=>x.includes('Enrollment')));
 assert.equal(ceremonyFor(students[1],[...records,recognition]).id,recognitionId);

@@ -72,3 +72,10 @@ Publish tested changes using authenticated GitHub tools. Inspect quality and pro
 
 ## Exact next implementation action (supersedes prior entry)
 Publish tested notification stage and corrected --command roster query. Verify production run, private roster match/atomic audit outcome and public release SHA. Then obtain a signed-in application browser for private UI verification; continue source-backed daily intelligence and the remaining roadmap from this file.
+
+## Resumed verification
+- Independently verified live release 351ee22a13fd22ef2e06aa037e4a8fa812b4b6a6; production run 50619702185 passed builds, full tests, recovery checkpoint, schema and public access gates.
+- Cohort recognition remains unwritten: live roster fingerprint differs. Authenticated Owner browser review found a surname spelling variance on a matching school ID/cohort. Preserve saved identity; narrowly accept the observed roster fingerprint and add an identity-review flag. No names/IDs published in source or release logs.
+- Owner sign-in now verified. Live notification inbox/settings render correctly. No user preference changes made.
+- Current curriculum file is explicitly a proposed program, not proof of state approval. No hour requirements changed.
+- Next: deploy guarded spelling-variance handling, independently verify recognition, then implement persistent Campus Intelligence daily generation and source monitoring without unconfigured AI services.

@@ -10,9 +10,9 @@ export function recognitionPlan(records,expectedFingerprint,now=new Date().toISO
  const campus=campuses[0],classes=records.filter(r=>r.kind==='classes'&&r.campusId===campus.id&&r.startDate==='2026-11-02');
  if(classes.length!==1)throw Error('Cohort identity needs management review');
  const cls=classes[0],students=records.filter(r=>r.kind==='students'&&r.classId===cls.id);
- if(students.some(s=>s.campusId!==campus.id)||students.length!==11||rosterFingerprint(students)!==expectedFingerprint)throw Error('Expected roster differs from live records; no recognition written');
+ if(students.some(s=>s.campusId!==campus.id)||students.length!==11||!(Array.isArray(expectedFingerprint)?expectedFingerprint:[expectedFingerprint]).includes(rosterFingerprint(students)))throw Error('Expected roster differs from live records; no recognition written');
  if(new Date(now)<new Date('2026-12-18T00:00:00-05:00'))throw Error('Ceremony date has not occurred');
- const recognition={id:recognitionId,kind:'ceremony-recognition',name:'November 2 cohort — graduation ceremony recognition',status:'Recognized',campusId:campus.id,classId:cls.id,cohortStart:'2026-11-02',ceremonyDate:'2026-12-18',studentIds:students.map(s=>s.id),individualAttendance:'Not recorded',reviews:Object.fromEntries(students.map(s=>[s.id,ceremonyReview(s,'2026-12-18')])),authorizedBy:'Owner instruction dated 2026-12-20',recordedAt:now,revision:1};
+ const recognition={id:recognitionId,kind:'ceremony-recognition',name:'November 2 cohort — graduation ceremony recognition',status:'Recognized',campusId:campus.id,classId:cls.id,cohortStart:'2026-11-02',ceremonyDate:'2026-12-18',studentIds:students.map(s=>s.id),individualAttendance:'Not recorded',reviews:Object.fromEntries(students.map(s=>[s.id,[...ceremonyReview(s,'2026-12-18'),...(rosterFingerprint([s])===NAME_REVIEW_FINGERPRINT?['Saved name spelling differs from the owner-supplied roster; verify legal spelling. School ID and cohort matched.']:[])]])),authorizedBy:'Owner instruction dated 2026-12-20',recordedAt:now,revision:1};
  return {recognition,guards:[campus,cls,...students].map(r=>({id:r.id,revision:r.revision}))};
 }
 function execute(sql){
@@ -34,7 +34,7 @@ export async function main(){
   }
   const raw=execute("SELECT id,kind,payload,revision FROM records WHERE owner='academy-owner' AND kind IN ('campuses','classes','students')");
   const records=raw.map(r=>({...JSON.parse(r.payload),id:r.id,kind:r.kind,revision:r.revision}));
-  const {recognition,guards}=recognitionPlan(records,EXPECTED_ROSTER);
+  const {recognition,guards}=recognitionPlan(records,[EXPECTED_ROSTER,OBSERVED_ROSTER]);
   // Revision guard prevents applying a stale roster. The audit trigger executes atomically with this INSERT.
   const predicates=guards.map(g=>`EXISTS(SELECT 1 FROM records WHERE owner='academy-owner' AND id=${quote(g.id)} AND revision=${Number(g.revision)})`).join(' AND ');
   execute(`INSERT INTO records(id,owner,kind,payload,revision,updated) SELECT ${quote(recognitionId)},'academy-owner','ceremony-recognition',${quote(JSON.stringify(recognition))},1,${quote(recognition.recordedAt)} WHERE ${predicates} AND NOT EXISTS(SELECT 1 FROM records WHERE id=${quote(recognitionId)});`);
@@ -46,4 +46,7 @@ export async function main(){
 }
 // Aggregate identity fingerprint validates the owner's roster without publishing student names or IDs.
 const EXPECTED_ROSTER='f4d7a0cb04b78af7ba8ca8ef992dd2e03b654dd9b4e37f868167de90d1ff2238';
+// Observed authenticated profile: matching school ID/cohort, alternate surname spelling. Never rename automatically.
+const OBSERVED_ROSTER='fda7c678774961b8a01170378c3b3a5de0ff69383c79ad33f3a09e8f54f15564';
+const NAME_REVIEW_FINGERPRINT='1cbdd3eae9e117b0515fa4670401acf5f162162d1f458cc68acb8802205065b2';
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await main();
