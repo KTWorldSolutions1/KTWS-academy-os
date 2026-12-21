@@ -1,3 +1,4 @@
+import IntelligenceActions from './intelligence-actions';
 import {useEffect,useState} from 'react';
 import type {RecordData as R} from '../lib/training';
 export default function CampusIntelligence({records,demo=false}:{records:R[];demo?:boolean}){
@@ -7,7 +8,7 @@ export default function CampusIntelligence({records,demo=false}:{records:R[];dem
  useEffect(()=>{setData(null);setSelected('');load();},[campus?.id,demo]);
  async function act(body:any){setBusy(true);setError('');try{const r=await fetch('/api/campus-intelligence?campus='+encodeURIComponent(campus!.id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),d=await r.json();if(!r.ok)throw Error(d.error);await load();}catch(e:any){setError(e.message);}finally{setBusy(false);}}
  const briefing=data?.briefings.find((b:any)=>b.id===selected)||data?.briefings[0];
- return <section className="panel"><h2>Campus Intelligence</h2><p>Daily campus briefing at 6:00 AM local time. Saved reports use recorded campus facts and supplemental training templates. Changes to official sources require verification before anyone treats them as a regulatory alert.</p>
+ return <><section className="panel"><h2>Campus Intelligence</h2><p>Daily campus briefing at 6:00 AM local time. Saved reports use recorded campus facts and supplemental training templates. Changes to official sources require verification before anyone treats them as a regulatory alert.</p>
  {demo?<p>Live intelligence is unavailable in the fictional demo. No production requests are made.</p>:<>
  <label>Briefing campus<select value={campus?.id||''} onChange={e=>setCampusId(e.target.value)}>{campuses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
  <button disabled={busy||!campus} onClick={()=>act({action:'generate'})}>{busy?'Checking sources and generating…':'Generate / refresh today’s briefing'}</button><button disabled={busy} onClick={load}>Reload saved history</button>
@@ -16,5 +17,5 @@ export default function CampusIntelligence({records,demo=false}:{records:R[];dem
  {!briefing&&<p>No stored briefing yet. Generate one now or wait for the enabled campus schedule.</p>}{briefing&&<article><h3>{briefing.name}</h3><p>Generated {new Date(briefing.generatedAt).toLocaleString()} · {briefing.timeZone} · revision {briefing.revision}. Earlier revisions remain in the audit history.</p>{briefing.sections.map((s:any)=><section key={s.title}><h3>{s.title}</h3><ul>{s.items.map((item:string,i:number)=><li key={i}>{item}</li>)}</ul></section>)}</article>}
  <h3>Latest official-source retrieval checks</h3><p>Retrieval status does not verify legal applicability. HTTP Last-Modified is not a publication or effective date.</p>{data.sources.map((source:any)=><article className="reportrow" key={source.id}><div><a href={source.url} target="_blank" rel="noreferrer">{source.name}</a><p>{source.status} · {source.change_state||'No comparison yet'}</p><small>Last attempt: {source.checked_at||'Not checked'} · Publication/effective dates: not verified</small>{source.error&&<p role="status">{source.error}</p>}</div></article>)}</>}
  </>}
- </section>;
+ </section><IntelligenceActions records={records} demo={demo}/></>;
 }

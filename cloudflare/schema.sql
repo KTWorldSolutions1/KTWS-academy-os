@@ -231,3 +231,5 @@ BEGIN
  INSERT INTO audit(id,owner,record_id,action,at,payload,revision,actor,snapshot)
  VALUES(NEW.id||'-audit',NEW.owner,NEW.id,'Historical theory results',NEW.updated,'{"kind":"theory-history","note":"Manager-attested course average; no final-exam or certification changes"}',NEW.revision,'Owner-authorized historical theory entry',NEW.payload);
 END;
+
+CREATE TABLE IF NOT EXISTS academy_intelligence_actions(id TEXT PRIMARY KEY,campus_id TEXT NOT NULL,briefing_id TEXT NOT NULL,priority_index INTEGER NOT NULL,status TEXT NOT NULL,task_id TEXT,reason TEXT NOT NULL,updated_at TEXT NOT NULL,actor TEXT NOT NULL,UNIQUE(briefing_id,priority_index));

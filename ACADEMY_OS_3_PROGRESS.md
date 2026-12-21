@@ -66,3 +66,17 @@ Publish this tested Campus Intelligence stage through existing GitHub deployment
 
 ## Exact next action (supersedes earlier entry)
 Publish and verify graduation-display/historical-theory release. Inspect migration result for all 11 historical averages and atomic audit; independently confirm public SHA, signed-in Graduated filter and profile grade. Then restore the saved assignment-workflow stash, reconcile schema/workspace-access changes, add meaningful authorization/concurrency/shift tests, and continue that stage. Actual final-assessment scores and instructor completion review remain separate from the owner-confirmed historical course average.
+
+## Verified graduation/theory release and resumed assignment stage
+- Production `fc735a6fb3dd5fa57f84f14e52e9c79b5ed4a5f5`, run `50729201885`, independently verified by public SHA and authenticated UI. Migration verified 11 historical averages at 90% and one atomic history audit; ceremony rerun verified without duplicates.
+- Signed-in Student List Graduated filter displays exactly 11 entries with “Graduated — ceremony recognized” and original Road/Yard training labels. Opened profile displays “Theory grade: 90% — Satisfactory” and six practices in each of the three subjects. Final-exam/instructor/TPR gates remain unchanged.
+- Source monitoring is currently failing retrieval; saved briefing displays failures honestly. Full regulatory intelligence is not verified.
+- Restored prior assignment-workflow stash and resolved additive schema/storage conflicts. New recommendation actions use saved briefing priorities, approved shifts, active campus employees, availability checks, conflict checks and explicit paid-work confirmation. No assumed staff schedules or off-duty assignments.
+- Implement/Assign/Schedule create a single existing task. Request approval/Dismiss/Save remain review actions. Employee evidence submission, supervisor approve/return/cancel and optimistic concurrency use existing records/audit. General record edits cannot bypass managed-task review. Other employees receive no completion-evidence content through generic record projection.
+- Integrated into Campus Intelligence and existing Team Assignments. Active staff suggestions are computed from saved approved shifts and checked again on save. No production tasks created merely to test.
+- New additive `academy_intelligence_actions` table (pending deployment). No student, payroll, certification or fleet-clearance updates.
+- Full npm suite, app build, Cloudflare build and deploy dry-run passed for the assignment workflow. Tests cover campus/employee access, inactive/off-duty/unavailable/conflicting staff, duplicate prevention, paid-time confirmation, immutable approval path and audited employee submission. Student 360 headings also clarified to distinguish training from ceremony recognition.
+- Remaining assignment scope: reassign/recurrence, downloadable PDF sheets and deeper daily auto-proposals. Current stage is a controlled recommendation-to-task workflow, not the entire employee-accountability roadmap.
+
+## Exact next action
+Publish tested recommendation-to-task stage; verify production build, anonymous API denial and signed-in recommendation UI. Update deployment status here. Then investigate official-source retrieval failures and continue remaining assignment capabilities; do not restart implemented graduation, historical-theory, PWA, notifications or daily-briefing foundations.

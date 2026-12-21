@@ -23,6 +23,7 @@ export function projectRecord(r:any,role:string){
   const {id,kind,name,status,revision,accessRole,campusIds,position,department}=r;
   return {id,kind,name,status,revision,accessRole,campusIds,position,department};
  }
+ if(r.kind==='tasks'&&r.intelligenceManaged&&!['Owner','Regional admin','Campus manager'].includes(role)){const {id,kind,name,status,revision,campusId,assignedTo,due,priority,intelligenceManaged}=r;return {id,kind,name,status,revision,campusId,assignedTo,due,priority,intelligenceManaged};}
  if(r.kind!=='students')return r;
  if(role==='Front desk'){
   const {id,kind,name,status,revision,campusId,classId,cohort,program,email,phone}=r;
