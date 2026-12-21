@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {studentDisplayStatus,matchesStudentStatus} from '../lib/ceremony-recognition.ts';
+const student={id:'s',kind:'students',name:'Fictional learner',campusId:'g',status:'Road',sessions:[]};
+const recognition={id:'ceremony',kind:'ceremony-recognition',status:'Recognized',campusId:'g',studentIds:['s'],ceremonyDate:'2026-12-18'};
+const before=JSON.stringify(student);
+assert.equal(studentDisplayStatus(student,[recognition]),'Graduated — ceremony recognized');
+assert(matchesStudentStatus(student,'Graduated',[recognition]));
+assert(matchesStudentStatus(student,'Road',[recognition]),'Recognized students remain in training filters');
+assert.equal(studentDisplayStatus(student,[]),'Road');
+assert(!matchesStudentStatus(student,'Graduated',[{...recognition,campusId:'d'}]));
+assert(!matchesStudentStatus({...student,id:'another'},'Graduated',[recognition]));
+assert.equal(JSON.stringify(student),before,'Display change never modifies instructional evidence');
+console.log('PASS: recognized graduates display and filter correctly while preserving training status and campus isolation.');

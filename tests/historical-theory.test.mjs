@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {historyPlan,historyId} from '../scripts/academy3-theory-history.mjs';
+import {historicalTheoryFor} from '../lib/historical-theory.ts';
+import {theoryState} from '../lib/training.ts';
+import {createReviewedTheoryDraft} from '../lib/quiz-generator.ts';
+const students=Array.from({length:11},(_,i)=>({id:'s'+i,kind:'students',campusId:'g',classId:'c',status:'Road',assessments:[],sessions:[]}));
+const recognition={status:'Recognized',cohortStart:'2026-11-02',campusId:'g',classId:'c',studentIds:students.map(s=>s.id)};
+const history=historyPlan(recognition,students);assert.equal(history.averagePercent,90);assert.equal(history.result,'Satisfactory');assert.equal(Object.values(history.practiceTests).reduce((a,b)=>a+b,0),18);assert.equal(history.finalExamScore,null);assert.equal(history.assessmentDates,null);assert.equal(historicalTheoryFor(students[0],[history]).id,historyId);assert(!historicalTheoryFor({...students[0],campusId:'other'},[history]));assert(!theoryState(students[0]).signed);assert(!theoryState(students[0]).passed);assert.throws(()=>historyPlan(recognition,students.slice(1)));
+const raw=new DatabaseSync(':memory:');raw.exec(readFileSync('cloudflare/schema.sql','utf8'));raw.prepare('INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,?,?,?,1,?)').run(history.id,'academy-owner',history.kind,JSON.stringify(history),history.recordedAt);assert.equal(raw.prepare('SELECT COUNT(*) n FROM audit WHERE record_id=?').get(history.id).n,1);raw.close();
+const banks=['General Knowledge','Air Brakes','Combination Vehicles'].map(subject=>({id:subject,kind:'quizzes',status:'Active',campusId:'g',program:'Class A',questions:Array.from({length:4},(_,i)=>({prompt:subject+' fictional question '+i,subject,objective:'Fictional learning objective',options:['One','Two'],correct:'0'}))}));
+const draft=createReviewedTheoryDraft(banks,'g');assert.equal(draft.status,'Draft');assert.equal(draft.type,'Theory final');assert.equal(draft.questions.length,12);assert(draft.coverageReviewRequired);assert(!draft.assessments);assert.throws(()=>createReviewedTheoryDraft(banks,'other'));assert.throws(()=>createReviewedTheoryDraft(banks.slice(1),'g'));
+console.log('PASS: historical 90% average/18 practices are audited without fabricating finals, and automatic assessment drafts reuse only campus question banks.');

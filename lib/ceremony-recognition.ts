@@ -31,3 +31,10 @@ export function lifecycleSummary(student:R,records:R[]){
   flags:recognition?.reviews?.[student.id]||[]
  };
 }
+/** Display recognition everywhere without replacing the operational training status. */
+export function studentDisplayStatus(student:R,records:R[]){
+ return student.kind==='students'&&ceremonyFor(student,records)?'Graduated — ceremony recognized':student.status;
+}
+export function matchesStudentStatus(student:R,status:string,records:R[]){
+ return status==='All'||student.status===status||(student.kind==='students'&&status==='Graduated'&&!!ceremonyFor(student,records));
+}

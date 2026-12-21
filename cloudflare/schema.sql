@@ -224,3 +224,10 @@ CREATE TABLE IF NOT EXISTS academy_notification_sync(account_id TEXT PRIMARY KEY
 CREATE TABLE IF NOT EXISTS academy_source_checks(id TEXT PRIMARY KEY,source_id TEXT NOT NULL,hour_bucket TEXT NOT NULL,status TEXT NOT NULL,attempts INTEGER NOT NULL,checked_at TEXT NOT NULL,content_hash TEXT,change_state TEXT,http_status INTEGER,content_type TEXT,last_modified TEXT,error TEXT,UNIQUE(source_id,hour_bucket));
 CREATE INDEX IF NOT EXISTS idx_source_checks_recent ON academy_source_checks(source_id,checked_at);
 CREATE TABLE IF NOT EXISTS academy_intelligence_settings(campus_id TEXT PRIMARY KEY,enabled INTEGER NOT NULL,time_zone TEXT NOT NULL,updated_at TEXT NOT NULL,updated_by TEXT NOT NULL);
+
+CREATE TRIGGER IF NOT EXISTS academy_theory_history_audit
+AFTER INSERT ON records WHEN NEW.kind='theory-history'
+BEGIN
+ INSERT INTO audit(id,owner,record_id,action,at,payload,revision,actor,snapshot)
+ VALUES(NEW.id||'-audit',NEW.owner,NEW.id,'Historical theory results',NEW.updated,'{"kind":"theory-history","note":"Manager-attested course average; no final-exam or certification changes"}',NEW.revision,'Owner-authorized historical theory entry',NEW.payload);
+END;

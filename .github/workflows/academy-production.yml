@@ -97,6 +97,12 @@ jobs:
       - name: Report recognition outcome independently of code deployment
         if: steps.latest.outputs.deploy == 'true'
         run: echo 'Ceremony recognition step outcome — ${{ steps.ceremony.outcome }}. A blocked recognition requires management review; successful code deployment does not imply record correction.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Record owner-confirmed historical theory averages
+        if: steps.latest.outputs.deploy == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/academy3-theory-history.mjs
       - name: Deploy Cloudflare Worker and assets
         if: steps.latest.outputs.deploy == 'true'
         env:

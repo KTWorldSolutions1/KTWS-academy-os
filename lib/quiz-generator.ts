@@ -13,6 +13,7 @@ export function availableReviewedQuestions(records:R[],campusId:string,program='
    if(!Array.isArray(question.options)||question.options.length<2||!question.options.every((option:any)=>typeof option==='string'&&option.trim()))continue;
    const index=Number(question.correct??question.correctIndex);
    if(!Number.isInteger(index)||index<0||index>=question.options.length)continue;
+   if(typeof question.prompt!=='string')continue;
    const key=question.prompt.trim().toLowerCase();
    if(key.length<12||chosen.has(key))continue;
    chosen.set(key,{...question,subject,objective:question.objective.trim()});
@@ -28,4 +29,10 @@ export function createReviewedDiagnostic(records:R[],campusId:string,program:str
  return {id:crypto.randomUUID(),kind:'quizzes',campusId,program,name:subject+' • instructor review practice',status:'Draft',phase:'Classroom',type:'Quiz',week:1,
   subject,studentPractice:false,generatedFromApprovedQuestionPool:true,generatedAt:new Date().toISOString(),questions:selected.map(q=>({...q,id:crypto.randomUUID(),correct:String(q.correct??q.correctIndex)}))
  };
+}
+/** Assemble a reviewable assessment from saved, active campus banks; never invent answers or grades. */
+export function createReviewedTheoryDraft(records:R[],campusId:string,program='Class A'){
+ const subjects=program==='Class A'?['General Knowledge','Air Brakes','Combination Vehicles']:['General Knowledge','Air Brakes'];
+ const questions=subjects.flatMap(subject=>createReviewedDiagnostic(records,campusId,program,subject,10).questions);
+ return {id:crypto.randomUUID(),kind:'quizzes',campusId,program,name:'Theory assessment — instructor review required',status:'Draft',phase:'Classroom',type:'Theory final',week:1,studentPractice:false,generatedFromApprovedQuestionPool:true,generatedAt:new Date().toISOString(),coverageReviewRequired:true,questions};
 }

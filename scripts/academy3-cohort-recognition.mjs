@@ -15,7 +15,7 @@ export function recognitionPlan(records,expectedFingerprint,now=new Date().toISO
  const recognition={id:recognitionId,kind:'ceremony-recognition',name:'November 2 cohort — graduation ceremony recognition',status:'Recognized',campusId:campus.id,classId:cls.id,cohortStart:'2026-11-02',ceremonyDate:'2026-12-18',studentIds:students.map(s=>s.id),individualAttendance:'Not recorded',reviews:Object.fromEntries(students.map(s=>[s.id,[...ceremonyReview(s,'2026-12-18'),...(rosterFingerprint([s])===NAME_REVIEW_FINGERPRINT?['Saved name spelling differs from the owner-supplied roster; verify legal spelling. School ID and cohort matched.']:[])]])),authorizedBy:'Owner instruction dated 2026-12-20',recordedAt:now,revision:1};
  return {recognition,guards:[campus,cls,...students].map(r=>({id:r.id,revision:r.revision}))};
 }
-function execute(sql){
+export function execute(sql){
  // --file uses D1's import API and returns only an import summary, never SELECT rows.
  // --command uses the query API. Output is captured privately, never logged.
  const out=execFileSync('node',['node_modules/wrangler/bin/wrangler.js','d1','execute','ktws-academy-school','--remote','--json','--config','cloudflare/wrangler.jsonc','--command',sql],{encoding:'utf8',maxBuffer:32*1024*1024,stdio:['ignore','pipe','pipe']});

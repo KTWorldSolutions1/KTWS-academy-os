@@ -1,0 +1,3 @@
+import type {RecordData as R} from '../lib/training';
+import {historicalTheoryFor} from '../lib/historical-theory';
+export default function HistoricalTheory({student,records}:{student:R;records:R[]}){const h=historicalTheoryFor(student,records);if(!h)return null;return <section className="panel"><h3>Theory grade: {h.averagePercent}% — {h.result}</h3><p>Historical theory course average, confirmed by campus management. Six practice tests per subject: General Knowledge, Air Brakes and Combination Vehicles (18 total).</p><p>Recorded retrospectively; individual test dates and answer sheets were not supplied. This course average is separate from a final-exam score, instructor completion attestation and TPR submission.</p></section>;}
