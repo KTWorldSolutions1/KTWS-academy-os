@@ -11,3 +11,20 @@ assert(!matchesStudentStatus(student,'Graduated',[{...recognition,campusId:'d'}]
 assert(!matchesStudentStatus({...student,id:'another'},'Graduated',[recognition]));
 assert.equal(JSON.stringify(student),before,'Display change never modifies instructional evidence');
 console.log('PASS: recognized graduates display and filter correctly while preserving training status and campus isolation.');
+
+const {regularFieldStudent,returningStudent}=await import('../lib/returning-training.ts');
+const day='2026-12-28';
+assert.equal(regularFieldStudent(student,[recognition],day),false);
+assert.equal(returningStudent(student,[recognition],day),true);
+assert.equal(regularFieldStudent(student,[recognition],'2026-12-10'),true);
+assert.equal(returningStudent({...student,status:'Withdrawn'},[recognition],day),false);
+assert.equal(regularFieldStudent(student,[{...recognition,campusId:'other'}],day),true);
+const {manualDay}=await import('../lib/instructional-outbox.ts');
+const session={date:day,id:'one',hours:1,attendance:'Present',mode:'Observation',phase:'Yard'};
+const second={...session,id:'two',mode:'Student driving',phase:'Road',studentOperatedVehicle:true,hours:0.5};
+const review={kind:'instructional-outbox',campusId:'g',studentId:student.id,sessionId:'one',date:day,hours:1,attendance:'Present',status:'Approved'};
+const log={...student,sessions:[session,second]};
+const result=manualDay([log,review,{...log,campusId:'elsewhere'}],'g',day);
+assert.deepEqual(result.rows.map(x=>[x.hours,x.driving,x.observation,x.status]),[[1,0,1,'Approved'],[0.5,0.5,0,'Needs comparison']]);
+assert.equal(manualDay([{...log,sessions:[session,{...second,correctionOf:'one'}]},review],'g',day).stale.length,1);
+assert.equal(studentDisplayStatus(log,[recognition]),'Graduated — ceremony recognized');

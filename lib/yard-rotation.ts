@@ -1,3 +1,4 @@
+import {returningStudent} from './returning-training.ts';
 import {transferHold} from './school-transfers.ts';
 import {campusOf} from './enterprise.ts';
 import {activeSessions,instructionHours,today,type RecordData as R} from './training.ts';
@@ -9,6 +10,10 @@ export const yardActivities=['Pre-trip inspection',...trainingManeuvers,'Shiftin
 export const yardKinds=['yard-turns','yard-handoffs'];
 export const yardInstructor=(r:R,c:string)=>r.kind==='staff'&&r.status==='Active'&&r.campusIds?.includes(c)&&['Instructor','Campus manager'].includes(r.accessRole);
 const blocking=(message:string,status=400)=>({error:message,status});
+export function supplementalYard(all:R[],studentId:string,campusId:string,date:string){
+ return all.filter(x=>x.kind==='training-assignments'&&x.phase==='Yard'&&x.supplemental===true&&
+  x.status==='Confirmed'&&x.studentId===studentId&&x.campusId===campusId&&x.date===date);
+}
 export function yardChange(r:R,old:R|undefined,all:R[],role:string,email:string,now:string){
  const staff=all.find(x=>x.id===r.employeeId&&yardInstructor(x,r.campusId));
  if(!staff)return blocking('Choose an active instructor at this campus.');
@@ -26,7 +31,14 @@ export function yardChange(r:R,old:R|undefined,all:R[],role:string,email:string,
  if(r.status==='Cancelled')return null;
  if(r.status!=='Completed'){const hold=transferHold(all,r.studentId,'Yard',r.date);if(hold)return blocking(hold,409);}
  if(r.date!==today()&&r.status!=='Completed')return blocking('New turns and starts must be recorded on the current training day.');
- const student=all.find(x=>x.kind==='students'&&x.id===r.studentId&&campusOf(x,all)===r.campusId&&['Yard','Road'].includes(x.status));
+ const student=all.find(x=>x.kind==='students'&&x.id===r.studentId&&campusOf(x,all)===r.campusId);
+ if(student&&returningStudent(student,all,r.date)){
+  const local=new Date(now).toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'});
+  const assigned=supplementalYard(all,r.studentId,r.campusId,r.date).some(x=>x.employeeId===r.employeeId&&x.unitId===r.unitId&&
+    local<x.end&&(r.status==='Queued'||x.start<=local));
+  if(r.status!=='Completed'&&!assigned)return blocking('Check the confirmed supplemental block, instructor and truck before starting.',409);
+ }else if(student&&!['Yard','Road'].includes(student.status))return blocking('Choose a Yard or Road student.');
+ r.queuedAt=old?old.queuedAt:now;
  if(!student)return blocking('Choose a student currently assigned to Yard or Road.');
  if(r.status==='Completed'){
   const start=Date.parse(old!.startedAt),end=Date.parse(now);

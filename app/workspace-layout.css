@@ -244,3 +244,14 @@
 .yard-students label { margin: 0; min-height: 44px; }
 .yard-turn { border-top: 1px solid var(--school-border); padding: 12px 0; overflow-wrap: anywhere; }
 .yard-turn p { margin: 4px 0 8px; }
+
+.schedule-paper { display: none }
+@media print {
+ body:has(> .schedule-paper) > :not(.schedule-paper) { display: none !important }
+ body > .schedule-paper { display: block !important; color: black; background: white }
+ .schedule-paper h2 { break-after: avoid }
+ .schedule-paper p { break-inside: avoid }
+}
+.group-plan summary,.group-plan a[download]{min-height:44px;padding-block:12px;cursor:pointer;overflow-wrap:anywhere}
+.group-plan a[download]{display:inline-block;text-decoration:underline;color:inherit;font-weight:600}
+.group-plan article,.group-plan>details{border-top:1px solid currentColor;padding:12px 0}

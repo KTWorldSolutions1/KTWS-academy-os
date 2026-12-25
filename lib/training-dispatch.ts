@@ -1,3 +1,4 @@
+import {returningStudent} from './returning-training.ts';
 import {transferHold} from './school-transfers.ts';
 import {activeSessions,type RecordData as R} from './training.ts';
 import {instructorCredentialWarnings} from './staff-credentials.ts';
@@ -72,7 +73,8 @@ export function dispatchRecordProblem(r:R,all:R[],role:string,date:string){
  const transferIssue=transferHold(all,r.studentId,r.phase,r.date);if(transferIssue)return {status:409,error:transferIssue};
  const student=all.find(x=>x.kind==='students'&&x.id===r.studentId);
  const instructor=all.find(x=>x.kind==='staff'&&x.id===r.employeeId);
- if(!student||student.campusId!==r.campusId||['Withdrawn','Graduated'].includes(student.status))return {status:400,error:'Choose an active student from this campus.'};
+ if(!student||student.campusId!==r.campusId||student.status==='Withdrawn'||(returningStudent(student,all,r.date)&&r.supplemental!==true))return {status:400,error:'Choose an active student from this campus.'};
+ if(r.supplemental===true&&!['07:00-09:00','09:00-11:00','12:00-14:00','14:00-16:00'].includes(r.start+'-'+r.end)&&all.some(x=>x.id===r.campusId&&/greensboro/i.test(x.name)))return {status:400,error:'Select a two-hour Greensboro return block outside lunch.'};
  if(!instructor||instructor.status!=='Active'||!instructor.campusIds?.includes(r.campusId)||!['Instructor','Campus manager'].includes(instructor.accessRole))return {status:400,error:'Choose an active, campus-assigned instructor.'};
  if(r.status!=='Cancelled'&&unavailableForLesson(all,instructor.id,r.date,r.start,r.end))return {status:409,error:'The instructor has approved unavailable time overlapping this lesson. Choose another instructor or time, or ask management to restore availability.'};
  if(instructor.expiry&&instructor.expiry<r.date)return {status:409,error:'Instructor credential expiration needs review before training is scheduled.'};

@@ -1,0 +1,156 @@
+import GroupPlan from '../group-plan';
+import {useState,useEffect} from 'react';
+import {ArrowRight,ArrowUpRight,ChevronRight,Clock3,GripVertical,Plus,Truck} from 'lucide-react';
+import {activeSessions,recordedTrainingHours,type RecordData as R} from '../../lib/training';
+import {studentDisplayStatus} from '../../lib/ceremony-recognition';
+import {returningStudent} from '../../lib/returning-training';
+import {graduationReadiness} from '../../lib/enterprise';
+import {deriveAttentionAlerts} from '../../lib/attention-alerts';
+import {unresolvedVehicleDefects} from '../../lib/training-dispatch';
+import haul from './haul.jpg';
+type Context={records:R[];campus?:R;date:string;time:string;now:Date;guide:boolean;employeeId:string;role:string;
+ can:(id:string)=>boolean;route:(id:string,key?:string,campus?:string,day?:string)=>void;open:(id:string)=>void;busy:boolean;save:(r:R[])=>Promise<boolean>};
+const label=(rows:R[],id:string)=>rows.find(x=>x.id===id)?.name||'Unassigned';
+const amount=(n:number)=>Number(n.toFixed(2));
+const field=(s:R)=>activeSessions(s).filter((x:any)=>['Present','Late','Left early'].includes(x.attendance));
+function totals(s:R){
+ const rows=field(s);
+ const sum=(f:(r:any)=>boolean)=>amount(rows.filter(f).reduce((n:number,x:any)=>n+Number(x.hours||0),0));
+ return {driving:sum(x=>x.mode==='Student driving'&&x.studentOperatedVehicle===true),observation:sum(x=>x.mode==='Observation')};
+}
+function blockRows(p:Context,day:string){
+ return p.records.filter(x=>x.kind==='training-assignments'&&x.date===day&&x.status!=='Cancelled'&&
+  !p.records.some(s=>s.id===x.studentId&&s.status==='Withdrawn')&&(p.role!=='Instructor'||x.status!=='Planned')).sort((a,b)=>a.start.localeCompare(b.start));
+}
+function band(p:Context,title:string,kicker:string,subtitle:string){
+ return <div className="sg-band"><img src={haul} alt=""/><div><span className="sg-label">{kicker}</span><h1>{title}</h1><p>{subtitle}</p></div></div>
+}
+function Timer({start}:{start?:string}){
+ const [stamp,setStamp]=useState(Date.now);
+ useEffect(()=>{if(!start)return;const timer=setInterval(()=>setStamp(Date.now()),1000);return ()=>clearInterval(timer)},[start]);
+ const elapsed=start?Math.max(0,Math.floor((stamp-Date.parse(start))/1000)):0;
+ return <strong aria-label="Elapsed turn time">{String(Math.floor(elapsed/60)).padStart(2,'0')}:{String(elapsed%60).padStart(2,'0')}</strong>;
+}
+export function Day(p:Context&{teaching:boolean}){
+ const {records:r,date,time,route,teaching}=p;
+ const [focus,setFocus]=useState(''),[expanded,expand]=useState(''),[notice,say]=useState('');
+ const learners=r.filter(x=>x.kind==='students'&&x.status!=='Withdrawn'&&!returningStudent(x,r,date));
+ const fleet=r.filter(x=>x.kind==='fleet');
+ const ready=(x:R)=>x.status==='Ready'&&!unresolvedVehicleDefects(r,x.id).length;
+ const blocks=blockRows(p,date).filter(x=>!teaching||!!p.employeeId&&x.employeeId===p.employeeId&&x.status!=='Planned');
+ const live=blocks.find(x=>x.status==='Confirmed'&&x.start<=time&&x.end>time);
+ const next=blocks.find(x=>x.status==='Confirmed'&&x.start>time);
+ const turns=r.filter(x=>x.kind==='yard-turns'&&x.date===date&&(!teaching||x.employeeId===p.employeeId));
+ const flags=deriveAttentionAlerts(r,date).filter(x=>p.can(x.page));
+ const track=learners.filter(s=>!focus||s.status===focus);
+ const approvals=r.filter(x=>x.kind==='instructional-outbox'&&['Validated','Pending','Failed'].includes(x.status));
+ const appointments=r.filter(x=>['test-bookings','appointments'].includes(x.kind)&&x.date>=date&&x.status!=='Cancelled').sort((a,b)=>a.date.localeCompare(b.date));
+ const title=p.campus?.name.replace(/(,? NC| campus)$/i,'')||'Campus';
+ const fieldCount=learners.filter(s=>['Yard','Road'].includes(s.status)).length;
+ const shift=live||next;
+ const current=turns.find(x=>x.status==='In progress')||turns.find(x=>x.status==='Queued');
+ const running=current?.status==='In progress';
+
+ async function turn(){
+  if(!current||!window.confirm(running?'End this individual turn and save server time?':'Start timing this individual turn?'))return;
+  const ok=await p.save([{...current,status:running?'Completed':'In progress',...(running?{notes:current.notes||''}:{})}]);
+  say(ok?'Turn saved with server time.':'Turn not saved. Check the warning and refresh.');
+ }
+ return <>
+ {band(p,teaching?'My instruction':title,teaching?'02   /   Instruction     •     '+title:'01   /   Campus command',teaching?label(r,p.employeeId)+'   /   '+blocks.length+' assigned blocks':fieldCount+' in field training   /   '+learners.filter(s=>s.status==='Classroom').length+' in classroom')}
+ {p.guide&&<p className="sg-guidance">{teaching?'Select a student to review progress. Record each turn only when stationary.':'Review the training plan and fleet holds before publishing. Choose a phase below to see its roster.'}</p>}
+ {teaching?<><div className="sg-current">
+ <div><span className="sg-label">{live?'Current block':next?'Up next':'Schedule'}{shift?'   /   '+shift.start+' – '+shift.end:''}</span>
+ {shift?<><h2><button onClick={()=>p.open(shift.studentId)}>{label(r,shift.studentId)} <ArrowUpRight/></button></h2>
+ <p>{shift.phase} · {shift.unitId?label(r,shift.unitId):'Classroom'} · {shift.lessonObjective}</p></>:<p>No upcoming confirmed assignments. Check dispatch.</p>}</div>
+ {current&&<div><span className="sg-label">{current.mode} · {label(r,current.studentId)}</span>
+ <Timer start={running?current.startedAt:undefined}/>
+ <button className="sg-primary" disabled={p.busy} onClick={turn}>{running?'End turn':'Start turn'} <Clock3 size={17}/></button></div>}</div>
+ <div role="status">{notice}</div><small>Use only when stationary and safe. Never operate a device while driving.</small>
+ <div className="sg-actions sg-quick">{[['courses','Attendance'],['yard-rotation','Yard turns'],['maneuver-grading','Record skills'],['closeout','Daily closeout']].map(([id,name])=>p.can(id)&&<button key={id} onClick={()=>route(id)}>{name} <ArrowUpRight size={16}/></button>)}</div></>:
+ <div className="sg-figures">{[['Active students',learners.length,'students'],['Teaching blocks',blocks.length,'board'],['Trucks ready',fleet.filter(ready).length+' / '+fleet.length,'fleet'],['Open flags',flags.length,'attention']].map(([name,n,id])=><button key={name} onClick={()=>route(String(id))}><span>{name} <ArrowUpRight size={15}/></span><strong>{n}</strong></button>)}</div>}
+ <div className="sg-columns"><div><div className="sg-row"><h2>{teaching?'My itinerary':'Training line-up'}</h2><button className="sg-link" onClick={()=>route('board')}>Rotation board <ArrowRight size={16}/></button></div>
+ {blocks.length===0&&<p>No assignments in this view.</p>}
+ {blocks.map(x=>{
+ const current=x.status==='Confirmed'&&x.start<=time&&x.end>time;
+ const s=r.find(student=>student.id===x.studentId);
+ return <div key={x.id} className={'sg-stop'+(current?' current':'')}>
+ <button aria-expanded={expanded===x.id} onClick={()=>expand(expanded===x.id?'':x.id)}>
+ <time>{x.start}<small>{x.end}</small></time><span><b>{s?.name||'Check enrollment'}</b><small>{x.phase} · {teaching?x.lessonObjective:label(r,x.employeeId)}</small></span>
+ <span>{current?'Now':x.status==='Planned'?'Draft':x.phase}<small>{x.unitId?label(r,x.unitId):'Classroom'}</small></span><ChevronRight size={18}/></button>
+ {expanded===x.id&&<div className="sg-detail"><p>{x.status} · {x.lessonObjective}</p><button className="sg-link" onClick={()=>p.open(x.studentId)}>Open dossier <ArrowRight size={16}/></button></div>}</div>})}
+ <div className="sg-row"><h2>{teaching?'Assigned students':'Student roster'}</h2>{!teaching&&<button className="sg-link" onClick={()=>route('students')}>Student records <ArrowRight size={16}/></button>}</div>
+ {!teaching&&<div className="sg-chart">{['Classroom','Yard','Road'].map(phase=>{const n=learners.filter(x=>x.status===phase).length;return <button key={phase} aria-pressed={focus===phase} onClick={()=>setFocus(focus===phase?'':phase)}>{phase}<i><span style={{width:100*n/(learners.length||1)+'%'}}/></i>{n}</button>})}</div>}
+ {r.filter(s=>s.kind==='students'&&(teaching?blocks.some(x=>x.studentId===s.id):track.includes(s))).map(s=><button key={s.id} className="sg-line" onClick={()=>p.open(s.id)}><b>{s.name}</b><span>{teaching?totals(s).driving+' h driving · '+totals(s).observation+' h observation':s.status}</span><ArrowUpRight size={16}/></button>)}
+ </div><aside>
+ <h2>{teaching?'Equipment':'Fleet status'}</h2>
+ {fleet.filter(x=>!teaching||blocks.some(b=>b.unitId===x.id)).map(x=><div className="sg-line" key={x.id}><Truck size={19}/><b>{x.name}</b><span className={ready(x)?'ok':'hold'}>{ready(x)?'Ready':x.status==='Ready'?'Check defect':x.status}</span></div>)}
+ {!teaching&&<><h2>Needs review</h2>{flags.slice(0,3).map(x=><button key={x.id} className="sg-line" onClick={()=>route(x.page,x.recordId)}><b>{x.recordName}<small>{x.title}</small></b><ChevronRight size={16}/></button>)}
+ {!flags.length&&<p>No open flags in this view.</p>}
+ {p.can('intelligence')&&<button className="sg-link" onClick={()=>route('intelligence')}>Campus intelligence <ArrowRight size={16}/></button>}
+ {p.can('closeout')&&<button className="sg-line" onClick={()=>route('closeout')}><b>Lesson reviews</b>{approvals.length} pending <ChevronRight size={15}/></button>}
+ <h2>Upcoming appointments</h2>
+ {appointments.slice(0,3).map(x=><button className="sg-line" key={x.id} onClick={()=>route(x.kind==='test-bookings'?'testing-scheduler':'calendar')}><b>{x.name}</b>{x.date}</button>)}
+ {!appointments.length&&<p>No upcoming bookings.</p>}</>}
+ <h2>Yard activity</h2>{!turns.length&&<p>No turns recorded today.</p>}
+ {turns.map(x=><div className="sg-line" key={x.id}><b>{label(r,x.studentId)}<small>{x.mode}</small></b>{x.status==='Completed'?x.minutes+' min':x.status}</div>)}
+ </aside></div></>
+}
+export function Board(p:Context){
+ const [day,setDay]=useState(p.date),[message,setMessage]=useState(''),[pending,setPending]=useState<{row:R;slot:string}|null>(null);
+ const manager=['Owner','Campus manager'].includes(p.role);
+ const slots=['07:00','09:00','12:00','14:00'];
+ const rows=blockRows(p,day);
+ function move(id:string,slot:string){
+  const row=rows.find(x=>x.id===id&&x.status==='Planned');
+  if(!manager||!row||!slots.includes(slot)||row.start===slot)return;
+  setPending({row,slot});
+ }
+ async function confirm(){
+  if(!pending)return;
+  const {row,slot}=pending;
+  const ok=await p.save([{...row,start:slot,end:String(Number(slot.slice(0,2))+2).padStart(2,'0')+':00'}]);
+  setMessage(ok?'Draft moved. No hours credited.':'Draft unchanged. Review the conflict above.');setPending(null);
+ }
+ return <><div className="sg-boardhead"><div><span className="sg-label">02 / Instruction</span><h1>Rotation board</h1></div>
+ <label>Training date<input type="date" value={day} onChange={e=>{setDay(e.target.value);setPending(null)}}/></label>
+ <button className="sg-primary" onClick={()=>p.route('dispatch',undefined,p.campus?.id,day)}>{manager?<><Plus size={17}/> Plan & publish</>:'Daily training plan'}</button></div>
+ <p>07:00–16:00 · Lunch 11:00–12:00. {manager?'Move a draft by dragging or selecting a two-hour slot.':'Confirmed assignments only.'}</p>
+ <div className="sg-board">{[...slots,'Other'].map(slot=>{
+ const list=rows.filter(x=>slot==='Other'?!slots.includes(x.start):x.start===slot);if(slot==='Other'&&!list.length)return null;
+ return <section key={slot} onDragOver={e=>{if(manager&&slot!=='Other')e.preventDefault()}} onDrop={e=>{e.preventDefault();move(e.dataTransfer.getData('text/plain'),slot)}}>
+ <h2>{slot}<small>{list.length} assigned</small></h2>
+ {list.map(x=><article key={x.id} draggable={manager&&x.status==='Planned'} onDragStart={e=>e.dataTransfer.setData('text/plain',x.id)}>
+ <span className="sg-label">{x.phase} / {x.status==='Planned'?'Draft':x.status}</span>
+ <button onClick={()=>p.open(x.studentId)}>{label(p.records,x.studentId)} <ArrowUpRight size={16}/></button>
+ <p>{x.start}–{x.end}<br/>{label(p.records,x.employeeId)}<br/>{x.unitId?label(p.records,x.unitId):'Classroom'}</p>
+ {manager&&x.status==='Planned'&&<label><GripVertical size={16}/> Move draft<select aria-label={'Move '+label(p.records,x.studentId)} value={x.start} onChange={e=>move(x.id,e.target.value)}>{!slots.includes(x.start)&&<option>{x.start}</option>}{slots.map(t=><option key={t}>{t}</option>)}</select></label>}
+ </article>)}{!list.length&&<p>Open slot</p>}</section>})}</div>
+ {pending&&<div className="sg-actions" role="group" aria-label="Confirm schedule change"><b>Move {label(p.records,pending.row.studentId)} to {pending.slot} for two hours?</b><button disabled={p.busy} className="sg-primary" onClick={confirm}>Save move</button><button onClick={()=>setPending(null)}>Cancel</button></div>}
+ <p role="status">{message}</p>
+ <GroupPlan day={day} campus={p.campus?.id||''} records={p.records}/>
+ <h2>Full-day roster</h2>{p.records.find(x=>x.kind==='rotation-days'&&x.date===day)?.fullDay.filter((id:string)=>p.records.some(s=>s.id===id&&s.kind==='students'&&s.status!=='Withdrawn'&&!returningStudent(s,p.records,day))).map((id:string)=><button className="sg-line" key={id} onClick={()=>p.open(id)}>{label(p.records,id)} <ChevronRight size={17}/></button>)||<p>No roster published for this date.</p>}</>
+}
+export function Dossier(p:Context&{student:R}){
+ const s=p.student,[tab,change]=useState('Training');
+ const sum=totals(s),records=p.records;
+ const gaps=graduationReadiness(s,records).gaps;
+ const confirmed=field(s).filter((x:any)=>records.some(y=>y.kind==='instructional-outbox'&&y.studentId===s.id&&y.sessionId===x.id&&y.status==='Approved'&&x.hours===y.hours&&x.attendance===y.attendance));
+ return <><div className="sg-identity"><span className="sg-label">{p.campus?.name} / {s.status}</span><h1>{s.name}</h1><p>{s.program||'Training program'} · {s.cohort||'Cohort unassigned'}</p></div>
+ <div className="sg-tabs">{['Training','Evidence','Journey'].map(x=><button key={x} aria-pressed={tab===x} onClick={()=>change(x)}>{x}</button>)}</div>
+ {tab==='Training'?<>
+ <h2>Recorded instruction</h2>{['Classroom','Yard','Road'].map(x=><div className="sg-line" key={x}><b>{x}</b>{amount(recordedTrainingHours(s,x))} h</div>)}
+ <p>{sum.driving} h individual driving · {sum.observation} h observation</p>
+ <small>Recorded totals include observation. Verify evidence before awarding credit.</small>
+ {confirmed.length>0&&<p>Locally reviewed attendance · {amount(confirmed.reduce((n:number,x:any)=>n+Number(x.hours),0))} h</p>}
+ <h2>Attendance history</h2>{activeSessions(s).sort((a:any,b:any)=>b.date.localeCompare(a.date)).map((x:any,i:number)=><details key={x.id||i}><summary>{x.date} · {x.phase} · {x.hours} h</summary><p>{x.attendance} · {x.mode} · {x.instructor}</p><p>{x.notes}</p></details>)}
+ {!activeSessions(s).length&&<p>No attendance recorded.</p>}</>:tab==='Evidence'?<>
+ <h2>Skill progression</h2>{s.evaluations?.map((x:any)=><p key={x.id}>{x.skill} · {x.level} · {x.notes}</p>)}{!s.evaluations?.length&&<p>No skill entries.</p>}
+ <h2>Readiness review</h2>{gaps.map(x=><p key={x}>{x}</p>)}
+ <p>TPR · {records.find(x=>x.kind==='tpr'&&x.studentId===s.id)?.status||'Check evidence'}</p>
+ {p.can('document-center')&&<button className="sg-link" onClick={()=>p.route('document-center')}>Open documents <ArrowUpRight/></button>}</>:<>
+ <h2>Enrollment</h2><p>{s.startDate||'Start date pending'} · {studentDisplayStatus(s,records)}</p>{s.fundingStatus&&<p>Funding · {s.fundingStatus}</p>}
+ <h2>Employment</h2><p>{s.career?.stage||'No placement recorded'}</p>
+ {p.can('student-communications')&&<button className="sg-link" onClick={()=>p.route('student-communications')}>Communications <ArrowUpRight/></button>}</>}
+ <div className="sg-actions"><button className="sg-primary" onClick={()=>p.route('students',s.id)}>Open Student 360 <ArrowRight size={17}/></button></div></>
+}

@@ -1,0 +1,135 @@
+// Optional local browser validation. Requires Playwright and a Chromium executable.
+// Uses only a temporary local server and synthetic school records; never production sessions.
+import {DatabaseSync} from 'node:sqlite';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {spawn,spawnSync} from 'node:child_process';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+const require=createRequire(import.meta.url),{chromium}=require('playwright');
+const dir=mkdtempSync(join(tmpdir(),'academy-browser-')),origin='http://127.0.0.1:4177';
+const env={...process.env,ACADEMY_DATA_DIR:dir,PUBLIC_ORIGIN:origin,PORT:'4177',RECORDS_ENCRYPTION_KEY:'ef'.repeat(32),NODE_ENV:'test',ACADEMY_TEST:'false'};
+const simulateMonday=process.env.ACADEMY_MONDAY==='1';
+const preload=simulateMonday?['--import','./tests/monday-clock.mjs']:[];
+const setClock=async page=>{if(simulateMonday)await page.clock.setFixedTime(new Date('2026-12-28T20:30:00Z'));};
+const setup=spawnSync(process.execPath,[...preload,'dist-server/setup-owner.js','owner@test.example'],{env,encoding:'utf8'});assert.equal(setup.status,0);
+const token=setup.stdout.split('#token=')[1].trim();
+const server=spawn(process.execPath,[...preload,'dist-server/index.js'],{env,stdio:'ignore'});let browser;
+try{
+ for(let i=0;i<40;i++){try{if((await fetch(origin)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
+ const out=process.env.SIGNATURE_REVIEW;
+ assert.ok(out,'Set SIGNATURE_REVIEW to an existing private screenshot directory');
+ const date='2026-12-28',campusId='north',base={campusId,status:'Active'};
+ const staff=(id,name,accessRole='Instructor')=>({...base,kind:'staff',id,name,email:id+'@example.test',accessRole,campusIds:[campusId]});
+ const people=[staff('jm','Jordan Mercer','Campus manager'),staff('ar','Alex Rivera'),staff('dp','Devon Park'),staff('em','Ellis Manning')];
+ const students=['Morgan Hayes','Avery Brooks','Micah Reed','Riley Shaw','Taylor Ford','Noah Bell','Maya Price','Sam Carter','Logan West','Cameron Lane','June Franklin','Blake Cole'].map((name,i)=>({...base,id:'s'+i,name,kind:'students',status:i<6?'Yard':i<9?'Road':'Classroom',program:'Class A',cohort:'Winter session',startDate:'2026-12-01',targetYard:50,targetTheory:50,targetRoad:60,
+ sessions:Array.from({length:6},(_,n)=>({id:'segment-'+i+'-'+n,phase:n<4?'Classroom':'Yard',date:'2026-12-'+(14+n),hours:8,instructor:'Alex Rivera',mode:n===5?'Observation':'Instruction',attendance:'Present'}))}));
+ const trucks=['Silverline 01','Day Cab 02','Sleeper 03'].map((name,i)=>({...base,id:'t'+i,name,kind:'fleet',status:i===2?'Maintenance':'Ready'}));
+ const runs=[['07','09',0,'ar',0,'Yard'],['07','09',9,'em',null,'Classroom'],['09','11',6,'dp',1,'Road'],['09','11',2,'ar',0,'Yard'],['12','14',7,'ar',1,'Road'],['14','16',4,'ar',0,'Yard'],['14','16',8,'dp',1,'Road']].map(([a,b,n,employeeId,unit,phase],i)=>({...base,id:'r'+i,kind:'training-assignments',name:'Training lesson',phase,employeeId,studentId:'s'+n,unitId:unit==null?'':'t'+unit,date,start:a+':00',end:b+':00',status:i===6?'Planned':'Confirmed',lessonObjective:phase==='Road'?'Lane control and turns':'Straight-line backing'}));
+ const db=new DatabaseSync(join(dir,'academy.sqlite'));
+ for(const row of [{kind:'campuses',name:'Greensboro',id:campusId,status:'Active'},...people,...students,...trucks,...runs,
+ {...base,kind:'rotation-days',id:'rotation:north:'+date,date,status:'Published',fullDay:['s0'],revision:1,coverage:['ar','em','dp'],
+  blocks:[{start:'14:00',end:'16:00',studentIds:['s10'],conditional:true}]},
+ {...base,kind:'yard-turns',id:'turn',name:'Backing turn',date,status:'In progress',studentId:'s0',employeeId:'ar',unitId:'t0',mode:'Driving',activity:'Straight-line backing',startedAt:'2026-12-28T13:16:43Z'},
+ {...base,kind:'test-bookings',name:'Skills test · Micah Reed',id:'appt',date:'2026-12-30',status:'Scheduled',studentId:'s2'}]){
+ db.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(row.id,row.kind,JSON.stringify(row),new Date().toISOString());
+ }
+ db.close();
+ browser=await chromium.launch({executablePath:process.env.ACADEMY_BROWSER_EXECUTABLE,headless:true});
+ const owner=await browser.newContext();
+ const post=(ctx,path,data)=>ctx.request.post(origin+path,{headers:{Origin:origin},data});
+ assert.equal((await post(owner,'/api/auth/activate',{token,password:crypto.randomUUID()})).status(),200);
+ const errors=[];
+ for(const [id,role] of [['jm','command'],['ar','instruction']]){
+ const ctx=await browser.newContext({colorScheme:'light',reducedMotion:'reduce',timezoneId:'America/New_York'});
+ const page=await ctx.newPage();page.setDefaultTimeout(5500);
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('https://**/*',r=>r.abort());
+ if(process.env.AXE_SCRIPT)await page.addInitScript({path:process.env.AXE_SCRIPT});
+ await page.clock.setFixedTime(new Date('2026-12-28T13:30:00Z'));
+ async function snap(name,width=1440,height=960){
+  await page.setViewportSize({width,height});
+  await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})))});
+  await page.waitForTimeout(170);
+  const dx=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+  if(dx>1)errors.push(name+' overflow '+dx);
+  if(process.env.AXE_SCRIPT&&['command','command-dark','login','dossier','instruction-phone','outdoor','board-phone'].includes(name)){
+   if(!await page.evaluate(()=>!!window.axe))await page.addScriptTag({path:process.env.AXE_SCRIPT});
+   const result=await page.evaluate(async()=> (await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>[v.id,v.nodes.length,v.nodes[0].target,v.nodes[0].failureSummary?.slice(0,175)]));
+   console.log(name,JSON.stringify(result));if(result.length)errors.push(name+' accessibility violations');
+  }
+  await page.screenshot({path:join(out,name+'.png')});
+ }
+ async function pair(name){await snap(name);await snap(name+'-phone',390,844);await page.setViewportSize({width:1440,height:960})}
+ const invite=await (await post(owner,'/api/accounts/invite',{staffId:id})).json();
+ if(id==='jm'){
+  await page.goto(origin);await page.locator('.sg-entry').waitFor();await pair('login');
+  console.log('Logo colors',await page.locator('.sg-access img').evaluate(img=>{
+   const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+   const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+   const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data,colors={};
+   for(let i=0;i<pixels.length;i+=4)if(pixels[i+3]===255){const key=Array.from(pixels.slice(i,i+3)).map(v=>v.toString(16).padStart(2,'0')).join('');colors[key]=(colors[key]||0)+1;}
+   return Object.entries(colors).sort((a,b)=>b[1]-a[1]).slice(0,2);
+  }));
+  await page.getByText('Forgot your password?').click();await page.getByText(/Contact your campus office or school administrator for a single-use/).waitFor();
+  await page.goto(invite.link);await page.locator('[name=confirm]').waitFor();await pair('activation');
+ }
+ const password=crypto.randomUUID();
+ if(id==='jm'){
+  await page.locator('input[name=password]').fill(password);await page.locator('input[name=confirm]').fill(password);
+  await page.getByRole('button',{name:/Activate account/}).click();
+ }else{
+  const activated=await post(ctx,'/api/auth/activate',{token:invite.link.split('#token=')[1],password});
+  assert.equal(activated.status(),200);
+  await ctx.clearCookies();await page.goto(origin);
+  await page.locator('input[name=email]').fill('ar@example.test');await page.locator('input[name=password]').fill(password);
+  await page.getByRole('button',{name:/^Sign in/}).click();
+ }
+ await page.locator('.sg-band').waitFor();await pair(role);
+ await page.setViewportSize({width:820,height:1100});await snap(role+'-tablet',820,1100);
+ await page.getByLabel('Navigation',{exact:true}).click();
+ await page.getByRole('dialog',{name:'Navigation'}).waitFor();
+ await page.keyboard.press('Escape');await page.setViewportSize({width:1440,height:960});
+ if(id==='jm'){
+  await page.locator('.sg-stop>button').first().click();
+  await page.getByText('Open dossier').click();await pair('dossier');
+  await page.keyboard.press('Escape');
+  await page.locator('.sg-side').getByLabel('Rotation board').click();
+  await page.locator('.sg-board').waitFor();await pair('board');
+  await page.getByText(/Conditional — outstanding/).waitFor();
+  const href=await page.getByText('Calendar 14:00–16:00').getAttribute('href');
+  assert.match(decodeURIComponent(href),/STATUS:TENTATIVE/);
+  assert.ok(!decodeURIComponent(href).includes('Franklin'));
+  await page.locator('.sg-board select').first().selectOption('12:00');
+  await page.getByText('Cancel',{exact:true}).click();
+  await page.locator('.sg-board select').first().selectOption('07:00');
+  await page.getByText('Save move',{exact:true}).click();
+  await page.getByText(/Draft moved/).waitFor();
+  const saved=(await (await ctx.request.get(origin+'/api/records')).json()).records.find(x=>x.id==='r6');
+  assert.equal(saved.start,'07:00');assert.equal(saved.status,'Planned');
+  await page.getByText('Plan & publish').click();
+  await page.locator('.ops-dispatch').waitFor();
+  assert.equal(await page.getByLabel('Training date',{exact:true}).inputValue(),date);
+  await page.goBack();await page.locator('.sg-board').waitFor();
+  await page.goBack();await page.locator('.sg-band').waitFor();
+  await page.getByLabel('Profile and appearance').click();await page.getByLabel('Appearance',{exact:true}).selectOption('dark');await page.keyboard.press('Escape');await snap('command-dark');
+  await page.getByLabel('Command search').click();await page.locator('.quick-find-sheet').waitFor();await snap('search');
+  await page.keyboard.press('Escape');
+  await page.locator('.sg-dock .academy-help-launch').click();
+  await page.locator('.academy-help-dialog[open]').waitFor();await page.keyboard.press('Escape');
+  await page.getByLabel('Collapse sidebar').click();await page.getByLabel('Expand sidebar').click();
+  await page.locator('.sg-notify>button').click();await page.getByRole('dialog',{name:'Notifications'}).waitFor();
+  await page.getByLabel('Close notifications').click();
+ }else{
+  await page.getByLabel('Profile and appearance').click();await page.getByLabel('Appearance',{exact:true}).selectOption('outdoor');await page.keyboard.press('Escape');await snap('outdoor',390,844);
+  await page.locator('.sg-quick button').first().click();
+  await page.locator('.sg-tool').waitFor();
+  await snap('attendance-check',390,844);
+  await page.goBack();await page.locator('.sg-band').waitFor();
+ }
+ await ctx.close();
+ }
+ assert.deepEqual(errors,[]);
+ console.log('PASS Signature synthetic staff review');
+}finally{await browser?.close();server.kill('SIGTERM');rmSync(dir,{recursive:true,force:true});}

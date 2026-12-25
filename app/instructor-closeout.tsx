@@ -1,10 +1,11 @@
 'use client';
+import InstructionalOutbox from './instructional-outbox';
 import {useState} from 'react';
 import {AlertTriangle,CheckCircle2,ClipboardList,CalendarDays,ArrowRight,Truck} from 'lucide-react';
 import {today,type RecordData as R} from '../lib/training';
 import {instructorDailyCloseout} from '../lib/instructor-closeout';
-type Props={records:R[];role:string;onNavigate:(page:string,recordId?:string)=>void};
-export default function InstructorCloseout({records,role,onNavigate}:Props){
+type Props={saveMany?:(rows:R[])=>Promise<boolean>;busy?:boolean;records:R[];role:string;onNavigate:(page:string,recordId?:string)=>void};
+export default function InstructorCloseout({saveMany,busy,records,role,onNavigate}:Props){
  const [date,setDate]=useState(today()),[campusId,setCampusId]=useState(''),[employeeId,setEmployeeId]=useState('');
  const campuses=records.filter(r=>r.kind==='campuses'&&r.status==='Active');
  const campus=campuses.find(r=>r.id===campusId)||campuses[0];
@@ -23,6 +24,7 @@ export default function InstructorCloseout({records,role,onNavigate}:Props){
    <div><strong>{item.title}</strong><small>{item.detail}</small></div>
    <button type="button" onClick={()=>onNavigate(item.page,item.studentId)} aria-label={'Review '+item.title}>Review <ArrowRight size={15}/></button>
   </div>)}</div>}
+  {manages&&saveMany&&campus&&<InstructionalOutbox records={records} campus={campus.id} date={date} saveMany={saveMany} busy={!!busy}/>}
   {manages&&<p className="footnote">A manager must approve equipment repairs, instructor qualifications and actual reporting decisions. Do not use this summary as a statutory training completion report.</p>}
  </section>;
 }

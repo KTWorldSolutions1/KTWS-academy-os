@@ -6,7 +6,7 @@ COPY . .
 RUN npm run build
 FROM node:24-bookworm-slim
 WORKDIR /app
-ENV NODE_ENV=production ACADEMY_DATA_DIR=/data PORT=3000
+ENV ACADEMY_HOST=0.0.0.0 NODE_ENV=production ACADEMY_DATA_DIR=/data PORT=3000
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/dist-server ./dist-server
 VOLUME /data

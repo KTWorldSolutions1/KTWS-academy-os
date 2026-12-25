@@ -1,4 +1,8 @@
 import type {RecordData as R} from './training.ts';
+// Sequential reviews can share the same millisecond. Keep the original audit timestamps.
+export function latestReviewFirst(a:R,b:R){
+ return (b.reviewSequence||0)-(a.reviewSequence||0)||String(b.reviewedAt||b.date).localeCompare(String(a.reviewedAt||a.date));
+}
 export const safetyTypes=['Hazard','Near miss','Vehicle damage','Injury reported','Other'] as const;
 export const safetyLocations=['Yard','Classroom','Road','Office or facility','Other'] as const;
 export const safetyReviewStatuses=['In review','Escalated','Resolved','Reopened'] as const;
@@ -24,7 +28,7 @@ export function validateSafetyRecord(r:R){
 export function safetyCaseSummary(records:R[],campusId:string){
  const incidents=records.filter(x=>x.kind==='safety-incidents'&&x.campusId===campusId).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  return incidents.map(item=>{
-  const reviews=records.filter(x=>x.kind==='safety-reviews'&&x.incidentId===item.id&&x.campusId===campusId).sort((a,b)=>String(b.reviewedAt||b.date).localeCompare(String(a.reviewedAt||a.date)));
+  const reviews=records.filter(x=>x.kind==='safety-reviews'&&x.incidentId===item.id&&x.campusId===campusId).sort(latestReviewFirst);
   const last=reviews[0];
   return {incident:item,lastReview:last,open:!last||last.status!=='Resolved',urgent:item.urgent===true&&(!last||last.status!=='Resolved')};
  });

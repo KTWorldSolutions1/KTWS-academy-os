@@ -41,3 +41,12 @@ const completed={...started,status:'Completed',notes:'Practiced mirror setup.'};
 assert.equal(yardChange(completed,started,yardRecords,'Instructor',instructor.email,new Date(Date.parse(now)+120000).toISOString()),null);
 assert.equal(yardWeek([completed],'gso',reportFriday(today())).driving,2);
 assert.equal(yardWeek([{...completed,mode:'Observing'}],'gso',reportFriday(today())).driving,0);
+
+const alumni={...student,status:'Graduated'};
+const slot={...turn,id:'slot',kind:'training-assignments',phase:'Yard',supplemental:true,status:'Confirmed',start:'07:00',end:'09:00'};
+const returning=[campus,instructor,alumni,truck,slot];
+const clockAt=time=>today()+'T'+time+':00'+(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',timeZoneName:'short'}).format(new Date(today()+'T12:00Z')).includes('EDT')?'-04:00':'-05:00');
+assert.equal(yardChange({...turn,queuedAt:'forged'},undefined,returning,'Instructor',instructor.email,clockAt('07:00')),null);
+assert.equal(yardChange({...turn,status:'In progress'},turn,returning,'Instructor',instructor.email,clockAt('09:00')).status,409);
+assert.equal(yardChange({...turn,status:'In progress'},turn,returning,'Instructor',instructor.email,clockAt('08:00')),null);
+assert.equal(alumni.status,'Graduated');

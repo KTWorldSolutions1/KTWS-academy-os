@@ -1,19 +1,20 @@
+import {regularFieldStudent,returningStudent} from '../lib/returning-training';
 import {useState} from 'react';
 import {campusOf} from '../lib/enterprise';
 import {today,type RecordData as R} from '../lib/training';
-import {yardActivities,yardInstructor} from '../lib/yard-rotation';
+import {supplementalYard,yardActivities,yardInstructor} from '../lib/yard-rotation';
 
-type Props={records:R[];busy:boolean;saveMany:(rows:R[])=>Promise<boolean>;onGrade:(student:string,skill:string)=>void};
-export default function YardRotation({records,busy,saveMany,onGrade}:Props){
+type Props={signedInId?:string;records:R[];busy:boolean;saveMany:(rows:R[])=>Promise<boolean>;onGrade:(student:string,skill:string)=>void};
+export default function YardRotation({signedInId,records,busy,saveMany,onGrade}:Props){
  const day=today();
  const campuses=records.filter(r=>r.kind==='campuses'&&r.status==='Active');
  const [campusId,setCampus]=useState('');
  const campus=campuses.find(r=>r.id===campusId)||campuses.find(r=>/greensboro/i.test(r.name))||campuses[0];
  const id=campus?.id;
- const instructors=records.filter(r=>id&&yardInstructor(r,id));
+ const instructors=records.filter(r=>id&&yardInstructor(r,id)&&(!signedInId||r.id===signedInId));
  const vehicles=records.filter(r=>r.kind==='fleet'&&r.campusId===id&&r.status==='Ready');
- const students=records.filter(r=>r.kind==='students'&&campusOf(r,records)===id&&['Yard','Road'].includes(r.status));
- const [employeeId,setEmployee]=useState('');
+ const students=records.filter(r=>r.kind==='students'&&campusOf(r,records)===id&&(regularFieldStudent(r,records,day)||(returningStudent(r,records,day)&&supplementalYard(records,r.id,id,day).length>0)));
+ const [employeeId,setEmployee]=useState(signedInId||'');
  const [unitId,setVehicle]=useState('');
  const [pupils,setPupils]=useState<string[]>([]);
  const [activity,setActivity]=useState('Pre-trip inspection');
@@ -61,7 +62,7 @@ export default function YardRotation({records,busy,saveMany,onGrade}:Props){
    <div className="sectionhead"><h2>Queue and active turns</h2><button disabled={busy} onClick={()=>void saveMany([])}>Refresh board</button></div>
    {!turns.some(r=>['Queued','In progress'].includes(r.status))&&<p>No queued or active turns.</p>}
    {turns.filter(r=>['Queued','In progress'].includes(r.status)).map(r=><article className="yard-turn" key={r.id}>
-    <div><strong>{name(r.studentId)} · {r.activity}</strong><p className="muted">{r.status==='Queued'?'Waiting':r.mode+' · in progress'} · {name(r.employeeId)} · {name(r.unitId)}</p></div>
+    <div><strong>{name(r.studentId)} · {r.activity}</strong><p className="muted">{r.status==='Queued'?(r.queuedAt?'Waiting · '+Math.max(0,Math.floor((Date.now()-Date.parse(r.queuedAt))/60000))+' min at refresh':'Waiting'):r.mode+' · in progress'} · {name(r.employeeId)} · {name(r.unitId)}</p></div>
     {r.status==='In progress'&&<label>Coaching note for {name(r.studentId)}<input maxLength={2000} value={notes[r.id]||''} onChange={e=>setNotes({...notes,[r.id]:e.target.value})}/></label>}
     <div className="reportactions">
      {r.status==='Queued'?<button className="primary" disabled={busy||r.date!==day} onClick={()=>void saveMany([{...r,status:'In progress'}])}>Start turn</button>:<button className="primary" disabled={busy} onClick={()=>void finish([r])}>End turn</button>}
@@ -71,7 +72,7 @@ export default function YardRotation({records,busy,saveMany,onGrade}:Props){
     </div>
    </article>)}
   </section>
-  <section className="panel"><h2>Completed today</h2>{Object.entries(drivingTotals).map(([student,minutes])=><p key={student}><strong>{name(student)}</strong> · {Math.round(minutes*100)/100} min at the wheel</p>)}
+  <section className="panel"><h2>Individual driving today</h2><p>Yard roster, least wheel time first. Observation and pre-trip excluded.</p>{Array.from(new Set([...students.map(x=>x.id),...Object.keys(drivingTotals)])).sort((a,b)=>(drivingTotals[a]||0)-(drivingTotals[b]||0)).map(student=><p key={student}><strong>{name(student)}</strong> · {Math.round((drivingTotals[student]||0)*100)/100} min at the wheel</p>)}
    {!turns.some(r=>r.status==='Completed')&&<p>No completed turns today.</p>}
    {turns.filter(r=>r.status==='Completed').map(r=><article className="yard-turn" key={r.id}><strong>{name(r.studentId)} · {r.activity}</strong><p>{r.minutes} min · {r.mode} · {name(r.employeeId)}{r.notes?' · '+r.notes:''}</p>{r.mode==='Driving'&&r.activity!=='Shifting'&&<button onClick={()=>onGrade(r.studentId,r.activity)}>Grade maneuver</button>}</article>)}
   </section>

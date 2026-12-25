@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {reconcile,decemberPlan} from '../lib/cohort-reconciliation.ts';
+const opts={days:decemberPlan,asOf:'2026-12-27',target:160,verifiedIds:new Set()};
+const person={id:'fiction',kind:'students',name:'Practice Learner',campusId:'test',startDate:'2026-12-14',status:'Yard',sessions:[]};
+const empty=reconcile(person,opts);
+assert.equal(empty.scheduled,64);
+assert.equal(empty.attended,0);
+assert.equal(empty.remaining,160);
+const sessions=decemberPlan.filter(x=>x.hours&&x.date<opts.asOf).map(d=>({...d,attendance:'Present',mode:'Instruction',id:d.date}));
+const verifiedIds=new Set(sessions.map(x=>x.id));
+const full=reconcile({...person,sessions},{...opts,verifiedIds,revisedCohort:'2026-12-21'});
+assert.deepEqual([full.beforeTransfer,full.afterTransfer,full.classroom,full.yard,full.driving,full.verified,full.remaining],[40,24,40,24,0,64,96]);
+const partial=reconcile({...person,sessions:[...sessions,{id:'void',attendance:'Voided',correctionOf:sessions[0].id}]},{...opts,verifiedIds});
+assert.equal(partial.verified,56);
+const corrected=reconcile({...person,sessions:[...sessions,{...sessions[0],date:'2026-12-26',id:'makeup',correctionOf:sessions[0].id,makeup:true}]},{...opts,verifiedIds});
+assert.equal(corrected.attended,64);
+assert.equal(corrected.verified,56);
+assert.equal(corrected.makeup,8);
+const future={...opts,verifiedIds,target:72,days:[...decemberPlan,{date:'2026-12-29',hours:8,phase:'Road'},{date:'2026-12-30',hours:8}]};
+assert.equal(reconcile({...person,sessions},future).projected,'2026-12-28');
+assert.equal(reconcile({...person,sessions},{...future,approvedAbsences:['2026-12-28']}).projected,'2026-12-30');
+assert.equal(reconcile({...person,sessions},{...future,permitReady:true,closures:[{kind:'closures',status:'Confirmed',campusId:'test',startDate:'2026-12-28',endDate:'2026-12-28'}]}).projected,'2026-12-29');
+assert.equal(reconcile({...person,sessions,status:'Withdrawn'},future).projected,null);
+assert.equal(reconcile({...person,sessions},{...future,withdrawal:'2026-12-21'}).verified,40);
+assert.equal(reconcile({...person,sessions:[...sessions,sessions[0]]},{...opts,verifiedIds}).verified,64);
+const extra=reconcile({...person,status:'Graduated',sessions:[{...sessions.at(-1),supplemental:true,mode:'Observation'}]},{...opts,verifiedIds});
+assert.deepEqual([extra.verified,extra.observation,extra.supplemental],[0,8,8]);
+console.log('PASS: scheduled vs verified, transfers, corrections, holidays, makeup, withdrawal and projection.');
+
+import {blockCalendar,closureConflict} from '../lib/group-plan.ts';
+const closed=[{kind:'closures',campusId:'test',status:'Confirmed',startDate:'2026-12-24',endDate:'2026-12-25'}];
+for(const kind of ['shifts','training-assignments','rotation-days','yard-turns','schedules']){
+ const r={kind,date:'2026-12-25',campusId:'test'};
+ assert.ok(closureConflict(r,undefined,closed));
+ assert.ok(!closureConflict({...r,campusId:'another'},undefined,closed));
+}
+assert.ok(closureConflict({...person,sessions:[{attendance:'Absent',date:'2026-12-24'}]},person,closed));
+const event=blockCalendar('2026-12-29','14:00','16:00',15,true);
+assert.match(event,/STATUS:TENTATIVE/);
+assert.match(event,/TRIGGER:-PT15M/);
+assert.throws(()=>blockCalendar('2026-12-29','14:00','16:00',-5));
