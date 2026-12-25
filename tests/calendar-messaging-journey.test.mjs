@@ -59,9 +59,14 @@ assert.deepEqual(supplemental.map(e=>e.startTime),['07:00','09:00','12:00','14:0
 assert.match(supplemental[0].description,/Returning Learner.*Returning group Instructor b; regular group Instructor a.*Incoming classroom: Instructor c/);
 assert.match(supplemental[1].description,/Returning group Instructor a; regular group Instructor b/);
 assert.equal(supplemental[1].status,'Confirm attendance');
+assert.deepEqual(supplemental.map(e=>e.studentIds),[['returning'],['returning'],[],[]],'Board roster is the exact authorized calendar roster');
+assert.deepEqual(active.filter(e=>e.category==='Full-day training').map(e=>e.studentIds),[['regular'],['regular']]);
+assert.match(supplemental[0].coverageNote,/Returning group Instructor b; regular group Instructor a/);
+assert.match(rotationCalendarEntries([...roster,{...block,coverage:[]}],2026,12).find(e=>e.category==='Supplemental training').coverageNote,/needs review/);
 assert.match(supplemental[2].status,/Conditional/);
 assert.ok(!JSON.stringify(active).includes('Other campus private learner')&&!JSON.stringify(active).includes('Withdrawn Learner'));
 assert.equal(rotationCalendarEntries([...roster,block,{...closure,startDate:block.date,endDate:block.date}],2026,12).length,0,'Confirmed closures suppress planned rotations');
 assert.equal(calendarEntries([...roster,block],2026,12).filter(e=>e.category==='Supplemental training').length,4);
 console.log('Student journey, campus closure announcements, private birthday calendar and opt-in message validation passed');
+
 

@@ -1,5 +1,6 @@
 import StudentGroupSchedule from '../student-group-schedule';
-import {studentGroupWindows} from '../../lib/group-plan';
+import {studentGroupWindows,validCalendarDay} from '../../lib/group-plan';
+import {rotationCalendarEntries} from '../../lib/school-calendar';
 import GroupPlan from '../group-plan';
 import {useState,useEffect} from 'react';
 import {ArrowRight,ArrowUpRight,ChevronRight,Clock3,GripVertical,Plus,Truck} from 'lucide-react';
@@ -99,11 +100,17 @@ export function Day(p:Context&{teaching:boolean}){
  {turns.map(x=><div className="sg-line" key={x.id}><b>{label(r,x.studentId)}<small>{x.mode}</small></b>{x.status==='Completed'?x.minutes+' min':x.status}</div>)}
  </aside></div></>
 }
-export function Board(p:Context){
- const [day,setDay]=useState(p.date),[message,setMessage]=useState(''),[pending,setPending]=useState<{row:R;slot:string}|null>(null);
+export function Board(p:Context&{initialDay?:string}){
+ const [day,setDay]=useState(p.initialDay||p.date),[message,setMessage]=useState(''),[pending,setPending]=useState<{row:R;slot:string}|null>(null);
+ useEffect(()=>{if(p.initialDay){setDay(p.initialDay);setPending(null)}},[p.initialDay]);
  const manager=['Owner','Campus manager'].includes(p.role);
  const slots=['07:00','09:00','12:00','14:00'];
  const rows=blockRows(p,day);
+ const [year,month]=day.split('-').map(Number);
+ const published=rotationCalendarEntries(p.records,year,month).filter(e=>e.date===day&&e.campusId===p.campus?.id);
+ const rosterCount=new Set(published.flatMap(e=>e.studentIds||[])).size;
+ const windows=published.filter(e=>e.category==='Supplemental training');
+ const regular=published.filter(e=>e.category==='Full-day training');
  function move(id:string,slot:string){
   const row=rows.find(x=>x.id===id&&x.status==='Planned');
   if(!manager||!row||!slots.includes(slot)||row.start===slot)return;
@@ -116,23 +123,35 @@ export function Board(p:Context){
   setMessage(ok?'Draft moved. No hours credited.':'Draft unchanged. Review the conflict above.');setPending(null);
  }
  return <><div className="sg-boardhead"><div><span className="sg-label">02 / Instruction</span><h1>Rotation board</h1></div>
- <label>Training date<input type="date" value={day} onChange={e=>{setDay(e.target.value);setPending(null)}}/></label>
+ <label>Training date<input type="date" value={day} onChange={e=>{if(validCalendarDay(e.target.value)){setDay(e.target.value);setPending(null)}}}/></label>
  <button className="sg-primary" onClick={()=>p.route('dispatch',undefined,p.campus?.id,day)}>{manager?<><Plus size={17}/> Plan & publish</>:'Daily training plan'}</button></div>
- <p>07:00–16:00 · Lunch 11:00–12:00. {manager?'Move a draft by dragging or selecting a two-hour slot.':'Confirmed assignments only.'}</p>
+ <div className="sg-row"><p>07:00–16:00 · Lunch 11:00–12:00 · {rosterCount} published group students · {rows.length} individual lesson assignments</p>
+ {p.can('calendar')&&<button className="sg-link" onClick={()=>p.route('calendar',undefined,p.campus?.id,day)}>View school calendar <ArrowRight size={16}/></button>}</div>
+ <p>Published group rosters are synchronized with the school calendar. Group time is not attendance or driving credit. {manager?'Move an individual draft by dragging or selecting a two-hour slot.':'Individual lessons show confirmed assignments only.'}</p>
  <div className="sg-board">{[...slots,'Other'].map(slot=>{
- const list=rows.filter(x=>slot==='Other'?!slots.includes(x.start):x.start===slot);if(slot==='Other'&&!list.length)return null;
+ const list=rows.filter(x=>slot==='Other'?!slots.includes(x.start):x.start===slot);
+ const groups=[...windows.filter(e=>slot==='Other'?!slots.includes(e.startTime||''):e.startTime===slot),
+  ...regular.filter(e=>slot!=='Other'&&(e.startTime||'')<=slot&&slot<(e.endTime||''))];
+ if(slot==='Other'&&!list.length&&!groups.length)return null;
  return <section key={slot} onDragOver={e=>{if(manager&&slot!=='Other')e.preventDefault()}} onDrop={e=>{e.preventDefault();move(e.dataTransfer.getData('text/plain'),slot)}}>
- <h2>{slot}<small>{list.length} assigned</small></h2>
+ <h2>{slot}<small>{new Set(groups.flatMap(e=>e.studentIds||[])).size} rostered · {list.length} lessons</small></h2>
+ {groups.map(e=><article key={e.id} className="sg-published-group">
+ <span className="sg-label">{e.category==='Full-day training'?'Regular full-day group':'Returning / supplemental group'}</span>
+ <p><strong>{e.startTime}–{e.endTime}</strong> · {e.status}</p>
+ {(e.studentIds||[]).map(id=><button key={id} onClick={()=>p.open(id)}><span>{label(p.records,id)}</span> <ArrowUpRight size={16}/></button>)}
+ {!e.studentIds?.length&&<p>Reserve / check roster</p>}
+ {e.coverageNote&&<p>{e.coverageNote}</p>}
+ </article>)}
  {list.map(x=><article key={x.id} draggable={manager&&x.status==='Planned'} onDragStart={e=>e.dataTransfer.setData('text/plain',x.id)}>
  <span className="sg-label">{x.phase} / {x.status==='Planned'?'Draft':x.status}</span>
  <button onClick={()=>p.open(x.studentId)}>{label(p.records,x.studentId)} <ArrowUpRight size={16}/></button>
  <p>{x.start}–{x.end}<br/>{label(p.records,x.employeeId)}<br/>{x.unitId?label(p.records,x.unitId):'Classroom'}</p>
  {manager&&x.status==='Planned'&&<label><GripVertical size={16}/> Move draft<select aria-label={'Move '+label(p.records,x.studentId)} value={x.start} onChange={e=>move(x.id,e.target.value)}>{!slots.includes(x.start)&&<option>{x.start}</option>}{slots.map(t=><option key={t}>{t}</option>)}</select></label>}
- </article>)}{!list.length&&<p>Open slot</p>}</section>})}</div>
+ </article>)}{!list.length&&!groups.length&&<p>Open slot</p>}</section>})}</div>
  {pending&&<div className="sg-actions" role="group" aria-label="Confirm schedule change"><b>Move {label(p.records,pending.row.studentId)} to {pending.slot} for two hours?</b><button disabled={p.busy} className="sg-primary" onClick={confirm}>Save move</button><button onClick={()=>setPending(null)}>Cancel</button></div>}
  <p role="status">{message}</p>
  <GroupPlan day={day} campus={p.campus?.id||''} records={p.records}/>
- <h2>Full-day roster</h2>{p.records.find(x=>x.kind==='rotation-days'&&x.date===day)?.fullDay.filter((id:string)=>p.records.some(s=>s.id===id&&s.kind==='students'&&s.status!=='Withdrawn'&&!returningStudent(s,p.records,day))).map((id:string)=><button className="sg-line" key={id} onClick={()=>p.open(id)}>{label(p.records,id)} <ChevronRight size={17}/></button>)||<p>No roster published for this date.</p>}</>
+ </>
 }
 export function Dossier(p:Context&{student:R}){
  const s=p.student,[tab,change]=useState('Training');
@@ -158,4 +177,5 @@ export function Dossier(p:Context&{student:R}){
  {p.can('student-communications')&&<button className="sg-link" onClick={()=>p.route('student-communications')}>Communications <ArrowUpRight/></button>}</>}
  <div className="sg-actions"><button className="sg-primary" onClick={()=>p.route('students',s.id)}>Open Student 360 <ArrowRight size={17}/></button></div></>
 }
+
 

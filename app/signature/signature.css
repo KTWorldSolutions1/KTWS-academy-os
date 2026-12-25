@@ -285,3 +285,10 @@ body:has(.sg-shell) .accountbar{display:none}
 .sg .sg-tool .section-chooser .section-chooser-heading strong{color:var(--ink)!important}
 .sg .sg-tool .academy-topbar button:not(.primary){background:var(--sheet);border-color:var(--rule);color:var(--ink)}
 .sg .sg-tool .academy-topbar button:not(.primary):hover{background:var(--tint);color:var(--blue)}
+
+
+/* Published rosters are read-only group windows, distinct from movable lessons. */
+.sg .sg-board article.sg-published-group{border-top-color:var(--ink)}
+.sg .sg-board .sg-published-group button{align-items:center;gap:6px;padding:5px 0;line-height:1.3;min-width:0}
+.sg .sg-board .sg-published-group button span{min-width:0;overflow-wrap:anywhere}
+.sg .sg-board .sg-published-group button svg{flex-shrink:0}

@@ -161,3 +161,7 @@ First release 398e54c verified live in both workspaces against restored classroo
 ## Dec 25 — School Calendar rotation integration
 - School Calendar reads the existing published rotation-day records directly, including December 28–31, with separate supplemental two-hour slots and regular-group windows. Show published student roster, proposed instructor coverage, confirmation or conditional status, and suppress confirmed campus closures. No duplicate calendar records, attendance or driving credit.
 - Instructor calendar access is limited to their authorized campus and remains read-only for notices/closures; existing roster access is not expanded to student portal or public calendar exports. Signature sidebar exposes the calendar directly. Regression coverage includes latest revision, drafts, closure, cross-campus names and actual instructor navigation/readback.
+
+
+### Published rotation board / calendar parity
+- Rotation board time columns now derive the same published roster, statuses and coverage as School Calendar, without creating individual lessons or recording attendance. Full-day roster appears in each applicable column; individual lesson drafts remain movable separately. Shared latest-revision and closure selection also applies to student schedule windows and the group plan. Staff can navigate directly between both views on the selected campus/date.

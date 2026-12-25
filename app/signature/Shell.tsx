@@ -2,6 +2,7 @@ import {useState,useEffect,useRef,type ReactNode} from 'react';
 import {Menu,ClipboardCheck,Search,ChevronDown,ChevronRight,ArrowUpRight,PanelLeftClose,MapPin,RefreshCw,X,Clock3,Truck,Users,BookOpen,CalendarDays,ShieldCheck,Radio,Building2,GraduationCap,SlidersHorizontal} from 'lucide-react';
 import {secureLogout} from '../../lib/secure-logout';
 import {moduleAllowed} from '../../lib/roles';
+import {validCalendarDay} from '../../lib/group-plan';
 import {campusOf} from '../../lib/enterprise';
 import type {SchoolSection} from '../../lib/simple-navigation';
 import type {RecordData as R} from '../../lib/training';
@@ -124,7 +125,7 @@ export default function Shell(p:Props){
   return s&&<button key={id} onClick={()=>setDrawer(id)}>Recent · {s.name}</button>
  })}
  </div>}
- {page==='board'?<Board {...shared}/>:<Day {...shared} teaching={page==='teach'}/>}
+ {page==='board'?<Board {...shared} initialDay={validCalendarDay(params.get('day'))?params.get('day')!:undefined}/>:<Day {...shared} teaching={page==='teach'}/>}
 
  {p.quick&&<QuickFind records={records} navigation={p.navigation} onClose={()=>p.setQuick(false)} onNavigate={(v,id)=>{p.setQuick(false);if(v==='students'&&id)setDrawer(id);else route(v,id)}}/>}
  </main>}
@@ -143,4 +144,5 @@ export default function Shell(p:Props){
  </Dialog>}
  </div>
 }
+
 

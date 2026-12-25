@@ -1,9 +1,9 @@
 import type {RecordData as R} from './training.ts';
-export type CalendarEntry={id:string;date:string;label:string;category:string;campusId:string;status:string;private?:boolean;description?:string;endDate?:string;startTime?:string;endTime?:string};
+import {publishedRotationDays,validCalendarDay as validDay} from './group-plan.ts';
+export type CalendarEntry={id:string;date:string;label:string;category:string;campusId:string;status:string;private?:boolean;description?:string;endDate?:string;startTime?:string;endTime?:string;studentIds?:string[];coverageNote?:string};
 export const ANNOUNCEMENT_LEVELS=['Information','Important','Urgent'] as const;
 export const ANNOUNCEMENT_AUDIENCES=['Students','Staff','Everyone'] as const;
 export const CLOSURE_REASONS=['Holiday','Weather','Maintenance','Emergency','Staff development','Other'] as const;
-const validDay=(value:string)=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+'T12:00:00Z'))&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value;
 export function monthDay(value:unknown):string|null{
  if(typeof value!=='string')return null;
  const text=value.trim(), match=/^(?:\d{4}-)?(\d{2})-(\d{2})$/.exec(text);
@@ -50,35 +50,29 @@ export function studentFacingNotices(records:R[],campusId:string,asOf:string){
 export function rotationCalendarEntries(records:R[],year:number,month:number):CalendarEntry[]{
  const ym=String(year)+'-'+String(month).padStart(2,'0'),entries:CalendarEntry[]=[];
  const safeTime=(v:unknown)=>typeof v==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
- const latest=new Map<string,R>();
- for(const day of records){
-  if(day.kind!=='rotation-days'||day.status!=='Published'||!day.campusId||!validDay(day.date)||day.date.slice(0,7)!==ym)continue;
-  const key=day.campusId+':'+day.date,previous=latest.get(key);
-  if(!previous||Number(day.revision||0)>Number(previous.revision||0))latest.set(key,day);
- }
- for(const day of latest.values()){
-  if(records.some(c=>c.kind==='closures'&&c.status==='Confirmed'&&c.campusId===day.campusId&&c.startDate<=day.date&&day.date<=c.endDate))continue;
-  const studentNames=(ids:unknown)=>Array.isArray(ids)?ids.flatMap(id=>{
+ for(const day of publishedRotationDays(records)){
+  if(day.date.slice(0,7)!==ym)continue;
+  const studentRows=(ids:unknown):R[]=>Array.isArray(ids)?[...new Set(ids)].flatMap(id=>{
    const row=records.find(s=>s.kind==='students'&&s.id===id&&s.campusId===day.campusId&&s.status!=='Withdrawn');
-   return row?[row.name]:[];
+   return row?[row]:[];
   }):[];
   const staffName=(id:unknown)=>records.find(s=>s.kind==='staff'&&s.id===id&&s.status==='Active'&&s.campusIds?.includes(day.campusId))?.name;
   const [a,b,c]=(Array.isArray(day.coverage)?day.coverage:[]).map(staffName);
   const classroom=c?' · Incoming classroom: '+c:'';
-  const add=(start:string,end:string,category:string,status:string,description:string)=>{
+  const add=(start:string,end:string,category:string,status:string,description:string,students:R[],coverageNote:string)=>{
    const id='rotation-calendar:'+day.campusId+':'+day.date+':'+category+':'+start;
    if(!entries.some(e=>e.id===id))entries.push({id,date:day.date,campusId:day.campusId,startTime:start,endTime:end,
-    label:start+'–'+end+' '+category,category,status,description});
+    label:start+'–'+end+' '+category,category,status,description,studentIds:students.map(s=>s.id),coverageNote});
   };
-  const full=studentNames(day.fullDay);
+  const full=studentRows(day.fullDay);
   if(full.length)for(const [start,end] of [['07:00','11:00'],['12:00','16:00']])add(start,end,'Full-day training','Scheduled',
-    'Regular group: '+full.join(', ')+' · Lunch 11:00–12:00'+classroom+' · Refer to supplemental blocks for proposed instructor coverage.');
+    'Regular group: '+full.map(s=>s.name).join(', ')+' · Lunch 11:00–12:00'+classroom+' · Refer to supplemental blocks for proposed instructor coverage.',full,(c?'Incoming classroom: '+c+' · ':'')+'Refer to supplemental blocks for proposed instructor coverage.');
   for(const [i,slot] of (Array.isArray(day.blocks)?day.blocks:[]).entries()){
    if(!slot||!safeTime(slot.start)||!safeTime(slot.end)||slot.start>=slot.end||!Array.isArray(slot.studentIds))continue;
-   const names=studentNames(slot.studentIds);
+   const students=studentRows(slot.studentIds),names=students.map(s=>s.name);
    const status=slot.conditional?'Conditional — outstanding exam or remediation only; otherwise reserve':slot.confirmationPending?'Confirm attendance':'Scheduled';
-   const coverage=a&&b?' · Proposed coverage: Returning group '+(i%2?a:b)+'; regular group '+(i%2?b:a):' · Check instructor coverage on Rotation board';
-   add(slot.start,slot.end,'Supplemental training',status,(names.length?'Returning students: '+names.join(', '):'Reserve / check roster')+coverage+classroom+' · Planned group instruction; not attendance or driving credit.');
+   const coverage=a&&b?' · Proposed coverage: Returning group '+(i%2?a:b)+'; regular group '+(i%2?b:a):' · Instructor coverage needs review';
+   add(slot.start,slot.end,'Supplemental training',status,(names.length?'Returning students: '+names.join(', '):'Reserve / check roster')+coverage+classroom+' · Planned group instruction; not attendance or driving credit.',students,(coverage+classroom).replace(/^ · /,''));
   }
  }
  return entries.sort((a,b)=>a.date.localeCompare(b.date)||(a.startTime||'').localeCompare(b.startTime||'')||a.category.localeCompare(b.category));
@@ -109,4 +103,5 @@ export function calendarEntries(records:R[],year:number,month:number):CalendarEn
  }
  return [...result,...rotationCalendarEntries(records,year,month)].sort((a,b)=>a.date.localeCompare(b.date)||(a.startTime||'').localeCompare(b.startTime||'')||a.category.localeCompare(b.category));
 }
+
 
