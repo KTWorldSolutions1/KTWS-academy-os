@@ -283,8 +283,12 @@ try{
    assert.equal(await studentPage.getByText('Other campus',{exact:true}).count(),0);
    assert.equal((await studentContext.request.get(origin+'/api/records')).status(),401);
    await studentPage.getByLabel('PDF or photo (10 MB maximum)',{exact:true}).setInputFiles({name:'fictional-requested-agreement.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n% synthetic document only\n%%EOF')});
-   await studentPage.getByRole('button',{name:'Upload securely',exact:true}).click();
-   await studentPage.getByText('Submitted — review pending',{exact:true}).waitFor();
+   const [uploadResponse]=await Promise.all([studentPage.waitForResponse(r=>r.url()===origin+'/api/files'&&r.request().method()==='POST'),studentPage.getByRole('button',{name:'Upload securely',exact:true}).click()]);
+   assert.equal(uploadResponse.status(),200,await uploadResponse.text());
+   assert.equal((await uploadResponse.json()).encrypted,true);
+   await studentPage.locator('.student-file-panel .reportrow').filter({hasText:'Enrollment agreement'}).getByText('Submitted — review pending',{exact:true}).waitFor();
+   const uploadedView=await (await studentContext.request.get(origin+'/api/student/portal')).json();
+   assert.equal(uploadedView.student.enrollmentDocuments.find(d=>d.category==='Enrollment agreement').status,'Submitted — review pending');
    await studentPage.screenshot({path:join(out,'student-portal-mobile.png')});
    await studentPage.setViewportSize({width:1440,height:960});
    await studentPage.screenshot({path:join(out,'student-portal-desktop.png')});
