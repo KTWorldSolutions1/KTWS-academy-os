@@ -1,3 +1,4 @@
+import {classAPolicy} from './campus-training-policy.ts';
 export type RecordData={id:string;kind:string;name:string;status:string;revision?:number;[key:string]:any};
 export const phases=['Classroom','Yard','Road'] as const;
 export const moods={green:{face:'☺',label:'On track'},yellow:{face:'😐',label:'Needs coaching'},red:{face:'☹',label:'Needs intervention'}};
@@ -9,14 +10,15 @@ export function instructionHours(s:RecordData,phase?:string){return activeSessio
 /** Recorded attendance includes observation; theory credit remains instruction only. */
 export function recordedTrainingHours(s:RecordData,phase?:string){return activeSessions(s).filter((x:any)=>['Present','Late','Left early'].includes(x.attendance)&&(!phase||x.phase===phase)).reduce((n:number,x:any)=>n+Number(x.hours||0),0);}
 /** Planning progress caps each category: excess yard time cannot replace road time. */
-export function categoryHourProgress(s:RecordData){
+export function categoryHourProgress(s:RecordData,records:RecordData[]=[]){
  const sessions=activeSessions(s).filter((x:any)=>['Present','Late','Left early'].includes(x.attendance));
  const sum=(test:(x:any)=>boolean)=>sessions.filter(test).reduce((n:number,x:any)=>n+Number(x.hours||0),0);
- const theory=Number(s.targetTheory||50),yard=Number(s.targetYard||50),road=Number(s.targetRoad||60);
- const drive=Number(s.targetRoadDriving||0),observe=Number(s.targetRoadObservation||0);
+ const policy=classAPolicy(s,records),tx=policy?.state==='TX'||Number(s.targetProgramHours)===180,nc=policy?.state==='NC';
+ const theory=nc?50:Number(s.targetTheory||(tx?0:50)),yard=nc?50:Number(s.targetYard||(tx?0:50)),road=nc?60:Number(s.targetRoad||(tx?0:60));
+ const drive=nc?20:Number(s.targetRoadDriving||0),observe=nc?40:Number(s.targetRoadObservation||0);
  const roadCredit=drive+observe>0?Math.min(drive,sum(x=>x.phase==='Road'&&x.mode==='Student driving'&&x.studentOperatedVehicle===true))+Math.min(observe,sum(x=>x.phase==='Road'&&x.mode==='Observation')):Math.min(road,recordedTrainingHours(s,'Road'));
- const target=theory+yard+(drive+observe>0?drive+observe:road);
- const credited=Math.min(theory,instructionHours(s,'Classroom'))+Math.min(yard,recordedTrainingHours(s,'Yard'))+roadCredit;
+ const target=Math.max(policy?.total||Number(s.targetProgramHours||0),theory+yard+(drive+observe>0?drive+observe:road));
+ const credited=Math.min(theory,instructionHours(s,'Classroom'))+Math.min(yard,nc?instructionHours(s,'Yard'):recordedTrainingHours(s,'Yard'))+roadCredit;
  return {target,credited,remaining:Math.max(0,target-credited),percent:target>0?Math.min(100,Math.round(credited/target*10000)/100):0};
 }
 export function latestDaily(s:RecordData,phase:string,day?:string){return activeSessions(s).filter((x:any)=>x.phase===phase&&(!day||x.date===day)).sort((a:any,b:any)=>(a.date+(a.createdAt||'')).localeCompare(b.date+(b.createdAt||''))).at(-1);}
