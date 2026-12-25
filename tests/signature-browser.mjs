@@ -44,7 +44,8 @@ try{
  const post=(ctx,path,data)=>ctx.request.post(origin+path,{headers:{Origin:origin},data});
  assert.equal((await post(owner,'/api/auth/activate',{token,password:crypto.randomUUID()})).status(),200);
  const outreachPath='/api/outreach?campusId='+campusId;
- const testEvent={name:'Fictional career outreach',date:'2027-01-15',endDate:'2027-01-15',start:'10:00',end:'12:00',location:'Fictional center, Greensboro, NC',sourceUrl:'https://example.test/event',description:'Synthetic test only'};
+ const testEventDate=simulateMonday?'2027-01-15':new Date(Date.now()+14*86400000).toISOString().slice(0,10);
+ const testEvent={name:'Fictional career outreach',date:testEventDate,endDate:testEventDate,start:'10:00',end:'12:00',location:'Fictional center, Greensboro, NC',sourceUrl:'https://example.test/event',description:'Synthetic test only'};
  const createOutreach=await post(owner,outreachPath,{action:'add',event:testEvent});assert.equal(createOutreach.status(),200,await createOutreach.text());
  const outreachData=await (await owner.request.get(origin+outreachPath)).json();const outreachId=outreachData.events.find(x=>x.name===testEvent.name)?.id;assert.ok(outreachId);
  async function openModules(ctx,role){

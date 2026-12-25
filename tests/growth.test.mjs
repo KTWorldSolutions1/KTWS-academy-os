@@ -33,3 +33,10 @@ assert.equal(validateGrowth(away),null);assert.equal(contactAvailability(away,da
 assert.match(validateGrowth({...away,awayThrough:''}),/start and end/);assert.match(validateGrowth({...away,awayFrom:'2026-10-10'}),/in order/);assert.match(validateGrowth({...away,awayFrom:'2026-02-30'}),/valid contact absence/);assert.match(validateGrowth({...away,backupEmail:'bad'}),/backup contact email/);
 assert.equal(partnershipQueue([away],day)[0].state,'Due');assert.equal(dueGrowth([away],day).length,1);assert.equal(partnershipQueue([{...away,nextContact:''}],day)[0].state,'Date needed');assert.equal(partnershipQueue([{...away,relationshipStage:'Closed'}],day).length,0);
 console.log('PASS: inclusive contact absence dates, backup contacts and visible overdue relationship queue.');
+
+// A legacy internal staff RSVP must never block routine school saves or count
+// as a recruiting lead. Admission event links are still strictly validated.
+const legacyRsvp={id:'response',kind:'outreach-responses',name:'RSVP',status:'Accept',campusId:'a',eventId:'outreach-proposal'};
+const proposal={id:'outreach-proposal',kind:'outreach-events',name:'Proposal',status:'Proposed',campusId:'a'};
+assert.equal(growthLinkProblem(legacyRsvp,[proposal,legacyRsvp]),null);
+assert.match(growthLinkProblem({id:'l',kind:'leads',name:'Lead',status:'New inquiry',campusId:'a',eventId:proposal.id},[proposal]),/Lead event must exist/);

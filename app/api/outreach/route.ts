@@ -16,7 +16,7 @@ export async function GET(req:Request){
  const {db,access,campusId}=ctx;const rows=await db.prepare("SELECT id,kind,payload,revision FROM records WHERE owner='academy-owner' AND kind IN ('outreach-events','outreach-responses','outreach-scans') AND json_extract(payload,'$.campusId')=?").bind(campusId).all();
  const data=rows.results.map((r:any)=>({...JSON.parse(r.payload),id:r.id,revision:r.revision})),actor=access.employeeId||access.user.userId;
  const today=localDay();
- const events=data.filter((r:any)=>r.kind==='outreach-events'&&r.endDate>=today).sort((a:any,b:any)=>(a.date+a.start).localeCompare(b.date+b.start)).slice(0,300).map((e:any)=>({...e,responses:data.filter((r:any)=>r.kind==='outreach-responses'&&r.eventId===e.id).map((r:any)=>({name:r.respondent,status:r.status,mine:r.actor===actor}))}));
+ const events=data.filter((r:any)=>r.kind==='outreach-events'&&r.endDate>=today).sort((a:any,b:any)=>(a.date+a.start).localeCompare(b.date+b.start)).slice(0,300).map((e:any)=>({...e,responses:data.filter((r:any)=>r.kind==='outreach-responses'&&(r.outreachEventId||r.eventId)===e.id).map((r:any)=>({name:r.respondent,status:r.status,mine:r.actor===actor}))}));
  const scan=data.filter((r:any)=>r.kind==='outreach-scans').sort((a:any,b:any)=>b.date.localeCompare(a.date))[0];
  return json({events,scan:scan?{date:scan.date,checks:scan.checks}:null});
 }
@@ -38,7 +38,7 @@ export async function POST(req:Request){
   const actor=access.employeeId||access.user.userId,id=responseId(campusId,b.eventId,actor);
   let respondent='School owner';if(access.employeeId){const staff=await db.prepare("SELECT payload FROM records WHERE owner='academy-owner' AND kind='staff' AND id=?").bind(access.employeeId).first();if(!staff)return json({error:'Staff identity not found'},403);respondent=JSON.parse(staff.payload).name;}
   const existing=await db.prepare("SELECT revision FROM records WHERE owner='academy-owner' AND kind='outreach-responses' AND id=?").bind(id).first();
-  const ok=await writeOutreach(db,{id,kind:'outreach-responses',name:'Community outreach response',status:b.status,campusId,eventId:b.eventId,actor,respondent,respondedAt:at},access.user.email,at,Number(existing?.revision||0));
+  const ok=await writeOutreach(db,{id,kind:'outreach-responses',name:'Community outreach response',status:b.status,campusId,outreachEventId:b.eventId,actor,respondent,respondedAt:at},access.user.email,at,Number(existing?.revision||0));
   return ok?json({ok:true}):json({error:'Response changed. Reload and try again.'},409);
  }
  return json({error:'Unknown action'},400);

@@ -70,6 +70,8 @@ export function referralBundle(referral:R,partner:R,day:string,ids:string[]):R[]
 }
 export function linkReferralBundle(referral:R,lead:R,day:string,taskId:string):R[]{return [{...referral,status:'Connected to lead',leadId:lead.id},{...lead,referralIds:[...new Set([...(lead.referralIds||[]),referral.id])]}, {id:taskId,kind:'tasks',name:'Review additional referral — '+referral.name,status:'Open',campusId:referral.campusId,personId:lead.id,partnerId:referral.partnerId,owner:referral.owner,due:referral.followUp||day,priority:'Normal',referralId:referral.id}];}
 export function growthLinkProblem(r:R,all:R[]){
+ // Internal staff RSVP records belong to the dedicated outreach calendar, not admissions event attribution.
+ if(r.kind==='outreach-responses')return null;
  if(r.kind==='referrals'){
   const p=all.find(x=>x.id===r.partnerId&&x.kind==='partners');if(!p||campusOf(p,all)!==campusOf(r,all))return 'Referral organization must exist in the same campus.';
   if(r.status==='Connected to lead'){const l=all.find(x=>x.id===r.leadId&&x.kind==='leads');if(!l||(l.sourceReferral!==r.id&&!(l.referralIds||[]).includes(r.id))||campusOf(l,all)!==campusOf(r,all))return 'Use the referral handoff to create or link the admissions lead.';if(all.some(x=>x.kind==='leads'&&x.id!==l.id&&(x.sourceReferral===r.id||(x.referralIds||[]).includes(r.id))))return 'This referral already has an admissions lead.';}
@@ -83,3 +85,4 @@ export function growthLinkProblem(r:R,all:R[]){
 }
 export function sourcePerformance(records:R[],partnerId?:string,eventId?:string){const leads=records.filter(r=>r.kind==='leads'&&(partnerId?r.partnerId===partnerId:true)&&(eventId?r.eventId===eventId:true)),ids=new Set(leads.map(l=>l.id)),students=records.filter(s=>s.kind==='students'&&ids.has(s.sourceLead));return {leads:leads.length,enrolled:students.length,open:leads.filter(l=>!['Enrolled','Closed'].includes(l.status)).length,conversion:leads.length?Math.round(students.length/leads.length*100):null};}
 export function dueGrowth(records:R[],day:string){return records.filter(r=>(r.kind==='partners'&&r.status!=='Inactive'&&!['Closed','Paused'].includes(r.relationshipStage)&&r.nextContact&&r.nextContact<=day)||(r.kind==='referrals'&&['Received','Contact attempted'].includes(r.status)&&r.followUp<=day)||(r.kind==='appointments'&&r.outreachEvent&&r.status==='Completed'&&r.followUp&&r.followUp<=day));}
+
