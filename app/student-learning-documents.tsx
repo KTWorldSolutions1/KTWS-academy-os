@@ -13,12 +13,12 @@ export default function StudentLearningDocuments({documents,notices,onUploaded}:
   if(campusRes.ok){const d=await campusRes.json();setResources(d.files||[]);}
  }catch{}})();},[]);
  async function submit(e:React.FormEvent<HTMLFormElement>){
-  e.preventDefault();setError('');setMessage('');setBusy(true);
+  e.preventDefault();const form=e.currentTarget;setError('');setMessage('');setBusy(true);
   try{if(!category)throw Error('Your campus has not requested a document yet.');
-   const body=new FormData(e.currentTarget);body.set('category',category);
+   const body=new FormData(form);body.set('category',category);
    const res=await fetch('/api/files',{method:'POST',body}),payload=await res.json();
    if(!res.ok)throw Error(payload.error||'Encrypted upload unavailable');
-   setMessage('Uploaded successfully. Your campus can review it in the student file vault.');e.currentTarget.reset();await onUploaded();
+   setMessage('Uploaded successfully. Your campus can review it in the student file vault.');form.reset();await onUploaded();
   }catch(e:any){setError(e.message||'Upload failed');}finally{setBusy(false);}
  }
  async function submitPortrait(e:React.FormEvent<HTMLFormElement>){

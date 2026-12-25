@@ -10,7 +10,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const dir=mkdtempSync(join(tmpdir(),'academy-browser-')),origin='http://127.0.0.1:4177';
-const env={...process.env,ACADEMY_DATA_DIR:dir,PUBLIC_ORIGIN:origin,PORT:'4177',RECORDS_ENCRYPTION_KEY:'ef'.repeat(32),NODE_ENV:'test',ACADEMY_TEST:'false'};
+const env={...process.env,ACADEMY_DATA_DIR:dir,PUBLIC_ORIGIN:origin,PORT:'4177',RECORDS_ENCRYPTION_KEY:'ef'.repeat(32),NODE_ENV:'test',ACADEMY_TEST:'false',STUDENT_PORTAL_ENABLED:'true',SCHOOL_FILE_UPLOADS_ENABLED:'true'};
 const simulateMonday=process.env.ACADEMY_MONDAY==='1';
 const preload=simulateMonday?['--import','./tests/monday-clock.mjs']:[];
 const setClock=async page=>{if(simulateMonday)await page.clock.setFixedTime(new Date('2026-12-28T20:30:00Z'));};
@@ -26,12 +26,12 @@ try{
  const people=[staff('jm','Jordan Mercer','Campus manager'),staff('ar','Alex Rivera'),staff('dp','Devon Park'),staff('em','Ellis Manning')];
  const extra=['Regional admin','Admin assistant','Enrollment specialist','Front desk'];
  people.push(...extra.map((role,i)=>staff('extra'+i,'Sample '+role,role)));
- const students=['Morgan Hayes','Avery Brooks','Micah Reed','Riley Shaw','Taylor Ford','Noah Bell','Maya Price','Sam Carter','Logan West','Cameron Lane','June Franklin','Blake Cole'].map((name,i)=>({...base,id:'s'+i,name,kind:'students',status:i<6?'Yard':i<9?'Road':'Classroom',program:'Class A',cohort:'Winter session',startDate:'2026-12-01',targetYard:50,targetTheory:50,targetRoad:60,
+ const students=['Morgan Hayes','Avery Brooks','Micah Reed','Riley Shaw','Taylor Ford','Noah Bell','Maya Price','Sam Carter','Logan West','Cameron Lane','June Franklin','Blake Cole'].map((name,i)=>({...base,id:'s'+i,name,email:'fictional-learner-'+i+'@example.test',kind:'students',status:i<6?'Yard':i<9?'Road':'Classroom',program:'Class A',cohort:'Winter session',startDate:'2026-12-01',targetYard:50,targetTheory:50,targetRoad:60,
  sessions:Array.from({length:6},(_,n)=>({id:'segment-'+i+'-'+n,phase:n<4?'Classroom':'Yard',date:'2026-12-'+(14+n),hours:8,instructor:'Alex Rivera',mode:n===5?'Observation':'Instruction',attendance:'Present'}))}));
  const trucks=['Silverline 01','Day Cab 02','Sleeper 03'].map((name,i)=>({...base,id:'t'+i,name,kind:'fleet',status:i===2?'Maintenance':'Ready'}));
  const runs=[['07','09',0,'ar',0,'Yard'],['07','09',9,'em',null,'Classroom'],['09','11',6,'dp',1,'Road'],['09','11',2,'ar',0,'Yard'],['12','14',7,'ar',1,'Road'],['14','16',4,'ar',0,'Yard'],['14','16',8,'dp',1,'Road']].map(([a,b,n,employeeId,unit,phase],i)=>({...base,id:'r'+i,kind:'training-assignments',name:'Training lesson',phase,employeeId,studentId:'s'+n,unitId:unit==null?'':'t'+unit,date,start:a+':00',end:b+':00',status:i===6?'Planned':'Confirmed',lessonObjective:phase==='Road'?'Lane control and turns':'Straight-line backing'}));
  const db=new DatabaseSync(join(dir,'academy.sqlite'));
- for(const row of [{kind:'campuses',name:'Greensboro',id:campusId,status:'Active'},...people,...students,{...students[0],id:'excluded',campusId:'south',name:'Other campus'},...trucks,...runs,
+ for(const row of [{kind:'campuses',name:'Greensboro',id:campusId,status:'Active'},{kind:'campuses',name:'Mansfield',id:'south',status:'Active'},{kind:'campuses',name:'Dallas',id:'west',status:'Active'},...people,...students,{...students[0],id:'excluded',campusId:'south',name:'Other campus'},...trucks,...runs,
  {...base,kind:'rotation-days',id:'rotation:north:'+date,date,status:'Published',fullDay:['s0'],revision:1,coverage:['ar','em','dp'],
   blocks:[{start:'14:00',end:'16:00',studentIds:['s10'],conditional:true}]},
  {...base,kind:'yard-turns',id:'turn',name:'Backing turn',date,status:'In progress',studentId:'s0',employeeId:'ar',unitId:'t0',mode:'Driving',activity:'Straight-line backing',startedAt:'2026-12-28T13:16:43Z'},
@@ -236,6 +236,64 @@ try{
   for(const label of expected){
    await page.locator('#quick-find-input').fill(label);
    await page.locator('.quick-find-results').getByText(label,{exact:true}).first().waitFor();
+  }
+  if(role==='Owner'){
+   await page.goto(origin+'/?view=setup&campus='+campusId);
+   const launch=page.getByRole('region',{name:'Owner school launch acceptance'});
+   await launch.waitFor();
+   assert.equal(await launch.locator('.launch-summary>span').filter({hasText:'Campus locations missing'}).locator('strong').innerText(),'0');
+   assert.equal(await launch.getByRole('button',{name:'Review',exact:true}).count(),15);
+   assert.equal(await launch.getByRole('button',{name:'Review',exact:true}).filter({visible:true}).count(),15);
+   // Verify the separate student UI with a synthetic authorization and actual browser session.
+   const consent=await owner.request.post(origin+'/api/files',{headers:{Origin:origin},multipart:{studentId:'s0',category:'Student portal authorization',file:{name:'fictional-consent.txt',mimeType:'text/plain',buffer:Buffer.from('Fictional test-only student portal consent')}}});
+   assert.equal(consent.status(),200,await consent.text());
+   const proof=await consent.json();
+   const ownRecord=(await (await owner.request.get(origin+'/api/records')).json()).records.find(x=>x.id==='s0');
+   assert.ok(ownRecord);
+   const saveConsent=await post(owner,'/api/records',{records:[{...ownRecord,documents:[...(ownRecord.documents||[]).filter(d=>d.key!==proof.key),{...proof,verified:true}]}]});
+   assert.equal(saveConsent.status(),200,await saveConsent.text());
+   const documentRequest=await post(owner,'/api/student/requests',{action:'request',studentId:'s0',categories:['Enrollment agreement']});
+   assert.equal(documentRequest.status(),200,await documentRequest.text());
+   const invitation=await post(owner,'/api/student/admin',{action:'invite',studentId:'s0',consentKey:proof.key,approvedAuthorization:true});
+   assert.equal(invitation.status(),200,await invitation.text());
+   const studentContext=await browser.newContext({viewport:{width:390,height:844},timezoneId:'America/New_York'});
+   const login=await post(studentContext,'/api/auth/activate',{token:(await invitation.json()).activationLink.split('#token=')[1],password:crypto.randomUUID()});
+   assert.equal(login.status(),200,await login.text());
+   const studentPage=await studentContext.newPage();
+   studentPage.setDefaultTimeout(8000);
+   studentPage.on('pageerror',e=>errors.push('student '+e.message));
+   await studentPage.goto(origin+'/student');
+   await studentPage.getByRole('heading',{name:'My Training',exact:true}).waitFor();
+   await studentPage.getByRole('heading',{name:'My hours',exact:true}).waitFor();
+   await studentPage.getByText('North Carolina Class A · 160 hours',{exact:true}).waitFor();
+   const studentData=await (await studentContext.request.get(origin+'/api/student/portal')).json();
+   assert.equal(studentData.student.hours.classroom,32);
+   assert.equal(studentData.student.targets.classroom,50);
+   const classroomHour=studentPage.locator('.student-self-hours').filter({hasText:'Classroom'});
+   await classroomHour.waitFor();
+   const classroomText=await classroomHour.innerText();
+   assert.match(classroomText,/32\s+hours\s+recorded\s*\/\s*50\s+planned/);
+   await studentPage.getByRole('heading',{name:'My enrollment documents',exact:true}).waitFor();
+   await studentPage.getByRole('heading',{name:'My knowledge checks',exact:true}).waitFor();
+   await studentPage.getByRole('heading',{name:'Tuition & payments',exact:true}).waitFor();
+   await studentPage.getByRole('heading',{name:'Get job-ready with Driver Pulse',exact:true}).waitFor();
+   const published=studentPage.getByRole('region',{name:'Published group schedule'});
+   await published.getByText('2026-12-28 · 07:00–11:00').waitFor();
+   assert.equal(await studentPage.locator('.sg-shell').count(),0,'Student must never mount staff shell');
+   assert.equal(await studentPage.getByText('Other campus',{exact:true}).count(),0);
+   assert.equal((await studentContext.request.get(origin+'/api/records')).status(),401);
+   await studentPage.getByLabel('PDF or photo (10 MB maximum)',{exact:true}).setInputFiles({name:'fictional-requested-agreement.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n% synthetic document only\n%%EOF')});
+   const [uploadResponse]=await Promise.all([studentPage.waitForResponse(r=>r.url()===origin+'/api/files'&&r.request().method()==='POST'),studentPage.getByRole('button',{name:'Upload securely',exact:true}).click()]);
+   assert.equal(uploadResponse.status(),200,await uploadResponse.text());
+   assert.equal((await uploadResponse.json()).encrypted,true);
+   await studentPage.locator('.student-file-panel .reportrow').filter({hasText:'Enrollment agreement'}).getByText('Submitted — review pending',{exact:true}).waitFor();
+   const uploadedView=await (await studentContext.request.get(origin+'/api/student/portal')).json();
+   assert.equal(uploadedView.student.enrollmentDocuments.find(d=>d.category==='Enrollment agreement').status,'Submitted — review pending');
+   await studentPage.screenshot({path:join(out,'student-portal-mobile.png')});
+   await studentPage.setViewportSize({width:1440,height:960});
+   await studentPage.screenshot({path:join(out,'student-portal-desktop.png')});
+   console.log('PASS fictional student portal browser: secure documents, NC hours, published windows, study, billing, career, and staff denial');
+   await studentContext.close();
   }
   await openModules(ctx,role);
   await ctx.close();
