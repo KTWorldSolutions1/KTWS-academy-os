@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {calendarEntries,monthDay,studentFacingNotices,validateCalendarRecord} from '../lib/school-calendar.ts';
+import {calendarEntries,rotationCalendarEntries,monthDay,studentFacingNotices,validateCalendarRecord} from '../lib/school-calendar.ts';
 import {studentJourney,currentJourneyStage} from '../lib/student-journey.ts';
 import {MESSAGE_TEMPLATES,expandMessageTemplate,checkBatchRequest} from '../lib/student-messaging.ts';
 import {availableSchoolSections} from '../lib/simple-navigation.ts';
@@ -37,4 +37,31 @@ for(const p of ['integrations','student-communications','student-id-studio','cal
 assert.equal(pages.length,new Set(pages).size,'Sidebar should not have duplicate routes');
 const instructor=availableSchoolSections('Instructor').flatMap(s=>s.pages.map(p=>p.id));
 assert.ok(!instructor.includes('student-communications'));
+assert.ok(instructor.includes('calendar'),'Instructor can read their school calendar');
+const roster=[
+ {...d,id:'regular',name:'Regular Learner',status:'Yard'},
+ {...d,id:'returning',name:'Returning Learner',status:'Graduated'},
+ {...d,id:'other-campus',campusId:'other',name:'Other campus private learner'},
+ {...d,id:'withdrawn',name:'Withdrawn Learner',status:'Withdrawn'},
+ ...['a','b','c'].map(id=>({id,kind:'staff',name:'Instructor '+id,status:'Active',campusIds:[campus.id]})),
+];
+const block={id:'rotation:campus-gso:2026-12-28',kind:'rotation-days',status:'Published',date:'2026-12-28',campusId:campus.id,revision:2,
+ fullDay:['regular','other-campus'],coverage:['a','b','c'],blocks:[
+  {start:'07:00',end:'09:00',studentIds:['returning','other-campus']},
+  {start:'09:00',end:'11:00',studentIds:['returning'],confirmationPending:true},
+  {start:'12:00',end:'14:00',studentIds:['withdrawn'],conditional:true},
+  {start:'14:00',end:'16:00',studentIds:[]}
+ ]};
+const active=rotationCalendarEntries([...roster,block,{...block,revision:1,blocks:[]},{...block,date:'2026-12-29',status:'Draft'}],2026,12);
+assert.equal(active.length,6,'Four supplemental blocks plus two full-day windows, no duplicate revisions or drafts');
+const supplemental=active.filter(e=>e.category==='Supplemental training');
+assert.deepEqual(supplemental.map(e=>e.startTime),['07:00','09:00','12:00','14:00']);
+assert.match(supplemental[0].description,/Returning Learner.*Returning group Instructor b; regular group Instructor a.*Incoming classroom: Instructor c/);
+assert.match(supplemental[1].description,/Returning group Instructor a; regular group Instructor b/);
+assert.equal(supplemental[1].status,'Confirm attendance');
+assert.match(supplemental[2].status,/Conditional/);
+assert.ok(!JSON.stringify(active).includes('Other campus private learner')&&!JSON.stringify(active).includes('Withdrawn Learner'));
+assert.equal(rotationCalendarEntries([...roster,block,{...closure,startDate:block.date,endDate:block.date}],2026,12).length,0,'Confirmed closures suppress planned rotations');
+assert.equal(calendarEntries([...roster,block],2026,12).filter(e=>e.category==='Supplemental training').length,4);
 console.log('Student journey, campus closure announcements, private birthday calendar and opt-in message validation passed');
+

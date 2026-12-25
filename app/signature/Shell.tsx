@@ -91,11 +91,11 @@ export default function Shell(p:Props){
  const timeZone=/dallas|mansfield/i.test(campus?.name)?'America/Chicago':'America/New_York';
  const date=now.toLocaleDateString('en-CA',{timeZone}),time=now.toLocaleTimeString('en-GB',{timeZone,hour:'2-digit',minute:'2-digit'});
  const shared={records,campus,date,time,now,can,guide,employeeId:p.employeeId,route,open:setDrawer,busy:p.busy,save:p.save,role:p.role};
- const items=[['overview','Campus command','command'],['courses','My instruction','teach'],['dispatch','Rotation board','board'],['students','Students','students'],['yard-rotation','Yard turns','yard-rotation'],['closeout','Daily review','closeout']].filter(([id])=>can(id)&&(id!=='overview'||management));
+ const items=[['overview','Campus command','command'],['courses','My instruction','teach'],['dispatch','Rotation board','board'],['calendar','School calendar','calendar'],['students','Students','students'],['yard-rotation','Yard turns','yard-rotation'],['closeout','Daily review','closeout']].filter(([id])=>can(id)&&(id!=='overview'||management));
  const nav=<><button onClick={()=>setDrawer('All tools')} aria-label="All tools"><SlidersHorizontal size={18}/><span>All tools</span></button>
  {can('courses')&&<button onClick={()=>route('courses')} aria-label="Classroom attendance"><ClipboardCheck size={18}/><span>Classroom attendance</span></button>}
  <div className="sg-label">Operations</div>{items.map(([id,label,target],i)=>{
- const Icon=({overview:Building2,courses:BookOpen,dispatch:CalendarDays,students:Users,'yard-rotation':Truck,closeout:ShieldCheck} as any)[id];
+ const Icon=({overview:Building2,courses:BookOpen,dispatch:CalendarDays,calendar:CalendarDays,students:Users,'yard-rotation':Truck,closeout:ShieldCheck} as any)[id];
  return <button key={id} title={label} aria-label={label} aria-current={(page===target||page==='tool'&&p.view===target)?'page':undefined} onClick={()=>route(target)}><Icon size={18}/><span>{label}</span></button>})}
  <div className="sg-label">Departments</div>{departments.map(([label,id,help],i)=>{const Icon=icons[i];return can(id)&&<button key={label} title={help} aria-label={compact?label:undefined} onClick={()=>route(i===0&&management?'command':id)}><small aria-hidden="true">0{i+1}</small><Icon size={18}/><span>{label}</span><ChevronRight size={14}/></button>})}
  </>;
@@ -143,3 +143,4 @@ export default function Shell(p:Props){
  </Dialog>}
  </div>
 }
+
