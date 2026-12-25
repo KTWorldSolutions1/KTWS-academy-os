@@ -266,7 +266,13 @@ try{
    await studentPage.getByRole('heading',{name:'My Training',exact:true}).waitFor();
    await studentPage.getByRole('heading',{name:'My hours',exact:true}).waitFor();
    await studentPage.getByText('North Carolina Class A · 160 hours',{exact:true}).waitFor();
-   await studentPage.getByText(/32 hours recorded \/ 50 planned/).waitFor();
+   const studentData=await (await studentContext.request.get(origin+'/api/student/portal')).json();
+   assert.equal(studentData.student.hours.classroom,32);
+   assert.equal(studentData.student.targets.classroom,50);
+   const classroomHour=studentPage.locator('.student-self-hours').filter({hasText:'Classroom'});
+   await classroomHour.waitFor();
+   const classroomText=await classroomHour.innerText();
+   assert.match(classroomText,/32\s+hours\s+recorded\s*\/\s*50\s+planned/);
    await studentPage.getByRole('heading',{name:'My enrollment documents',exact:true}).waitFor();
    await studentPage.getByRole('heading',{name:'My knowledge checks',exact:true}).waitFor();
    await studentPage.getByRole('heading',{name:'Tuition & payments',exact:true}).waitFor();
