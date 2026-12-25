@@ -2,7 +2,7 @@
 
 Use isolated synthetic data for write tests. Build the server with `npm run build` and run `npm test`. Run the Monday smoke on that build, then `npm run build:cloudflare` to enable the Signature assets for browser testing. Both browser scripts expect a local Chrome executable in `ACADEMY_BROWSER_EXECUTABLE`. Set `ACADEMY_MONDAY=1` to run the fixed-date rehearsal.
 
-With an empty private directory in `SIGNATURE_REVIEW`, run `ACADEMY_ALL_MODULES=1 node tests/signature-browser.mjs` to visit every authorized page for each synthetic staff role in both workspaces. The regular browser gate checks menus, search, switching, mobile attendance, student history, individual group windows and instructor navigation. A route check verifies rendering and access. Use the corresponding domain tests to verify decisions, writes and saved evidence.
+With an empty private directory in `SIGNATURE_REVIEW`, run `ACADEMY_ALL_MODULES=1 node tests/signature-browser.mjs` to visit every authorized page for each synthetic staff role in the one Signature workspace, including legacy URL normalization. The regular browser gate checks menus, search, legacy-link normalization, mobile attendance, student history, individual group windows and instructor navigation. A route check verifies rendering and access. Use the corresponding domain tests to verify decisions, writes and saved evidence.
 
 ## Acceptance criteria
 

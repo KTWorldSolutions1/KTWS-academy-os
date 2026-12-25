@@ -12,7 +12,7 @@ Compared all student classroom session IDs, attendance statuses and hours from a
 
 ## Recovery procedure
 
-For an isolated presentation issue open /?classic=1. For a failed rollout confirm the currently serving version, pause new releases, and roll the Worker back to 80eb7523-600d-4218-9bc1-7b2451d02124 via Cloudflare. Recheck health against 230cf03, anonymous denials and authorized attendance. That version still has the original Signature issue. Follow with a reviewed code correction through the quality gate. Preserve additive schema. For data damage capture a fresh bookmark and export first. Recover to an isolated database, compare revisions, files and audits with newer legitimate writes and obtain management review before targeted recovery. Never reset, reseed or restore over live writes automatically.
+Legacy /?classic=1 links now resolve to Signature; there is no alternate live staff shell. For an isolated presentation issue, use the authorized page directly in Signature and record the reproducible defect for a reviewed correction. For a failed rollout confirm the currently serving version, pause new releases, and roll the Worker back to 80eb7523-600d-4218-9bc1-7b2451d02124 via Cloudflare. Recheck health against 230cf03, anonymous denials and authorized attendance. That version still has the original Signature issue. Follow with a reviewed code correction through the quality gate. Preserve additive schema. For data damage capture a fresh bookmark and export first. Recover to an isolated database, compare revisions, files and audits with newer legitimate writes and obtain management review before targeted recovery. Never reset, reseed or restore over live writes automatically.
 
 ## First corrective release
 

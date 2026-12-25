@@ -174,6 +174,24 @@ try{
  assert.equal(rev.status,200);
  assert.equal((await send('/api/student/portal',null,active.cookie)).status,401);
  assert.equal((await send('/api/auth/login',{email:sa.email,password:'unique fictional learner password'})).status,401);
+ // Exercise the real API projection for a separately consented Texas account.
+ const txConsent=new FormData();txConsent.set('category','Student portal authorization');txConsent.set('studentId',sb.id);
+ txConsent.set('file',new File(['Fictional Texas portal permission'],'tx-consent.txt',{type:'text/plain'}));
+ const txProof=await json(handle(new Request('https://academy.test/api/files',{method:'POST',headers:{Origin:'https://academy.test',Cookie:owner.cookie},body:txConsent})));
+ assert.equal(txProof.status,200,JSON.stringify(txProof.body));
+ const txRecord=(await json(send('/api/records',null,owner.cookie))).body.records.find(x=>x.id===sb.id);
+ assert.equal((await send('/api/records',{records:[{...txRecord,documents:[...txRecord.documents.filter(d=>d.key!==txProof.body.key),{...txProof.body,verified:true}]}]},owner.cookie)).status,200);
+ const txContact={id:crypto.randomUUID(),kind:'program-contact-hours',name:'Fictional testing hours',studentId:sb.id,campusId:b.id,date:'2026-10-13',start:'07:00',end:'09:00',breakMinutes:0,category:'Testing / retesting',status:'Verified',hours:2,notes:'PRIVATE CONTACT EVIDENCE FOR TEST ONLY'};
+ const foreignContact={...txContact,id:crypto.randomUUID(),studentId:sc.id,campusId:c.id,hours:1,end:'08:00'};
+ const contactSave=await json(send('/api/records',{records:[txContact,foreignContact]},owner.cookie));assert.equal(contactSave.status,200,JSON.stringify(contactSave.body));
+ const txInvite=await json(send('/api/student/admin',{action:'invite',studentId:sb.id,consentKey:txProof.body.key,approvedAuthorization:true},owner.cookie));assert.equal(txInvite.status,200,JSON.stringify(txInvite.body));
+ const txActive=await json(send('/api/auth/activate',{token:txInvite.body.activationLink.split('#token=')[1],password:'unique fictional Texas password'}));assert.equal(txActive.status,200);
+ const txPortal=await json(send('/api/student/portal',null,txActive.cookie));assert.equal(txPortal.status,200,JSON.stringify(txPortal.body));
+ assert.deepEqual(txPortal.body.student.targets,{classroom:54,yard:61,road:58});
+ assert.equal(txPortal.body.student.programProgress.testing,2);
+ assert.equal(txPortal.body.student.programProgress.credited,2);
+ assert.ok(!JSON.stringify(txPortal.body).includes('PRIVATE CONTACT EVIDENCE'));
+ assert.ok(!JSON.stringify(txPortal.body).includes(sc.id));
  process.env.STUDENT_PORTAL_ENABLED='false';
  assert.equal((await send('/api/student/admin',{action:'invite',studentId:sb.id,approvedAuthorization:true},owner.cookie)).status,503);
  console.log('PASS: opt-in student-only role, three-campus isolation, no PII in progress view, verified consent revocation, owner-only invitations and session shutdown.');
