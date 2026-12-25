@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {classAPolicy,classPlanningDefaults,studentPlanningTargets,texasPlanComplete} from '../lib/campus-training-policy.ts';
+import {classAPolicy,classPlanningDefaults,studentPlanningTargets,texasPlanComplete,programContactProblem,programContactTotals,contactKind} from '../lib/campus-training-policy.ts';
 import {categoryHourProgress} from '../lib/training.ts';
 import {graduationReadiness} from '../lib/enterprise.ts';
 import {attendanceAuditKind,attendanceAuditProblem,parseAttendanceAudit} from '../lib/polischool-audit.ts';
@@ -8,8 +8,8 @@ const cls=(campusId)=>({id:'class-'+campusId,kind:'classes',name:'Class A',statu
 assert.equal(classAPolicy(cls('north'),campuses).total,160);
 for(const id of ['dallas','mansfield']){
  const c=cls(id); assert.equal(classAPolicy(c,campuses).total,180);
- const defaults=classPlanningDefaults(c,campuses);assert.equal(defaults.theoryHours,'');assert.equal(defaults.programHours,180);
- assert.equal(studentPlanningTargets({...c,theoryHours:50,yardHours:50,roadHours:60},campuses).targetTheory,'');
+ const defaults=classPlanningDefaults(c,campuses);assert.equal(defaults.theoryHours,54);assert.equal(defaults.programHours,180);
+ assert.equal(studentPlanningTargets({...c,theoryHours:50,yardHours:50,roadHours:60},campuses).targetTheory,54);
  assert.equal(studentPlanningTargets(c,campuses).targetProgramHours,180);
  assert.equal(texasPlanComplete({...c,theoryHours:54,yardHours:61,roadHours:58,otherProgramHours:7}),true);
 }
@@ -23,4 +23,13 @@ const parsed=parseAttendanceAudit('Sample Student | 136 | 144 | Weekly record',[
 assert.ok(parseAttendanceAudit('Sample Student | 145 | 144',[s]).errors.length);
 const snapshot={id:'a',kind:attendanceAuditKind,name:'PoliSchool attendance snapshot',status:'Needs category reconciliation',studentId:s.id,campusId:s.campusId,asOf:'2026-12-25',source:'PoliSchool',sourceAttended:136,sourceOffered:144,sourceNotes:'Weekly record'};
 assert.equal(attendanceAuditProblem(snapshot,undefined,[s]),null);assert.ok(attendanceAuditProblem(snapshot,snapshot,[s]));assert.ok(attendanceAuditProblem({...snapshot,campusId:'north'},undefined,[s]));
-console.log('PASS campus program jurisdiction and attendance audit protection');
+const contact={id:'contact',kind:contactKind,name:'Testing',status:'Verified',studentId:s.id,campusId:s.campusId,category:'Testing / retesting',date:'2026-12-21',start:'07:00',end:'10:00',breakMinutes:0,hours:3,notes:'Verified signed synthetic testing log'};
+assert.equal(programContactProblem(contact,undefined,[s,...campuses,contact],'2026-12-25'),null);
+assert.equal(programContactTotals(s,[contact]).testing,3);
+assert.equal(categoryHourProgress(s,[...campuses,contact]).credited,3);
+assert.ok(programContactProblem({...contact,id:'another'},undefined,[s,...campuses,contact],'2026-12-25'));
+assert.ok(programContactProblem({...contact,campusId:'north'},undefined,[s,...campuses],'2026-12-25'));
+const correction={id:'void',kind:contactKind,name:'Corrected contact',status:'Voided',studentId:s.id,campusId:s.campusId,correctionOf:contact.id,notes:'Synthetic correction reason'};
+assert.equal(programContactProblem(correction,undefined,[s,...campuses,contact,correction],'2026-12-25'),null);
+assert.equal(programContactTotals(s,[contact,correction]).testing,0);
+console.log('PASS campus program jurisdiction, source audit and separate Texas contact evidence');
