@@ -1,3 +1,4 @@
+import {sourceAttendanceSummary} from './polischool-audit.ts';
 import {studentGroupWindows} from './group-plan.ts';
 import {studentJourney} from './student-journey.ts';
 import {studentFacingNotices} from './school-calendar.ts';
@@ -26,7 +27,7 @@ export function studentSelfView(s:R,records:R[]){
   portalNotices:studentFacingNotices(records,s.campusId,new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'})),
   trainingClass:klass?{name:klass.name,startDate:klass.startDate||null,endDate:klass.endDate||null}:null,
   hours:{classroom:instructionHours(s,'Classroom'),yard:policy?.state==='TX'?recordedTrainingHours(s,'Yard'):instructionHours(s,'Yard'),roadInstruction:instructionHours(s,'Road'),roadRecorded:recordedTrainingHours(s,'Road'),actualDriving:driving.studentDrivingHours,observation:driving.observationHours,unclassified:driving.unclassifiedRoadHours},
-  targets,programProgress,
+  targets,programProgress,sourceAttendance:sourceAttendanceSummary(s,records),
   theory:{label:s.theorySignoff&&!theory.hoursMet?'Earlier sign-off recorded · hours need campus review':theory.label,finalScore:theory.final?Number(theory.final.score):null},
   lessonProgress:lessonProgress(records,s).map(x=>({name:x.name,phase:x.phase,status:x.status,completedOn:x.completedOn})),
   studyLibrary:studentStudyLibrary(s,records),
@@ -47,3 +48,4 @@ export function studentSelfView(s:R,records:R[]){
 export function allowedStudentAccount(student:R,link:{student:string;campus:string;active:number}){
  return !!student&&student.kind==='students'&&student.id===link.student&&student.campusId===link.campus&&link.active===1&&student.status!=='Withdrawn';
 }
+

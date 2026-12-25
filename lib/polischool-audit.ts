@@ -1,4 +1,4 @@
-import type {RecordData as R} from './training.ts';
+import {activeSessions,type RecordData as R} from './training.ts';
 export const attendanceAuditKind='source-attendance-audits';
 export const auditRoles=['Owner','Regional admin','Campus manager'];
 const normalized=(s:unknown)=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
@@ -23,4 +23,16 @@ export function attendanceAuditProblem(r:R,old:R|undefined,records:R[]){
  if(r.status!=='Needs category reconciliation'||r.source!=='PoliSchool'||typeof r.asOf!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.asOf)||!Number.isFinite(r.sourceAttended)||!Number.isFinite(r.sourceOffered)||r.sourceAttended<0||r.sourceOffered<r.sourceAttended||r.sourceOffered>2000||typeof r.sourceNotes!=='string'||r.sourceNotes.length>2200)return 'Enter a valid PoliSchool attendance snapshot.';
  if(records.some(x=>x.id!==r.id&&x.kind===attendanceAuditKind&&x.studentId===r.studentId&&x.asOf===r.asOf&&x.sourceAttended===r.sourceAttended&&x.sourceOffered===r.sourceOffered&&x.sourceNotes===r.sourceNotes))return 'An identical source attendance snapshot already exists.';
  return null;
+}
+
+
+/** A source credit is not classified instruction. Compare like-for-like through the
+ * snapshot date, never inflate a training session, and never add the two totals. */
+export function sourceAttendanceSummary(student:R,records:R[]){
+ const snapshot=records.filter(r=>r.kind===attendanceAuditKind&&r.studentId===student.id&&r.campusId===student.campusId&&r.source==='PoliSchool'&&Number.isFinite(r.sourceAttended)&&Number.isFinite(r.sourceOffered)&&/^\d{4}-\d{2}-\d{2}$/.test(r.asOf||'')).sort((a,b)=>String(b.asOf).localeCompare(String(a.asOf))||String(b.auditedAt||'').localeCompare(String(a.auditedAt||''))||b.id.localeCompare(a.id))[0];
+ if(!snapshot)return null;
+ const round=(n:number)=>Math.round(n*100)/100;
+ const dated=activeSessions(student).filter(s=>['Present','Late','Left early'].includes(s.attendance)&&s.date&&s.date<=snapshot.asOf);
+ const recorded=round(dated.reduce((n,s)=>n+Number(s.hours||0),0));
+ return {asOf:snapshot.asOf,credited:round(snapshot.sourceAttended),offered:round(snapshot.sourceOffered),recordedThroughDate:recorded,difference:round(snapshot.sourceAttended-recorded)};
 }
