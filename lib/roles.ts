@@ -4,9 +4,10 @@ export const roleModules:Record<string,string[]>={
  'Enrollment specialist':['staff-messenger','overview','attention','school-knowledge','students','student-communications','leads','calendar','event-intake','classes','tasks','growth','partners','employment-offers','funding','sponsorships','finance','student-payments','timeclock','weekly-staff-reports'],
  'Admin assistant':['staff-messenger','overview','attention','school-notices','school-knowledge','students','document-center','student-id-studio','student-communications','leads','calendar','event-intake','rosters','classes','tasks','courses','dispatch','closeout','lesson-checkoffs','learning-diagnostics','driver-playbook','fleet','tpr','funding','finance','funding-invoices','student-payments','partners','mous','safety','staff','credentials','shifts','timeclock','compliance'],
  'Front desk':['staff-messenger','attention','overview','school-knowledge','students','leads','calendar','event-intake','classes','tasks','timeclock','safety'],
- 'Instructor':['staff-messenger','attention','overview','school-knowledge','students','courses','closeout','dispatch','lesson-checkoffs','driver-playbook','learning-diagnostics','classes','tasks','safety','timeclock','weekly-staff-reports','testing-scheduler','maneuver-grading','yard-rotation']
+ 'Instructor':['calendar','staff-messenger','attention','overview','school-knowledge','students','courses','closeout','dispatch','lesson-checkoffs','driver-playbook','learning-diagnostics','classes','tasks','safety','timeclock','weekly-staff-reports','testing-scheduler','maneuver-grading','yard-rotation']
 };
 export function moduleAllowed(role:string,module:string){return role==='Owner'||!!roleModules[role]?.includes(module);}
 export function trainingWriter(role:string){return ['Owner','Regional admin','Campus manager','Instructor'].includes(role);}
 export function startModule(role:string){return role==='Instructor'?'driver-playbook':role==='Enrollment specialist'?'leads':role==='Front desk'?'calendar':'overview';}
 export function bulkExportAllowed(role:string){return ['Owner','Regional admin','Campus manager'].includes(role);}
+

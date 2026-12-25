@@ -10,7 +10,9 @@ import {activeSessions,instructionHours,theoryState} from '../lib/training.ts';
 const baseline=JSON.parse(readFileSync(new URL('./pre-signature.json',import.meta.url)));
 for(const [role,pages] of Object.entries(baseline.roles)){
  const ids=availableSchoolSections(role).flatMap(s=>s.pages.map(p=>p.id));
- assert.deepEqual(ids.sort(),pages.sort(),role);
+ // Explicit management request: instructors gain the campus rotation calendar only.
+ const expected=role==='Instructor'?[...pages,'calendar']:pages;
+ assert.deepEqual(ids.sort(),expected.sort(),role);
 }
 const worker=readFileSync(new URL('../cloudflare/worker.ts',import.meta.url),'utf8');
 for(const route of baseline.routes)assert.ok(worker.includes("'"+route+"'")||worker.includes('"'+route+'"'),route);

@@ -27,7 +27,7 @@ export const schoolSections:SchoolSection[]=[
  ]},
  {id:'admissions',label:'Admissions & Calendar',help:'New students, appointments, school calendar and DMV rosters',pages:[
   {id:'leads',label:'New Inquiries',help:'Follow up with future students'},
-  {id:'calendar',label:'School Calendar',help:'Appointments, birthdays, class dates and closures'},
+  {id:'calendar',label:'School Calendar',help:'Published training blocks, appointments, class dates and closures'},
   {id:'event-intake',label:'Event Signups',help:'Save contacts from fairs and events'},
   {id:'rosters',label:'Roster Import & DMV Forms',help:'Review class roster CSVs, agreements and DMV packets'}
  ]},
@@ -91,3 +91,4 @@ export function availableSchoolSections(actualRole:string,selectedWorkspaceRole=
   pages:section.pages.filter(page=>moduleAllowed(actualRole,page.id)&&(actualRole!=='Owner'||selectedWorkspaceRole==='Owner'||moduleAllowed(selectedWorkspaceRole,page.id)))
  })).filter(section=>section.pages.length>0);
 }
+

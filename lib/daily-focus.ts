@@ -20,7 +20,8 @@ export function dailyFocusItems(records:RecordData[],role:string,referenceDate:s
    push({id:'task-'+r.id,title:r.name,detail:r.due<referenceDate?'To-do item past its due date':'To-do item due today',page:'tasks',recordId:r.id,urgency:r.due<referenceDate||r.priority==='High'?'now':'soon',date:r.due});
   }
  }
- if(show('calendar')){
+ // Calendar access for instructors is for instructional rotations, not admissions visits.
+ if(show('calendar')&&role!=='Instructor'){
   for(const r of records.filter(x=>x.kind==='appointments'&&x.date===referenceDate&&['Scheduled','Confirmed'].includes(x.status))){
    push({id:'visit-'+r.id,title:r.name,detail:'On the calendar today'+(r.start?' · '+r.start:''),page:'calendar',recordId:r.id,urgency:'soon',date:r.date});
   }

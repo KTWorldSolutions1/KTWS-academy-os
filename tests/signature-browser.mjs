@@ -159,6 +159,20 @@ try{
   await page.locator('.sg-tool').waitFor();
   await snap('attendance-check',390,844);
   await page.goBack();await page.locator('.sg-band').waitFor();
+  // Actual authenticated instructor calendar: the published slots remain distinct from attendance.
+  await page.setViewportSize({width:1440,height:960});
+  await page.locator('.sg-side').getByRole('button',{name:'School calendar',exact:true}).click();
+  const daily=page.getByRole('region',{name:'Selected day schedule'});
+  await page.getByRole('button',{name:/28.*14:00–16:00 Supplemental training/}).click();
+  await daily.getByText('14:00–16:00 Supplemental training',{exact:true}).waitFor();
+  assert.match(await daily.innerText(),/June Franklin/);
+  assert.match(await daily.innerText(),/Conditional — outstanding exam or remediation only/);
+  assert.match(await daily.innerText(),/Returning group Ellis Manning; regular group Alex Rivera/);
+  assert.match(await daily.innerText(),/Morgan Hayes/);
+  assert.ok(!(await daily.innerText()).includes('Other campus'));
+  assert.equal(await page.getByRole('button',{name:'New announcement',exact:true}).count(),0);
+  assert.equal(await page.getByRole('heading',{name:'Community outreach opportunities'}).count(),0);
+  await page.goBack();await page.locator('.sg-band').waitFor();
  }
  const saved=async()=> (await (await ctx.request.get(origin+'/api/records')).json()).records.filter(r=>r.kind==='students');
  const before=await saved();
