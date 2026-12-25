@@ -1,4 +1,3 @@
-import {switchWorkspace} from './flag';
 import {useState,useEffect,useRef,type ReactNode} from 'react';
 import {Menu,ClipboardCheck,Search,ChevronDown,ChevronRight,ArrowUpRight,PanelLeftClose,MapPin,RefreshCw,X,Clock3,Truck,Users,BookOpen,CalendarDays,ShieldCheck,Radio,Building2,GraduationCap,SlidersHorizontal} from 'lucide-react';
 import {secureLogout} from '../../lib/secure-logout';
@@ -22,6 +21,8 @@ const departments=[
  ['Assurance','tpr','Compliance and readiness'],['Intelligence','intelligence','Briefings and reports']
 ];
 const icons=[Building2,BookOpen,GraduationCap,Clock3,ShieldCheck,Radio];
+const readPreference=(key:string,fallback:string)=>{try{return localStorage.getItem(key)||fallback}catch{return fallback}};
+const writePreference=(key:string,value:string)=>{try{localStorage.setItem(key,value)}catch{}};
 export function Dialog({label,close,children}:{label:string;close:()=>void;children:ReactNode}){
  const ref=useRef<HTMLDialogElement>(null);
  useEffect(()=>{const el=ref.current!;el.showModal();return ()=>el.close()},[]);
@@ -35,9 +36,11 @@ export default function Shell(p:Props){
  const home=instructor?'teach':management?'command':'tool';
  const campuses=p.records.filter(r=>r.kind==='campuses');
  const [url,setUrl]=useState(()=>new URL(location.href)),[drawer,setDrawer]=useState(''),[compact,setCompact]=useState(false);
- const [theme,themeChange]=useState(()=>localStorage.getItem('signature-theme')||'system');
- const [guide,setGuide]=useState(()=>localStorage.getItem('signature-guide')==='1');
+ const [theme,themeChange]=useState(()=>readPreference('signature-theme','system'));
+ const [guide,setGuide]=useState(()=>readPreference('signature-guide','0')==='1');
  const [now,setNow]=useState(()=>new Date()),[online,setOnline]=useState(navigator.onLine),[sync,setSync]=useState(false);
+ // Legacy workspace selectors are accepted as deep links, never as alternate shells.
+ useEffect(()=>{const next=new URL(location.href);if(next.searchParams.has('classic')||next.searchParams.has('signature')){next.searchParams.delete('classic');next.searchParams.delete('signature');history.replaceState(null,'',next);setUrl(next)}},[]);
  const params=url.searchParams;
  const activeCampus=params.get('campus');
  const pinsKey='academy-pins:'+p.email.toLowerCase();
@@ -96,10 +99,10 @@ export default function Shell(p:Props){
  return <button key={id} title={label} aria-label={label} aria-current={(page===target||page==='tool'&&p.view===target)?'page':undefined} onClick={()=>route(target)}><Icon size={18}/><span>{label}</span></button>})}
  <div className="sg-label">Departments</div>{departments.map(([label,id,help],i)=>{const Icon=icons[i];return can(id)&&<button key={label} title={help} aria-label={compact?label:undefined} onClick={()=>route(i===0&&management?'command':id)}><small aria-hidden="true">0{i+1}</small><Icon size={18}/><span>{label}</span><ChevronRight size={14}/></button>})}
  </>;
- const changeTheme=(v:string)=>{themeChange(v);localStorage.setItem('signature-theme',v)};
+ const changeTheme=(v:string)=>{themeChange(v);writePreference('signature-theme',v)};
  const menu=<><label>Campus<select value={cid||''} onChange={e=>route(home==='tool'?p.view:home,undefined,e.target.value)}>{campuses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
  <label>Appearance<select aria-label="Appearance" value={theme} onChange={e=>changeTheme(e.target.value)}><option value="system">Use system</option><option value="light">Signature Light</option><option value="dark">Signature Dark</option><option value="outdoor">Outdoor High Visibility</option></select></label>
- <label>Navigation<select value={guide?'1':'0'} onChange={e=>{setGuide(e.target.value==='1');localStorage.setItem('signature-guide',e.target.value)}}><option value="0">Standard Mode</option><option value="1">Guided Mode</option></select></label></>;
+ <label>Navigation<select value={guide?'1':'0'} onChange={e=>{setGuide(e.target.value==='1');writePreference('signature-guide',e.target.value)}}><option value="0">Standard Mode</option><option value="1">Guided Mode</option></select></label></>;
  return <div className={'sg sg-shell'+(compact?' narrow':'')} data-theme={theme}>
  <aside className="sg-side"><button className="sg-logo" aria-label="Home" onClick={()=>route(home==='tool'?p.view:home)}><img src={compact?'/favicon.svg':logo} alt="Lone Star Truck Driving Academy"/></button>
  <nav>{nav}</nav><div className="sg-foot"><button onClick={()=>setCompact(!compact)} aria-label={compact?'Expand sidebar':'Collapse sidebar'}><PanelLeftClose size={18}/><span>{compact?'Expand':'Collapse'}</span></button><small>LOCAL &nbsp; / &nbsp; ACADEMY OS 3.0</small></div></aside>
@@ -135,7 +138,7 @@ export default function Shell(p:Props){
  {drawer&&<Dialog key={drawer} close={()=>setDrawer('')} label={student?'Student dossier':drawer}>
  {student?<Dossier {...shared} student={student}/>:drawer==='Profile'?<><h2>{p.role}</h2><p>{p.email}</p>{menu}
  <button className="sg-link" onClick={()=>route('timeclock')}>My time clock <Clock3 size={16}/></button>
- <div className="sg-actions">{p.role==='Owner'&&<button onClick={p.website}>View website preview</button>}<a href="/account">Change password</a><button onClick={()=>switchWorkspace(p.email,'classic')}>Classic Workspace</button>
+ <div className="sg-actions">{p.role==='Owner'&&<button onClick={p.website}>View website preview</button>}<a href="/account">Change password</a>
  {['Owner','Campus manager','Regional admin','Admin assistant'].includes(p.role)&&<><a href="/employee-onboarding">Employee onboarding</a><a href="/onboarding-demo">Employee onboarding demo</a></>}<button onClick={()=>secureLogout()}>Sign out</button></div><small>Academy OS 3.0 · {location.hostname==='academy.ktworldsolutions.com'?'Signature Edition':'Local Signature preview'}</small></>:drawer==='Navigation'?<><nav>{nav}</nav>{menu}</>:p.navigation.map(s=><details key={s.id}><summary>{s.label}</summary>{s.pages.map(q=><div className="sg-row" key={q.id}><button onClick={()=>route(q.id)}>{q.label}<ArrowUpRight size={16}/></button><button aria-label={'Favorite '+q.label} aria-pressed={pins.includes(q.id)} onClick={()=>pin(q.id)}>{pins.includes(q.id)?'★':'☆'}</button></div>)}</details>)}
  </Dialog>}
  </div>
