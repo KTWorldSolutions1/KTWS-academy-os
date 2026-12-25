@@ -16,7 +16,7 @@
   "vars": {
     "PUBLIC_ORIGIN": "https://academy.ktworldsolutions.com",
     "STUDENT_PORTAL_ENABLED": "true",
-    "SCHOOL_FILE_UPLOADS_ENABLED": "false"
+    "SCHOOL_FILE_UPLOADS_ENABLED": "true"
   },
   "d1_databases": [
     {
