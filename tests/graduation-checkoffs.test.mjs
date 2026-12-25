@@ -23,9 +23,22 @@ try{
  const ca={id:crypto.randomUUID(),kind:'campuses',name:'Greensboro',status:'Active'};
  const cb={id:crypto.randomUUID(),kind:'campuses',name:'Dallas',status:'Active'};
  const session={id:'training-session',date,phase:'Classroom',attendance:'Present',hours:1,mode:'Instruction',instructor:'School instructor'};
+ // Use a complete synthetic NC hour record: the lesson gate must still block
+ // graduation independently of the state minimums.
+ let dayOffset=2;
+ const groups=[
+  ['Classroom','Instruction',[8,8,8,8,8,8,1]],
+  ['Yard','Instruction',[8,8,8,8,8,8,2]],
+  ['Road','Student driving',[8,8,4]],
+  ['Road','Observation',[8,8,8,8,8]]
+ ];
+ const trainingSessions=[session,...groups.flatMap(([phase,mode,hours])=>hours.map((h,i)=>{
+  const sessionDate=new Date(Date.now()-(dayOffset++)*86400000).toISOString().slice(0,10);
+  return {id:phase+'-'+mode+'-'+i,date:sessionDate,phase,mode,hours:h,attendance:'Present',instructor:'School instructor',...(mode==='Student driving'?{studentOperatedVehicle:true,...(i===2?{nightDrivingHours:3,nightDrivingEvidence:'Synthetic test dusk-to-dawn highway conditions and route'}:{})}:{})};
+ }))];
  const proficiency=['Yard','Road'].flatMap(phase=>skills[phase].map((skill,i)=>({id:phase+'-'+i,phase,skill,level:'Proficient',signed:true,criticalError:false,rubric:Object.fromEntries(criteria[phase].map(k=>[k,'Independent'])),instructor:'School instructor',date})));
- const original={id:crypto.randomUUID(),kind:'students',name:'Fictional test graduate',status:'Road',campusId:ca.id,program:'Class A',sessions:[session],evaluations:proficiency,
-  targetTheory:0,targetYard:0,targetRoad:0,assessments:[{id:'final',name:'Theory final',type:'Theory final',score:90,correct:9,total:10,instructor:'School instructor'}],
+ const original={id:crypto.randomUUID(),kind:'students',name:'Fictional test graduate',status:'Road',campusId:ca.id,program:'Class A',sessions:trainingSessions,evaluations:proficiency,
+  targetTheory:50,targetYard:50,targetRoad:60,targetRoadDriving:20,targetRoadObservation:40,targetNightDriving:3,assessments:[{id:'final',name:'Theory final',type:'Theory final',score:90,correct:9,total:10,instructor:'School instructor'}],
   theorySignoff:{assessmentId:'final',instructor:'School instructor'},testResult:'Passed',graduationReview:{instructor:'School instructor',date}};
  assert.equal(validateRecord(original),null);
  const graduated={...original,status:'Graduated'};
@@ -51,7 +64,7 @@ try{
  assert.equal(success.status,200,JSON.stringify(success.body));
  const final=(await read(send('/api/records',null,owner.cookie))).body.records.find(x=>x.id===original.id);
  assert.equal(final.status,'Graduated');
- assert.equal(final.sessions.length,1,'Checkoffs never manufacture training hours.');
+ assert.equal(final.sessions.length,trainingSessions.length,'Checkoffs never manufacture training hours.');
  assert.equal(graduationReadiness(original,[...saved.filter(x=>x.id!==entry.id)]).gaps.some(x=>x.startsWith('School lesson checkoff:')),true);
  console.log('PASS: school-selected required lessons block premature graduation, optional/other-campus units ignored, and evidence-backed completion unlocks manager graduation.');
 }finally{rmSync(process.env.ACADEMY_DATA_DIR,{recursive:true,force:true});}
