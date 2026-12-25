@@ -19,7 +19,7 @@ jobs:
       - run: npm test
       - run: npm run build:cloudflare
       - run: npx wrangler deploy --dry-run --config cloudflare/wrangler.jsonc
-      - name: Check both workspaces with synthetic staff and students
+      - name: Check the single Signature workspace and legacy links with synthetic staff and students
         env:
           ACADEMY_MONDAY: '1'
         run: |

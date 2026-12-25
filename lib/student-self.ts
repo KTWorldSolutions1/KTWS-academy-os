@@ -2,7 +2,8 @@ import {studentGroupWindows} from './group-plan.ts';
 import {studentJourney} from './student-journey.ts';
 import {studentFacingNotices} from './school-calendar.ts';
 import {safeStudentDocuments,profilePhotoKey} from './student-documents.ts';
-import {activeSessions,instructionHours,latestSkill,skills,theoryState,type RecordData as R} from './training.ts';
+import {activeSessions,instructionHours,recordedTrainingHours,categoryHourProgress,latestSkill,skills,theoryState,type RecordData as R} from './training.ts';
+import {classAPolicy,programContactTotals} from './campus-training-policy.ts';
 import {drivingTimeSummary} from './attendance.ts';
 import {lessonProgress} from './lesson-checkoffs.ts';
 import {studentStudyLibrary} from './student-study.ts';
@@ -16,14 +17,17 @@ export function studentSelfView(s:R,records:R[]){
  const klass=records.find(x=>x.kind==='classes'&&x.id===s.classId&&x.campusId===s.campusId);
  const latest=activeSessions(s).filter(x=>x.date&&['Classroom','Yard','Road'].includes(x.phase))
    .sort((a,b)=>(b.date+(b.createdAt||'')).localeCompare(a.date+(a.createdAt||''))).slice(0,40);
- const driving=drivingTimeSummary(s),theory=theoryState(s);
+ const driving=drivingTimeSummary(s),policy=classAPolicy(s,records);
+ const targets=policy?.state==='NC'?{classroom:50,yard:50,road:60}:policy?.state==='TX'?{classroom:54,yard:61,road:58}:{classroom:Number(s.targetTheory||0),yard:Number(s.targetYard||0),road:Number(s.targetRoad||0)};
+ const theory=theoryState({...s,targetTheory:targets.classroom});
+ const programProgress=policy?{state:policy.state,...categoryHourProgress(s,records),...(policy.state==='NC'?{actualDrivingTarget:policy.highwayDriving,observationTarget:policy.highwayObservation,nightTarget:policy.nightDriving,night:driving.nightDrivingHours}:{testingTarget:policy.testing,placementTarget:policy.placement,...programContactTotals(s,records)})}:null;
  return {
   id:s.id,name:s.name,program:s.program||null,status:s.status,campus:campus?.name||'Assigned campus',
   portalNotices:studentFacingNotices(records,s.campusId,new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'})),
   trainingClass:klass?{name:klass.name,startDate:klass.startDate||null,endDate:klass.endDate||null}:null,
-  hours:{classroom:instructionHours(s,'Classroom'),yard:instructionHours(s,'Yard'),roadInstruction:instructionHours(s,'Road'),actualDriving:driving.studentDrivingHours,observation:driving.observationHours,unclassified:driving.unclassifiedRoadHours},
-  targets:{classroom:Number(s.targetTheory||0),yard:Number(s.targetYard||0),road:Number(s.targetRoad||0)},
-  theory:{label:theory.label,finalScore:theory.final?Number(theory.final.score):null},
+  hours:{classroom:instructionHours(s,'Classroom'),yard:policy?.state==='TX'?recordedTrainingHours(s,'Yard'):instructionHours(s,'Yard'),roadInstruction:instructionHours(s,'Road'),roadRecorded:recordedTrainingHours(s,'Road'),actualDriving:driving.studentDrivingHours,observation:driving.observationHours,unclassified:driving.unclassifiedRoadHours},
+  targets,programProgress,
+  theory:{label:s.theorySignoff&&!theory.hoursMet?'Earlier sign-off recorded · hours need campus review':theory.label,finalScore:theory.final?Number(theory.final.score):null},
   lessonProgress:lessonProgress(records,s).map(x=>({name:x.name,phase:x.phase,status:x.status,completedOn:x.completedOn})),
   studyLibrary:studentStudyLibrary(s,records),
   driverDevelopment:(()=>{const p=reviewProgress(records,s);return {daysReviewed:p.daysReviewed,topicsReviewed:49-p.federalTopicsNotYetReviewed.length,totalTopics:49,needsAttention:p.openGaps};})(),
