@@ -137,7 +137,7 @@
 .sg-tabs{border-bottom:1px solid var(--rule);justify-content:flex-start;gap:24px}
 .sg-tabs button{padding:0}
 .sg-tabs button[aria-pressed=true]{color:var(--blue);box-shadow:inset 0 -3px var(--blue)}
-.sg-tool{background:#080c18;color:#e8edf9;min-height:calc(100dvh - 72px);color-scheme:dark}
+.sg-tool{background:var(--paper);color:var(--ink);min-height:calc(100dvh - 72px);color-scheme:inherit;--school-ink:var(--ink);--school-secondary:var(--mute);--school-surface:var(--sheet);--school-raised:var(--tint);--school-border:var(--rule);--school-primary:var(--blue);--school-active:var(--blue)}
 .sg-tool .shell{display:block!important}
 .sg-tool .shell>main{margin:0!important;width:auto!important;max-width:none!important}
 .sg-tool :is(.app-sidebar,.phone-dock,.mobilemenu){display:none!important}
@@ -221,3 +221,62 @@ body:has(.sg-shell) .accountbar{display:none}
 .sg-tool .section-chooser{min-width:0}
 .sg-tool .content{min-width:0}
 .sg-tool .academy-demo-actions button{white-space:normal!important;overflow-wrap:anywhere;min-width:0;max-width:100%}
+
+/* Workflows use the same Signature canvas, type, and component palette as the command workspace.
+   Scope to the authenticated Signature bridge; keep the separate fictitious demos unchanged. */
+.sg .sg-tool .shell>main{background:var(--paper)!important;min-width:0;color:var(--ink)}
+.sg .sg-tool .content{padding:22px clamp(16px,3vw,42px) 30px}
+.sg .sg-tool :is(button,input,select,textarea,label,p,summary,small){font-family:Plex,Arial,sans-serif}
+.sg .sg-tool :is(h1,h2,h3,h4,.metrics strong,.classcapacity strong){font-family:Barlow,Plex,sans-serif;color:var(--ink)}
+.sg .sg-tool .titlebar h1{font-size:clamp(34px,4vw,56px);line-height:1.02;text-transform:uppercase;letter-spacing:-.02em;margin:4px 0 8px}
+.sg .sg-tool :is(.eyebrow,.textbutton,.sectionhead button,a){color:var(--blue)}
+.sg .sg-tool :is(small,.muted,.footnote,.empty,.workspacefoot,.section-pages button>small,.campusbar span,.boardintro p,.trainingcontrols label,.dailycard .formgrid label,.standalone,.formgrid output,.classcard>p,.lessoncard p,.s360-block>small,.s360-hero p,.classdates,.classcapacity span,.classcapacity small){color:var(--mute)}
+.sg .sg-tool .academy-topbar{position:relative;top:auto;z-index:1;min-height:0;padding:10px clamp(16px,3vw,42px);background:var(--sheet);border-bottom:1px solid var(--rule);color:var(--ink);box-shadow:none;backdrop-filter:none;letter-spacing:0;justify-content:flex-end}
+.sg .sg-tool .academy-topbar>div,.sg .sg-tool .academy-demo-actions{gap:8px}
+.sg .sg-tool .academy-topbar button,.sg .sg-tool .menu-preview,.sg .sg-tool .modebar button{color:var(--blue);font-size:12px}
+.sg .sg-tool .modebar{padding:8px 10px;min-height:42px;margin:10px 0;background:var(--sheet);color:var(--mute);border-color:var(--rule);border-radius:2px;box-shadow:none}
+.sg .sg-tool .sg-workspace-utilities{background:var(--sheet);border:1px solid var(--rule);padding:9px 12px;margin-bottom:12px;border-radius:2px}
+.sg .sg-tool .sg-workspace-utilities>summary{cursor:pointer;color:var(--blue);font-weight:650}
+.sg .sg-tool :is(.panel,.section-chooser,.campusbar,.dailycard,.metrics section,.instructorhero,.admissionshero,.opshero,.opscard,.s360-block,.s360-hero,.leadcard,.pipelinecol,.weekstep,.studentmoods>div,.calendargrid,.enrollmentsummary,.todayfocus,.savebar,.question,.lessoncard,.opsreport,.planrows>div,.gradepreview,.today-action-panel,.classroom-history,.source-audit,.campus-program,.rotation-board,.recordlist,.drawer,.modal,.quick-find,.quick-find-dialog){background:var(--sheet)!important;color:var(--ink);border-color:var(--rule)!important;border-radius:3px!important;box-shadow:none!important}
+.sg .sg-tool :is(.panel,.s360-block,.dailycard){border:1px solid var(--rule)}
+.sg .sg-tool :is(.instructorhero,.admissionshero,.opshero,.s360-hero){border-top:3px solid var(--blue)!important}
+.sg .sg-tool :is(.instructorhero,.admissionshero,.opshero,.s360-hero) :is(p,small,svg){color:var(--mute)}
+.sg .sg-tool :is(.threshold,.threshold strong,.threshold span,.opscard strong,.classcapacity strong){color:var(--blue)}
+.sg .sg-tool .section-chooser{padding:12px;margin-bottom:18px}
+.sg .sg-tool .section-chooser-heading{color:var(--ink)}
+.sg .sg-tool .section-chooser-heading p{color:var(--mute)}
+.sg .sg-tool .section-pages{gap:6px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.sg .sg-tool .section-pages button{min-height:55px;padding:10px;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:2px!important;box-shadow:none}
+.sg .sg-tool .section-pages button>span{font-weight:650;font-size:14px}
+.sg .sg-tool .section-pages button.selected,.sg .sg-tool .section-pages button:hover{background:var(--tint);border-color:var(--blue);color:var(--blue)}
+.sg .sg-tool .section-pages button.selected>small{color:var(--mute)}
+.sg .sg-tool :is(.phasebuttons button,.attendancebuttons button,.trainingtabs button,.overviewlinks button,.reportrow button,.studentlinks button,.toolbar label,.leadworkflow button,.enrollbuttons>button,.calendararrows button,.skillcell.unknown){background:var(--sheet);color:var(--ink);border-color:var(--rule);border-radius:2px}
+.sg .sg-tool :is(.phasebuttons .active,.attendancebuttons .active,.trainingtabs .selected,.trainingtabs .active){background:var(--tint);color:var(--blue);border-color:var(--blue);box-shadow:none}
+.sg .sg-tool :is(.trainingtabs,.reportrow,.studentrow,.recordrow,.auditrow,.taskrow,.fleetrow,.theoryreview,.attempt,.sectionhead,.dailyname,.studentplan,.workspacefoot){border-color:var(--rule)}
+.sg .sg-tool :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--sheet);border:1px solid var(--rule);color:var(--ink);border-radius:2px}
+.sg .sg-tool :is(input,textarea)::placeholder{color:var(--mute)}
+.sg .sg-tool label{color:var(--ink)}
+.sg .sg-tool .progress>div,.sg .sg-tool .bar{background:var(--tint)}
+.sg .sg-tool .progress span,.sg .sg-tool .bar i{background:var(--blue)}
+.sg .sg-tool :is(.badge,.avatar,.sg-workspace-utilities>summary){background:var(--tint);color:var(--blue);border-color:var(--rule);border-radius:2px}
+.sg .sg-tool :is(.badge.good,.badge.green,.green:not(.selected)){color:var(--ok)}
+.sg .sg-tool :is(.badge.warn,.badge.yellow,.yellow:not(.selected)){color:var(--hold)}
+.sg .sg-tool .primary{background:#0067a2!important;border:1px solid #0067a2!important;border-radius:2px!important;color:white!important;box-shadow:none!important}
+.sg .sg-tool .primary:hover{background:#064c76!important}
+.sg .sg-tool .notice{background:var(--tint);color:var(--ink);border:1px solid var(--rule);border-left:3px solid var(--blue);border-radius:2px}
+.sg .sg-tool .error{background:var(--sheet);color:var(--hold);border:1px solid var(--hold);border-radius:2px}
+.sg .sg-tool table{color:var(--ink)}
+.sg .sg-tool :is(th,td){border-color:var(--rule)}
+.sg .sg-tool th{color:var(--mute);background:var(--tint)}
+.sg .sg-tool :is(.modal,.drawer){color-scheme:inherit}
+.sg .sg-tool .campus-program{padding:16px;margin:15px 0;background:var(--sheet);border:1px solid var(--rule)}
+.sg .sg-tool .campus-program article+article{border-top:1px solid var(--rule);padding-top:14px}
+.sg .sg-tool .campus-program .sectionhead{margin:8px 0}
+.sg .sg-tool .campus-program .sectionhead h4{margin:0;font-size:19px}
+.sg .sg-tool .campus-program strong{color:var(--blue)}
+.sg .sg-tool .campus-program p,.sg .sg-tool .source-audit p{line-height:1.5}
+.sg .sg-tool .source-audit{margin:16px 0}
+.sg .sg-tool .source-audit details{margin-top:12px}
+.sg .sg-tool .source-audit td:last-child{min-width:180px}
+.sg .sg-tool .source-audit textarea{width:100%;display:block;margin-block:7px}
+@media(max-width:700px){.sg .sg-tool .section-pages{grid-template-columns:repeat(2,minmax(0,1fr))}.sg .sg-tool .section-pages button{padding:8px;min-height:64px}.sg .sg-tool .content{padding:12px 12px 20px}}
