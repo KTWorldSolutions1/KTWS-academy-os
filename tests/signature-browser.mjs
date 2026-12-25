@@ -55,7 +55,8 @@ try{
     const title=tab.locator('.titlebar h1').first();
     await title.waitFor();
     assert.equal(await title.innerText().then(t=>t.trim().toLowerCase()),label.toLowerCase(),role+' '+mode+' '+id);
-    assert.equal(await tab.locator('.sg-shell').count(),Number(mode==='signature'));
+    assert.equal(await tab.locator('.sg-shell').count(),1);
+    assert.equal(await tab.locator('.app-sidebar').count(),0,role+' legacy navigation must not mount');
    }
    console.log('Opened',pages.length,mode,'modules for',role);
   }
@@ -171,11 +172,15 @@ try{
  await history.getByText(/Morgan Hayes.*32 h/).click();
  await history.locator('details[open]').getByText(/2026-12-14 · Present/).first().waitFor();
  await page.getByLabel('Profile and appearance').click();
- await page.getByText('Classic Workspace',{exact:true}).click();
- await page.locator('.shell').waitFor();
- await page.goto(origin);
- await page.getByText('Signature Workspace',{exact:true}).waitFor();
- assert.equal(await page.locator('.sg-shell').count(),0);
+ assert.equal(await page.getByText('Classic Workspace',{exact:true}).count(),0);
+ await page.keyboard.press('Escape');
+ // Old stored preferences and explicit Classic links must resolve into Signature.
+ await page.evaluate(email=>localStorage.setItem('academy-workspace:'+email,'classic'),id+'@example.test');
+ await page.goto(origin+'/?classic=1&view=courses');
+ await page.locator('.sg-shell').waitFor();
+ await page.locator('.classroom-history').waitFor();
+ assert.equal(await page.locator('.app-sidebar').count(),0);
+ assert.equal(await page.getByText('Signature Workspace',{exact:true}).count(),0);
  await page.keyboard.press('Control+k');
  for(const label of expected){
   await page.locator('#quick-find-input').fill(label);
@@ -187,8 +192,8 @@ try{
  assert.equal(await history.locator('details').count(),before.length);
  await history.getByText(/Morgan Hayes.*32 h/).click();
  await history.locator('details[open]').getByText(/2026-12-14 · Present/).first().waitFor();
- await snap(role+'-classic-attendance',390,844);
- await page.getByText('Signature Workspace',{exact:true}).click();
+ await snap(role+'-legacy-link-attendance',390,844);
+ await page.goto(origin);
  await page.locator('.sg-shell').waitFor();
  for(const mode of ['classic','signature']){
   await page.goto(origin+'/?'+mode+'=1&view=students&record=s0');
@@ -221,8 +226,10 @@ try{
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.classroom-history').count(),Number(expected.includes('Take Attendance')));
   await Promise.all([page.waitForResponse(r=>r.url()===origin+'/api/records'&&r.status()===200),page.goto(origin+'/?classic=1&view=courses')]);
+  await page.locator('.sg-shell').waitFor();
   await page.locator('.modebar').waitFor();
-  await page.getByText('Signature Workspace',{exact:true}).waitFor();
+  assert.equal(await page.locator('.app-sidebar').count(),0);
+  assert.equal(await page.getByText('Signature Workspace',{exact:true}).count(),0);
   await page.locator('.modebar').getByText('YOUR SAVED SCHOOL RECORDS').waitFor();
   assert.equal(await page.locator('.classroom-history').count(),Number(expected.includes('Take Attendance')));
   await page.keyboard.press('Control+k');
@@ -234,5 +241,5 @@ try{
   await ctx.close();
  }
  assert.deepEqual(errors,[]);
- console.log('PASS Signature synthetic staff review');
+ console.log('PASS single Signature workspace, legacy links and staff parity');
 }finally{await browser?.close();server.kill('SIGTERM');rmSync(dir,{recursive:true,force:true});}
