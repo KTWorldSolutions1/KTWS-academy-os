@@ -1,5 +1,6 @@
 import type {RecordData as R} from './training.ts';
-import {activeSessions,instructionHours,latestFinal,skills,latestSkill} from './training.ts';
+import {activeSessions,instructionHours,recordedTrainingHours,latestFinal,skills,latestSkill} from './training.ts';
+import {classAPolicy} from './campus-training-policy.ts';
 import {drivingTimeSummary} from './attendance.ts';
 import {latestEvidence} from './student-documents.ts';
 import {graduationReadiness} from './enterprise.ts';
@@ -25,16 +26,17 @@ export function currentJourneyStage(s:R){
 export function studentJourney(s:R,records:R[]){
  const now=currentJourneyStage(s),klass=records.find(r=>r.kind==='classes'&&r.id===s.classId),theoryFinal=latestFinal(s),drive=drivingTimeSummary(s);
  const docFlags=['Enrollment agreement','Driver license','Commercial learner permit'].filter(x=>!latestEvidence(s,x)?.verified);
- const theoryHours=instructionHours(s,'Classroom'),rangeHours=instructionHours(s,'Yard'),roadHours=drive.studentDrivingHours;
+ const policy=classAPolicy(s,records),theoryTarget=policy?.theory??Number(s.targetTheory||50),rangeTarget=policy?.field??Number(s.targetYard||50);
+ const theoryHours=instructionHours(s,'Classroom'),rangeHours=policy?.state==='TX'?recordedTrainingHours(s,'Yard'):instructionHours(s,'Yard'),roadHours=drive.studentDrivingHours,roadRecorded=recordedTrainingHours(s,'Road');
  const rangeCount=skills.Yard.filter(x=>latestSkill(s,x)?.level==='Proficient').length,roadCount=skills.Road.filter(x=>latestSkill(s,x)?.level==='Proficient').length;
  const graduated=s.status==='Graduated',ready=graduationReadiness(s,records);
  const stages=STUDENT_JOURNEY_STAGES.map((p,i)=>{
   let verified=false,evidence='';
   if(i===0){verified=!!s.classId&&!!latestEvidence(s,'Enrollment agreement')?.verified;evidence=verified?'Class assignment and signed agreement reviewed':'Class assignment and verified agreement required';}
-  if(i===1){verified=!!theoryFinal&&Number(theoryFinal.score)>=80&&theoryHours>=Number(s.targetTheory||50);evidence=theoryHours+' classroom hours recorded'+(theoryFinal?' • Final score '+theoryFinal.score+'%':' • Theory final not recorded');}
+  if(i===1){verified=!!theoryFinal&&Number(theoryFinal.score)>=80&&theoryHours>=theoryTarget;evidence=theoryHours+'/'+theoryTarget+' classroom hours recorded'+(theoryFinal?' • Final score '+theoryFinal.score+'%':' • Theory final not recorded');}
   if(i===2){verified=!!latestEvidence(s,'Commercial learner permit')?.verified||s.permitStatus==='Verified';evidence=verified?'Permit evidence verified':'Commercial learner permit pending school review';}
-  if(i===3){verified=rangeCount===skills.Yard.length&&rangeHours>=50;evidence=rangeHours+' range hours • '+rangeCount+'/'+skills.Yard.length+' skills rated proficient';}
-  if(i===4){verified=roadCount===skills.Road.length&&roadHours>=20;evidence=roadHours+' student-driving hours • '+roadCount+'/'+skills.Road.length+' road skills rated proficient';}
+  if(i===3){verified=rangeCount===skills.Yard.length&&rangeHours>=rangeTarget;evidence=rangeHours+'/'+rangeTarget+' range hours • '+rangeCount+'/'+skills.Yard.length+' skills rated proficient';}
+  if(i===4){const hoursMet=policy?.state==='NC'?roadHours>=policy.highwayDriving&&drive.observationHours>=policy.highwayObservation&&drive.nightDrivingHours>=policy.nightDriving:policy?.state==='TX'?roadRecorded>=policy.roadAndTrack&&roadHours>0:roadHours>=Number(s.targetRoadDriving||20);verified=roadCount===skills.Road.length&&hoursMet;evidence=(policy?.state==='NC'?roadHours+'/20 actual driving · '+drive.observationHours+'/40 highway observation · '+drive.nightDrivingHours+'/3 dusk-to-dawn (within driving)':policy?.state==='TX'?roadRecorded+'/58 road and track · '+roadHours+' actual driving':roadHours+' student-driving hours')+' • '+roadCount+'/'+skills.Road.length+' road skills rated proficient';}
   if(i===5){verified=graduated&&ready.ready;evidence=ready.ready?'School readiness checklist shows no missing items':'Outstanding training checklist: '+ready.gaps.length+' item(s)';}
   if(i===6){verified=graduated;evidence=graduated?'Graduation status recorded by school':'Graduation not yet recorded';}
   return {...p,index:i,selected:i===now,completed:verified,evidence};

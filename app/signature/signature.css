@@ -280,3 +280,8 @@ body:has(.sg-shell) .accountbar{display:none}
 .sg .sg-tool .source-audit td:last-child{min-width:180px}
 .sg .sg-tool .source-audit textarea{width:100%;display:block;margin-block:7px}
 @media(max-width:700px){.sg .sg-tool .section-pages{grid-template-columns:repeat(2,minmax(0,1fr))}.sg .sg-tool .section-pages button{padding:8px;min-height:64px}.sg .sg-tool .content{padding:12px 12px 20px}}
+
+/* Preserve legible labels on the shared operational surfaces in every Signature theme. */
+.sg .sg-tool .section-chooser .section-chooser-heading strong{color:var(--ink)!important}
+.sg .sg-tool .academy-topbar button:not(.primary){background:var(--sheet);border-color:var(--rule);color:var(--ink)}
+.sg .sg-tool .academy-topbar button:not(.primary):hover{background:var(--tint);color:var(--blue)}
