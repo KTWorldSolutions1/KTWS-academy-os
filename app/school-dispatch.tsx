@@ -1,5 +1,6 @@
 'use client';
-import {regularFieldStudent,returningStudent} from '../lib/returning-training';
+import {returningStudent} from '../lib/returning-training';
+import {studentGroupWindows} from '../lib/group-plan';
 import RotationReview from './rotation-review';
 import {createPortal} from 'react-dom';
 import {weekDates} from '../lib/staff-scheduling';
@@ -67,7 +68,9 @@ export default function SchoolDispatch({initialDay,records,role,saveMany,busy,de
  {createPortal(<section className="schedule-paper"><h1>{campus.name} · {scope==='week'?'Weekly':'Daily'} rotation</h1>
  <p>{demo?'Practice schedule · fictional data':'Planned lessons are drafts'} · No attendance credit</p>
  {(scope==='week'?weekDates(day):[day]).map(date=><section key={date}><h2>{date}</h2>
- {records.filter(x=>x.kind==='rotation-days'&&x.campusId===campus.id&&x.date===date).map(x=><p key={x.id}>07–11 / 12–16 · {students.filter(s=>x.fullDay.includes(s.id)&&regularFieldStudent(s,records,date)).map(s=>s.name).join(', ')}</p>)}
+ {students.flatMap(s=>studentGroupWindows(s,records,date).filter(w=>w.date===date).map(w=>({s,w})))
+  .sort((a,b)=>a.w.start.localeCompare(b.w.start))
+  .map(({s,w},i)=><p key={s.id+i}>{w.start}–{w.end} ET · {w.label} · {s.name}</p>)}
  {records.filter(x=>x.kind==='training-assignments'&&x.campusId===campus.id&&x.date===date&&x.status!=='Cancelled'&&(manager||x.status!=='Planned')&&!records.some(s=>s.id===x.studentId&&s.status==='Withdrawn')).sort((a,b)=>a.start.localeCompare(b.start)).map(x=>
  <p key={x.id}>{x.start}–{x.end} · {x.phase} · {label('students',x.studentId)} · {label('staff',x.employeeId)} · {x.unitId?label('fleet',x.unitId):'Classroom'} · {x.status}{x.supplemental?' · Supplemental':''}</p>)}</section>)}</section>,document.body)}
  {(scope==='week'?weekDates(day):[day]).map(date=><div key={date}><button onClick={()=>setDay(date)}>{date}</button>

@@ -43,6 +43,24 @@ try{
  const owner=await browser.newContext();
  const post=(ctx,path,data)=>ctx.request.post(origin+path,{headers:{Origin:origin},data});
  assert.equal((await post(owner,'/api/auth/activate',{token,password:crypto.randomUUID()})).status(),200);
+ async function openModules(ctx,role){
+  if(process.env.ACADEMY_ALL_MODULES!=='1')return;
+  const pages=availableSchoolSections(role).flatMap(s=>s.pages);
+  const tab=await ctx.newPage();
+  tab.setDefaultTimeout(5000);
+  tab.on('pageerror',e=>errors.push(role+' '+e.message));
+  for(const mode of ['classic','signature']){
+   for(const {id,label} of pages){
+    await tab.goto(origin+'/?'+mode+'=1&view='+encodeURIComponent(id));
+    const title=tab.locator('.titlebar h1').first();
+    await title.waitFor();
+    assert.equal(await title.innerText().then(t=>t.trim().toLowerCase()),label.toLowerCase(),role+' '+mode+' '+id);
+    assert.equal(await tab.locator('.sg-shell').count(),Number(mode==='signature'));
+   }
+   console.log('Opened',pages.length,mode,'modules for',role);
+  }
+  await tab.close();
+ }
  const errors=[];
  for(const [id,role] of [['jm','command'],['ar','instruction']]){
  const ctx=await browser.newContext({colorScheme:'light',reducedMotion:'reduce',timezoneId:'America/New_York'});
@@ -176,11 +194,15 @@ try{
   await page.goto(origin+'/?'+mode+'=1&view=students&record=s0');
   await page.locator('.drawer').getByText('Recorded classroom instruction · 32 h',{exact:true}).waitFor();
   assert.equal(await page.getByText(/No prior classroom hours/).count(),0);
+  const group=page.locator('.drawer').getByRole('region',{name:'Published group schedule'});
+  await group.getByText('2026-12-28 · 07:00–11:00').waitFor();
+  assert.equal(await group.locator('.reportrow').count(),2);
   await page.goto(origin+'/?'+mode+'=1&view=courses');
   await page.getByText(/32 h classroom instruction recorded/).first().waitFor();
   assert.equal(await page.getByText(/No reported classroom hours saved/).count(),0);
  }
  assert.deepEqual(await saved(),before);
+ await openModules(ctx,id==='jm'?'Campus manager':'Instructor');
  await ctx.close();
  }
  for(const [index,role] of [...extra,'Owner'].entries()){
@@ -208,6 +230,7 @@ try{
    await page.locator('#quick-find-input').fill(label);
    await page.locator('.quick-find-results').getByText(label,{exact:true}).first().waitFor();
   }
+  await openModules(ctx,role);
   await ctx.close();
  }
  assert.deepEqual(errors,[]);

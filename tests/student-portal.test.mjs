@@ -3,6 +3,8 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
+import {DatabaseSync} from 'node:sqlite';
+import {studentGroupWindows} from '../lib/group-plan.ts';
 import {studentSelfView} from '../lib/student-self.ts';
 const demo={id:'student',kind:'students',name:'Fictional learner',email:'learner@test.example',program:'Class A',status:'Yard',campusId:'campus',classId:'class',licenseNumber:'LICENSE-PRIVATE',ssnLast4:'4321',phone:'5550011000',drugScreen:{resultStatus:'Reviewed'},notes:[{text:'Private instructor note'}],documents:[{key:'PII-KEY',name:'sensitive record'}],sessions:[{id:'a',phase:'Yard',attendance:'Present',date:'2026-10-10',hours:2,instructor:'School instructor',notes:'PRIVATE LESSON NOTES'}]};
 const projection=studentSelfView(demo,[{id:'campus',kind:'campuses',name:'Greensboro',status:'Active'},{id:'class',kind:'classes',name:'School class',status:'Active',campusId:'campus',startDate:'2026-10-01'}]);
@@ -57,7 +59,24 @@ try{
  assert.equal((await send('/api/readiness',null,active.cookie)).status,401);
  assert.equal((await send('/api/student/admin',null,active.cookie)).status,403);
  assert.equal((await send('/api/student/admin',{action:'deactivate',accountId:'whatever'},active.cookie)).status,403);
+ const day={id:'rotation-test',kind:'rotation-days',status:'Published',campusId:a.id,date:'2099-01-12',
+  coverage:['PRIVATE STAFF'],fullDay:[sa.id,sb.id],blocks:[
+   {start:'07:00',end:'09:00',studentIds:[sb.id]},
+   {start:'14:00',end:'16:00',studentIds:[sc.id],conditional:true}]};
+ const db=new DatabaseSync(join(process.env.ACADEMY_DATA_DIR,'academy.sqlite'));
+ db.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)")
+   .run(day.id,day.kind,JSON.stringify(day),new Date().toISOString());
+ db.close();
+ const windows=(s,records=[day])=>studentGroupWindows(s,records,'2099-01-01');
+ assert.deepEqual(windows(sb),[]);
+ assert.deepEqual(windows({...sa,status:'Withdrawn'}),[]);
+ assert.deepEqual(windows(sa,[{...day,status:'Draft'}]),[]);
+ assert.deepEqual(windows(sa,[day,{kind:'closures',campusId:a.id,status:'Confirmed',startDate:day.date,endDate:day.date}]),[]);
+ assert.match(windows({...sc,campusId:a.id})[0].label,/Conditional/);
+ assert.equal(windows({...sc,campusId:a.id},[{...day,blocks:[{...day.blocks[1],conditional:false,confirmationPending:true}]}])[0].label,'Confirmation pending');
  const portal=await json(send('/api/student/portal',null,active.cookie));assert.equal(portal.status,200,JSON.stringify(portal.body));
+ assert.deepEqual(portal.body.student.groupWindows.map(x=>[x.start,x.end]),[['07:00','11:00'],['12:00','16:00']]);
+ for(const value of [sb.id,sc.id,'PRIVATE STAFF'])assert.ok(!JSON.stringify(portal.body.student.groupWindows).includes(value));
  assert.equal(portal.body.student.name,'Fictional learner');
  assert.equal(portal.body.student.studyLibrary?.length,1,'Only authorized campus and program approved reading is visible');
  assert.equal(portal.body.student.studyLibrary[0].name,'Home study: brake safety');

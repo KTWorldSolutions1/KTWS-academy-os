@@ -44,7 +44,7 @@ export async function GET(req:Request){
  if(path==='/api/student/portal'){
   const found=await self();
   if(!found)return error('Student portal access unavailable',401);
-  const rows:any=await found.db.prepare("SELECT payload FROM records WHERE owner='academy-owner' AND ((kind='campuses' AND id=?) OR (kind='classes' AND id=?) OR (kind='training-assignments' AND json_extract(payload,'$.studentId')=?) OR (kind='curriculum-units' AND json_extract(payload,'$.campusId')=? AND json_extract(payload,'$.program')=?) OR (kind='unit-evidence' AND json_extract(payload,'$.studentId')=?) OR (kind IN ('announcements','closures') AND json_extract(payload,'$.campusId')=?))").bind(found.student.campusId,found.student.classId||'__no_class__',found.student.id,found.student.campusId,found.student.program||'',found.student.id,found.student.campusId).all();
+  const rows:any=await found.db.prepare("SELECT payload FROM records WHERE owner='academy-owner' AND ((kind='campuses' AND id=?) OR (kind='classes' AND id=?) OR (kind='training-assignments' AND json_extract(payload,'$.studentId')=?) OR (kind='curriculum-units' AND json_extract(payload,'$.campusId')=? AND json_extract(payload,'$.program')=?) OR (kind='unit-evidence' AND json_extract(payload,'$.studentId')=?) OR (kind IN ('announcements','closures','rotation-days') AND json_extract(payload,'$.campusId')=?))").bind(found.student.campusId,found.student.classId||'__no_class__',found.student.id,found.student.campusId,found.student.program||'',found.student.id,found.student.campusId).all();
   const records=rows.results.map((r:any)=>JSON.parse(r.payload));
   const view=studentSelfView(found.student,records);
   const [chargeRows,paymentRows]=await Promise.all([

@@ -7,7 +7,7 @@ import {yardKinds,yardChange} from '../../../lib/yard-rotation';
 import {campusWorkflowChange,campusWorkflowKinds} from '../../../lib/campus-workflows';
 import {getWorkspaceAccess,canWrite,canRead,projectRecord} from '../../../lib/workspace-access';
 import {database} from '../../../lib/storage';
-import {validateRecord,preserveHistory,today,RecordData as R} from '../../../lib/training';
+import {needsTheoryTarget,validateRecord,preserveHistory,today,RecordData as R} from '../../../lib/training';
 import {validateAdmissions,appointmentConflict,classRoster,enrollmentChecks} from '../../../lib/admissions';
 export const dynamic='force-dynamic';
 import {campusAllowed,campusOf,validateEnterprise,restrictedCategories} from '../../../lib/enterprise';
@@ -137,6 +137,9 @@ if(r.kind==='staff-unavailability'&&['recordedBy','recordedAt'].some(k=>r[k]!=nu
   if(['to','providerId','providerStatus','sentAt','deliveredAt'].some(key=>r[key]!=null)||!old&&['actor','createdAt','draftBy'].some(key=>r[key]!=null))return Response.json({error:'Only the sending service may record recipient or delivery evidence.'},{status:403});
   if(old&&['actor','createdAt','draftBy'].some(key=>JSON.stringify(r[key])!==JSON.stringify(old[key])))return Response.json({error:'Original message author and creation time are protected.'},{status:403});
  }
+ if(r.kind==='students'&&r.theorySignoff&&needsTheoryTarget(r)&&
+    JSON.stringify(old?.theorySignoff)!==JSON.stringify(r.theorySignoff))
+  return Response.json({error:'Confirm the classroom hours goal before signing theory completion.'},{status:409});
  if(r.kind==='students'&&old){
   if(access.role==='Instructor'&&['Withdrawn','Graduated'].includes(old.status)&&r.status!==old.status)
    return Response.json({error:'Instruction cannot reactivate a withdrawn or graduated enrollment.'},{status:403});

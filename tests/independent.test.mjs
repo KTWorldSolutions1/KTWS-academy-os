@@ -1,3 +1,4 @@
+import {DatabaseSync} from 'node:sqlite';
 import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -32,6 +33,18 @@ try{
  const secondOwner=await json(await send('/api/auth/activate',{token:ownerInvite.body.link.split('#token=')[1],password:'another unique owner password'}));assert.equal(secondOwner.status,200);
  assert.equal((await json(await send('/api/auth/me',null,secondOwner.cookie))).body.role,'Owner');
  const ownerRecords=(await json(await send('/api/records',null,secondOwner.cookie))).body.records;assert.ok(ownerRecords.some(r=>r.id===sa.id)&&ownerRecords.some(r=>r.id===sb.id));
+ const missingGoal={...sa,id:crypto.randomUUID(),name:'Pending plan',
+  assessments:[{id:'final',type:'Theory final',score:90,instructor:'Test instructor'}],
+  theorySignoff:{assessmentId:'final',instructor:'Test instructor'}};
+ const blockedGoal=await json(await send('/api/records',{records:[missingGoal]},cookie));
+ assert.equal(blockedGoal.status,409,JSON.stringify(blockedGoal.body));
+ assert.match(blockedGoal.body.error,/classroom hours goal/);
+ const collisionDb=new DatabaseSync(join(process.env.ACADEMY_DATA_DIR,'academy.sqlite'));
+ const duplicate={...employee,id:crypto.randomUUID(),email:employee.email.toUpperCase()};
+ collisionDb.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner','staff',?,1,?)").run(duplicate.id,JSON.stringify(duplicate),new Date().toISOString());
+ assert.equal((await send('/api/accounts/invite',{staffId:employee.id},cookie)).status,409);
+ collisionDb.prepare('DELETE FROM records WHERE id=?').run(duplicate.id);
+ collisionDb.close();
  const invite=await json(await send('/api/accounts/invite',{staffId:employee.id},cookie));assert.equal(invite.status,200);
  const empToken=invite.body.link.split('#token=')[1];const emp=await json(await send('/api/auth/activate',{token:empToken,password:'instructor unique school password'}));assert.equal(emp.status,200);
  assert.equal((await send('/api/readiness')).status,401);

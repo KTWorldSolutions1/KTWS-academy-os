@@ -11,7 +11,7 @@ export default function PilotAccess({records,role,demo,busy,saveMany}:Props){
  const campuses=records.filter(r=>r.kind==='campuses'&&r.status==='Active');
  const allStaff=records.filter(r=>r.kind==='staff');
  const staff=allStaff.filter(r=>r.status==='Active');
- const block=(r:R)=>demo?'Return to saved school records first.':!/^\S+@\S+\.\S+$/.test(String(r.email||''))?'Enter a valid email in the employee record.':!roles.includes(r.accessRole)?'Assign a valid access role.':r.accessRole!=='School owner'&&!(r.campusIds||[]).length?'Assign a campus to this employee.':'';
+ const block=(r:R)=>demo?'Return to saved school records first.':!/^\S+@\S+\.\S+$/.test(String(r.email||''))?'Enter a valid email in the employee record.':staff.some(other=>other.id!==r.id&&other.email?.trim().toLowerCase()===r.email.trim().toLowerCase())?'Resolve duplicate active employee emails before activation.':!roles.includes(r.accessRole)?'Assign a valid access role.':r.accessRole!=='School owner'&&!(r.campusIds||[]).length?'Assign a campus to this employee.':'';
  if(role!=='Owner')return <p className="notice">Only the school owner may create pilot users or grant regional cross-campus access.</p>;
  async function add(activateNow=false){
   setTargetId('');setCopyStatus('');setError('');setNotice('');setActivationLink('');

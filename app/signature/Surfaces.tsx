@@ -1,3 +1,5 @@
+import StudentGroupSchedule from '../student-group-schedule';
+import {studentGroupWindows} from '../../lib/group-plan';
 import GroupPlan from '../group-plan';
 import {useState,useEffect} from 'react';
 import {ArrowRight,ArrowUpRight,ChevronRight,Clock3,GripVertical,Plus,Truck} from 'lucide-react';
@@ -139,6 +141,7 @@ export function Dossier(p:Context&{student:R}){
  return <><div className="sg-identity"><span className="sg-label">{p.campus?.name} / {s.status}</span><h1>{s.name}</h1><p>{s.program||'Training program'} · {s.cohort||'Cohort unassigned'}</p></div>
  <div className="sg-tabs">{['Training','Evidence','Journey'].map(x=><button key={x} aria-pressed={tab===x} onClick={()=>change(x)}>{x}</button>)}</div>
  {tab==='Training'?<>
+ <StudentGroupSchedule windows={studentGroupWindows(s,records,p.date)}/>
  <h2>Recorded instruction</h2>{['Classroom','Yard','Road'].map(x=><div className="sg-line" key={x}><b>{x}</b>{amount(recordedTrainingHours(s,x))} h</div>)}
  <p>{sum.driving} h individual driving · {sum.observation} h observation</p>
  <small>Recorded totals include observation. Verify evidence before awarding credit.</small>

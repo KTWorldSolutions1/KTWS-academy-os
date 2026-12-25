@@ -1,3 +1,4 @@
+import {studentGroupWindows} from './group-plan.ts';
 import {studentJourney} from './student-journey.ts';
 import {studentFacingNotices} from './school-calendar.ts';
 import {safeStudentDocuments,profilePhotoKey} from './student-documents.ts';
@@ -32,6 +33,7 @@ export function studentSelfView(s:R,records:R[]){
   documentNotices:(s.documentRequests||[]).filter((r:any)=>r.status==='Requested'&&!(s.documents||[]).some((d:any)=>d.category===r.category&&d.verified)).map((r:any)=>({category:r.category,requestedAt:r.requestedAt,message:r.message||'Please upload this missing document.'})),
    skillCounts:{yardProficient:skills.Yard.filter(name=>latestSkill(s,name)?.level==='Proficient').length,yardTotal:skills.Yard.length,roadProficient:skills.Road.filter(name=>latestSkill(s,name)?.level==='Proficient').length,roadTotal:skills.Road.length},
   attendance:latest.map(x=>({date:x.date,phase:x.phase,attendance:x.attendance,hours:Number(x.hours)||0,mode:x.mode||'Instruction'})),
+  groupWindows:studentGroupWindows(s,records,new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'})),
   nextLessons:records.filter(x=>x.kind==='training-assignments'&&x.campusId===s.campusId&&x.studentId===s.id&&s.status!=='Withdrawn'&&x.status==='Confirmed'&&x.date>=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}))
     .sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).slice(0,8)
     .map(x=>({date:x.date,start:x.start,end:x.end,phase:x.phase,status:x.status,topic:x.lessonObjective||'Lesson planned'})),

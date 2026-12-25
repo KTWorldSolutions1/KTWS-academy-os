@@ -22,6 +22,11 @@ export function categoryHourProgress(s:RecordData){
 export function latestDaily(s:RecordData,phase:string,day?:string){return activeSessions(s).filter((x:any)=>x.phase===phase&&(!day||x.date===day)).sort((a:any,b:any)=>(a.date+(a.createdAt||'')).localeCompare(b.date+(b.createdAt||''))).at(-1);}
 export function latestSkill(s:RecordData,skill:string){return (s.evaluations||[]).filter((x:any)=>x.skill===skill).at(-1);}
 export function latestFinal(s:RecordData){return (s.assessments||[]).filter((a:any)=>a.type==='Theory final').at(-1);}
+// A missing hours target is not evidence of a zero-hour plan.
+// Preserve existing signed records for historical review.
+export function needsTheoryTarget(s:RecordData){
+ return !String(s.targetTheory??'').trim()||!Number.isFinite(Number(s.targetTheory))||Number(s.targetTheory)<0;
+}
 export function theoryState(s:RecordData){const final=latestFinal(s);const passed=!!final&&Number(final.score)>=80;const hoursMet=instructionHours(s,'Classroom')>=Number(s.targetTheory||0);const signed=!!s.theorySignoff&&s.theorySignoff.assessmentId===final?.id&&passed&&hoursMet;return {final,passed,hoursMet,signed,label:signed?'Theory complete':passed&&!hoursMet?'Final passed • planned hours incomplete':passed?'Final passed • review pending':final?'Retake / remediation required':'Final assessment pending'};}
 export function gradeSummary(s:RecordData){const a=s.assessments||[];return {attempts:a.length,average:a.length?Math.round(a.reduce((n:number,x:any)=>n+Number(x.score),0)/a.length):null,below:a.filter((x:any)=>Number(x.score)<80).length};}
 export function duration(start:string,end:string,breakMinutes:number){const a=start.split(':').map(Number),b=end.split(':').map(Number);return Math.max(0,Math.round(((b[0]*60+b[1]-a[0]*60-a[1]-breakMinutes)/60)*100)/100);}
