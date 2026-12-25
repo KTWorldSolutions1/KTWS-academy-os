@@ -142,3 +142,9 @@ Passed opt-in build and authenticated Chrome activation/login, manager draft mov
 Base 9450646. Verified ignored Monday checkpoint and captured D1 recovery bookmarks. Reviewed schema, bindings and audit guards. Applied scoped data changes outside Git. All nine records and current audit snapshots matched the offline rehearsal. No inferred attendance, credential, exam, road authorization or payroll changes.
 Updated app/group-plan, rotation review, records route, Signature flag/shell/surfaces, workspace styles, Cloudflare build, cohort reconciliation, manual outbox, access projection and browser/regression tests. Local build, 82-script chain, Cloudflare build and dry run, authenticated Monday smoke and Signature Chrome checks passed. Larger summary targets and inherited link colors corrected two accessibility findings on the published board. Audit reported zero vulnerabilities.
 Next verify GitHub quality, production deployment SHA and access controls. Staff activation and vehicle evidence remain open. No external sends.
+
+## 2026-12-25 • Signature recovery
+
+Pre-change production 230cf03, preceding successful production 113401a. D1 inspected read-only, encrypted export recovered in isolated SQLite with integrity and foreign-key checks. See PRODUCTION_REGRESSION_RECOVERY.md, PROJECT_SIGNATURE_FUNCTIONAL_PARITY.md and MONDAY_LAUNCH_ACCEPTANCE.md. Individual discrepancies retained outside the public repository.
+
+Restored staff navigation, account actions and original controls, added per-user browser workspace preferences, favorites, session recents and independent classroom history. No evidence backfill. Production and Cloudflare builds, 83 scripts, dry run, dependency audit and authenticated synthetic Chrome suites passed locally. All seven staff roles covered for navigation. Live acceptance tracked separately from software and Monday operational readiness.

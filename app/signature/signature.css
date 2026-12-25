@@ -140,7 +140,7 @@
 .sg-tool{background:#080c18;color:#e8edf9;min-height:calc(100dvh - 72px);color-scheme:dark}
 .sg-tool .shell{display:block!important}
 .sg-tool .shell>main{margin:0!important;width:auto!important;max-width:none!important}
-.sg-tool :is(.app-sidebar,.academy-topbar,.section-chooser,.modebar,.phone-dock,.campusbar){display:none!important}
+.sg-tool :is(.app-sidebar,.phone-dock,.mobilemenu){display:none!important}
 .sg-main :is(.academy-help-dialog,.quick-find-sheet),.sg-notify .modal{background:#07182d;color:white;color-scheme:dark}
 .sg-main .academy-help-launch{background:#075783;color:white;border-radius:3px;bottom:20px;right:22px}
 .sig-install{background:#07182d;padding:14px 24px;color:white;font:14px Plex,sans-serif}.sig-install summary{cursor:pointer}
@@ -216,3 +216,8 @@ body:has(.sg-shell) .accountbar{display:none}
  .sg .sg-dock.teaching>button:not(.academy-help-launch),.sg .sg-dock.teaching .academy-help-launch{font-size:11px;min-width:44px;width:auto;padding-inline:3px;min-height:48px;justify-content:center}
  .sg .teaching>.academy-help-launch{font-size:0!important}
 }
+.sg-tool :is(.academy-topbar,.academy-topbar>div,.academy-demo-actions,.modebar,.campusbar){flex-wrap:wrap;height:auto;max-width:100%;min-width:0}
+.sg-tool .section-pages{max-width:100%;overflow-x:auto}
+.sg-tool .section-chooser{min-width:0}
+.sg-tool .content{min-width:0}
+.sg-tool .academy-demo-actions button{white-space:normal!important;overflow-wrap:anywhere;min-width:0;max-width:100%}

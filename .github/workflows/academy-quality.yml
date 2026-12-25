@@ -19,3 +19,11 @@ jobs:
       - run: npm test
       - run: npm run build:cloudflare
       - run: npx wrangler deploy --dry-run --config cloudflare/wrangler.jsonc
+      - name: Check both workspaces with synthetic staff and students
+        env:
+          ACADEMY_MONDAY: '1'
+        run: |
+          export ACADEMY_BROWSER_EXECUTABLE="$(command -v google-chrome)"
+          test -x "$ACADEMY_BROWSER_EXECUTABLE"
+          export SIGNATURE_REVIEW="$(mktemp -d)"
+          node tests/signature-browser.mjs

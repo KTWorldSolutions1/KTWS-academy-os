@@ -1,5 +1,6 @@
 // Optional local browser validation. Requires Playwright and a Chromium executable.
 // Uses only a temporary local server and synthetic school records; never production sessions.
+import {availableSchoolSections} from '../lib/simple-navigation.ts';
 import {DatabaseSync} from 'node:sqlite';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -23,12 +24,14 @@ try{
  const date='2026-12-28',campusId='north',base={campusId,status:'Active'};
  const staff=(id,name,accessRole='Instructor')=>({...base,kind:'staff',id,name,email:id+'@example.test',accessRole,campusIds:[campusId]});
  const people=[staff('jm','Jordan Mercer','Campus manager'),staff('ar','Alex Rivera'),staff('dp','Devon Park'),staff('em','Ellis Manning')];
+ const extra=['Regional admin','Admin assistant','Enrollment specialist','Front desk'];
+ people.push(...extra.map((role,i)=>staff('extra'+i,'Sample '+role,role)));
  const students=['Morgan Hayes','Avery Brooks','Micah Reed','Riley Shaw','Taylor Ford','Noah Bell','Maya Price','Sam Carter','Logan West','Cameron Lane','June Franklin','Blake Cole'].map((name,i)=>({...base,id:'s'+i,name,kind:'students',status:i<6?'Yard':i<9?'Road':'Classroom',program:'Class A',cohort:'Winter session',startDate:'2026-12-01',targetYard:50,targetTheory:50,targetRoad:60,
  sessions:Array.from({length:6},(_,n)=>({id:'segment-'+i+'-'+n,phase:n<4?'Classroom':'Yard',date:'2026-12-'+(14+n),hours:8,instructor:'Alex Rivera',mode:n===5?'Observation':'Instruction',attendance:'Present'}))}));
  const trucks=['Silverline 01','Day Cab 02','Sleeper 03'].map((name,i)=>({...base,id:'t'+i,name,kind:'fleet',status:i===2?'Maintenance':'Ready'}));
  const runs=[['07','09',0,'ar',0,'Yard'],['07','09',9,'em',null,'Classroom'],['09','11',6,'dp',1,'Road'],['09','11',2,'ar',0,'Yard'],['12','14',7,'ar',1,'Road'],['14','16',4,'ar',0,'Yard'],['14','16',8,'dp',1,'Road']].map(([a,b,n,employeeId,unit,phase],i)=>({...base,id:'r'+i,kind:'training-assignments',name:'Training lesson',phase,employeeId,studentId:'s'+n,unitId:unit==null?'':'t'+unit,date,start:a+':00',end:b+':00',status:i===6?'Planned':'Confirmed',lessonObjective:phase==='Road'?'Lane control and turns':'Straight-line backing'}));
  const db=new DatabaseSync(join(dir,'academy.sqlite'));
- for(const row of [{kind:'campuses',name:'Greensboro',id:campusId,status:'Active'},...people,...students,...trucks,...runs,
+ for(const row of [{kind:'campuses',name:'Greensboro',id:campusId,status:'Active'},...people,...students,{...students[0],id:'excluded',campusId:'south',name:'Other campus'},...trucks,...runs,
  {...base,kind:'rotation-days',id:'rotation:north:'+date,date,status:'Published',fullDay:['s0'],revision:1,coverage:['ar','em','dp'],
   blocks:[{start:'14:00',end:'16:00',studentIds:['s10'],conditional:true}]},
  {...base,kind:'yard-turns',id:'turn',name:'Backing turn',date,status:'In progress',studentId:'s0',employeeId:'ar',unitId:'t0',mode:'Driving',activity:'Straight-line backing',startedAt:'2026-12-28T13:16:43Z'},
@@ -53,6 +56,7 @@ try{
   await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})))});
   await page.waitForTimeout(170);
   const dx=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+  if(dx>1)console.log(await page.evaluate(()=>Array.from(document.querySelectorAll('body *')).filter(el=>el.getBoundingClientRect().right>innerWidth+2&&el.clientWidth>0).slice(0,12).map(el=>[el.tagName,el.className,el.clientWidth])));
   if(dx>1)errors.push(name+' overflow '+dx);
   if(process.env.AXE_SCRIPT&&['command','command-dark','login','dossier','instruction-phone','outdoor','board-phone'].includes(name)){
    if(!await page.evaluate(()=>!!window.axe))await page.addScriptTag({path:process.env.AXE_SCRIPT});
@@ -128,7 +132,75 @@ try{
   await snap('attendance-check',390,844);
   await page.goBack();await page.locator('.sg-band').waitFor();
  }
+ const saved=async()=> (await (await ctx.request.get(origin+'/api/records')).json()).records.filter(r=>r.kind==='students');
+ const before=await saved();
+ assert.equal(before.length,students.length);
+ assert.ok(!before.some(r=>r.id==='excluded'));
+ await page.setViewportSize({width:1440,height:960});
+ await page.getByRole('button',{name:'All tools',exact:true}).click();
+ const expected=availableSchoolSections(id==='jm'?'Campus manager':'Instructor').flatMap(s=>s.pages.map(q=>q.label));
+ const tools=page.getByRole('dialog',{name:'All tools'});
+ assert.deepEqual(await tools.locator('details button:not([aria-pressed])').allTextContents(),expected);
+ await tools.locator('summary').first().click();
+ await tools.getByRole('button',{name:'Favorite '+expected[0],exact:true}).click();
+ await page.keyboard.press('Escape');
+ await page.setViewportSize({width:390,height:844});
+ await page.getByLabel('Navigation',{exact:true}).click();
+ await page.getByRole('button',{name:'Classroom attendance',exact:true}).click();
+ const history=page.locator('.classroom-history');
+ await history.locator(':scope > summary').click();
+ assert.equal(await history.locator('details').count(),before.length);
+ await history.getByText(/Morgan Hayes.*32 h/).click();
+ await history.locator('details[open]').getByText(/2026-12-14 · Present/).first().waitFor();
+ await page.getByLabel('Profile and appearance').click();
+ await page.getByText('Classic Workspace',{exact:true}).click();
+ await page.locator('.shell').waitFor();
+ await page.goto(origin);
+ await page.getByText('Signature Workspace',{exact:true}).waitFor();
+ assert.equal(await page.locator('.sg-shell').count(),0);
+ await page.keyboard.press('Control+k');
+ for(const label of expected){
+  await page.locator('#quick-find-input').fill(label);
+  await page.locator('.quick-find-results').getByText(label,{exact:true}).first().waitFor();
+ }
+ await page.locator('#quick-find-input').fill('Take Attendance');
+ await page.locator('.quick-find-results button').first().click();
+ await history.locator(':scope > summary').click();
+ assert.equal(await history.locator('details').count(),before.length);
+ await history.getByText(/Morgan Hayes.*32 h/).click();
+ await history.locator('details[open]').getByText(/2026-12-14 · Present/).first().waitFor();
+ await snap(role+'-classic-attendance',390,844);
+ await page.getByText('Signature Workspace',{exact:true}).click();
+ await page.locator('.sg-shell').waitFor();
+ assert.deepEqual(await saved(),before);
  await ctx.close();
+ }
+ for(const [index,role] of [...extra,'Owner'].entries()){
+  const ctx=role==='Owner'?owner:await browser.newContext();
+  if(role!=='Owner'){
+   const invite=await (await post(owner,'/api/accounts/invite',{staffId:'extra'+index})).json();
+   assert.equal((await post(ctx,'/api/auth/activate',{token:invite.link.split('#token=')[1],password:crypto.randomUUID()})).status(),200);
+  }
+  const page=await ctx.newPage();
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(8000);
+  const expected=availableSchoolSections(role).flatMap(s=>s.pages.map(q=>q.label));
+  await page.goto(origin+'/?signature=1&view=courses');
+  await page.locator('.sg-side').getByLabel('All tools').click();
+  assert.deepEqual(await page.locator('.sg-sheet details button:not([aria-pressed])').allTextContents(),expected);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.classroom-history').count(),Number(expected.includes('Take Attendance')));
+  await Promise.all([page.waitForResponse(r=>r.url()===origin+'/api/records'&&r.status()===200),page.goto(origin+'/?classic=1&view=courses')]);
+  await page.locator('.modebar').waitFor();
+  await page.getByText('Signature Workspace',{exact:true}).waitFor();
+  await page.locator('.modebar').getByText('YOUR SAVED SCHOOL RECORDS').waitFor();
+  assert.equal(await page.locator('.classroom-history').count(),Number(expected.includes('Take Attendance')));
+  await page.keyboard.press('Control+k');
+  for(const label of expected){
+   await page.locator('#quick-find-input').fill(label);
+   await page.locator('.quick-find-results').getByText(label,{exact:true}).first().waitFor();
+  }
+  await ctx.close();
  }
  assert.deepEqual(errors,[]);
  console.log('PASS Signature synthetic staff review');
