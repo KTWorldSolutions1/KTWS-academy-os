@@ -12,7 +12,7 @@ export const TX_CLASS_A = {
  // The May 2022 school catalog is historical, not a current approval of these splits.
  historicalCatalog:{theory:54,field:61,roadAndTrack:58,testing:3,placement:4,url:'https://lonestar-tda.com/wp-content/uploads/2022/05/Lone-Star-Catalog.pdf'},
 } as const;
-export function isClassA(program:unknown){return /^(?:class\\s*a(?:\\s*cdl)?|cdl\\s*class\\s*a|cdl\\s*a|cdla)(?:\\s*$|\\s*[•–-])/i.test(String(program||'').trim());}
+export function isClassA(program:unknown){return /^(?:class\s*a(?:\s*cdl)?|cdl\s*class\s*a|cdl\s*a|cdla)(?:\s*$|\s*[•–-])/i.test(String(program||'').trim());}
 export function campusState(c?:R){if(!c)return null;const explicit=String(c.state||'').trim().toUpperCase();if(explicit==='NC'||explicit==='NORTH CAROLINA')return 'NC';if(explicit==='TX'||explicit==='TEXAS')return 'TX';if(explicit)return null;
  const name=String(c.name||'').trim();if(/^greensboro(?:[ ,]+(?:nc|north carolina))?$/i.test(name))return 'NC';if(/^(?:dallas|mansfield)(?:[ ,]+(?:tx|texas))?$/i.test(name))return 'TX';return null;
 }
