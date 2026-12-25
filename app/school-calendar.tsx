@@ -1,4 +1,5 @@
 'use client';
+import OutreachCalendar,{useOutreach} from './outreach-calendar';
 import {useState} from 'react';
 import type {RecordData as R} from '../lib/training';
 import {ANNOUNCEMENT_AUDIENCES,ANNOUNCEMENT_LEVELS,CLOSURE_REASONS,calendarEntries,validateCalendarRecord,studentFacingNotices} from '../lib/school-calendar';
@@ -18,7 +19,8 @@ export default function SchoolCalendar({records,role,demo,busy,saveMany,onNaviga
  const scoped=records.filter(r=>r.kind==='campuses'||r.campusId===campus?.id||r.kind==='staff'&&(r.campusIds||[]).includes(campus?.id));
  const [year,month]=visibleMonth.split('-').map(Number);
  const monthDays=daysInMonth(year,month),startOffset=new Date(Date.UTC(year,month-1,1)).getUTCDay(),cells=Array.from({length:Math.ceil((startOffset+monthDays)/7)*7},(_,i)=>i-startOffset+1);
- const all=calendarEntries(scoped,year,month),byDay=all.filter(x=>x.date===selectedDay);
+ const outreach=useOutreach(campus?.id||'',demo);
+ const all=[...calendarEntries(scoped,year,month),...outreach.data.events.flatMap(e=>Array.from({length:monthDays},(_,i)=>visibleMonth+'-'+String(i+1).padStart(2,'0')).filter(d=>d>=e.date&&d<=e.endDate).map(date=>({id:e.id+':'+date,date,label:e.name,category:'Outreach',campusId:campus?.id||'',status:e.status,description:e.location+(e.start?' · '+e.start+'–'+e.end+' ET':'')})))],byDay=all.filter(x=>x.date===selectedDay);
  const notices=scoped.filter(r=>['announcements','closures'].includes(r.kind)).sort((a,b)=>String(b.startDate).localeCompare(String(a.startDate)));
  const preview=campus?studentFacingNotices(scoped,campus.id,today):[];
  const manage=['Owner','Regional admin','Campus manager'].includes(role);
@@ -53,13 +55,14 @@ export default function SchoolCalendar({records,role,demo,busy,saveMany,onNaviga
    <div className="calendar-toolbar"><label>Campus<select value={campus?.id||''} onChange={e=>{setCampusId(e.target.value);setEditor(null);setResult('');}}>{campuses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
     <div className="calendar-month-switch"><button type="button" aria-label="Previous month" onClick={()=>move(-1)}><ChevronLeft size={20}/></button><h3>{new Date(first+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'})}</h3><button type="button" aria-label="Next month" onClick={()=>move(1)}><ChevronRight size={20}/></button><button onClick={()=>{setVisibleMonth(today.slice(0,7));setSelectedDay(today);}}>Today</button></div></div>
    {campus&&role!=='Instructor'&&role!=='Front desk'&&<p className="calendar-export-note"><a href={'/api/calendar/export?campusId='+encodeURIComponent(campus.id)} download>Export school calendar (.ics) for Outlook / Google</a> — includes non-sensitive class dates, confirmed campus closures and published staff announcements. Student birthdays and personal appointments are excluded.</p>}
-   <div className="academy-calendar-key">{['Class start','Class end','Appointment','Task','Closure','Announcement','Student birthday','Staff birthday'].map(x=><span key={x} className={'calendar-key '+x.toLowerCase().replace(/ /g,'-')}>{x}</span>)}</div>
+   <div className="academy-calendar-key">{['Class start','Class end','Appointment','Task','Closure','Announcement','Outreach','Student birthday','Staff birthday'].map(x=><span key={x} className={'calendar-key '+x.toLowerCase().replace(/ /g,'-')}>{x}</span>)}</div>
    <div className="academy-calendar-grid">{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=><div key={d} className="academy-calendar-weekday">{d}</div>)}
     {cells.map((d,i)=>{const active=d>=1&&d<=monthDays,date=active?visibleMonth+'-'+String(d).padStart(2,'0'):'';const entries=all.filter(e=>e.date===date);return <button type="button" key={i} className={'academy-calendar-cell '+(!active?'empty':'')+(date===selectedDay?' selected':'')+(date===today?' today':'')} disabled={!active} onClick={()=>setSelectedDay(date)}><strong>{active?d:''}</strong>{entries.slice(0,3).map(e=><span key={e.id} className={'calendar-pill '+e.category.toLowerCase().replace(/ /g,'-')} title={e.label}>{e.category.includes('birthday')?<Gift size={12}/>:null}{e.label}</span>)}{entries.length>3&&<small>+{entries.length-3} more</small>}</button>;})}
    </div>
    <div className="calendar-detail"><div className="sectionhead"><h3>{selectedDay?pretty(selectedDay):'Select a day'}</h3><span className="badge">{byDay.length} events</span></div>
     {byDay.length?byDay.map(item=><div key={item.id} className="vault-doc-row"><div><b>{item.label}</b><small>{item.category} {item.category==='Student birthday'||item.category==='Staff birthday'?' · private management view':''} · {item.status||'Scheduled'}{item.description?' · '+item.description:''}</small></div><span className="badge">{item.date}</span></div>):<p className="muted">No recorded events for this day.</p>}</div>
   </section>
+  <OutreachCalendar scope={outreach} role={role} demo={demo}/>
   <section className="panel calendar-publishing"><div className="sectionhead"><div><p className="eyebrow">ANNOUNCEMENTS • STUDENT PORTAL BANNERS</p><h2>Publish campus notices and closures</h2><p className="muted">Send only current, published announcements to students assigned to this campus. Confirmed closures also appear as a prominent portal banner. Posting here does not send an SMS/email or reschedule instructors.</p></div><Megaphone size={27}/></div>
    {manage&&<div className="reportactions"><button className="primary" onClick={()=>start('Announcement')}><Plus size={16}/> New announcement</button><button onClick={()=>start('Closure')}><TriangleAlert size={16}/> Record closure</button><button onClick={()=>start('Staff birthday')}><Gift size={16}/> Add staff birthday</button></div>}
    {!manage&&<p className="notice"><LockKeyhole size={16}/> Only management can publish schoolwide announcements or change closure records.</p>}
@@ -93,3 +96,4 @@ function StaffBirthdayEditor({campusStaff,save,cancel}:{campusStaff:R[];save:(id
  <label className="checkboxlabel"><input type="checkbox" checked={permission} onChange={e=>setPermission(e.target.checked)}/> Employee approved staff-calendar birthday display</label>
  <div className="reportactions"><button className="primary" disabled={!id||!permission}>Save approved birthday</button><button type="button" onClick={cancel}>Cancel</button></div></form>;
 }
+
