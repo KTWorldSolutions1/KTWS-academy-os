@@ -1,6 +1,8 @@
 'use client';
 import OutreachCalendar,{useOutreach} from './outreach-calendar';
 import {useState} from 'react';
+import {moduleAllowed} from '../lib/roles';
+import {validCalendarDay} from '../lib/group-plan';
 import type {RecordData as R} from '../lib/training';
 import {ANNOUNCEMENT_AUDIENCES,ANNOUNCEMENT_LEVELS,CLOSURE_REASONS,calendarEntries,validateCalendarRecord,studentFacingNotices} from '../lib/school-calendar';
 import {Bell,CalendarDays,ChevronLeft,ChevronRight,Gift,LockKeyhole,MapPin,Megaphone,Plus,ShieldCheck,TriangleAlert} from 'lucide-react';
@@ -11,8 +13,10 @@ const initialDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Ne
 const daysInMonth=(year:number,month:number)=>new Date(Date.UTC(year,month,0)).getUTCDate();
 const pretty=(ymd:string)=>new Date(ymd+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 export default function SchoolCalendar({records,role,demo,busy,saveMany,onNavigate}:Props){
- const today=initialDay(),[visibleMonth,setVisibleMonth]=useState(today.slice(0,7)),[selectedDay,setSelectedDay]=useState(today);
- const [campusId,setCampusId]=useState(''),[editor,setEditor]=useState<'Announcement'|'Closure'|'Staff birthday'|null>(null);
+ const today=initialDay(),params=typeof location!=='undefined'&&!demo?new URLSearchParams(location.search):null;
+ const requestedDay=params?.get('day'),initial=validCalendarDay(requestedDay)?requestedDay:today;
+ const [visibleMonth,setVisibleMonth]=useState(initial.slice(0,7)),[selectedDay,setSelectedDay]=useState(initial);
+ const [campusId,setCampusId]=useState(params?.get('campus')||''),[editor,setEditor]=useState<'Announcement'|'Closure'|'Staff birthday'|null>(null);
  const [editing,setEditing]=useState<R|null>(null),[result,setResult]=useState(''),[error,setError]=useState('');
  const campuses=records.filter(r=>r.kind==='campuses'&&r.status==='Active');
  const campus=campuses.find(r=>r.id===campusId)||campuses[0];
@@ -61,6 +65,7 @@ export default function SchoolCalendar({records,role,demo,busy,saveMany,onNaviga
     {cells.map((d,i)=>{const active=d>=1&&d<=monthDays,date=active?visibleMonth+'-'+String(d).padStart(2,'0'):'';const entries=all.filter(e=>e.date===date).sort((a,b)=>Number(b.category==='Supplemental training')-Number(a.category==='Supplemental training'));return <button type="button" key={i} className={'academy-calendar-cell '+(!active?'empty':'')+(date===selectedDay?' selected':'')+(date===today?' today':'')} disabled={!active} onClick={()=>setSelectedDay(date)}><strong>{active?d:''}</strong>{entries.slice(0,4).map(e=><span key={e.id} className={'calendar-pill '+e.category.toLowerCase().replace(/ /g,'-')} title={e.label}>{e.category.includes('birthday')?<Gift size={12}/>:null}{e.label}</span>)}{entries.length>4&&<small>+{entries.length-4} more</small>}</button>;})}
    </div>
    <div className="calendar-detail" aria-label="Selected day schedule" role="region"><div className="sectionhead"><h3>{selectedDay?pretty(selectedDay):'Select a day'}</h3><span className="badge">{byDay.length} events</span></div>
+    {campus&&!demo&&moduleAllowed(role,'dispatch')&&<p><a href={'/?campus='+encodeURIComponent(campus.id)+'&surface=board&day='+encodeURIComponent(selectedDay)}>Open rotation board for this day</a></p>}
     {byDay.length?byDay.map(item=><div key={item.id} className="vault-doc-row"><div><b>{item.label}</b><small>{item.category} {item.category==='Student birthday'||item.category==='Staff birthday'?' · private management view':''} · {item.status||'Scheduled'}{item.description?' · '+item.description:''}</small></div><span className="badge">{item.date}</span></div>):<p className="muted">No recorded events for this day.</p>}</div>
   </section>
   {!instructor&&<OutreachCalendar scope={outreach} role={role} demo={demo}/>}
@@ -97,5 +102,6 @@ function StaffBirthdayEditor({campusStaff,save,cancel}:{campusStaff:R[];save:(id
  <label className="checkboxlabel"><input type="checkbox" checked={permission} onChange={e=>setPermission(e.target.checked)}/> Employee approved staff-calendar birthday display</label>
  <div className="reportactions"><button className="primary" disabled={!id||!permission}>Save approved birthday</button><button type="button" onClick={cancel}>Cancel</button></div></form>;
 }
+
 
 

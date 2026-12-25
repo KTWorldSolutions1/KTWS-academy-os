@@ -34,6 +34,7 @@ try{
  for(const row of [{kind:'campuses',name:'Greensboro',id:campusId,status:'Active'},{kind:'campuses',name:'Mansfield',id:'south',status:'Active'},{kind:'campuses',name:'Dallas',id:'west',status:'Active'},...people,...students,...students.map(s=>({id:'source-'+s.id,kind:'source-attendance-audits',name:'PoliSchool attendance snapshot',status:'Needs category reconciliation',campusId,studentId:s.id,source:'PoliSchool',asOf:'2026-12-25',sourceAttended:136,sourceOffered:144,sourceNotes:'PRIVATE synthetic review note',auditedAt:'2026-12-25T12:00:00Z'})),{...students[0],id:'excluded',campusId:'south',name:'Other campus'},...trucks,...runs,
  {...base,kind:'rotation-days',id:'rotation:north:'+date,date,status:'Published',fullDay:['s0'],revision:1,coverage:['ar','em','dp'],
   blocks:[{start:'14:00',end:'16:00',studentIds:['s10'],conditional:true}]},
+ {...base,kind:'rotation-days',id:'rotation:north:2026-12-29',date:'2026-12-29',status:'Published',fullDay:[],revision:1,coverage:[],blocks:[{start:'09:00',end:'11:00',studentIds:['s11'],confirmationPending:true}]},
  {...base,kind:'yard-turns',id:'turn',name:'Backing turn',date,status:'In progress',studentId:'s0',employeeId:'ar',unitId:'t0',mode:'Driving',activity:'Straight-line backing',startedAt:'2026-12-28T13:16:43Z'},
  {...base,kind:'test-bookings',name:'Skills test · Micah Reed',id:'appt',date:'2026-12-30',status:'Scheduled',studentId:'s2'}]){
  db.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(row.id,row.kind,JSON.stringify(row),new Date().toISOString());
@@ -129,7 +130,15 @@ try{
   await page.keyboard.press('Escape');
   await page.locator('.sg-side').getByLabel('Rotation board').click();
   await page.locator('.sg-board').waitFor();await pair('board');
-  await page.getByText(/Conditional — outstanding/).waitFor();
+  await page.locator('.group-plan').getByText(/Conditional — outstanding/).waitFor();
+  const board=page.locator('.sg-board');
+  const groups=board.locator('.sg-published-group');
+  assert.equal(await groups.count(),5,'Full-day roster in all four columns and the returning block');
+  assert.equal(await groups.getByRole('button',{name:'Morgan Hayes',exact:true}).count(),4);
+  await groups.getByRole('button',{name:'June Franklin',exact:true}).waitFor();
+  assert.match(await groups.last().innerText(),/Incoming classroom: Devon Park/);
+  assert.match(await board.innerText(),/Conditional — outstanding exam or remediation only/);
+  assert.ok(!(await board.innerText()).includes('Open slot'));
   const href=await page.getByText('Calendar 14:00–16:00').getAttribute('href');
   assert.match(decodeURIComponent(href),/STATUS:TENTATIVE/);
   assert.ok(!decodeURIComponent(href).includes('Franklin'));
@@ -172,7 +181,22 @@ try{
   assert.ok(!(await daily.innerText()).includes('Other campus'));
   assert.equal(await page.getByRole('button',{name:'New announcement',exact:true}).count(),0);
   assert.equal(await page.getByRole('heading',{name:'Community outreach opportunities'}).count(),0);
-  await page.goBack();await page.locator('.sg-band').waitFor();
+  // Same date and same roster when traversing from calendar to board and back.
+  await page.getByRole('button',{name:/29.*09:00–11:00 Supplemental training/}).click();
+  await daily.getByText('09:00–11:00 Supplemental training',{exact:true}).waitFor();
+  await daily.getByRole('link',{name:'Open rotation board for this day'}).click();
+  await page.locator('.sg-board').waitFor();
+  assert.equal(await page.getByLabel('Training date',{exact:true}).inputValue(),'2026-12-29');
+  const published=page.locator('.sg-board .sg-published-group');
+  await published.getByRole('button',{name:'Blake Cole',exact:true}).waitFor();
+  assert.match(await published.innerText(),/Confirm attendance/);
+  assert.match(await published.innerText(),/Instructor coverage needs review/);
+  assert.equal(await page.locator('.sg-board select').count(),0,'Instructor cannot move individual drafts');
+  await page.getByRole('button',{name:'View school calendar'}).click();
+  await daily.getByText('09:00–11:00 Supplemental training',{exact:true}).waitFor();
+  assert.match(await daily.innerText(),/Dec 29, 2026/);
+  assert.match(await daily.innerText(),/Blake Cole/);
+  await page.locator('.sg-side').getByRole('button',{name:'My instruction',exact:true}).click();await page.locator('.sg-band').waitFor();
  }
  const saved=async()=> (await (await ctx.request.get(origin+'/api/records')).json()).records.filter(r=>r.kind==='students');
  const before=await saved();
@@ -337,4 +361,5 @@ try{
  assert.deepEqual(errors,[]);
  console.log('PASS single Signature workspace, legacy links and staff parity');
 }finally{await browser?.close();server.kill('SIGTERM');rmSync(dir,{recursive:true,force:true});}
+
 

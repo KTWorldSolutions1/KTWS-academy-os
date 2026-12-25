@@ -1,5 +1,19 @@
 import type {RecordData as R} from './training.ts';
 
+export const validCalendarDay=(value:unknown):value is string=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+'T12:00:00Z'))&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value;
+
+// All schedule surfaces use the latest published campus/day revision. Drafts are
+// separate, and a confirmed closure suppresses the published instructional plan.
+export function publishedRotationDays(records:R[]):R[]{
+ const latest=new Map<string,R>();
+ for(const day of records){
+  if(day.kind!=='rotation-days'||day.status!=='Published'||!day.campusId||!validCalendarDay(day.date))continue;
+  const key=day.campusId+':'+day.date,prior=latest.get(key);
+  if(!prior||Number(day.revision||0)>Number(prior.revision||0))latest.set(key,day);
+ }
+ return [...latest.values()].filter(day=>!records.some(c=>c.kind==='closures'&&c.status==='Confirmed'&&c.campusId===day.campusId&&c.startDate<=day.date&&day.date<=c.endDate));
+}
+
 export function closureConflict(row:R,prior:R|undefined,records:R[]){
  const closed=(date:string)=>date&&records.some(c=>c.kind==='closures'&&c.status==='Confirmed'&&c.campusId===row.campusId&&c.startDate<=date&&date<=c.endDate);
  if(row.kind==='students')return (row.sessions||[]).some((s:any)=>closed(s.date)&&s.attendance!=='Voided'&&
@@ -24,11 +38,8 @@ export function studentGroupWindows(student:R,records:R[],from:string){
  type Window={date:string;start:string;end:string;label:string};
  const windows:Window[]=[];
  if(!student.id||!student.campusId||student.status==='Withdrawn')return windows;
- for(const day of records){
-  if(day.kind!=='rotation-days'||day.status!=='Published'||day.campusId!==student.campusId||
-    !/^\d{4}-\d\d-\d\d$/.test(day.date)||day.date<from)continue;
-  if(records.some(x=>x.kind==='closures'&&x.campusId===day.campusId&&x.status==='Confirmed'&&
-   x.startDate<=day.date&&day.date<=x.endDate))continue;
+ for(const day of publishedRotationDays(records)){
+  if(day.campusId!==student.campusId||day.date<from)continue;
   const date=day.date;
   if(Array.isArray(day.fullDay)&&day.fullDay.includes(student.id)){
    for(const [start,end] of [['07:00','11:00'],['12:00','16:00']])
@@ -44,3 +55,4 @@ export function studentGroupWindows(student:R,records:R[],from:string){
  }
  return windows.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
 }
+
