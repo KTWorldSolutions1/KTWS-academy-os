@@ -31,7 +31,7 @@ try{
  const trucks=['Silverline 01','Day Cab 02','Sleeper 03'].map((name,i)=>({...base,id:'t'+i,name,kind:'fleet',status:i===2?'Maintenance':'Ready'}));
  const runs=[['07','09',0,'ar',0,'Yard'],['07','09',9,'em',null,'Classroom'],['09','11',6,'dp',1,'Road'],['09','11',2,'ar',0,'Yard'],['12','14',7,'ar',1,'Road'],['14','16',4,'ar',0,'Yard'],['14','16',8,'dp',1,'Road']].map(([a,b,n,employeeId,unit,phase],i)=>({...base,id:'r'+i,kind:'training-assignments',name:'Training lesson',phase,employeeId,studentId:'s'+n,unitId:unit==null?'':'t'+unit,date,start:a+':00',end:b+':00',status:i===6?'Planned':'Confirmed',lessonObjective:phase==='Road'?'Lane control and turns':'Straight-line backing'}));
  const db=new DatabaseSync(join(dir,'academy.sqlite'));
- for(const row of [{kind:'campuses',name:'Greensboro',id:campusId,status:'Active'},{kind:'campuses',name:'Mansfield',id:'south',status:'Active'},{kind:'campuses',name:'Dallas',id:'west',status:'Active'},...people,...students,{...students[0],id:'excluded',campusId:'south',name:'Other campus'},...trucks,...runs,
+ for(const row of [{kind:'campuses',name:'Greensboro',id:campusId,status:'Active'},{kind:'campuses',name:'Mansfield',id:'south',status:'Active'},{kind:'campuses',name:'Dallas',id:'west',status:'Active'},...people,...students,...students.map(s=>({id:'source-'+s.id,kind:'source-attendance-audits',name:'PoliSchool attendance snapshot',status:'Needs category reconciliation',campusId,studentId:s.id,source:'PoliSchool',asOf:'2026-12-25',sourceAttended:136,sourceOffered:144,sourceNotes:'PRIVATE synthetic review note',auditedAt:'2026-12-25T12:00:00Z'})),{...students[0],id:'excluded',campusId:'south',name:'Other campus'},...trucks,...runs,
  {...base,kind:'rotation-days',id:'rotation:north:'+date,date,status:'Published',fullDay:['s0'],revision:1,coverage:['ar','em','dp'],
   blocks:[{start:'14:00',end:'16:00',studentIds:['s10'],conditional:true}]},
  {...base,kind:'yard-turns',id:'turn',name:'Backing turn',date,status:'In progress',studentId:'s0',employeeId:'ar',unitId:'t0',mode:'Driving',activity:'Straight-line backing',startedAt:'2026-12-28T13:16:43Z'},
@@ -43,6 +43,11 @@ try{
  const owner=await browser.newContext();
  const post=(ctx,path,data)=>ctx.request.post(origin+path,{headers:{Origin:origin},data});
  assert.equal((await post(owner,'/api/auth/activate',{token,password:crypto.randomUUID()})).status(),200);
+ const outreachPath='/api/outreach?campusId='+campusId;
+ const testEventDate=simulateMonday?'2027-01-15':new Date(Date.now()+14*86400000).toISOString().slice(0,10);
+ const testEvent={name:'Fictional career outreach',date:testEventDate,endDate:testEventDate,start:'10:00',end:'12:00',location:'Fictional center, Greensboro, NC',sourceUrl:'https://example.test/event',description:'Synthetic test only'};
+ const createOutreach=await post(owner,outreachPath,{action:'add',event:testEvent});assert.equal(createOutreach.status(),200,await createOutreach.text());
+ const outreachData=await (await owner.request.get(origin+outreachPath)).json();const outreachId=outreachData.events.find(x=>x.name===testEvent.name)?.id;assert.ok(outreachId);
  async function openModules(ctx,role){
   if(process.env.ACADEMY_ALL_MODULES!=='1')return;
   const pages=availableSchoolSections(role).flatMap(s=>s.pages);
@@ -116,7 +121,11 @@ try{
  await page.keyboard.press('Escape');await page.setViewportSize({width:1440,height:960});
  if(id==='jm'){
   await page.locator('.sg-stop>button').first().click();
-  await page.getByText('Open dossier').click();await pair('dossier');
+  await page.getByText('Open dossier').click();
+  const attendance=page.getByRole('region',{name:'PoliSchool attendance reconciliation'});
+  await attendance.getByText('PoliSchool credited attendance',{exact:true}).waitFor();
+  assert.match(await attendance.innerText(),/136\s*\/\s*144 h/);
+  assert.match(await attendance.innerText(),/88 h unreconciled difference/);await pair('dossier');
   await page.keyboard.press('Escape');
   await page.locator('.sg-side').getByLabel('Rotation board').click();
   await page.locator('.sg-board').waitFor();await pair('board');
@@ -220,6 +229,15 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(8000);
   const expected=availableSchoolSections(role).flatMap(s=>s.pages.map(q=>q.label));
+  if(role==='Enrollment specialist'){
+   assert.equal((await ctx.request.get(origin+'/api/outreach?campusId=south')).status(),403);
+   assert.equal((await post(ctx,outreachPath,{action:'add',event:testEvent})).status(),403);
+   assert.equal((await post(ctx,outreachPath,{action:'respond',eventId:outreachId,status:'Accept'})).status(),200);
+   const r=await (await ctx.request.get(origin+outreachPath)).json();assert.ok(r.events.find(x=>x.id===outreachId).responses.some(x=>x.mine&&x.status==='Accept'));
+   await page.goto(origin+'/?view=calendar&campus='+campusId);
+   await page.getByText(testEvent.name,{exact:true}).waitFor();
+   await page.getByRole('combobox',{name:'My response'}).filter({visible:true}).first().waitFor();
+  }
   await page.goto(origin+'/?signature=1&view=courses');
   await page.locator('.sg-side').getByLabel('All tools').click();
   assert.deepEqual(await page.locator('.sg-sheet details button:not([aria-pressed])').allTextContents(),expected);
@@ -268,6 +286,10 @@ try{
    await studentPage.getByText('North Carolina Class A · 160 hours',{exact:true}).waitFor();
    const studentData=await (await studentContext.request.get(origin+'/api/student/portal')).json();
    assert.equal(studentData.student.hours.classroom,32);
+   assert.deepEqual(studentData.student.sourceAttendance,{asOf:'2026-12-25',credited:136,offered:144,recordedThroughDate:48,difference:88});
+   assert.ok(!JSON.stringify(studentData.student).includes('PRIVATE synthetic review note'));
+   await studentPage.getByText('PoliSchool credited attendance: 136 h',{exact:true}).waitFor();
+   assert.equal((await studentContext.request.get(origin+outreachPath)).status(),401);
    assert.equal(studentData.student.targets.classroom,50);
    const classroomHour=studentPage.locator('.student-self-hours').filter({hasText:'Classroom'});
    await classroomHour.waitFor();
@@ -301,3 +323,4 @@ try{
  assert.deepEqual(errors,[]);
  console.log('PASS single Signature workspace, legacy links and staff parity');
 }finally{await browser?.close();server.kill('SIGTERM');rmSync(dir,{recursive:true,force:true});}
+

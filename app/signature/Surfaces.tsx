@@ -3,7 +3,8 @@ import {studentGroupWindows} from '../../lib/group-plan';
 import GroupPlan from '../group-plan';
 import {useState,useEffect} from 'react';
 import {ArrowRight,ArrowUpRight,ChevronRight,Clock3,GripVertical,Plus,Truck} from 'lucide-react';
-import {activeSessions,recordedTrainingHours,type RecordData as R} from '../../lib/training';
+import {sourceAttendanceSummary} from '../../lib/polischool-audit';
+import {activeSessions,recordedTrainingHours,instructionHours,type RecordData as R} from '../../lib/training';
 import {studentDisplayStatus} from '../../lib/ceremony-recognition';
 import {returningStudent} from '../../lib/returning-training';
 import {graduationReadiness} from '../../lib/enterprise';
@@ -83,7 +84,7 @@ export function Day(p:Context&{teaching:boolean}){
  {expanded===x.id&&<div className="sg-detail"><p>{x.status} · {x.lessonObjective}</p><button className="sg-link" onClick={()=>p.open(x.studentId)}>Open dossier <ArrowRight size={16}/></button></div>}</div>})}
  <div className="sg-row"><h2>{teaching?'Assigned students':'Student roster'}</h2>{!teaching&&<button className="sg-link" onClick={()=>route('students')}>Student records <ArrowRight size={16}/></button>}</div>
  {!teaching&&<div className="sg-chart">{['Classroom','Yard','Road'].map(phase=>{const n=learners.filter(x=>x.status===phase).length;return <button key={phase} aria-pressed={focus===phase} onClick={()=>setFocus(focus===phase?'':phase)}>{phase}<i><span style={{width:100*n/(learners.length||1)+'%'}}/></i>{n}</button>})}</div>}
- {r.filter(s=>s.kind==='students'&&(teaching?blocks.some(x=>x.studentId===s.id):track.includes(s))).map(s=><button key={s.id} className="sg-line" onClick={()=>p.open(s.id)}><b>{s.name}</b><span>{teaching?totals(s).driving+' h driving · '+totals(s).observation+' h observation':s.status}</span><ArrowUpRight size={16}/></button>)}
+ {r.filter(s=>s.kind==='students'&&(teaching?blocks.some(x=>x.studentId===s.id):track.includes(s))).map(s=><button key={s.id} className="sg-line" onClick={()=>p.open(s.id)}><b>{s.name}{sourceAttendanceSummary(s,r)&&<small>PoliSchool: {sourceAttendanceSummary(s,r)?.credited} credited h</small>}</b><span>{teaching?totals(s).driving+' h driving · '+totals(s).observation+' h observation':s.status}</span><ArrowUpRight size={16}/></button>)}
  </div><aside>
  <h2>{teaching?'Equipment':'Fleet status'}</h2>
  {fleet.filter(x=>!teaching||blocks.some(b=>b.unitId===x.id)).map(x=><div className="sg-line" key={x.id}><Truck size={19}/><b>{x.name}</b><span className={ready(x)?'ok':'hold'}>{ready(x)?'Ready':x.status==='Ready'?'Check defect':x.status}</span></div>)}
@@ -135,16 +136,16 @@ export function Board(p:Context){
 }
 export function Dossier(p:Context&{student:R}){
  const s=p.student,[tab,change]=useState('Training');
- const sum=totals(s),records=p.records;
+ const sum=totals(s),records=p.records,source=sourceAttendanceSummary(s,records);
  const gaps=graduationReadiness(s,records).gaps;
  const confirmed=field(s).filter((x:any)=>records.some(y=>y.kind==='instructional-outbox'&&y.studentId===s.id&&y.sessionId===x.id&&y.status==='Approved'&&x.hours===y.hours&&x.attendance===y.attendance));
  return <><div className="sg-identity"><span className="sg-label">{p.campus?.name} / {s.status}</span><h1>{s.name}</h1><p>{s.program||'Training program'} · {s.cohort||'Cohort unassigned'}</p></div>
  <div className="sg-tabs">{['Training','Evidence','Journey'].map(x=><button key={x} aria-pressed={tab===x} onClick={()=>change(x)}>{x}</button>)}</div>
  {tab==='Training'?<>
  <StudentGroupSchedule windows={studentGroupWindows(s,records,p.date)}/>
- <h2>Recorded instruction</h2>{['Classroom','Yard','Road'].map(x=><div className="sg-line" key={x}><b>{x}</b>{amount(recordedTrainingHours(s,x))} h</div>)}
+ <h2>Recorded instruction</h2>{source&&<section aria-label="PoliSchool attendance reconciliation"><div className="sg-line"><b>PoliSchool credited attendance</b><strong>{source.credited} / {source.offered} h</strong></div><p>As of {source.asOf} · Academy OS dated training: {source.recordedThroughDate} h · {source.difference===0?'Totals match':source.difference+' h unreconciled difference'}.</p><small>Source attendance credits may include excused time. Verify the actual category and daily log before crediting instruction or road driving.</small></section>}{['Classroom','Yard','Road'].map(x=><div className="sg-line" key={x}><b>{x}</b>{amount(x==='Classroom'?instructionHours(s,x):recordedTrainingHours(s,x))} h</div>)}
  <p>{sum.driving} h individual driving · {sum.observation} h observation</p>
- <small>Recorded totals include observation. Verify evidence before awarding credit.</small>
+ <small>Yard and road recorded totals include observation. Classroom counts instruction only. Verify evidence before awarding credit.</small>
  {confirmed.length>0&&<p>Locally reviewed attendance · {amount(confirmed.reduce((n:number,x:any)=>n+Number(x.hours),0))} h</p>}
  <h2>Attendance history</h2>{activeSessions(s).sort((a:any,b:any)=>b.date.localeCompare(a.date)).map((x:any,i:number)=><details key={x.id||i}><summary>{x.date} · {x.phase} · {x.hours} h</summary><p>{x.attendance} · {x.mode} · {x.instructor}</p><p>{x.notes}</p></details>)}
  {!activeSessions(s).length&&<p>No attendance recorded.</p>}</>:tab==='Evidence'?<>
@@ -157,3 +158,4 @@ export function Dossier(p:Context&{student:R}){
  {p.can('student-communications')&&<button className="sg-link" onClick={()=>p.route('student-communications')}>Communications <ArrowUpRight/></button>}</>}
  <div className="sg-actions"><button className="sg-primary" onClick={()=>p.route('students',s.id)}>Open Student 360 <ArrowRight size={17}/></button></div></>
 }
+
