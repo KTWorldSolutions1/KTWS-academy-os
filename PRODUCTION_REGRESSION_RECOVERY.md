@@ -13,3 +13,9 @@ Compared all student classroom session IDs, attendance statuses and hours from a
 ## Recovery procedure
 
 For an isolated presentation issue open /?classic=1. For a failed rollout confirm the currently serving version, pause new releases, and roll the Worker back to 80eb7523-600d-4218-9bc1-7b2451d02124 via Cloudflare. Recheck health against 230cf03, anonymous denials and authorized attendance. That version still has the original Signature issue. Follow with a reviewed code correction through the quality gate. Preserve additive schema. For data damage capture a fresh bookmark and export first. Recover to an isolated database, compare revisions, files and audits with newer legitimate writes and obtain management review before targeted recovery. Never reset, reseed or restore over live writes automatically.
+
+## First corrective release
+
+GitHub quality 51847828000 and production 51847991449 succeeded for 398e54cf9e163d5033abb1a44abae60b7e7c0fdc. Health matched. Worker 72d49466-5373-4b7a-ba87-1daf0e8b2ee5 served 100%. A second encrypted restore after deployment matched all pre-release records, audit rows and payments. Production browser acceptance compared each signed-in classroom history against D1 in both workspaces, including attendance date, state, hours and per-student totals. All matched.
+
+Follow-up investigation found that the optional reported-hours field was empty even for students with dated sessions. Two shared components displayed ambiguous negative messages. Student 360 and Take Attendance now lead with recorded instruction and label separately reported values only when present. No calculation or source evidence changed. For this follow-up, roll back to 72d49466-5373-4b7a-ba87-1daf0e8b2ee5 and recheck health against 398e54c if required.

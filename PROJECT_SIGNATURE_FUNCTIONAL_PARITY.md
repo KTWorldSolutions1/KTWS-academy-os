@@ -133,3 +133,7 @@ Literal paths from the unchanged production Worker router. Dynamic subroutes are
 - /api/timeclock
 - /api/tpr/connection
 - /api/tpr/submit
+
+## Additional classroom finding
+
+Student 360 and Take Attendance displayed a negative message for missing self-reported prior hours even where instructor sessions existed. Both shared panels now show the instruction-hour total first. Optional reported time remains excluded. The browser gate verifies both panels with a Yard student with historical classroom sessions and a current classroom roster.

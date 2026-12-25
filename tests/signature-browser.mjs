@@ -172,6 +172,14 @@ try{
  await snap(role+'-classic-attendance',390,844);
  await page.getByText('Signature Workspace',{exact:true}).click();
  await page.locator('.sg-shell').waitFor();
+ for(const mode of ['classic','signature']){
+  await page.goto(origin+'/?'+mode+'=1&view=students&record=s0');
+  await page.locator('.drawer').getByText('Recorded classroom instruction · 32 h',{exact:true}).waitFor();
+  assert.equal(await page.getByText(/No prior classroom hours/).count(),0);
+  await page.goto(origin+'/?'+mode+'=1&view=courses');
+  await page.getByText(/32 h classroom instruction recorded/).first().waitFor();
+  assert.equal(await page.getByText(/No reported classroom hours saved/).count(),0);
+ }
  assert.deepEqual(await saved(),before);
  await ctx.close();
  }
