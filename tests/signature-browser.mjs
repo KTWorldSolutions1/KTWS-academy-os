@@ -31,7 +31,7 @@ try{
  const trucks=['Silverline 01','Day Cab 02','Sleeper 03'].map((name,i)=>({...base,id:'t'+i,name,kind:'fleet',status:i===2?'Maintenance':'Ready'}));
  const runs=[['07','09',0,'ar',0,'Yard'],['07','09',9,'em',null,'Classroom'],['09','11',6,'dp',1,'Road'],['09','11',2,'ar',0,'Yard'],['12','14',7,'ar',1,'Road'],['14','16',4,'ar',0,'Yard'],['14','16',8,'dp',1,'Road']].map(([a,b,n,employeeId,unit,phase],i)=>({...base,id:'r'+i,kind:'training-assignments',name:'Training lesson',phase,employeeId,studentId:'s'+n,unitId:unit==null?'':'t'+unit,date,start:a+':00',end:b+':00',status:i===6?'Planned':'Confirmed',lessonObjective:phase==='Road'?'Lane control and turns':'Straight-line backing'}));
  const db=new DatabaseSync(join(dir,'academy.sqlite'));
- for(const row of [{kind:'campuses',name:'Greensboro',id:campusId,status:'Active'},...people,...students,{...students[0],id:'excluded',campusId:'south',name:'Other campus'},...trucks,...runs,
+ for(const row of [{kind:'campuses',name:'Greensboro',id:campusId,status:'Active'},{kind:'campuses',name:'Mansfield',id:'south',status:'Active'},{kind:'campuses',name:'Dallas',id:'west',status:'Active'},...people,...students,{...students[0],id:'excluded',campusId:'south',name:'Other campus'},...trucks,...runs,
  {...base,kind:'rotation-days',id:'rotation:north:'+date,date,status:'Published',fullDay:['s0'],revision:1,coverage:['ar','em','dp'],
   blocks:[{start:'14:00',end:'16:00',studentIds:['s10'],conditional:true}]},
  {...base,kind:'yard-turns',id:'turn',name:'Backing turn',date,status:'In progress',studentId:'s0',employeeId:'ar',unitId:'t0',mode:'Driving',activity:'Straight-line backing',startedAt:'2026-12-28T13:16:43Z'},
@@ -236,6 +236,14 @@ try{
   for(const label of expected){
    await page.locator('#quick-find-input').fill(label);
    await page.locator('.quick-find-results').getByText(label,{exact:true}).first().waitFor();
+  }
+  if(role==='Owner'){
+   await page.goto(origin+'/?view=setup&campus='+campusId);
+   const launch=page.getByRole('region',{name:'Owner school launch acceptance'});
+   await launch.waitFor();
+   assert.equal(await launch.locator('.launch-summary>span').filter({hasText:'Campus locations missing'}).locator('strong').innerText(),'0');
+   assert.equal(await launch.getByRole('button',{name:'Review',exact:true}).count(),15);
+   assert.equal(await launch.getByRole('button',{name:'Review',exact:true}).filter({visible:true}).count(),15);
   }
   await openModules(ctx,role);
   await ctx.close();
