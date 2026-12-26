@@ -17,6 +17,9 @@ export function canRead(role:string,kind:string){if(kind==='enterprise-work')ret
  if(kind==='templates'&&role==='Instructor')return false;if(kind==='training-assignments'||kind==='vehicle-checks')return ['Owner','Regional admin','Campus manager','Instructor'].includes(role);if(kind==='employment-offers')return ['Owner','Campus manager','Enrollment specialist'].includes(role);if(kind==='sponsorships')return ['Owner','Campus manager','Enrollment specialist'].includes(role);if(kind==='campus-readiness')return ['Owner','Campus manager','Enrollment specialist','Admin assistant'].includes(role);if(kind==='staff-credentials')return ['Owner','Regional admin','Campus manager'].includes(role);if(kind==='shifts'||kind==='staff-unavailability')return ['Owner','Campus manager'].includes(role);if(role==='Instructor')return ['students','courses','quizzes','lessons','schedules','classes','tasks','campuses','fleet','staff','closures'].includes(kind);if(role==='Front desk')return ['students','leads','appointments','classes','tasks','campuses','templates'].includes(kind);return true;}
 /** Server-side projection is enforced on API reads, not just hidden in the UI. */
 export function projectRecord(r:any,role:string){
+ if(r.kind==='enterprise-work'&&r.workType==='Correspondence'&&enterpriseRecordAllowed(role,r)&&!['Owner','Regional admin','Campus manager'].includes(role)){
+  const {fileKey,...safe}=r;return safe;
+ }
  if(r.kind==='enterprise-work'&&!enterpriseRecordAllowed(role,r))return {id:r.id,kind:'enterprise-hidden',name:'Restricted department',status:'Restricted',campusId:r.campusId};
  if(r.kind===attendanceAuditKind&&!auditRoles.includes(role)){const {id,kind,name,campusId,studentId,source,asOf,sourceAttended,sourceOffered,auditedAt,status}=r;return {id,kind,name,campusId,studentId,source,asOf,sourceAttended,sourceOffered,auditedAt,status};}
 

@@ -36,6 +36,7 @@ import {validateLessonRecord,validateLessonLinks} from '../../../lib/lesson-chec
 import {validateGrowth,preserveGrowth,growthLinkProblem} from '../../../lib/growth';
 import {holdDecision} from '../../../lib/application-hold';
 import {applicationFields,applicationTemplate} from '../../../lib/process-form';
+import {mailIssue,mailSnapshot} from '../../../lib/office-mail';
 import {sponsorDecision} from '../../../lib/sponsor-review';
 import {deskUpdate} from '../../../lib/desk-checks';
 import {visitIssue,reviewIssue} from '../../../lib/admission-followup';
@@ -62,6 +63,14 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
   }
   if(applicationTemplate(r)&&proposed.some(x=>x.id!==r.id&&x.campusId===r.campusId&&applicationTemplate(x)))return Response.json({error:'Retire the other campus application form before publishing.'},{status:409});
   let confirmation;
+  if(r.workType==='Correspondence'){
+   if(!permittedWork(access.role,r,access.employeeId))return Response.json({error:'Correspondence is restricted.'},{status:403});
+   const problem=mailIssue(r,old,current,access.role,access.employeeId||'');
+   if(problem)return Response.json({error:problem},{status:400});
+   if(r.fileKey&&!await db.prepare('SELECT key FROM school_files WHERE owner=? AND student=? AND campus=? AND category=? AND key=?').bind(access.scope,r.linkedId,r.campusId,r.requestedFile,r.fileKey).first())return Response.json({error:'Verified campus file unavailable.'},{status:400});
+   if(list.some(x=>x.id!==r.id&&(x.id===r.linkedId||x.workType==='Correspondence'&&x.linkedId===r.linkedId&&x.category===r.category&&x.name?.trim().toLowerCase()===r.name?.trim().toLowerCase())))return Response.json({error:'Save linked changes separately and remove duplicates.'},{status:409});
+   confirmation=mailSnapshot(r,old,access.user.email,now);
+  }
   if(r.workType==='Sponsor allocation'){
    if(!enterpriseManagers.includes(access.role))return Response.json({error:'Manager required.'},{status:403});
    if(list.length!==1||typeof r.paymentId!=='string')return Response.json({error:'Review one receipt at a time.'},{status:400});

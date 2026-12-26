@@ -31,7 +31,7 @@ export const workTypes={
  marketing:['Campaign','Content draft','Reputation review'],
  registrar:['Duplicate review','Record reconciliation','Migration review','Approval request'],
  finance:['Sponsor allocation','Tuition quote','Budget proposal','Expense review','Enrollment forecast','Purchase order'],
- office:['Desk checklist','Visitor check-in','Incoming message','Incoming call','Campus tour','Office request','Supply request','Student support request'],
+ office:['Correspondence','Desk checklist','Visitor check-in','Incoming message','Incoming call','Campus tour','Office request','Supply request','Student support request'],
  hr:['Leave request','Hiring review','Credential follow-up','Staff feedback'],
  automation:['Automation proposal','Inventory item','Quality review','Workflow rule','Executive action','Process review','Process form']
 } as Record<string,string[]>;
@@ -41,11 +41,11 @@ const normalize=(v:unknown)=>String(v||'').trim().toLowerCase().replace(/\s+/g,'
 const phone=(v:unknown)=>String(v||'').replace(/\D/g,'').slice(-10);
 export function matchesIdentity(a:R,b:R){return !!((normalize(a.email)&&normalize(a.email)===normalize(b.email))||(phone(a.phone).length===10&&phone(a.phone)===phone(b.phone))||(normalize(a.name)&&normalize(a.name)===normalize(b.name)));}
 export function enterpriseSectionAllowed(role:string,section:string){return !!enterpriseSections.find(s=>s.id===(section==='recruiting'?'enrollment':section)&&s.roles.includes(role));}
-export function enterpriseRecordAllowed(role:string,r:R){return enterpriseSectionAllowed(role,r.section)&&(!['Purchase order','Sponsor allocation'].includes(r.workType)||enterpriseManagers.includes(role))&&!(role==='Front desk'&&r.section==='office'&&r.workType==='Student support request');}
+export function enterpriseRecordAllowed(role:string,r:R){return enterpriseSectionAllowed(role,r.section)&&(r.workType!=='Correspondence'||enterpriseAdmissions.includes(role))&&(!['Purchase order','Sponsor allocation'].includes(r.workType)||enterpriseManagers.includes(role))&&!(role==='Front desk'&&r.section==='office'&&r.workType==='Student support request');}
 export function permittedWork(role:string,r:R,employeeId?:string){
  if(!enterpriseRecordAllowed(role,r))return false;
  if(enterpriseManagers.includes(role))return true;
- if(r.workType==='Student support request')return !!employeeId&&r.assignedTo===employeeId;
+ if(['Student support request','Correspondence'].includes(r.workType))return !!employeeId&&r.assignedTo===employeeId;
  return true;
 }
 export function workProblem(r:R,old:R|undefined,records:R[],role:string){
