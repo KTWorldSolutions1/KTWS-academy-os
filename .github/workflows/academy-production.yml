@@ -201,3 +201,6 @@ jobs:
           echo 'Public access gates verified: protected routes deny anonymous sessions and cross-site writes.'
 
 
+      - name: Confirm stable release identity, public workspaces and deployed assets
+        timeout-minutes: 5
+        run: node scripts/verify-titan-release.mjs "$(git rev-parse HEAD)" dist --stable

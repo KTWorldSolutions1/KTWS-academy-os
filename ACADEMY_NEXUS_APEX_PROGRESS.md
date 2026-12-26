@@ -98,3 +98,30 @@ Production health returned the merge SHA. Domain metadata confirmed ktws-academy
 The separate Workers Builds check failed on the branch but succeeded on main at 04:13 UTC on December 26. Before GitHub finished its main quality job, the public domain was attached to ktws-academy-os, health returned development and that Worker lacked the records encryption key. The official release restored the intended domain binding and release SHA. The contributing build command is unconfirmed because reading that integration’s logs returned HTTP 403.
 
 The release guard checks the intended domain, Worker and D1 configuration before the established production operations. It rejects a different Wrangler CI Worker name and prevents the separate Workers Builds runner from publishing this production configuration. The manual npm deployment entry point checks before migration. Local Wrangler dry runs succeeded for the intended configuration and rejected the competing target. A Cloudflare administrator should set the extra integration to validation only. The production credentials must remain on the intended Worker.
+
+## TITAN balance reconciliation · December 26, 2026
+
+Read this with the per-feature implementation and storage evidence above and [TITAN](TITAN.md). The following statuses cover the entire requested workflow. All need authenticated live acceptance. A successful release check covers the deployed build, public routes and selected permissions only.
+
+|ID|Current status|Evidence or remaining acceptance|
+|---|---|---|
+|N01|Partial|Assigned reviews use existing Operations cases. Verify every job function and carry-forward.|
+|N02|Partial|Student journey and linked applications exist. Verify historical imports through employment.|
+|N03|Partial|Timer and encrypted drafts need offline conflict, signature and mobile device testing.|
+|N04|Partial|Visits, assigned follow-up, partner counts, application fields and holds tested locally. Multi-stage sequences remain open.|
+|N05|Partial|Deferral requires management. Test end-to-end sensitive decision routing by category.|
+|N06|Partial|Capacity filters and rotation alternatives use existing schedules. Long-range commitments need review.|
+|N07|Partial|Revision-specific assessments and remediation exist. Test onboarding paths through credential verification.|
+|N08|Partial|Scoped support cases exist. Full investigation and deadline escalation acceptance remains open.|
+|N09|Partial|Opening and closing confirmations supplement shift handoffs. Verify weekly reporting and unresolved transfers.|
+|N10|Partial|Workflow preview, assigned internal tasks, retry history and incidents exist. Verify all allowed action chains.|
+|A01|Partial|Front desk steps and visits passed local scenarios. Verify campus-specific kiosk operations.|
+|A02|Partial|Classifier and manual review remain limited by file type and device OCR support.|
+|A03|Partial|Authorization limits and invoice drafts tested. Charge comparisons require explicit links. Sponsor allocations remain unverified.|
+|A04|Partial|Research records and calendar responses exist. Verify recurring coverage for all requested topics.|
+|A05|Partial, delivery integration blocked|Consent and internal records are independent. Verify configured Resend and Twilio accounts before delivery tests.|
+|A06|Partial|Practice question generation, gradebook and lesson tools need complete curriculum acceptance.|
+|A07|Partial|Stock movement and reporting tested. Verify purchase through receipt and financial reconciliation.|
+|A08|Partial|Review evidence and scorecards exist. Complete direct survey collection and effectiveness review.|
+|A09|Partial, submission integration blocked|Verify readiness through placement. Direct TPR needs authorized connectivity, evidence and explicit submission approval.|
+|A10|Partial|Finance scenarios and referral conversion use separate forecast and recorded inputs. Verify expansion modeling.|

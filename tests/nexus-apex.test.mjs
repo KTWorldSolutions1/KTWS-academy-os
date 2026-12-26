@@ -302,3 +302,16 @@ assert.ok(chargeLinkIssue(linkedBill,null,[],postedCharge,false));
 assert.ok(chargeLinkIssue(linkedBill,null,[{...linkedBill,id:'second',amount:0.01}],postedCharge,true));
 for(const patch of [{campus:'two'},{student:'other'},{status:'Void'}])assert.ok(chargeLinkIssue(linkedBill,null,[],{...postedCharge,...patch},true));
 console.log('PASS sponsor invoice charge links reject overbooking, voids, unauthorized and foreign charges');
+
+import {VersionMismatch,requireStableRelease} from '../scripts/release-stability.mjs';
+const noWait=async()=>{};
+let attempts=0;
+await requireStableRelease(async()=>{if(++attempts===2)throw new VersionMismatch('old entry')},noWait,()=>{});
+assert.equal(attempts,4);
+attempts=0;
+await assert.rejects(requireStableRelease(async()=>{attempts++;throw new Error('unexpected anonymous access')},noWait),/anonymous/);
+assert.equal(attempts,1);
+attempts=0;
+await assert.rejects(requireStableRelease(async()=>{attempts++;throw new VersionMismatch('old build')},noWait,()=>{}),/consecutive/);
+assert.equal(attempts,10);
+console.log('PASS deployment requires consecutive checks and immediately rejects security failures');
