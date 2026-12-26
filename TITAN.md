@@ -53,3 +53,114 @@ Use [PoliSchool](https://polischool.net/) and [PowerSchool](https://www.powersch
 ### T01 and T02 joint release evidence
 
 Local automated suite passed with 95 PASS lines. Production build, Worker build and dry run succeeded. Fictional Chrome acceptance exercised legacy routing, student access boundaries, manager reporting at 390px, CSV download and saved opportunity stage and ordering across reload and reset. The expanded table initially overflowed on phones. Inline containment fixed it before release. No database or permission changes. Preferences store enumerated choices in browser storage scoped by account, role, campus, section and topic. Reset removes that view. The live SHA and post-release checks belong in the associated PR because the merge SHA is generated after this file is committed.
+
+## Continuous delivery ledger
+
+The release groups supersede the earlier T01–T08 sequence. The order enumerates 79 release items. This working index includes those, ten engines and eleven cross-cutting checks to track 100 scopes. The last 21 overlap the release work. Initial classifications are conservative triage against the evidence table above, not individual acceptance results. Every applicable row needs the full acceptance checks, including reporting, mobile and production behavior.
+
+Release 1 was verified at 5ee1f7d0fdd38f5bc0ec4ee0ca7848c7cc087d65 in [run 51958644374](https://github.com/KTWorldSolutions1/KTWS-academy-os/actions/runs/51958644374). Release 2 extends the existing opportunity list and Quick Find. Selection is temporary and read-only. Layout preferences persist locally. No migration. Roll back with a reviewed revert. Remaining work includes broader grid adoption, audited batch changes and authenticated production checks. Next implement Flow preview using the scheduler predicate, then verify inactive reviewers, duplicate revisions and campus filtering.
+
+|ID|Group|Scope|Assessment|Acceptance target|
+|---|---|---|---|---|
+|1|R2|Advanced grids|Partially functional|Check scoped search, selected rows, reload and phone layout|
+|2|R2|Saved columns and views|Partially functional|Check scoped search, selected rows, reload and phone layout|
+|3|R2|Context panels|Partially functional|Check scoped search, selected rows, reload and phone layout|
+|4|R2|Split workspace|Partially functional|Check scoped search, selected rows, reload and phone layout|
+|5|R2|Global search|Partially functional|Check scoped search, selected rows, reload and phone layout|
+|6|R2|Bulk review and actions|Partially functional|Check scoped search, selected rows, reload and phone layout|
+|7|R2|Activity timelines|Partially functional|Check scoped search, selected rows, reload and phone layout|
+|8|R2|Keyboard shortcuts|Partially functional|Check scoped search, selected rows, reload and phone layout|
+|9|R2|Role workspaces|Integrated|Check scoped search, selected rows, reload and phone layout|
+|10|R2|Responsive visual hierarchy|Partially functional|Check scoped search, selected rows, reload and phone layout|
+|11|R3|Visual Flow builder|Partially functional|Preview, route, deny self-approval and retry without duplication|
+|12|R3|Triggers conditions and actions|Partially functional|Preview, route, deny self-approval and retry without duplication|
+|13|R3|Scheduled automation|Partially functional|Preview, route, deny self-approval and retry without duplication|
+|14|R3|Approval routing|Partially functional|Preview, route, deny self-approval and retry without duplication|
+|15|R3|Run history and recovery|Partially functional|Preview, route, deny self-approval and retry without duplication|
+|16|R3|Custom forms and fields|Partially functional|Preview, route, deny self-approval and retry without duplication|
+|17|R3|Dashboard configuration|Partially functional|Preview, route, deny self-approval and retry without duplication|
+|18|R3|Internal tasks|Integrated|Preview, route, deny self-approval and retry without duplication|
+|19|R3|Document generation|Partially functional|Preview, route, deny self-approval and retry without duplication|
+|20|R3|Central notifications|Integrated|Preview, route, deny self-approval and retry without duplication|
+|21|R4|Course authoring|Partially functional|Version, assign, grade, remediate and reassess|
+|22|R4|Curriculum versions|Partially functional|Version, assign, grade, remediate and reassess|
+|23|R4|Interactive lessons|Partially functional|Version, assign, grade, remediate and reassess|
+|24|R4|Multimedia|Partially functional|Version, assign, grade, remediate and reassess|
+|25|R4|Question banks|Partially functional|Version, assign, grade, remediate and reassess|
+|26|R4|Random exams|Partially functional|Version, assign, grade, remediate and reassess|
+|27|R4|Assignments and grading|Partially functional|Version, assign, grade, remediate and reassess|
+|28|R4|Gradebook|Partially functional|Version, assign, grade, remediate and reassess|
+|29|R4|Competency progression|Partially functional|Version, assign, grade, remediate and reassess|
+|30|R4|Remediation|Partially functional|Version, assign, grade, remediate and reassess|
+|31|R4|Learning analytics|Partially functional|Version, assign, grade, remediate and reassess|
+|32|R5|Student 360|Integrated|Check canonical evidence and deny invalid credit|
+|33|R5|Individual plans|Partially functional|Check canonical evidence and deny invalid credit|
+|34|R5|Rotation recommendations|Partially functional|Check canonical evidence and deny invalid credit|
+|35|R5|Instructor and equipment schedules|Integrated|Check canonical evidence and deny invalid credit|
+|36|R5|Hour reconciliation|Partially functional|Check canonical evidence and deny invalid credit|
+|37|R5|Skills assessment|Partially functional|Check canonical evidence and deny invalid credit|
+|38|R5|Mock CDL exams|Partially functional|Check canonical evidence and deny invalid credit|
+|39|R5|Eligibility validation|Partially functional|Check canonical evidence and deny invalid credit|
+|40|R5|Readiness analytics|Partially functional|Check canonical evidence and deny invalid credit|
+|41|R5|Graduation and alumni|Partially functional|Check canonical evidence and deny invalid credit|
+|42|R6|Financial ledgers|Integrated|Reconcile actual records and reject unauthorized changes|
+|43|R6|Funding reconciliation|Partially functional|Reconcile actual records and reject unauthorized changes|
+|44|R6|Accounts receivable|Partially functional|Reconcile actual records and reject unauthorized changes|
+|45|R6|Payment plans|Partially functional|Reconcile actual records and reject unauthorized changes|
+|46|R6|Budgets|Partially functional|Reconcile actual records and reject unauthorized changes|
+|47|R6|Procurement|Integrated|Reconcile actual records and reject unauthorized changes|
+|48|R6|Employee management|Partially functional|Reconcile actual records and reject unauthorized changes|
+|49|R6|Workforce scheduling|Integrated|Reconcile actual records and reject unauthorized changes|
+|50|R6|Fleet maintenance|Partially functional|Reconcile actual records and reject unauthorized changes|
+|51|R6|Inventory|Integrated|Reconcile actual records and reject unauthorized changes|
+|52|R6|Capacity forecasting|Partially functional|Reconcile actual records and reject unauthorized changes|
+|53|R7|Report builder|Partially functional|Reproduce totals from scoped sources and label forecasts|
+|54|R7|Scheduled reports|Missing|Reproduce totals from scoped sources and label forecasts|
+|55|R7|Drill-down|Partially functional|Reproduce totals from scoped sources and label forecasts|
+|56|R7|Campus benchmarks|Partially functional|Reproduce totals from scoped sources and label forecasts|
+|57|R7|Anomaly detection|Partially functional|Reproduce totals from scoped sources and label forecasts|
+|58|R7|Executive briefs|Partially functional|Reproduce totals from scoped sources and label forecasts|
+|59|R7|Growth forecasts|Partially functional|Reproduce totals from scoped sources and label forecasts|
+|60|R7|Natural-language reporting|Partially functional|Reproduce totals from scoped sources and label forecasts|
+|61|R7|Permission-aware AI|Partially functional|Reproduce totals from scoped sources and label forecasts|
+|62|R8|Integration management|Partially functional|Test disconnect, recovery and duplicate delivery|
+|63|R8|Connection diagnostics|Partially functional|Test disconnect, recovery and duplicate delivery|
+|64|R8|Sync queue|Partially functional|Test disconnect, recovery and duplicate delivery|
+|65|R8|Reconciliation|Partially functional|Test disconnect, recovery and duplicate delivery|
+|66|R8|Mobile operations|Partially functional|Test disconnect, recovery and duplicate delivery|
+|67|R8|Installable app|Partially functional|Test disconnect, recovery and duplicate delivery|
+|68|R8|Offline recovery|Partially functional|Test disconnect, recovery and duplicate delivery|
+|69|R8|Reliable sync|Partially functional|Test disconnect, recovery and duplicate delivery|
+|70|R8|Notification preferences|Partially functional|Test disconnect, recovery and duplicate delivery|
+|71|R9|Capability verification|Partially functional|Collect production evidence by role and campus|
+|72|R9|Departmental journeys|Partially functional|Collect production evidence by role and campus|
+|73|R9|Role acceptance|Partially functional|Collect production evidence by role and campus|
+|74|R9|Campus isolation|Partially functional|Collect production evidence by role and campus|
+|75|R9|Security and privacy|Partially functional|Collect production evidence by role and campus|
+|76|R9|Accessibility and responsive layouts|Partially functional|Collect production evidence by role and campus|
+|77|R9|Production performance|Partially functional|Collect production evidence by role and campus|
+|78|R9|Data integrity|Partially functional|Collect production evidence by role and campus|
+|79|R9|Deployment certification|Partially functional|Collect production evidence by role and campus|
+|80|Engine|Flow|Partially functional|Exercise across two departments with denied access tests|
+|81|Engine|Studio|Partially functional|Exercise across two departments with denied access tests|
+|82|Engine|Data|Integrated|Exercise across two departments with denied access tests|
+|83|Engine|Insights|Partially functional|Exercise across two departments with denied access tests|
+|84|Engine|Learn|Partially functional|Exercise across two departments with denied access tests|
+|85|Engine|Connect|Partially functional|Exercise across two departments with denied access tests|
+|86|Engine|Copilot|Partially functional|Exercise across two departments with denied access tests|
+|87|Engine|Guard|Integrated|Exercise across two departments with denied access tests|
+|88|Engine|Pulse|Integrated|Exercise across two departments with denied access tests|
+|89|Engine|Mobile|Partially functional|Exercise across two departments with denied access tests|
+|90|Acceptance|Record creation|Partially functional|Repeat for each applicable workflow using fictional records|
+|91|Acceptance|Record editing|Partially functional|Repeat for each applicable workflow using fictional records|
+|92|Acceptance|Relationships|Partially functional|Repeat for each applicable workflow using fictional records|
+|93|Acceptance|Filter and search|Partially functional|Repeat for each applicable workflow using fictional records|
+|94|Acceptance|Validation|Partially functional|Repeat for each applicable workflow using fictional records|
+|95|Acceptance|Permissions|Partially functional|Repeat for each applicable workflow using fictional records|
+|96|Acceptance|Persistence|Partially functional|Repeat for each applicable workflow using fictional records|
+|97|Acceptance|Audit history|Partially functional|Repeat for each applicable workflow using fictional records|
+|98|Acceptance|Error handling|Partially functional|Repeat for each applicable workflow using fictional records|
+|99|Acceptance|Cross-department links|Partially functional|Repeat for each applicable workflow using fictional records|
+|100|Acceptance|Production verification|Partially functional|Repeat for each applicable workflow using fictional records|
+
+R2 local evidence includes 96 PASS lines, production builds, Worker dry run and fictional Chrome scenarios for keyboard navigation, scoped activity, selection, compact column reload and narrow screens. Release checks and exact merge SHA are tracked in the associated PR.

@@ -243,7 +243,7 @@ try{
   await page.locator('.quick-find-results').getByText(label,{exact:true}).first().waitFor();
  }
  await page.locator('#quick-find-input').fill('Take Attendance');
- await page.locator('.quick-find-results button').first().click();
+ await page.locator('#quick-find-input').press('ArrowDown');await page.keyboard.press('Enter');
  await history.locator(':scope > summary').click();
  assert.equal(await history.locator('details').count(),before.length);
  await history.getByText(/Morgan Hayes.*32 h/).click();

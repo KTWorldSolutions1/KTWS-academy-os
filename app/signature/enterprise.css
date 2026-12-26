@@ -57,3 +57,13 @@
 .sg .ent .capacity-series{contain:inline-size;width:100%;box-sizing:border-box}
 .sg .ent .capacity-series .capacity-scroll{display:block;width:100%;min-width:0;contain:inline-size}
 @media(max-width:600px){.sg .ent .capacity-series .ent-fields{grid-template-columns:minmax(0,1fr)}.sg .ent .capacity-series .capacity-tools>*{min-width:0;max-width:100%;white-space:normal}}
+.sg .op-split{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;margin-block:12px;contain:inline-size}
+.sg .op-grid{overflow:auto;max-height:60vh;min-width:0}
+.sg .op-grid table{border-collapse:collapse;width:100%;font-size:14px}
+.sg .op-grid :is(td,th){padding:9px;text-align:left;border-bottom:1px solid #8798b550;white-space:nowrap}
+.sg .op-grid th{background:#183650;color:white;position:sticky;top:0;text-transform:capitalize}
+.sg .op-grid tr[data-active=true]{background:#528dcc24;box-shadow:inset 3px 0 #3685cf}
+.sg .op-grid input[type=checkbox]{width:20px;height:20px;min-height:0}
+.sg .op-grid button{white-space:normal;min-width:120px;max-width:280px;text-align:left;overflow-wrap:anywhere}
+.sg .op-split>section{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1000px){.sg .op-split{grid-template-columns:minmax(0,1fr)}.sg .op-grid{max-height:38vh}}

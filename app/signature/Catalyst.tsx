@@ -1,3 +1,4 @@
+import OpportunityGrid from './OpportunityGrid';
 import {useView} from './useView';
 import {viewKey} from '../../lib/view-preference';
 import {useState} from 'react';
@@ -22,7 +23,7 @@ export default function Catalyst(p:Props){
  const manager=enterpriseManagers.includes(p.role),regional=['Owner','Regional admin'].includes(p.role);
  const campus=p.campus.id,rows=p.records,all=p.allRecords||rows;
  const opportunities=rows.filter(r=>r.kind==='enterprise-work'&&r.section==='catalyst'&&r.campusId===campus);
- const view=useView(viewKey(p.account,p.role,campus,'catalyst',p.topic||''),{stage:['All','Open','In review','Complete','Cancelled'],order:['Default','Due first','Title']});
+ const view=useView(viewKey(p.account,p.role,campus,'catalyst',p.topic||''),{columns:['Planning','Compact','Research'],stage:['All','Open','In review','Complete','Cancelled'],order:['Default','Due first','Title']});
  const shown=opportunities.filter(x=>(view.options.stage==='All'||x.status===view.options.stage)&&(!channel||x.workType===channel)&&(x.name+' '+x.territory+' '+x.status).toLowerCase().includes(search.toLowerCase()));
  if(view.options.order==='Due first')shown.sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999')));
  if(view.options.order==='Title')shown.sort((a,b)=>a.name.localeCompare(b.name));
@@ -76,12 +77,13 @@ export default function Catalyst(p:Props){
  <section className="ent-panel"><label>Find opportunities<input value={search} onChange={e=>find(e.target.value)} placeholder="Title, territory or stage"/></label>
  <div className="ent-fields">
  <label>Filter by stage<select value={view.options.stage} onChange={e=>view.change('stage',e.target.value)}>{['All','Open','In review','Complete','Cancelled'].map(v=><option key={v}>{v}</option>)}</select></label>
+ <label>Visible columns<select value={view.options.columns} onChange={e=>view.change('columns',e.target.value)}><option>Planning</option><option>Compact</option><option>Research</option></select></label>
  <label>Sort opportunities<select value={view.options.order} onChange={e=>view.change('order',e.target.value)}>{['Default','Due first','Title'].map(v=><option key={v}>{v}</option>)}</select></label>
  </div>
  <button onClick={()=>view.save()}>Save filters and order</button> <button onClick={()=>{find('');view.save(true)}}>Reset view</button>
  <p role="status">{view.message} Showing {shown.length} matching opportunities. Search text stays temporary.</p>
  {!shown.length&&<p>No matching campus opportunities. {channel?'Use New opportunity to record a finding.':'Choose a growth topic to add one.'}</p>}
- {shown.map(r=><article key={r.id}>
+ <OpportunityGrid key={JSON.stringify([search,view.options.stage])} rows={shown} campus={campus} related={rows} columns={view.options.columns}>{r=><article key={r.id}>
  <h3>{r.name}</h3><small>{r.workType} · {r.territory} · {r.origin} · {r.status==='Complete'?(r.origin===origins[1]?'Source verified':'Reviewed'):r.status} · {r.createdAt}</small>
  {r.origin===origins[1]&&r.sourceUrl&&<p><a href={r.sourceUrl} rel="noopener noreferrer" target="_blank">Original source</a> · Discovered {r.sourceDate} {r.publishedDate&&' · Published '+r.publishedDate}</p>}
  <p>{r.details}</p><p>{r.action} · {staff.find(s=>s.id===r.assignedTo)?.name||'Unassigned'} · Due {r.due}</p>
@@ -90,7 +92,7 @@ export default function Catalyst(p:Props){
  {manager&&r.status==='In review'&&<><button disabled={p.busy} onClick={()=>save({...r,status:'Complete'})}>{r.origin===origins[1]?'I verified the source':'Approve for follow-up'}</button><button disabled={p.busy} onClick={()=>save({...r,status:'Cancelled'})}>Decline</button></>}
  {r.status!=='Cancelled'&&<Convert {...p} item={r} staff={staff}/>}
  {manager&&r.workType===channels[1]&&r.origin===origins[1]&&r.status==='Complete'&&<ResearchEvent item={r} day={p.date} calendar={()=>go('calendar')}/>}
- </article>)}</section></div>;
+ </article>}</OpportunityGrid></section></div>;
 }
 
 function Territories({rows,filter}:{rows:R[];filter:(s:string)=>void}){
@@ -103,7 +105,7 @@ function Territories({rows,filter}:{rows:R[];filter:(s:string)=>void}){
 
 function Convert(p:Props&{item:R;staff:R[]}){
  const [message,say]=useState(''),r=p.item;
- const related=p.records.filter(x=>x.opportunityId===r.id);
+ const related=p.records.filter(x=>x.campusId===r.campusId&&x.opportunityId===r.id);
  async function create(form:HTMLFormElement,kind:string){
   const fields=new FormData(form);
   const name=String(fields.get('name')||'').trim();
