@@ -262,3 +262,17 @@ Preserve waitlists and record management deferrals in Enrollment 360. Applicatio
 ### RCalendar increment
 
 Link management deferral dates to the campus calendar and application queue. Application fields deployed at 56efeee via 51966764799. Initial inconsistent reads cleared on three complete repeats. Holds merged at 8204aea. Calendar entries are derived from active holds and omit reasons. Isolated local builds, npm test, dry run and Chrome on port 4188 passed including queue to calendar to linked application and resumption. Next reconcile outstanding sponsor billing to existing ledger entries without automatic payment posting, test permissions and compare balances. Outstanding live role checks and balance backlog above still apply. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### Balance checkpoint · funding reconciliation
+
+The deferral increment 8204aeadc7dc5582118139dd9aa9671ec5ed0839 passed production run 51967321799, three public verification passes and the eight D1 comparisons. Local fictional Chrome sweep on the corresponding build passed 321 sidebar clicks and 506 classic and Signature deep-link loads for owner, regional admin, campus manager, administrative assistant, enrollment specialist, instructor and front desk. Seven axe samples reported zero violations. This does not certify every page or a live role session.
+
+Calendar merged at 1e4d4e838c240fd571770f88042b8cc8e8d594e1. See the [calendar PR](https://github.com/KTWorldSolutions1/KTWS-academy-os/pull/143) for post-release evidence. Calendar and Enrollment 360 now derive pending manager reviews from the same saved decision. Existing appointments remain independent.
+
+The next finance increment lets management connect a draft to an open campus charge. Linked invoice face amounts including drafts cannot exceed the original charge. Never infer sponsor payment from charge receipts, old settlements, or a zero balance. Existing invoices receive no inferred link. Issued invoices remain immutable. Management must review sponsor remittance and allocation separately. No billing row is created by linking a charge.
+
+Remaining acceptance includes restricted live sessions for staff and student, separate sponsor remittance attribution and disputes, balance follow-up routing, internal correspondence tracking, and release 2–9 gaps above. Preserve the 55/25/20 effort targets. External dependencies remain separate from internal review work.
+
+### RLedger increment
+
+Compare sponsor invoices with manager-selected campus tuition charges. Local npm test produced 113 PASS lines. Both builds and dry run passed. Isolated Chrome passed 17 scenarios including management comparison, link persistence, exact cents and restricted enrollment staff access. Next add independently reviewed allocation exceptions for confirmed sponsor receipts and reversal tests, verify mobile and cross-campus denials, then rerun deployment checks. See balance checkpoint for outstanding acceptance. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.

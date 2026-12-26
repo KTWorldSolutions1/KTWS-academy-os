@@ -289,6 +289,8 @@ try{
   page.setDefaultTimeout(8000);
   const expected=availableSchoolSections(role).flatMap(s=>s.pages.map(q=>q.label));
   if(role==='Enrollment specialist'){
+   assert.equal((await ctx.request.get(origin+'/api/billing?purpose=invoice&studentId=s0')).status(),403);
+   assert.equal((await ctx.request.get(origin+'/api/billing?studentId=s0')).status(),200);
    assert.equal((await ctx.request.get(origin+'/api/outreach?campusId=south')).status(),403);
    assert.equal((await post(ctx,outreachPath,{action:'add',event:testEvent})).status(),403);
    assert.equal((await post(ctx,outreachPath,{action:'respond',eventId:outreachId,status:'Accept'})).status(),200);

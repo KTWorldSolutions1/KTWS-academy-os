@@ -76,6 +76,7 @@ export default function FundingInvoices({records,role,busy,demo,saveMany}:Props)
   return room&&room.cents>0?<button key={a.id} onClick={()=>setDraft({...draft,sponsorshipId:a.id,funder:room.agency.name,authorizationRef:a.authorizationNumber,authorizationVerified:false,status:'Draft'})}>Link {room.agency.name} · {a.authorizationNumber}</button>:null;
  })}
  {draft.sponsorshipId&&<p>Linked authorization · Enter the actual service and approved invoice amount. Management confirmation is still required.</p>}
+ {manager&&!demo&&<ChargeComparison key={draft.id+draft.studentId} invoice={draft} change={id=>setDraft({...draft,ledgerChargeId:id})}/>}
  <div className="formgrid"><label>Invoice number<input value={draft.invoiceNumber||''} onChange={e=>setDraft({...draft,invoiceNumber:e.target.value})}/></label>
  <label>Funding type<select value={draft.fundingType} onChange={e=>setDraft({...draft,fundingType:e.target.value})}><option value="">Choose funding type</option>{BILLABLE_FUNDERS.map(x=><option key={x}>{x}</option>)}</select></label>
  <label>Funding agency / billed organization<input readOnly={!!draft.sponsorshipId} value={draft.funder||''} onChange={e=>setDraft({...draft,funder:e.target.value})}/></label>
@@ -93,6 +94,35 @@ export default function FundingInvoices({records,role,busy,demo,saveMany}:Props)
  <div className="formgrid"><label>Find student, agency or invoice<input type="search" value={query} onChange={e=>find(e.target.value)}/></label>
  <label>Invoice queue<select value={filter} onChange={e=>filterBy(e.target.value)}>{['All','Due for review','Draft','Approved','Issued — manually confirmed','Void'].map(x=><option key={x}>{x}</option>)}</select></label></div>
  <p role="status">{visible.length} matching invoices · {visible.filter(x=>x.status==='Draft').length} awaiting review. A due date alone does not establish nonpayment.</p>{invoices.length===0&&<p className="muted">No school funding invoices saved.</p>}
- {visible.map(x=><div className="vault-doc-row" key={x.id}><div><b>{x.invoiceNumber} · {x.funder||'Funder pending'} · {Number(x.amount||0).toLocaleString('en-US',{style:'currency',currency:'USD'})}</b><small>{records.find(s=>s.id===x.studentId)?.name} · {x.status} · {x.issueDate}</small></div><div><button onClick={()=>print(x)}><Printer size={16}/> Print</button>{x.status==='Draft'&&(!x.sponsorshipId||['Owner','Campus manager','Enrollment specialist'].includes(role))&&<button disabled={!!draft} onClick={()=>{setSelected(x.studentId);setDraft({...x})}}>Edit</button>}</div></div>)}
+ {visible.map(x=><div className="vault-doc-row" key={x.id}><div><b>{x.invoiceNumber} · {x.funder||'Funder pending'} · {Number(x.amount||0).toLocaleString('en-US',{style:'currency',currency:'USD'})}</b><small>{records.find(s=>s.id===x.studentId)?.name} · {x.status} · {x.issueDate}</small></div><div>{manager&&!demo&&x.ledgerChargeId&&!draft&&<ChargeComparison invoice={x}/>}<button onClick={()=>print(x)}><Printer size={16}/> Print</button>{x.status==='Draft'&&(manager||!x.ledgerChargeId)&&(!x.sponsorshipId||['Owner','Campus manager','Enrollment specialist'].includes(role))&&<button disabled={!!draft} onClick={()=>{setSelected(x.studentId);setDraft({...x})}}>Edit</button>}</div></div>)}
  </section>;
+}
+
+import {dollar} from '../lib/student-payments';
+function ChargeComparison({invoice,change}:{invoice:R;change?:(id:string)=>void}){
+ const [rows,show]=useState<R[]|null>(null),[error,report]=useState(''),[loading,wait]=useState(false);
+ async function read(){
+  wait(true);report('');show(null);
+  try{
+   const res=await fetch('/api/billing?purpose=invoice&studentId='+encodeURIComponent(invoice.studentId),{cache:'no-store'});
+   if(!res.ok)throw Error();
+   const body=await res.json();
+   if(body.student!==invoice.studentId||body.campus!==invoice.campusId||!Array.isArray(body.charges))throw Error();
+   show(body.charges);
+  }catch{report('Unable to verify the campus ledger. Check access and retry.')}
+  finally{wait(false)}
+ }
+ const charge=rows?.find(x=>x.id===invoice.ledgerChargeId);
+ return <div><button type="button" disabled={loading} onClick={read}>{loading?'Loading ledger…':rows?'Refresh comparison':'Compare tuition ledger'}</button>
+ {error&&<p role="alert">{error}</p>}
+ {rows&&change&&<label>Linked campus charge<select value={invoice.ledgerChargeId||''} onChange={e=>change(e.target.value)}>
+ <option value="">No charge linked</option>
+ {invoice.ledgerChargeId&&!charge&&<option value={invoice.ledgerChargeId}>Unavailable charge</option>}
+ {rows.map(x=><option key={x.id} value={x.id}>{x.description} · {x.dueDate} · {dollar(x.amountCents)} · {x.id.slice(-8)}</option>)}</select></label>}
+ {rows&&!rows.length&&<p>No open charges for this student at this campus.</p>}
+ {rows&&invoice.ledgerChargeId&&!charge&&<p role="alert">Linked charge unavailable. Review the ledger before billing.</p>}
+ {charge&&<div><strong>{charge.description} · {dollar(charge.amountCents)}</strong>
+ <p>Net receipts {dollar(charge.receiptPaidCents)} · Historical credit {dollar(charge.historicalCreditCents)} · Outstanding {dollar(charge.outstandingCents)}</p>
+ <p>Charge balance less this invoice {dollar(charge.outstandingCents-Math.round(Number(invoice.amount)*100))}. This comparison includes all payers. Verify sponsor remittance separately.</p></div>}
+ </div>
 }
