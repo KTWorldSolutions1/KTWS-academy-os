@@ -1,3 +1,4 @@
+import {PAYMENT_ROLES} from '../../lib/student-payments';
 import {myDay,journey} from '../../lib/nexus';
 import StudentGroupSchedule from '../student-group-schedule';
 import {studentGroupWindows,validCalendarDay} from '../../lib/group-plan';
@@ -163,7 +164,7 @@ export function Board(p:Context&{initialDay?:string}){
 export function Dossier(p:Context&{student:R}){
  const s=p.student,[tab,change]=useState('Training');
  const sum=totals(s),records=p.records,source=sourceAttendanceSummary(s,records);
- const history=journey(s,records,p.campus?.id||"",p.role);
+
  const gaps=graduationReadiness(s,records).gaps;
  const confirmed=field(s).filter((x:any)=>records.some(y=>y.kind==='instructional-outbox'&&y.studentId===s.id&&y.sessionId===x.id&&y.status==='Approved'&&x.hours===y.hours&&x.attendance===y.attendance));
  return <><div className="sg-identity"><span className="sg-label">{p.campus?.name} / {s.status}</span><h1>{s.name}</h1><p>{s.program||'Training program'} · {s.cohort||'Cohort unassigned'}</p></div>
@@ -180,9 +181,7 @@ export function Dossier(p:Context&{student:R}){
  <h2>Readiness review</h2>{gaps.map(x=><p key={x}>{x}</p>)}
  <p>TPR · {records.find(x=>x.kind==='tpr'&&x.studentId===s.id)?.status||'Check evidence'}</p>
  {p.can('document-center')&&<button className="sg-link" onClick={()=>p.route('document-center')}>Open documents <ArrowUpRight/></button>}</>:<>
- <h2>Student timeline</h2>
- {history.length===0&&<p>No dated events available for this profile.</p>}
- {history.map((event,i)=><div className="sg-line" key={i}><time>{event.day}</time><span>{event.label}</span></div>)}
+ <Timeline key={JSON.stringify([s.id,p.role,p.campus?.id])} {...p}/>
  <h2>Enrollment</h2><p>{s.startDate||'Start date pending'} · {studentDisplayStatus(s,records)}</p>{s.fundingStatus&&<p>Funding · {s.fundingStatus}</p>}
  <h2>Employment</h2><p>{s.career?.stage||'No placement recorded'}</p>
  {p.can('student-communications')&&<button className="sg-link" onClick={()=>p.route('student-communications')}>Communications <ArrowUpRight/></button>}</>}
@@ -190,3 +189,33 @@ export function Dossier(p:Context&{student:R}){
 }
 
 
+
+function Timeline(p:Context&{student:R}){
+ const campus=p.campus?.id||'',id=p.student.id;
+ const billing=!!campus&&campus===p.student.campusId&&p.can('student-payments')&&PAYMENT_ROLES.includes(p.role as any);
+ const [payments,setPayments]=useState<any[]>([]);
+ const [state,setState]=useState(billing?'loading':'ready');
+ const [attempt,retry]=useState(0);
+ useEffect(()=>{
+  if(!billing)return;
+  const controller=new AbortController();
+  setState('loading');
+  fetch('/api/billing?studentId='+encodeURIComponent(id),{cache:'no-store',signal:controller.signal})
+   .then(async response=>{
+    if(!response.ok)throw Error();
+    const data=await response.json();
+    if(data.student?.id!==id||data.student.campus!==campus||!Array.isArray(data.payments))throw Error();
+    if(!controller.signal.aborted){
+     setPayments(data.payments.map(({created,status,verifiedAt,reversedAt}:any)=>({created,status,verifiedAt,reversedAt})));
+     setState('ready');
+    }
+   }).catch(()=>{if(!controller.signal.aborted)setState('failed')});
+  return ()=>controller.abort();
+ },[id,campus,billing,attempt]);
+ const history=journey(p.student,p.records,campus,p.role,payments);
+ return <><h2>Student timeline</h2>
+ {state==='loading'&&<p role="status">Loading payment history…</p>}
+ {state==='failed'&&<p role="alert">Payment history unavailable. <button onClick={()=>retry(x=>x+1)}>Retry</button></p>}
+ {state==='ready'&&!history.length&&<p>No dated events available for this profile.</p>}
+ {history.map((event,i)=><div className="sg-line" key={i}><time>{event.day}</time><span>{event.label}</span></div>)}</>;
+}

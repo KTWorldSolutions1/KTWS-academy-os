@@ -49,5 +49,28 @@ try{
  const work={id:'research-1',kind:'enterprise-work',section:'research',workType:'Regulatory research',name:'Synthetic research',status:'Open',campusId:campus.id,sourceUrl:'https://example.test/source',sourceDate:'2026-12-25',details:'Test finding',relevance:'Training',recommendation:'Review policy'};
  result=await save([work]);assert.equal(result.status,200,JSON.stringify(result.body));const found=(await load()).find(r=>r.id===work.id);assert.equal(found.status,'Open');result=await save([{...found,status:'In review'}]);assert.equal(result.status,200,JSON.stringify(result.body));const review=(await load()).find(r=>r.id===work.id);assert.ok((await load()).some(r=>r.id==='ent-task:'+work.id));result=await save([{...review,status:'Complete'}]);assert.equal(result.status,200,JSON.stringify(result.body));
  assert.equal((await save([{...found,status:'Cancelled'}])).status,409,'Stale edits are rejected');
+ const reviewer={id:'reviewer',kind:'staff',name:'Fictional reviewer',status:'Active',accessRole:'Campus manager',email:'manager@test.example',campusIds:[campus.id]};
+ const otherCampus={...campus,id:'other-campus',name:'Fictional second campus'};
+ assert.equal((await save([reviewer,otherCampus])).status,200);
+ const invitation=await send('/api/accounts/invite',{staffId:reviewer.id},owner.cookie);
+ const manager=await send('/api/auth/activate',{token:invitation.body.link.split('#token=')[1],password:'synthetic manager passphrase 13'});
+ assert.equal(manager.status,200);
+ const asManager=record=>send('/api/records',{records:[record]},manager.cookie);
+ const request={id:'req-test',kind:'enterprise-work',section:'registrar',workType:'Approval request',name:'Review training',status:'In review',campusId:campus.id,assignedTo:reviewer.id,due:'2027-01-01',details:'Review capacity',category:'Additional training'};
+ assert.equal((await save([request])).status,200);
+ const pending=(await load()).find(r=>r.id===request.id);
+ const complete={...pending,status:'Complete',outcome:'Reviewed for planning only'};
+ assert.equal((await save([complete])).status,403);
+ assert.equal((await asManager({...complete,category:'Refund'})).status,400);
+ assert.equal((await asManager(complete)).status,200);
+ const closed=(await load()).find(r=>r.id===request.id);
+ assert.equal(closed.reviewedBy,reviewer.email);
+ assert.equal((await asManager({...closed,status:'Open'})).status,400);
+ assert.equal((await asManager({...work,id:'wrong-campus',campusId:otherCampus.id})).status,403);
+ assert.equal((await asManager({...request,id:'self-request'})).status,200);
+ const self=(await load()).find(r=>r.id==='self-request');
+ assert.equal((await asManager({...self,status:'Complete',outcome:'Self approval'})).status,403);
+ assert.deepEqual((await load()).find(r=>r.id===student.id).sessions,[]);
+ console.log('PASS independent reviewer, self-approval denial, request immutability and campus restrictions');
  console.log('Academy Enterprise: ten departments, identity, campus, draft isolation, evidence-backed approval, no attendance fabrication, research workflow and revision protection verified.');
 }finally{rmSync(process.env.ACADEMY_DATA_DIR,{recursive:true,force:true});}

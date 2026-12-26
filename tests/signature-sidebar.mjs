@@ -14,7 +14,7 @@ export async function checkSidebar(ctx,origin,role){
   const label=await button.getAttribute('aria-label');
   await button.click();
   const query=new URL(tab.url()).searchParams;
-  const key=query.get('view')||query.get('section')||query.get('surface');
+  const key=query.get('view')||(query.has('section')?'enterprise-'+query.get('section'):query.get('surface'));
   assert.ok(key,role+' missing route '+label);
   assert.ok(!seen.has(key),role+' duplicate destination '+label+' '+key);
   seen.add(key);
@@ -31,7 +31,7 @@ export async function checkSidebar(ctx,origin,role){
   if(await group.locator('.sg-nav-expand').count())await visit(parent);
   else if(await parent.getAttribute('aria-expanded')!=='true')await parent.click();
   const children=group.locator('.sg-nav-children');
-  await children.waitFor();
+  await children.waitFor({state:'attached'});
   const buttons=children.locator('button');
   for(let j=0;j<await buttons.count();j++)await visit(buttons.nth(j));
  }

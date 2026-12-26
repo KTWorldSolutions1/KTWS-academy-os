@@ -129,6 +129,12 @@ try{
   await attendance.getByText('PoliSchool credited attendance',{exact:true}).waitFor();
   assert.match(await attendance.innerText(),/136\s*\/\s*144 h/);
   assert.match(await attendance.innerText(),/88 h unreconciled difference/);await pair('dossier');
+  const billingResponse=page.waitForResponse(r=>r.url().includes('/api/billing?studentId='));
+  await page.locator('.sg-tabs').getByRole('button',{name:'Journey'}).click();
+  await page.getByRole('heading',{name:'Student timeline'}).waitFor();
+  assert.equal((await billingResponse).status(),200);
+  await page.getByText('Loading payment history…').waitFor({state:'hidden'});
+  assert.equal(await page.getByText(/Payment history unavailable/).count(),0);
   await page.keyboard.press('Escape');
   await page.locator('.sg-side').getByLabel('Rotation board').click();
   await page.locator('.sg-board').waitFor();await pair('board');
