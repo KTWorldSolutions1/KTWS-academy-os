@@ -231,3 +231,7 @@ Extend scheduled inventory reporting and suggest draft rotation alternatives. St
 ### RFunding increment
 
 Link campus sponsorships to invoice drafts and enforce authorization limits. Operations merged via #137 at 64cf9b4. Funding uses recorded sponsorships, evidence, agency and invoice references. Existing manual invoices remain available. Over-limit, stale, invalid and wrong-reference tests passed, along with 105 automated PASS lines, builds, dry run and fictional browser draft creation, filtering, edit and reload. No payment, external invoice or filing. Next integrate admissions visit scheduling and partner conversion drilldown. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### RAdmissions increment
+
+Connect Enrollment 360 follow-up, referral scorecards and Front Office daily checks. Funding 7886d0b deployed through 51964663941 with 17 public URLs, six matched assets, five access denials and eight unchanged D1 checks. This increment passed both builds, dry run, npm test and fictional Chrome scenarios including checklist persistence, admissions visits and partner links. These areas remain partial. Next connect overdue applications to assigned internal follow-up tasks with deduplication, campus and role denial tests, then verify live role behavior with authorized accounts. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.

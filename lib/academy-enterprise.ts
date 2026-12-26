@@ -31,7 +31,7 @@ export const workTypes={
  marketing:['Campaign','Content draft','Reputation review'],
  registrar:['Duplicate review','Record reconciliation','Migration review','Approval request'],
  finance:['Tuition quote','Budget proposal','Expense review','Enrollment forecast','Purchase order'],
- office:['Visitor check-in','Incoming message','Incoming call','Campus tour','Office request','Supply request','Student support request'],
+ office:['Desk checklist','Visitor check-in','Incoming message','Incoming call','Campus tour','Office request','Supply request','Student support request'],
  hr:['Leave request','Hiring review','Credential follow-up','Staff feedback'],
  automation:['Automation proposal','Inventory item','Quality review','Workflow rule','Executive action','Process review','Process form']
 } as Record<string,string[]>;

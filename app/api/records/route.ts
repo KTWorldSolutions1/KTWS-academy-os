@@ -34,6 +34,8 @@ import {validateTprTracking} from '../../../lib/tpr-preflight';
 import {validateSafetyRecord} from '../../../lib/safety-incidents';
 import {validateLessonRecord,validateLessonLinks} from '../../../lib/lesson-checkoffs';
 import {validateGrowth,preserveGrowth,growthLinkProblem} from '../../../lib/growth';
+import {deskUpdate} from '../../../lib/desk-checks';
+import {visitIssue} from '../../../lib/admission-followup';
 import {assignmentIssue} from '../../../lib/assignment-workflow';
 import {validateCalendarRecord} from '../../../lib/school-calendar';
 import {validateDailyReview} from '../../../lib/driver-training-plan';
@@ -55,6 +57,13 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
    if(!old||old.assignedTo!==access.employeeId||old.createdBy===access.user.email||!access.employeeId)return Response.json({error:'Only the assigned independent reviewer can decide this request.'},{status:403});
    if(['assignedTo','category','details','name','due','linkedId'].some(k=>(r[k]||'')!==(old[k]||'')))return Response.json({error:'Save request changes before making a decision.'},{status:400});
   }
+  let confirmation;
+  if(r.workType==='Desk checklist'){
+   const campus=current.find(x=>x.kind==='campuses'&&x.id===r.campusId);
+   confirmation=campus&&deskUpdate(r,old,campus,now,access.user.email);
+   if(!confirmation)return Response.json({error:'Review the campus day and next required step.'},{status:409});
+   r={...r,...confirmation};
+  }
   const issue=workProblem(r,old,proposed,access.role)||formIssue(r,old,current);if(issue)return Response.json({error:issue},{status:400});
   r={id:r.id,kind:r.kind,revision:r.revision,campusId:r.campusId,section:r.section,workType:r.workType,name:r.name,status:r.status,details:String(r.details||''),sourceUrl:r.sourceUrl||'',sourceDate:r.sourceDate||'',
    assignedTo:r.assignedTo||'',
@@ -62,7 +71,7 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
    ...(r.section==='catalyst'?{origin:r.origin,territory:r.territory,action:r.action,publishedDate:r.publishedDate||'',...(r.workType==='Enrollment & revenue'?{seats:r.seats,probability:r.probability}:{})}:{}),
    ...(r.workType==='Workflow rule'?{trigger:r.trigger,condition:r.condition,priority:r.priority}:{}),
    ...(r.workType==='Quality review'?{category:r.category,evidenceId:r.evidenceId,score:r.score,remediation:r.remediation||'',outcome:r.outcome||''}:{}),
-   ...formData(r,old,current),
+   ...formData(r,old,current),...confirmation,
    ...(r.workType==='Inventory item'?inventoryFields(r,old,now,access.user.email):{}),
    ...(r.workType==='Enrollment forecast'?{assumptions:r.assumptions}:{}),
    ...(r.section==='research'?{relevance:r.relevance,recommendation:r.recommendation,publishedDate:r.publishedDate||''}:{}),
@@ -388,7 +397,7 @@ if(r.kind==='students'){
   if(!current.some(x=>x.id===taskId)&&!updates.some(x=>x.id===taskId))updates.push({id:taskId,kind:'tasks',name:'Review '+item.section+' work item — '+item.id.slice(0,8),status:'Open',campusId:item.campusId,owner:'Campus manager',due:item.due||today(),priority:'Normal'});
  }
  const merged=()=>[...current.filter(r=>!updates.some(x=>x.id===r.id)),...updates];
- for(const r of updates){const assignmentProblem=assignmentIssue(r,merged());if(assignmentProblem)return Response.json({error:assignmentProblem},{status:400});const growthProblem=growthLinkProblem(r,merged());if(growthProblem)return Response.json({error:growthProblem},{status:400});if(r.kind==='students'&&r.classId){const c=merged().find(x=>x.id===r.classId&&x.kind==='classes');if(!c)return Response.json({error:'Selected class does not exist.'},{status:400});if(classRoster(merged(),c.id).length>Number(c.capacity))return Response.json({error:'Class is full. Choose another class or waitlist the application.'},{status:409});if(r.sourceLead&&merged().filter(x=>x.kind==='students'&&x.sourceLead===r.sourceLead).length>1)return Response.json({error:'This lead is already enrolled.'},{status:409});if(!updates.some(x=>x.id===c.id))updates.push({...c});}
+ for(const r of updates){const assignmentProblem=assignmentIssue(r,merged())||visitIssue(r,current.find(x=>x.id===r.id),merged(),access.role);if(assignmentProblem)return Response.json({error:assignmentProblem},{status:400});const growthProblem=growthLinkProblem(r,merged());if(growthProblem)return Response.json({error:growthProblem},{status:400});if(r.kind==='students'&&r.classId){const c=merged().find(x=>x.id===r.classId&&x.kind==='classes');if(!c)return Response.json({error:'Selected class does not exist.'},{status:400});if(classRoster(merged(),c.id).length>Number(c.capacity))return Response.json({error:'Class is full. Choose another class or waitlist the application.'},{status:409});if(r.sourceLead&&merged().filter(x=>x.kind==='students'&&x.sourceLead===r.sourceLead).length>1)return Response.json({error:'This lead is already enrolled.'},{status:409});if(!updates.some(x=>x.id===c.id))updates.push({...c});}
  if(r.kind==='classes'&&classRoster(merged(),r.id).length>Number(r.capacity))return Response.json({error:'Class capacity is below its enrolled roster.'},{status:400});
  if(r.kind==='tpr'){
   const student=merged().find(x=>x.kind==='students'&&x.id===r.studentId&&x.campusId===r.campusId);

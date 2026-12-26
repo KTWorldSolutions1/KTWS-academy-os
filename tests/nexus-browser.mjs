@@ -6,6 +6,19 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  assert.equal(new URL(page.url()).searchParams.get('section'),'enrollment');
  await page.locator('.ent').getByRole('button',{name:'Enrollment 360'}).click();
  await page.getByRole('heading',{name:'Start or link an application'}).waitFor();
+ await page.getByText(/Admissions follow-up ·/).click();
+ await page.getByLabel('Find inquiry').fill('Fictional applicant');
+ await page.getByLabel('Visit officer').selectOption('jm');
+ await page.getByLabel('Visit day').fill('2027-02-09');
+ await page.getByLabel('Visit start').fill('11:00');
+ await page.getByLabel('Visit end').fill('11:30');
+ await page.getByRole('button',{name:'Schedule admissions visit'}).click();
+ await page.getByText(/Next visit · 2027-02-09/).waitFor();
+ await page.getByRole('button',{name:'Use in Enrollment 360'}).click();
+ assert.equal(await page.getByLabel('Existing inquiry').inputValue(),'prospect1');
+ await page.reload();
+ await page.getByText(/Admissions follow-up ·/).click();
+ await page.getByText(/Next visit · 2027-02-09/).waitFor();
  await page.goBack();
  await page.getByRole('heading',{name:'Live recruiting pipeline'}).waitFor();
  await page.locator('.sg-side').getByRole('button',{name:'Growth Intelligence',exact:true}).click();
@@ -16,6 +29,10 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  for(const name of channels){
   await hub.getByRole('button',{name,exact:true}).click();
   await hub.getByRole('heading',{name,exact:true}).waitFor();
+  if(name===channels[3]){
+   await hub.getByText(/Referral partner scorecards/).click();
+   await hub.getByText(/Fictional referral agency · 0 of 1/).waitFor();
+  }
   assert.equal(new URL(page.url()).searchParams.get('topic'),growthRoutes[channels.indexOf(name)]);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Growth Intelligence mobile width '+name);
  }
@@ -54,6 +71,13 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  console.log('PASS consolidated admissions, legacy deep link, Growth Intelligence channels, source review and reload');
  await page.goto(origin+'/?surface=enterprise&section=office&campus='+campusId);
  const front=page.locator('.ent');
+ await front.getByText('Opening · 0/3',{exact:true}).click();
+ await front.getByRole('button',{name:/Confirm · Review today/}).click();
+ await front.getByText('Opening · 1/3',{exact:true}).waitFor();
+ await page.reload();
+ await front.getByText('Opening · 1/3',{exact:true}).click();
+ await front.getByRole('button',{name:/Confirm · Inspect reception/}).waitFor();
+ console.log('PASS recorded opening step persists and advances after reload');
  await front.getByLabel('Visitor name').fill('Fictional visitor');
  await front.getByLabel('Purpose',{exact:true}).fill('Campus tour');
  await front.getByLabel('Employee to notify').selectOption('jm');

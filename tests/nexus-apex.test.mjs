@@ -224,3 +224,35 @@ assert.deepEqual(moves([{kind:'test-bookings',date:today,studentId:'learner',sta
 assert.deepEqual(moves([{kind:'vehicle-checks',unitId:'truck',status:'Defect reported',date:today}]),[]);
 assert.equal(planLesson.start,'07:00');
 console.log('PASS alternative draft times respect role, shifts, fleet, roster, testing and closure constraints');
+import {admissionsQueue,partnerResults} from '../lib/admission-followup.ts';
+const inbound={kind:'leads',name:'Test applicant',id:'inbound',campusId:'test',partnerId:'org',status:'New inquiry',followUp:today};
+const visitRow={kind:'appointments',id:'meet',personId:'inbound',campusId:'test',assignedTo:'staff',status:'Scheduled',date:today,start:'11:00'};
+const pipelineRows=[inbound,visitRow,{kind:'partners',id:'org',campusId:'test',name:'Referral group'}, {...inbound,id:'private',campusId:'other'}];
+assert.equal(admissionsQueue(pipelineRows,'test','Enrollment specialist','staff',today)[0].mine,true);
+assert.equal(admissionsQueue(pipelineRows,'test','Instructor','staff',today).length,0);
+assert.equal(partnerResults(pipelineRows,'test','Owner')[0].leads.length,1);
+assert.equal(partnerResults(pipelineRows,'test','Instructor').length,0);
+console.log('PASS scoped admissions queue, staff ownership and partner attribution');
+import {visitIssue} from '../lib/admission-followup.ts';
+const queueVisit={kind:'appointments',admissionVisit:true,personId:'p',campusId:'test',ownerId:'a',assignedTo:'a',date:today,start:'09:00',end:'10:00'};
+const queueLinks=[{kind:'leads',id:'p',campusId:'test'},{id:'a',kind:'staff',status:'Active',campusIds:['test'],accessRole:'Enrollment specialist'}];
+assert.equal(visitIssue(queueVisit,null,queueLinks,'Owner'),undefined);
+for(const change of [{start:'08:78'},{personId:'missing'},{assignedTo:'b'},{campusId:'other'},{admissionVisit:false}])assert.ok(visitIssue({...queueVisit,...change},queueVisit,queueLinks,'Owner'));
+assert.ok(visitIssue(queueVisit,null,queueLinks,'Instructor'));
+console.log('PASS admissions visit links, scope, ownership, time and permissions');
+import {deskUpdate,deskId,rounds} from '../lib/desk-checks.ts';
+const lobby={id:'one',state:'NC',status:'Active'},stamp='2026-12-28T03:30:00Z';
+for(const round of ['Opening','Closing']){
+ const due='2026-12-27',entry={section:'office',campusId:'one',round,due,id:deskId('one',due,round),checks:[{actor:'spoof'}]};
+ let previous;
+ for(const confirmStep of rounds[round]){
+  const input={...entry,confirmStep};
+  for(const patch of [{campusId:'two'},{due:'2026-12-28'},{confirmStep:'skip'}])assert.equal(deskUpdate({...input,...patch},previous,lobby,stamp,'clerk'),undefined);
+  previous={...entry,...deskUpdate(input,previous,lobby,stamp,'clerk')};
+  assert.equal(previous.checks.at(-1).actor,'clerk');
+  assert.equal(deskUpdate(input,previous,lobby,stamp,'clerk'),undefined);
+ }
+ assert.equal(previous.status,'Complete');
+ assert.equal(previous.checks.length,3);
+}
+console.log('PASS daily check order, date boundary, campus, actor and duplicate prevention');
