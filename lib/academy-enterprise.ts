@@ -8,13 +8,13 @@ export const enterpriseSections=[
  {id:'enrollment',name:'Enrollment 360',tools:['classes'],roles:enterpriseAdmissions},
  {id:'recruiting',name:'Recruiting CRM',tools:['leads','event-intake'],roles:enterpriseRoles},
  {id:'research',name:'Research Intelligence',tools:['intelligence','school-knowledge'],roles:enterpriseAdmissions},
- {id:'outreach',name:'Outreach & Partners',tools:['growth','partners','mous','agency'],roles:enterpriseAdmissions},
+ {id:'outreach',name:'Outreach & Partners',tools:['growth','partners','mous','agency','employment-offers'],roles:enterpriseAdmissions},
  {id:'marketing',name:'Marketing Studio',tools:['templates'],roles:enterpriseAdmissions},
- {id:'registrar',name:'Registrar & Records',tools:['students','document-center','rosters','student-id-studio','student-access','audit'],roles:enterpriseAdmissions},
+ {id:'registrar',name:'Registrar & Records',tools:['students','document-center','rosters','student-id-studio','student-access','audit','student-communications','student-portal-preview'],roles:enterpriseAdmissions},
  {id:'finance',name:'Finance & Funding',tools:['student-payments','finance','funding','sponsorships','funding-invoices'],roles:enterpriseAdmissions},
- {id:'office',name:'Front Office',tools:['calendar','tasks','staff-messenger','school-notices'],roles:enterpriseRoles},
+ {id:'office',name:'Front Office',tools:['calendar','tasks','staff-messenger','school-notices','operations','safety'],roles:enterpriseRoles},
  {id:'hr',name:'People & HR',tools:['staff','credentials','shifts','timeclock','payroll-report'],roles:enterpriseManagers},
- {id:'automation',name:'Executive & Automation',tools:['overview','insights','attention','manager-brief','weekly-staff-reports'],roles:enterpriseManagers}
+ {id:'automation',name:'Executive & Automation',tools:['overview','insights','attention','manager-brief','weekly-staff-reports','innovation-studio'],roles:enterpriseManagers}
 ];
 export const workTypes={
  recruiting:['Recruiter follow-up','Tour follow-up','Reactivation review'],
