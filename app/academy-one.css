@@ -1,0 +1,39 @@
+.academy-one{--one-bg:var(--sheet,#fff);--one-ink:var(--ink,#17263c);--one-rule:var(--rule,#cfd8e2);--one-muted:var(--mute,#536378);color:var(--one-ink);min-width:0}
+.academy-one .one-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.academy-one h1,.academy-one h2,.academy-one h3{margin:0 0 .6rem}
+.academy-one .one-heading p{margin:0 0 .35rem}
+.academy-one .one-tabs{display:flex;flex-wrap:wrap;gap:.45rem;padding:.8rem 0 1rem;border-bottom:1px solid var(--one-rule);margin-bottom:1rem}
+.academy-one button{cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:.35rem;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.academy-one .one-tabs button[aria-pressed=true]{background:var(--one-ink);color:var(--one-bg);border-color:var(--one-ink)}
+.academy-one .one-cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.academy-one .one-card{border:1px solid var(--one-rule);padding:1rem;min-width:0;background:var(--one-bg)}
+.academy-one .one-card h3{font-size:1rem;font-weight:600}
+.academy-one .one-stat{display:block;font-size:clamp(2rem,4vw,3.25rem);line-height:1.05;font-weight:650;font-variant-numeric:tabular-nums}
+.academy-one .one-clock{display:grid;grid-template-columns:1fr minmax(0,1fr);align-items:center;gap:1rem;padding:1.25rem;border:1px solid var(--one-rule);background:var(--one-bg)}
+.academy-one .one-clock strong{display:block;font-size:clamp(1.8rem,7vw,3.5rem);font-variant-numeric:tabular-nums}
+.academy-one .one-clock button{margin-top:.5rem}
+.academy-one .one-line{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:.9rem 0;border-bottom:1px solid var(--one-rule);overflow-wrap:anywhere}
+.academy-one .one-line>div{min-width:0}
+.academy-one .one-line p{margin:.35rem 0;white-space:pre-wrap}
+.academy-one .one-line small{display:block;color:var(--one-muted)}
+.academy-one .one-status{font-size:.78rem;font-weight:650;border:1px solid var(--one-rule);padding:.25rem .5rem;display:inline-block;border-radius:4px}
+.academy-one .one-inline{display:flex;align-items:end;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem}
+.academy-one .one-inline label{flex:1;min-width:150px}
+.academy-one .one-medals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:.65rem;margin:1rem 0}
+.academy-one .one-medals>div{padding:.8rem;border:1px solid var(--one-rule);display:flex;align-items:center;flex-direction:column;text-align:center;gap:.45rem}
+.academy-one .one-earned{border-top:4px solid var(--blue,#2458a9)!important}.academy-one .one-unearned{opacity:.78}
+.academy-one .one-cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1.2rem;margin:1rem 0}
+.academy-one .one-section{margin:1.4rem 0}
+.academy-one .one-table{overflow:auto}
+.academy-one .one-table table{width:100%;border-collapse:collapse}
+.academy-one .one-table td,.academy-one .one-table th{padding:.65rem;text-align:left;border-bottom:1px solid var(--one-rule)}
+.academy-one .one-panel{border:1px solid var(--one-rule);background:var(--one-bg);padding:1rem;margin:1rem 0}
+.academy-one .one-qr img{width:150px;height:150px;background:white;border:4px solid white;display:block;margin:.7rem 0}
+.academy-one .one-wall{padding:2rem;background:#0b1828;color:#fff;min-height:85vh}
+.academy-one .one-wall .one-card{background:#15283d;color:#fff;border-color:#34516a}
+.academy-one .one-wall .one-stat{font-size:clamp(2.5rem,6vw,5.5rem)}
+.academy-one .one-wall:fullscreen{overflow:auto}
+.academy-one .one-wall button{color:#fff;background:transparent;border:1px solid #94aac0}
+.student-one{margin-bottom:1rem}.academy-one textarea{width:100%;max-width:100%;resize:vertical}
+@media(max-width:720px){.academy-one .one-clock,.academy-one .one-cols{grid-template-columns:1fr}.academy-one .one-line{flex-wrap:wrap}.academy-one .one-tabs button{font-size:.85rem}.academy-one .one-wall{padding:1rem}}
+@media print{body:has(.one-print-target) *{visibility:hidden!important}body:has(.one-print-target) .one-print-target,body:has(.one-print-target) .one-print-target *{visibility:visible!important}.one-print-target{position:absolute;left:0;top:0;width:100%;color:black;background:white}.one-print-target button{display:none!important}}

@@ -18,7 +18,8 @@
   "dependencies": {
     "lucide-react": "1.31.0",
     "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "react-dom": "19.2.6",
+    "qrcode": "1.5.4"
   },
   "devDependencies": {
     "@types/node": "22.19.19",
@@ -28,8 +29,8 @@
     "playwright": "1.66.1",
     "typescript": "5.9.3",
     "vite": "8.4.6",
-    "wrangler": "4.177.0"
+    "wrangler": "4.177.0",
+    "@types/qrcode": "1.5.5"
   },
   "type": "module"
 }
-

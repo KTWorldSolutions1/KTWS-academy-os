@@ -233,3 +233,27 @@ BEGIN
 END;
 
 CREATE TABLE IF NOT EXISTS academy_intelligence_actions(id TEXT PRIMARY KEY,campus_id TEXT NOT NULL,briefing_id TEXT NOT NULL,priority_index INTEGER NOT NULL,status TEXT NOT NULL,task_id TEXT,reason TEXT NOT NULL,updated_at TEXT NOT NULL,actor TEXT NOT NULL,UNIQUE(briefing_id,priority_index));
+
+-- Project Academy One: separate, provenance-labelled student workflow evidence.
+CREATE TABLE IF NOT EXISTS academy_one_events (
+ id TEXT PRIMARY KEY, campus TEXT NOT NULL, student TEXT NOT NULL,
+ kind TEXT NOT NULL CHECK(kind IN ('log','goal','application','message','ack')),
+ status TEXT NOT NULL, payload TEXT NOT NULL, actor TEXT NOT NULL,
+ created_at TEXT NOT NULL, updated_at TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS academy_one_student_events ON academy_one_events(campus,student,kind,created_at);
+CREATE INDEX IF NOT EXISTS academy_one_campus_queue ON academy_one_events(campus,kind,status,created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS academy_one_active_student_log ON academy_one_events(campus,student) WHERE kind='log' AND status='Running';
+
+-- Campus-approved employer opportunities; consented referrals are isolated.
+CREATE TABLE IF NOT EXISTS academy_one_jobs (
+ id TEXT PRIMARY KEY, campus TEXT NOT NULL, partner TEXT NOT NULL, status TEXT NOT NULL,
+ payload TEXT NOT NULL, actor TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS academy_one_jobs_scope ON academy_one_jobs(campus,status,partner);
+CREATE TABLE IF NOT EXISTS academy_one_referrals (
+ id TEXT PRIMARY KEY, job TEXT NOT NULL, campus TEXT NOT NULL, partner TEXT NOT NULL, student TEXT NOT NULL,
+ status TEXT NOT NULL, consent_at TEXT NOT NULL, reviewed_at TEXT, reviewed_by TEXT,
+ UNIQUE(job,student)
+);
+CREATE INDEX IF NOT EXISTS academy_one_referrals_scope ON academy_one_referrals(campus,partner,status);
