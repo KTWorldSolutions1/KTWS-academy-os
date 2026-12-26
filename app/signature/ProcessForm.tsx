@@ -8,6 +8,8 @@ export default function ProcessForm({item,rows,set}:{item:R;rows:R[];set:(r:R)=>
   return <section style={{gridColumn:'1/-1'}} aria-label="Process form designer">
    <h4>Academy Studio · Internal process form</h4>
    <p>Open saves a draft. Complete publishes a version for campus process reviews. Cancelled retires the form. Saved responses retain their original fields.</p>
+   <label><input type="checkbox" checked={!!item.forApplications} onChange={e=>set({...item,forApplications:e.target.checked})}/>Include these fields on new Enrollment 360 applications</label>
+   <small>Only one published form per campus can supply application fields. Retire the previous selection first. Labels and responses are visible to staff with application access.</small>
    {fields.map((field,i)=><fieldset key={i} className="ent-fields"><legend>Field {i+1}</legend>
     <label>Field label<input maxLength={80} value={field.label} onChange={e=>update(i,{label:e.target.value})}/></label>
     <label>Input type<select value={field.type} onChange={e=>update(i,{type:e.target.value})}>{inputTypes.map(t=><option key={t}>{t}</option>)}</select></label>
