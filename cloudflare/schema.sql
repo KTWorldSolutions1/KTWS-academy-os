@@ -1,3 +1,10 @@
+CREATE TABLE IF NOT EXISTS flow_incidents(
+ id TEXT PRIMARY KEY, owner TEXT NOT NULL, campus TEXT NOT NULL, rule_id TEXT NOT NULL,
+ rule_revision INTEGER NOT NULL, issue TEXT NOT NULL, first_seen TEXT NOT NULL,
+ last_seen TEXT NOT NULL, failed_checks INTEGER NOT NULL DEFAULT 1,
+ closed_at TEXT, resolution TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS flow_incidents_open ON flow_incidents(owner,campus,rule_id) WHERE closed_at IS NULL;
+CREATE INDEX IF NOT EXISTS flow_incidents_history ON flow_incidents(owner,campus,last_seen);
 CREATE TABLE IF NOT EXISTS staff_learning_checks(
  owner TEXT NOT NULL, policy TEXT NOT NULL, revision INTEGER NOT NULL, question TEXT NOT NULL,
  options TEXT NOT NULL, correct INTEGER NOT NULL CHECK(correct BETWEEN 0 AND 3),

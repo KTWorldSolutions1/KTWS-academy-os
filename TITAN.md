@@ -189,3 +189,11 @@ Resend, Twilio, direct TPR and optional AI require authorized provider settings.
 ### R6–9 increment
 
 Extend campus inventory reporting, offline diagnostics and public release verification. 100 automated PASS lines, builds, Worker dry run and stable fictional browser run passed. An earlier browser run overlapped asset regeneration and logged a 503. Stable rerun clean. Next implement durable Flow execution failures with scoped reviewer recovery, then verify idempotent retries and denied access. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### Flow reviewer recovery checkpoint
+
+R4–5 deployed [997a5d5](https://github.com/KTWorldSolutions1/KTWS-academy-os/actions/runs/51961339712). The verifier passed 17 public entry checks, six matching assets and five anonymous denials. Eight selected D1 indicators were unchanged. R6–9 merged at a2770d7 via #133. Its live evidence is tracked separately.
+
+This follow-up creates flow_incidents and two indexes additively. It groups scheduled checks that cannot assign an active management reviewer, records closure on reviewer validation or disabling the rule, and lists up to 100 incidents for the authorized campus. Reviewer validation alone does not confirm task creation. Storage failures and other exceptions still use Worker logs. Full local schema replay twice and SQLite integrity checks passed. No source details or employee identity are copied into the incident log. Roll back code via reviewed revert and retain the additive table for historical evidence.
+
+Local evidence includes 101 automated PASS lines, builds, Worker dry run, Chrome manager access, cross-campus and instructor denials, fictional retries and a single task per source revision. Next verify the released table and indexes via sqlite_master, denied anonymous API access and matching public assets. Then expand Academy Studio with versioned internal field definitions, validation on both client and server, and non-destructive editing. Retest manager-only editing, campus isolation, form versions and historical values. Use the 100-row index above for remaining coverage.

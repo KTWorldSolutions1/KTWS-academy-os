@@ -215,6 +215,8 @@ try{
  assert.ok(!before.some(r=>r.id==='excluded'));
  await page.setViewportSize({width:1440,height:960});
  await page.getByRole('button',{name:'All tools',exact:true}).click();
+ assert.equal((await ctx.request.get(origin+'/api/flow-incidents?campus=south')).status(),403);
+ assert.equal((await ctx.request.get(origin+'/api/flow-incidents?campus='+campusId)).status(),id==='jm'?200:403);
  const expected=availableSchoolSections(id==='jm'?'Campus manager':'Instructor').flatMap(s=>s.pages.map(q=>q.label));
  const tools=page.getByRole('dialog',{name:'All tools'});
  assert.deepEqual(await tools.locator('details button:not([aria-pressed])').allTextContents(),expected);

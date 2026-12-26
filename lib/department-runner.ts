@@ -6,15 +6,28 @@ import {assignmentIssue} from './assignment-workflow.ts';
 export async function runDepartmentRules(db:any,day:string){
  const {results}=await db.prepare("SELECT id,kind,payload,revision FROM records WHERE owner='academy-owner' AND kind IN ('campuses','staff','enterprise-work')").all();
  const rows=results.map((r:any)=>({...JSON.parse(r.payload),id:r.id,kind:r.kind,revision:r.revision}));
- const rules=rows.filter((x:any)=>x.kind==='enterprise-work'&&x.workType==='Workflow rule'&&x.status==='In review');
+ const rules=rows.filter((x:any)=>x.kind==='enterprise-work'&&x.workType==='Workflow rule'&&x.section==='automation');
  if(!rules.length)return 0;
  const existing=new Set((await db.prepare("SELECT id FROM records WHERE owner='academy-owner' AND kind='tasks' AND id LIKE 'flow-%'").all()).results.map((x:any)=>x.id));
+ const open=new Set((await db.prepare("SELECT rule_id FROM flow_incidents WHERE owner='academy-owner' AND closed_at IS NULL").all()).results.map((x:any)=>x.rule_id));
  let created=0;
  for(const rule of rules){
+  const checked=new Date().toISOString();
+  async function close(reason:string){
+   if(open.has(rule.id))await db.prepare("UPDATE flow_incidents SET closed_at=?,resolution=? WHERE owner='academy-owner' AND campus=? AND rule_id=? AND closed_at IS NULL AND last_seen<=?").bind(checked,reason,rule.campusId,rule.id,checked).run();
+  }
+  if(rule.status!=='In review'){await close('Rule disabled');continue}
+  if(!rule.due||rule.due>day)continue;
   const assigned=rows.find((x:any)=>x.kind==='staff'&&x.id===rule.assignedTo);
   if(!assigned||!['Campus manager','Regional admin'].includes(assigned.accessRole)||assignmentIssue({...rule,kind:'tasks'},rows)){
-   console.error('Department rule requires reassignment',rule.id);continue;
+   await db.prepare(`INSERT INTO flow_incidents(id,owner,campus,rule_id,rule_revision,issue,first_seen,last_seen)
+    VALUES(?,'academy-owner',?,?,?,'Reviewer unavailable',?,?)
+    ON CONFLICT(owner,campus,rule_id) WHERE closed_at IS NULL
+    DO UPDATE SET last_seen=excluded.last_seen,failed_checks=failed_checks+1,rule_revision=excluded.rule_revision
+    WHERE excluded.last_seen>=last_seen`).bind(crypto.randomUUID(),rule.campusId,rule.id,rule.revision,checked,checked).run();
+   continue;
   }
+  await close('Reviewer validated');
   for(const source of rows.filter((r:any)=>matchesRule(rule,r,day))){
    if(created>=20)return created;
    const id='flow-'+createHash('sha256').update(JSON.stringify([rule.id,source.id,source.revision])).digest('hex').slice(0,48);
