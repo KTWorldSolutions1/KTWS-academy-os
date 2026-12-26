@@ -1,6 +1,6 @@
 import type {RecordData as R} from './training.ts';
 import {ALL_STUDY_AREAS} from './learning-diagnostics.ts';
-/** A deterministic quiz builder that only reuses instructor-reviewed questions.
+/** A practice quiz builder that only reuses instructor-reviewed questions.
  * It never fabricates answers from lesson titles or unlicensed vendor material.
  * Instructors must review and publish the draft themselves. */
 export function availableReviewedQuestions(records:R[],campusId:string,program='Class A',subject='General Knowledge'){
@@ -11,7 +11,9 @@ export function availableReviewedQuestions(records:R[],campusId:string,program='
   for(const question of bank.questions){
    if((question.subject||bank.subject||'Other')!==subject||!question.objective?.trim())continue;
    if(!Array.isArray(question.options)||question.options.length<2||!question.options.every((option:any)=>typeof option==='string'&&option.trim()))continue;
-   const index=Number(question.correct??question.correctIndex);
+   const keyValue=question.correct??question.correctIndex;
+   if(!['string','number'].includes(typeof keyValue)||!/^\d+$/.test(String(keyValue)))continue;
+   const index=Number(keyValue);
    if(!Number.isInteger(index)||index<0||index>=question.options.length)continue;
    if(typeof question.prompt!=='string')continue;
    const key=question.prompt.trim().toLowerCase();
@@ -21,9 +23,20 @@ export function availableReviewedQuestions(records:R[],campusId:string,program='
  }
  return [...chosen.values()];
 }
-export function createReviewedDiagnostic(records:R[],campusId:string,program:string,subject:string,count=10){
- if(!ALL_STUDY_AREAS.includes(subject))throw Error('Select a supported knowledge subject.');
+export function diagnosticPool(records:R[],campusId:string,program:string,subject:string,objectives?:string[]){
  const pool=availableReviewedQuestions(records,campusId,program,subject);
+ if(!objectives)return pool;
+ const targets=new Set(objectives.map(v=>v.trim().toLowerCase()));
+ return pool.filter(q=>targets.has(q.objective.toLowerCase()));
+}
+export function createReviewedDiagnostic(records:R[],campusId:string,program:string,subject:string,count=10,options:{randomize?:boolean;objectives?:string[]}={}){
+ if(!ALL_STUDY_AREAS.includes(subject))throw Error('Select a supported knowledge subject.');
+ if(!Number.isSafeInteger(count)||count<3||count>30)throw Error('Choose 3 to 30 questions.');
+ const pool=diagnosticPool(records,campusId,program,subject,options.objectives);
+ if(options.randomize)for(let i=pool.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [pool[i],pool[j]]=[pool[j],pool[i]];
+ }
  if(pool.length<3)throw Error('Add at least three instructor-reviewed, tagged questions to an active campus question bank before generating a diagnostic.');
  const selected=pool.slice(0,Math.max(3,Math.min(30,count,pool.length)));
  return {id:crypto.randomUUID(),kind:'quizzes',campusId,program,name:subject+' • instructor review practice',status:'Draft',phase:'Classroom',type:'Quiz',week:1,
