@@ -257,3 +257,67 @@ CREATE TABLE IF NOT EXISTS academy_one_referrals (
  UNIQUE(job,student)
 );
 CREATE INDEX IF NOT EXISTS academy_one_referrals_scope ON academy_one_referrals(campus,partner,status);
+
+
+-- A manager-attested historical settlement affects the school balance, never receipt or processor revenue.
+CREATE TABLE IF NOT EXISTS billing_historical_settlements(
+ charge_id TEXT PRIMARY KEY,owner TEXT NOT NULL,campus TEXT NOT NULL,student TEXT NOT NULL,
+ amount_cents INTEGER NOT NULL CHECK(amount_cents>0),basis TEXT NOT NULL,
+ attested_at TEXT NOT NULL,attested_by TEXT NOT NULL,revoked_at TEXT,revoked_by TEXT,revocation_reason TEXT,
+ FOREIGN KEY(charge_id) REFERENCES billing_charges(id));
+CREATE TABLE IF NOT EXISTS billing_tuition_reconciliation_batches(
+ id TEXT PRIMARY KEY,owner TEXT NOT NULL,campus TEXT NOT NULL,plan TEXT NOT NULL,
+ created_at TEXT NOT NULL,actor TEXT NOT NULL);
+
+-- One-time, audit-preserving December 25 management reconciliation.
+-- The marker and every write commit together. No receipt rows are inserted or changed.
+CREATE TRIGGER IF NOT EXISTS academy_greensboro_tuition_baseline
+AFTER INSERT ON billing_tuition_reconciliation_batches
+WHEN NEW.id='academy-greensboro-tuition-2026-12-25'
+BEGIN
+ SELECT CASE WHEN NEW.owner!='academy-owner' OR json_array_length(NEW.plan)!=17
+  OR (SELECT COUNT(*) FROM json_each(NEW.plan) j WHERE json_extract(j.value,'$.settled')=1)!=11
+  OR (SELECT COUNT(*) FROM json_each(NEW.plan) j WHERE json_extract(j.value,'$.cash')=1 AND json_extract(j.value,'$.settled')=1)!=2
+  OR (SELECT COUNT(*) FROM records r WHERE r.owner=NEW.owner AND r.kind='students' AND json_extract(r.payload,'$.campusId')=NEW.campus AND COALESCE(json_extract(r.payload,'$.status'),'')!='Withdrawn')!=17
+  OR EXISTS(SELECT 1 FROM json_each(NEW.plan) j WHERE NOT EXISTS(
+   SELECT 1 FROM records r WHERE r.id=json_extract(j.value,'$.student') AND r.owner=NEW.owner AND r.kind='students'
+    AND r.revision=json_extract(j.value,'$.revision') AND json_extract(r.payload,'$.campusId')=NEW.campus
+    AND COALESCE(json_extract(r.payload,'$.status'),'')!='Withdrawn'))
+  OR EXISTS(SELECT 1 FROM json_each(NEW.plan) j
+   WHERE (SELECT COUNT(*) FROM billing_charges c WHERE c.owner=NEW.owner AND c.campus=NEW.campus AND c.student=json_extract(j.value,'$.student') AND c.category='Tuition' AND c.status='Open')!=json_extract(j.value,'$.expectedCount')
+   OR (json_extract(j.value,'$.create')=0 AND NOT EXISTS(SELECT 1 FROM billing_charges c WHERE c.id=json_extract(j.value,'$.charge') AND c.owner=NEW.owner AND c.campus=NEW.campus AND c.student=json_extract(j.value,'$.student') AND c.amount_cents=300000 AND c.category='Tuition' AND c.status='Open')))
+  OR EXISTS(SELECT 1 FROM json_each(NEW.plan) j,json_each(j.value,'$.void') v WHERE NOT EXISTS(
+    SELECT 1 FROM billing_charges c WHERE c.id=v.value AND c.owner=NEW.owner AND c.campus=NEW.campus AND c.student=json_extract(j.value,'$.student') AND c.category='Tuition' AND c.status='Open' AND c.amount_cents=150000
+     AND NOT EXISTS(SELECT 1 FROM billing_payments p WHERE p.charge_id=c.id)
+     AND NOT EXISTS(SELECT 1 FROM billing_stripe_sessions p WHERE p.charge_id=c.id)
+     AND NOT EXISTS(SELECT 1 FROM billing_historical_settlements p WHERE p.charge_id=c.id)))
+  OR EXISTS(SELECT 1 FROM json_each(NEW.plan) j JOIN billing_stripe_sessions p ON p.charge_id=json_extract(j.value,'$.charge') WHERE json_extract(j.value,'$.settled')=1 AND p.status='Open')
+  THEN RAISE(ABORT,'Tuition reconciliation snapshot changed') END;
+ INSERT INTO audit(id,owner,record_id,action,at,payload,revision,actor,snapshot)
+ SELECT NEW.id||'-workspace',NEW.owner,'__workspace__','Transaction',NEW.created_at,'{}',
+  COALESCE(MAX(revision),0)+1,NEW.actor,'{}' FROM audit WHERE owner=NEW.owner AND record_id='__workspace__';
+ INSERT INTO billing_charge_voids(id,owner,campus,student,charge_id,reason,voided_by,voided_at)
+ SELECT NEW.id||'-void-'||v.value,NEW.owner,NEW.campus,json_extract(j.value,'$.student'),v.value,
+ 'Duplicate tuition obligation; management confirmed $3,000 total; no remittance or checkout attached.',NEW.actor,NEW.created_at
+ FROM json_each(NEW.plan) j,json_each(j.value,'$.void') v;
+ UPDATE billing_charges SET status='Voided' WHERE id IN(SELECT v.value FROM json_each(NEW.plan) j,json_each(j.value,'$.void') v);
+ INSERT INTO billing_charges(id,owner,campus,student,amount_cents,description,category,due_date,funding_type,status,created,created_by)
+ SELECT json_extract(j.value,'$.charge'),NEW.owner,NEW.campus,json_extract(j.value,'$.student'),300000,'Class A CDL tuition','Tuition','',
+  CASE WHEN json_extract(j.value,'$.cash')=1 THEN 'Cash' ELSE COALESCE(json_extract(r.payload,'$.fundingType'),'') END,'Open',NEW.created_at,NEW.actor
+ FROM json_each(NEW.plan) j JOIN records r ON r.id=json_extract(j.value,'$.student') WHERE json_extract(j.value,'$.create')=1;
+ UPDATE billing_charges SET funding_type='Cash' WHERE id IN(SELECT json_extract(j.value,'$.charge') FROM json_each(NEW.plan) j WHERE json_extract(j.value,'$.cash')=1);
+ INSERT INTO billing_historical_settlements(charge_id,owner,campus,student,amount_cents,basis,attested_at,attested_by)
+ SELECT json_extract(j.value,'$.charge'),NEW.owner,NEW.campus,json_extract(j.value,'$.student'),300000,
+  'Management attested November 2 cohort tuition paid in full on December 25, 2026; historical balance settlement, not a receipt or payment date.',NEW.created_at,NEW.actor
+ FROM json_each(NEW.plan) j WHERE json_extract(j.value,'$.settled')=1;
+ UPDATE records SET payload=CASE WHEN id IN(SELECT json_extract(j.value,'$.student') FROM json_each(NEW.plan) j WHERE json_extract(j.value,'$.cash')=1)
+   THEN json_set(payload,'$.tuition',3000,'$.fundingType','Cash','$.revision',revision+1)
+   ELSE json_set(payload,'$.tuition',3000,'$.revision',revision+1) END,
+  revision=revision+1,updated=NEW.created_at
+ WHERE owner=NEW.owner AND kind='students' AND id IN(SELECT json_extract(j.value,'$.student') FROM json_each(NEW.plan) j);
+ INSERT INTO audit(id,owner,record_id,action,at,payload,revision,actor,snapshot)
+ SELECT NEW.id||'-student-'||r.id,NEW.owner,r.id,'Management tuition reconciliation',NEW.created_at,
+  json_object('amountCents',300000,'chargeId',json_extract(j.value,'$.charge'),'createdCharge',json_extract(j.value,'$.create'),'voidedDuplicateCharges',json_extract(j.value,'$.void'),'historicalSettlement',json_extract(j.value,'$.settled'),'cashConfirmedByManagement',json_extract(j.value,'$.cash'),'receiptHistoryUnchanged',1),
+  r.revision,NEW.actor,r.payload
+ FROM json_each(NEW.plan) j JOIN records r ON r.id=json_extract(j.value,'$.student');
+END;

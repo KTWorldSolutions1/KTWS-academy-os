@@ -20,11 +20,9 @@ type Props={records:R[];employeeId:string;role:string;email:string;navigation:Sc
  view:string;original:ReactNode;refresh:()=>Promise<void>;save:(rows:R[])=>Promise<boolean>;busy:boolean;error:string;
  website:()=>void;campusFilter:string;quick:boolean;setQuick:(v:boolean)=>void;setCampus:(id:string)=>void};
 const departments=[
- ['Command','overview','Campus management'],['Instruction','courses','Classroom, yard and road'],
- ['Admissions','leads','Recruiting and enrollment'],['Workforce','timeclock','Staff and payroll'],
- ['Assurance','tpr','Compliance and readiness'],['Intelligence','intelligence','Briefings and reports']
+ ['Assurance','tpr','Compliance and readiness'],['Workforce','timeclock','Staff and payroll'],['Intelligence','intelligence','Briefings and reports']
 ];
-const icons=[Building2,BookOpen,GraduationCap,Clock3,ShieldCheck,Radio];
+const icons=[ShieldCheck,Clock3,Radio];
 const readPreference=(key:string,fallback:string)=>{try{return localStorage.getItem(key)||fallback}catch{return fallback}};
 const writePreference=(key:string,value:string)=>{try{localStorage.setItem(key,value)}catch{}};
 export function Dialog({label,close,children}:{label:string;close:()=>void;children:ReactNode}){
@@ -103,8 +101,8 @@ export default function Shell(p:Props){
  <div className="sg-label">Operations</div><button title="Academy One" aria-label="Academy One" aria-current={page==='one'?'page':undefined} onClick={()=>route('one')}><Radio size={18}/><span>Academy One</span></button>{items.map(([id,label,target],i)=>{
  const Icon=({overview:Building2,courses:BookOpen,dispatch:CalendarDays,calendar:CalendarDays,students:Users,'yard-rotation':Truck,closeout:ShieldCheck} as any)[id];
  return <button key={id} title={label} aria-label={label} aria-current={(page===target||page==='tool'&&p.view===target)?'page':undefined} onClick={()=>route(target)}><Icon size={18}/><span>{label}</span></button>})}
- {enterpriseRoles.includes(p.role)&&<><div className="sg-label">Administration & growth</div>{enterpriseSections.filter(s=>s.roles.includes(p.role)).map(s=><div key={s.id} className="ent-department"><button title={s.name} aria-label={s.name} aria-current={page==='enterprise'&&enterpriseSection===s.id?'page':undefined} onClick={()=>route('enterprise',s.id)}><Building2 size={17}/><span>{s.name}</span><ChevronRight size={14}/></button>{page==='enterprise'&&enterpriseSection===s.id&&s.tools.filter(t=>can(t)).map(t=><button className="ent-working" key={t} onClick={()=>route(t)}><span>{p.navigation.flatMap(g=>g.pages).find(q=>q.id===t)?.label||t}</span></button>)}</div>)}</>}
- <div className="sg-label">Departments</div>{departments.map(([label,id,help],i)=>{const Icon=icons[i];return can(id)&&<button key={label} title={help} aria-label={compact?label:undefined} onClick={()=>route(i===0&&management?'command':id)}><small aria-hidden="true">0{i+1}</small><Icon size={18}/><span>{label}</span><ChevronRight size={14}/></button>})}
+ {enterpriseRoles.includes(p.role)&&<><div className="sg-label">Administration & growth</div>{enterpriseSections.filter(s=>s.roles.includes(p.role)).map(s=><div key={s.id} className="ent-department"><button title={s.name} aria-label={s.name} aria-current={page==='enterprise'&&enterpriseSection===s.id?'page':undefined} onClick={()=>route('enterprise',s.id)}><Building2 size={17}/><span>{s.name}</span><ChevronRight size={14}/></button></div>)}</>}
+ {!enterpriseRoles.includes(p.role)&&<><div className="sg-label">Departments</div>{departments.map(([label,id,help],i)=>{const Icon=icons[i];return can(id)&&<button key={label} title={help} aria-label={compact?label:undefined} onClick={()=>route(id)}><small aria-hidden="true">0{i+1}</small><Icon size={18}/><span>{label}</span><ChevronRight size={14}/></button>})}</>}
  </>;
  const changeTheme=(v:string)=>{themeChange(v);writePreference('signature-theme',v)};
  const menu=<><label>Campus<select value={cid||''} onChange={e=>route(page==='enterprise'?'enterprise':page==='one'?'one':home==='tool'?p.view:home,page==='enterprise'?enterpriseSection:undefined,e.target.value)}>{campuses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
@@ -150,6 +148,7 @@ export default function Shell(p:Props){
  </Dialog>}
  </div>
 }
+
 
 
 

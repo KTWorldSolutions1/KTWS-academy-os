@@ -88,6 +88,16 @@ CREATE TABLE IF NOT EXISTS billing_charge_voids(
  id TEXT PRIMARY KEY,owner TEXT NOT NULL,campus TEXT NOT NULL,student TEXT NOT NULL,
  charge_id TEXT NOT NULL UNIQUE,reason TEXT NOT NULL,voided_by TEXT NOT NULL,voided_at TEXT NOT NULL,
  FOREIGN KEY(charge_id) REFERENCES billing_charges(id));
+-- A manager-attested historical settlement affects the school balance, never receipt or processor revenue.
+CREATE TABLE IF NOT EXISTS billing_historical_settlements(
+ charge_id TEXT PRIMARY KEY,owner TEXT NOT NULL,campus TEXT NOT NULL,student TEXT NOT NULL,
+ amount_cents INTEGER NOT NULL CHECK(amount_cents>0),basis TEXT NOT NULL,
+ attested_at TEXT NOT NULL,attested_by TEXT NOT NULL,revoked_at TEXT,revoked_by TEXT,revocation_reason TEXT,
+ FOREIGN KEY(charge_id) REFERENCES billing_charges(id));
+CREATE TABLE IF NOT EXISTS billing_tuition_reconciliation_batches(
+ id TEXT PRIMARY KEY,owner TEXT NOT NULL,campus TEXT NOT NULL,plan TEXT NOT NULL,
+ created_at TEXT NOT NULL,actor TEXT NOT NULL);
+
 
 -- First-party private staff messaging. No external chat account or provider.
 CREATE TABLE IF NOT EXISTS academy_team_channels(
@@ -179,3 +189,4 @@ sql.exec('\n-- Public source retrieval metadata. No raw source text or student d
 sql.exec("\n-- Project Academy One: separate, provenance-labelled student workflow evidence.\nCREATE TABLE IF NOT EXISTS academy_one_events (\n id TEXT PRIMARY KEY, campus TEXT NOT NULL, student TEXT NOT NULL,\n kind TEXT NOT NULL CHECK(kind IN ('log','goal','application','message','ack')),\n status TEXT NOT NULL, payload TEXT NOT NULL, actor TEXT NOT NULL,\n created_at TEXT NOT NULL, updated_at TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1\n);\nCREATE INDEX IF NOT EXISTS academy_one_student_events ON academy_one_events(campus,student,kind,created_at);\nCREATE INDEX IF NOT EXISTS academy_one_campus_queue ON academy_one_events(campus,kind,status,created_at);\nCREATE UNIQUE INDEX IF NOT EXISTS academy_one_active_student_log ON academy_one_events(campus,student) WHERE kind='log' AND status='Running';\n");
 
 sql.exec("\n-- Campus-approved employer opportunities; consented referrals are isolated.\nCREATE TABLE IF NOT EXISTS academy_one_jobs (\n id TEXT PRIMARY KEY, campus TEXT NOT NULL, partner TEXT NOT NULL, status TEXT NOT NULL,\n payload TEXT NOT NULL, actor TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL\n);\nCREATE INDEX IF NOT EXISTS academy_one_jobs_scope ON academy_one_jobs(campus,status,partner);\nCREATE TABLE IF NOT EXISTS academy_one_referrals (\n id TEXT PRIMARY KEY, job TEXT NOT NULL, campus TEXT NOT NULL, partner TEXT NOT NULL, student TEXT NOT NULL,\n status TEXT NOT NULL, consent_at TEXT NOT NULL, reviewed_at TEXT, reviewed_by TEXT,\n UNIQUE(job,student)\n);\nCREATE INDEX IF NOT EXISTS academy_one_referrals_scope ON academy_one_referrals(campus,partner,status);\n");
+

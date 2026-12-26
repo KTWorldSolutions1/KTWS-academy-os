@@ -3,7 +3,7 @@ import {identity} from '../../../server/context';
 import {database} from '../../../lib/storage';
 import {env} from '../../../lib/env';
 import {allowedStudentAccount,studentSelfView} from '../../../lib/student-self';
-import {calculateStudentLedger,publicBillingSummary} from '../../../lib/student-payments';
+import {calculateStudentLedger,publicBillingSummary,billingChargeSelect} from '../../../lib/student-payments';
 import {stripeConfig} from '../../../lib/stripe-billing';
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 const reply=(v:any,status=200)=>Response.json(v,{status,headers});
@@ -48,7 +48,7 @@ export async function GET(req:Request){
   const records=rows.results.map((r:any)=>{const v=JSON.parse(r.payload);return v.kind==='rotation-days'?{...v,revision:r.revision}:v;});
   const view=studentSelfView(found.student,records);
   const [chargeRows,paymentRows]=await Promise.all([
-   found.db.prepare('SELECT * FROM billing_charges WHERE owner=? AND student=? AND campus=? AND status=?').bind('academy-owner',found.student.id,found.campus.id,'Open').all(),
+   found.db.prepare(billingChargeSelect+' WHERE c.owner=? AND c.student=? AND c.campus=? AND c.status=?').bind('academy-owner',found.student.id,found.campus.id,'Open').all(),
    found.db.prepare('SELECT p.*,CASE WHEN v.id IS NOT NULL THEN 1 ELSE 0 END AS voided FROM billing_payments p LEFT JOIN billing_payment_reversals v ON v.payment_id=p.id WHERE p.owner=? AND p.student=? AND p.campus=?').bind('academy-owner',found.student.id,found.campus.id).all()
   ]);
   const paymentSummary=publicBillingSummary(calculateStudentLedger(chargeRows.results||[],paymentRows.results||[]));
@@ -99,4 +99,5 @@ export async function POST(req:Request){
  await markAudit(db,student.id,'Student portal invitation approved',user.user.email,{account,campus:student.campusId,consentKey:fileKey});
  return reply({activationLink:new URL('/activate',String((env as any).PUBLIC_ORIGIN||req.url)).href+'#token='+raw,expiresMinutes:30});
 }
+
 

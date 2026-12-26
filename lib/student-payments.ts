@@ -12,8 +12,9 @@ export const PAYMENT_ROLES=[...APPROVAL_ROLES,'Enrollment specialist','Admin ass
 export function moneyCents(value:any){return typeof value==='number'&&Number.isSafeInteger(value)&&value>=0&&value<=10_000_000;}
 export function dollar(value:number){return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(value/100);}
 export function providerValid(value:any){return BILLING_PROVIDERS.includes(value);}
-export type LedgerCharge={id:string;student:string;campus:string;amount_cents:number;description:string;category:string;due_date:string;status:string;funding_type?:string;external_invoice?:string;};
+export type LedgerCharge={id:string;student:string;campus:string;amount_cents:number;description:string;category:string;due_date:string;status:string;funding_type?:string;external_invoice?:string;historical_settled_cents?:number;};
 export type LedgerPayment={id:string;student:string;campus:string;charge_id:string;provider:string;amount_cents:number;refunded_cents:number;disputed_cents:number;status:string;external_ref?:string;source:string;created:string;verified_at?:string;voided?:boolean;};
+export const billingChargeSelect = "SELECT c.*,COALESCE(s.amount_cents,0) AS historical_settled_cents FROM billing_charges c LEFT JOIN billing_historical_settlements s ON s.charge_id=c.id AND s.owner=c.owner AND s.campus=c.campus AND s.student=c.student AND s.revoked_at IS NULL";
 export function creditedPayment(p:LedgerPayment){
  if(p.status!=='Confirmed'||Boolean(p.voided))return 0;
  const amount=Number(p.amount_cents)||0;
@@ -23,13 +24,18 @@ export function calculateStudentLedger(charges:LedgerCharge[],payments:LedgerPay
  const active=charges.filter(c=>c.status==='Open');
  const entries=active.map(c=>{
   const linked=payments.filter(p=>p.charge_id===c.id);
-  const paid=linked.reduce((n,p)=>n+creditedPayment(p),0),outstanding=Math.max(0,c.amount_cents-paid);
+  const receipts=linked.reduce((n,p)=>n+creditedPayment(p),0);
+  // Historical settlement is not a receipt. Confirming existing receipts replaces
+  // its credit; a subsequent reversal or refund must reopen the corresponding balance.
+  const originalConfirmed=linked.filter(p=>p.status==='Confirmed').reduce((n,p)=>n+p.amount_cents,0);
+  const historical=Math.max(0,Math.min(c.amount_cents,c.historical_settled_cents||0)-originalConfirmed);
+  const paid=receipts+historical,outstanding=Math.max(0,c.amount_cents-paid);
   const pending=linked.filter(p=>p.status==='Pending').reduce((n,p)=>n+p.amount_cents,0);
-  return {...c,paid_cents:paid,outstanding_cents:outstanding,pending_cents:pending,
+  return {...c,receipt_paid_cents:receipts,historical_credit_cents:historical,paid_cents:paid,outstanding_cents:outstanding,pending_cents:pending,
    label:outstanding===0?'Paid':paid>0?'Partial payment':pending>0?'Awaiting verification':'Unpaid'};
  });
  const total=entries.reduce((n,c)=>n+c.amount_cents,0),paid=entries.reduce((n,c)=>n+c.paid_cents,0);
- return {charges:entries,total_cents:total,paid_cents:paid,outstanding_cents:Math.max(0,total-paid),
+ return {charges:entries,total_cents:total,paid_cents:paid,outstanding_cents:entries.reduce((n,c)=>n+c.outstanding_cents,0),
   pending_cents:entries.reduce((n,c)=>n+c.pending_cents,0)};
 }
 export function chargeIssue(body:any){
@@ -49,13 +55,13 @@ export function manualPaymentIssue(body:any,remaining:number){
 export function staffBillingChargeRows(summary:ReturnType<typeof calculateStudentLedger>){
  return summary.charges.map(c=>({id:c.id,description:c.description,category:c.category,
   amountCents:c.amount_cents,paidCents:c.paid_cents,outstandingCents:c.outstanding_cents,
-  label:c.label,dueDate:c.due_date,fundingType:c.funding_type||null}));
+  label:c.label,historicalSettledCents:c.historical_settled_cents||0,historicalCreditCents:c.historical_credit_cents,receiptPaidCents:c.receipt_paid_cents,dueDate:c.due_date,fundingType:c.funding_type||null}));
 }
 export function publicBillingSummary(summary:ReturnType<typeof calculateStudentLedger>){
  return {totalCents:summary.total_cents,paidCents:summary.paid_cents,outstandingCents:summary.outstanding_cents,
   charges:summary.charges.map(c=>({id:c.id,description:c.description,category:c.category,dueDate:c.due_date,
-   amountCents:c.amount_cents,paidCents:c.paid_cents,outstandingCents:c.outstanding_cents,label:c.label,paymentPending:c.pending_cents>0})),
-  notice:'Balance based on school-posted payments and verified processor events. Manual remittances may require staff review. This page does not display card numbers or banking details.'};
+   amountCents:c.amount_cents,paidCents:c.paid_cents,outstandingCents:c.outstanding_cents,label:c.label+(c.historical_credit_cents>0?' — school-attested settlement':''),paymentPending:c.pending_cents>0})),
+  notice:'Balance based on school-posted payments, documented historical settlements and verified processor events. A historical settlement is not a processor-verified receipt. Manual remittances may require staff review. This page does not display card numbers or banking details.'};
 }
 
 /** An administrative reversal only changes school-ledger credit. It is not a refund. */
@@ -71,6 +77,7 @@ export function manualReversalIssue(payment:any,reason:any){
 }
 export function chargeVoidIssue(charge:any,payments:any[],stripeSessions:number,reason:any){
  if(!charge||charge.status!=='Open')return 'Only open charges can be voided.';
+ if(charge.historical_settled_cents>0)return 'Revoke the historical settlement before voiding this charge.';
  if(payments.some(p=>p.status==='Pending'||creditedPayment(p)>0))
   return 'Resolve pending or credited payments before voiding a charge.';
  if(stripeSessions>0)return 'Charge has a Stripe checkout session. Reconcile with Stripe before voiding.';
@@ -78,3 +85,4 @@ export function chargeVoidIssue(charge:any,payments:any[],stripeSessions:number,
   return 'Provide a reason of 15–400 characters explaining why the charge is incorrect.';
  return null;
 }
+
