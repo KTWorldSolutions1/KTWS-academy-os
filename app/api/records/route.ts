@@ -34,6 +34,7 @@ import {validateTprTracking} from '../../../lib/tpr-preflight';
 import {validateSafetyRecord} from '../../../lib/safety-incidents';
 import {validateLessonRecord,validateLessonLinks} from '../../../lib/lesson-checkoffs';
 import {validateGrowth,preserveGrowth,growthLinkProblem} from '../../../lib/growth';
+import {holdDecision} from '../../../lib/application-hold';
 import {applicationFields,applicationTemplate} from '../../../lib/process-form';
 import {deskUpdate} from '../../../lib/desk-checks';
 import {visitIssue,reviewIssue} from '../../../lib/admission-followup';
@@ -84,6 +85,10 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
  if(r.kind==='enrollments'&&(r.workflowVersion==='360'||old?.workflowVersion==='360')){
   if(r.workflowVersion!=='360'||old&&Number(r.revision)!==Number(old.revision))return Response.json({error:'Reload the enrollment workflow.'},{status:409});
   const student=proposed.find(x=>x.kind==='students'&&x.id===r.studentId);
+  const hold=holdDecision(r,old,current,access.role,access.user.email,now);
+  if(hold.issue)return Response.json({error:hold.issue},{status:400});
+  delete r.holdRequest;
+  r.holdHistory=hold.history;
   const custom=applicationFields(r,old,current);
   if(custom.issue)return Response.json({error:custom.issue},{status:400});
   if(custom.value)r.applicationFields=custom.value;
