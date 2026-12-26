@@ -364,13 +364,17 @@ try{
   const one=page.getByRole('region',{name:'Academy One workspace'});
   await one.getByRole('heading',{name:'Academy One',exact:true}).waitFor();
   await one.getByRole('button',{name:'Intelligence',exact:true}).click();
-  await one.getByRole('button',{name:'Who is falling behind?'}).click();
+  await one.getByRole('button',{name:['Owner','Regional admin'].includes(role)?'Who is falling behind?':'Who sent a message?'}).click();
   await one.getByRole('heading',{name:'From current school records'}).waitFor();
-  await one.getByRole('button',{name:'Fleet',exact:true}).click();
-  await one.getByRole('heading',{name:'Smart Fleet & Equipment'}).waitFor();
-  await one.getByRole('img',{name:/Scan to open/}).waitFor();
-  await one.getByRole('button',{name:/Digital log/}).click();
-  await one.getByRole('heading',{name:'Student training timer review'}).waitFor();
+  if(['Owner','Regional admin','Admin assistant'].includes(role)){
+   await one.getByRole('button',{name:'Fleet',exact:true}).click();
+   await one.getByRole('heading',{name:'Smart Fleet & Equipment'}).waitFor();
+   await one.getByRole('img',{name:/Scan to open/}).waitFor();
+  }else assert.equal(await one.getByRole('button',{name:'Fleet',exact:true}).count(),0);
+  if(['Owner','Regional admin'].includes(role)){
+   await one.getByRole('button',{name:/Digital log/}).click();
+   await one.getByRole('heading',{name:'Student training timer review'}).waitFor();
+  }else assert.equal(await one.getByRole('button',{name:/Digital log/}).count(),0);
   assert.equal(await page.locator('.sg-shell').count(),1);
   await openModules(ctx,role);
   await ctx.close();

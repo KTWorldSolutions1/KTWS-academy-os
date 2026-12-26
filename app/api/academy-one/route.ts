@@ -51,8 +51,11 @@ export async function GET(req:Request){
  }
  const ctx=await staffAccess(req);if(!ctx)return fail('Sign in and select an authorized campus.',403);
  const {db,access,campus}=ctx;
- const result:any=await db.prepare("SELECT * FROM academy_one_events WHERE campus=? AND (kind='log' AND status IN ('Running','Pending','Reviewing','Needs correction') OR kind='message' OR kind='ack' OR kind='application') ORDER BY created_at DESC LIMIT 600").bind(campus.id).all();
- const data=result.results.map(decode).filter((e:OneEvent)=>(e.kind==='log'&&oneReviewers.includes(access.role))||(['message','ack'].includes(e.kind)&&oneCommunicators.includes(access.role))||(e.kind==='application'&&e.payload.share===true&&oneCareerStaff.includes(access.role)));
+ const queries=[];
+ if(oneReviewers.includes(access.role))queries.push(db.prepare("SELECT * FROM academy_one_events WHERE campus=? AND kind='log' AND status IN ('Running','Pending','Reviewing','Needs correction') ORDER BY created_at ASC LIMIT 600").bind(campus.id).all());
+ if(oneCommunicators.includes(access.role))queries.push(db.prepare("SELECT * FROM academy_one_events WHERE campus=? AND kind IN ('message','ack') ORDER BY CASE WHEN kind='message' AND status='Unread' THEN 0 ELSE 1 END,created_at DESC LIMIT 600").bind(campus.id).all());
+ if(oneCareerStaff.includes(access.role))queries.push(db.prepare("SELECT * FROM academy_one_events WHERE campus=? AND kind='application' AND json_extract(payload,'$.share')=1 ORDER BY created_at DESC LIMIT 600").bind(campus.id).all());
+ const data=(await Promise.all(queries)).flatMap((result:any)=>result.results.map(decode));
  // Exclude former campus accounts and withdrawn students from operational actions.
  const records=await campusRows(db,campus.id),students=new Set(records.filter(r=>r.kind==='students'&&r.campusId===campus.id&&r.status!=='Withdrawn').map(r=>r.id));
  const accounts:any=oneCommunicators.includes(access.role)?await db.prepare('SELECT student FROM student_accounts WHERE campus=? AND active=1').bind(campus.id).all():{results:[]};
