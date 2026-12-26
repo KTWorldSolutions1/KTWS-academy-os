@@ -227,3 +227,7 @@ Every row above is partially functional. Apply acceptance rows 90–100 plus mob
 ### ROperations increment
 
 Extend scheduled inventory reporting and suggest draft rotation alternatives. Studio and Learn deployed via 51962565301 and 51962940886. Both passed 17 entry checks, six asset comparisons, five denied reads and unchanged selected integrity checks. Operations passed 104 automated PASS lines, builds, dry run and fictional browser tests including inventory history, CSV and campus change. Seven sampled axe views returned zero violations. Next link verified sponsor authorizations to the existing funding invoice editor and enforce campus and authorized amount checks. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### RFunding increment
+
+Link campus sponsorships to invoice drafts and enforce authorization limits. Operations merged via #137 at 64cf9b4. Funding uses recorded sponsorships, evidence, agency and invoice references. Existing manual invoices remain available. Over-limit, stale, invalid and wrong-reference tests passed, along with 105 automated PASS lines, builds, dry run and fictional browser draft creation, filtering, edit and reload. No payment, external invoice or filing. Next integrate admissions visit scheduling and partner conversion drilldown. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.

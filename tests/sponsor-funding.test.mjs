@@ -61,6 +61,15 @@ try{
  const accepted=await json(send('/api/records',{records:[approved]},owner.cookie));
  assert.equal(accepted.status,200,JSON.stringify(accepted.body));
  const saved=(await json(send('/api/records',null,owner.cookie))).body.records.find(x=>x.id===req.id);
+ const bill={id:crypto.randomUUID(),kind:'funding-invoices',name:'Fictional billing review',status:'Draft',studentId:s.id,campusId:a.id,invoiceNumber:'TEST-100',issueDate:'2026-11-01',dueDate:'2026-11-25',fundingType:'WIOA',amount:1200.11,funder:agency.name,description:'Synthetic training fee',authorizationRef:saved.authorizationNumber,sponsorshipId:saved.id};
+ const submit=row=>send('/api/records',{records:[row]},owner.cookie);
+ assert.equal((await submit({...bill,amount:3001})).status,400);
+ assert.equal((await submit({...bill,sponsorshipId:'missing'})).status,400);
+ assert.equal((await submit({...bill,dueDate:'2026-11-31'})).status,400);
+ assert.equal((await submit(bill)).status,200);
+ assert.equal((await submit({...bill,id:crypto.randomUUID(),invoiceNumber:'TEST-101',amount:1800})).status,400);
+ assert.equal((await submit({...bill,id:crypto.randomUUID(),invoiceNumber:'TEST-102',status:'Approved',sponsorshipId:'',authorizationVerified:true})).status,400);
+ console.log('PASS documented sponsor invoice binding, valid cents and aggregate authorization limit');
  assert.equal(saved.status,'Authorized');assert.equal(saved.reviewedBy,'owner@test.example');
  const projected=(await json(send('/api/records',null,user.cookie))).body.records;
  const staffStudent=projected.find(x=>x.id===s.id);assert.ok(staffStudent);assert.equal(staffStudent.documents?.some(x=>x.key===upload.body.key),false);
