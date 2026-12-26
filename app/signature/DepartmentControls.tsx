@@ -1,15 +1,24 @@
-import {conditions,observations,qualitySummary,triggers} from '../../lib/department-controls';
+import {rulePreview,conditions,observations,qualitySummary,triggers} from '../../lib/department-controls';
 import type {RecordData as R} from '../../lib/training';
 
-export function ControlEditor({item,rows,change}:{item:R;rows:R[];change:(name:string,value:any)=>void}){
+export function ControlEditor({item,rows,change,campus,day}:{campus:string;day:string;item:R;rows:R[];change:(name:string,value:any)=>void}){
  function select(label:string,key:string,values:string[],locked=false){
   return <label>{label}<select disabled={locked} value={item[key]||''} onChange={e=>change(key,e.target.value)}><option value="">Choose</option>{values.map(v=><option key={v}>{v}</option>)}</select></label>;
  }
- if(item.workType==='Workflow rule')return <>
+ if(item.workType==='Workflow rule'){
+ const preview=rulePreview(item,rows,campus,day);
+ return <>
  {select('Trigger record','trigger',triggers)}
  {select('Condition','condition',conditions)}
  {select('Review task priority','priority',['Normal','High'])}
- <p>Choose a manager and use the due date as the start date. Open saves a draft. In review enables scheduled checks every 15 minutes. Cancelled disables future checks. Each matching source revision creates one internal review task.</p></>;
+ <p>Choose a manager and use the due date as the start date. Open saves a draft. In review enables scheduled checks every 15 minutes. Cancelled disables future checks. Each matching source revision creates one internal review task.</p>
+ {preview&&<section className="flow-preview" aria-label="Workflow preview">
+ <h4>Rule preview · {day}</h4>
+ <ol><li>{item.trigger||'Choose a record'}</li><li>{item.condition||'Choose a condition'}</li><li>{item.priority||'Choose priority'} · Internal task</li></ol>
+ <p role="status">{preview.issue||<>If enabled today, {preview.matches.length} visible records match before duplicate checks. {item.due>day?'Scheduled to start '+item.due+'.':''} No tasks created by preview.</>}</p>
+ {preview.matches.length>0&&<details><summary>Inspect matches</summary>{preview.matches.map(row=><p key={row.id}>{row.name} · {row.status} · {row.due||'No deadline'}</p>)}</details>}
+ </section>}</>;
+ }
  if(item.workType!=='Quality review')return null;
  const candidates=rows.filter(x=>observations[item.category]?.includes(x.kind)&&(x.kind==='staff'?x.campusIds?.includes(item.campusId):x.campusId===item.campusId));
  return <>

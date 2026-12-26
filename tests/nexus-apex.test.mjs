@@ -176,3 +176,10 @@ assert.deepEqual(visibleOpportunities([prospectRow,foreignRow],'a',['o1','o2','h
 const relation={kind:'tasks',name:'Call',createdAt:'2026-12-02',campusId:'a',opportunityId:'o1'};
 assert.deepEqual(opportunityDates(prospectRow,[relation,{...relation,campusId:'b',name:'private'}]).map(x=>x.label),['Discovered','Linked · Call']);
 console.log('PASS R2 visible selection and dated campus relationship isolation');
+import {rulePreview} from '../lib/department-controls.ts';
+const previewRule={...rule,assignedTo:employee.id,status:'Open'};
+assert.equal(rulePreview(previewRule,[employee,quality],'other',today),null);
+for(const blocked of [{...employee,status:'Inactive'},{...employee,campusIds:['other']}])assert.ok(rulePreview(previewRule,[blocked,quality],'test',today).issue);
+assert.deepEqual(rulePreview(previewRule,[employee,quality,{...quality,campusId:'other'}],'test',today).matches,[quality]);
+assert.equal(previewRule.status,'Open');
+console.log('PASS R3 preview matches scheduler, blocks inactive reviewers and preserves draft');
