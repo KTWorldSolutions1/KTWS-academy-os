@@ -5,12 +5,12 @@ import {Plus,X,Building2,Users,FileText,CheckCircle,Send,GraduationCap,LockKeyho
 import {RecordData as R,today,theoryState} from '../lib/training';
 import {programWeeks,docCategories,restrictedCategories,graduationReadiness,renderTemplate} from '../lib/enterprise';
 import {tprEvidenceReview,type TprArea} from '../lib/tpr-preflight';
-type Props={records:R[];saveMany:(r:R[])=>Promise<boolean>;busy:boolean;demo:boolean;view:string;role:string;student?:R};
+type Props={records:R[];saveMany:(r:R[])=>Promise<boolean>;busy:boolean;demo:boolean;view:string;role:string;student?:R;initialProfile?:string};
 const uid=()=>crypto.randomUUID();
 const config:any={campuses:{title:'Campus network',fields:['address','city','state','manager','tprLocationId'],statuses:['Planning','Active','Inactive']},partners:{title:'Partnerships & training vendors',fields:['type','contact','email','phone','services','renewal'],statuses:['Prospect','Active','Inactive']},mous:{title:'MOUs & agreements',fields:['partnerId','effectiveDate','expiry','contact','requirements'],statuses:['Draft','Under review','Executed','Expired']},staff:{title:'Employee access',fields:['email','role','accessRole','credential','expiry'],statuses:['Active','Pending credential','Inactive']},templates:{title:'Message & contract templates',fields:['channel','subject','body'],statuses:['Draft','Active']}};
 const roles=['School owner','Regional admin','Campus manager','Enrollment specialist','Admin assistant','Front desk','Instructor'];
 const labels=(s:string)=>s.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase());
-export default function EnterpriseCenter({records,saveMany,busy,demo,view,role,student}:Props){const [form,setForm]=useState<any>(null),[error,setError]=useState(''),[status,setStatus]=useState<any>({}),[message,setMessage]=useState(''),[profile,setProfile]=useState('Journey'),[draft,setDraft]=useState<any>(null),[contract,setContract]=useState<any>(null);
+export default function EnterpriseCenter({records,saveMany,busy,demo,view,role,student,initialProfile='Journey'}:Props){const [form,setForm]=useState<any>(null),[error,setError]=useState(''),[status,setStatus]=useState<any>({}),[message,setMessage]=useState(''),[profile,setProfile]=useState(initialProfile),[draft,setDraft]=useState<any>(null),[contract,setContract]=useState<any>(null);
 useEffect(()=>{fetch('/api/integrations').then(r=>r.json()).then(setStatus).catch(()=>setStatus({}));},[]);
 const friendlyStudentTabs:Record<string,string>={'Journey':'Training Plan','Enrollment files':'Student Papers','Communications':'Messages','Contracts':'Agreements','Graduation':'Graduation'};
 const campuses=records.filter(r=>r.kind==='campuses'),students=records.filter(r=>r.kind==='students'),classes=records.filter(r=>r.kind==='classes'),templates=records.filter(r=>r.kind==='templates'),contracts=records.filter(r=>r.kind==='contracts'&&(!student||r.studentId===student.id));
