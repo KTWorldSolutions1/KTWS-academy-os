@@ -11,6 +11,8 @@ import AcademyHelp from '../academy-help';
 import NotificationCenter from '../notification-center';
 import {Day,Board,Dossier} from './Surfaces';
 import AcademyOne from './AcademyOne';
+import Enterprise from './Enterprise';
+import {enterpriseSections,enterpriseSectionAllowed,enterpriseRoles} from '../../lib/academy-enterprise';
 import logo from './mark.png';
 import './signature.css';
 
@@ -65,15 +67,17 @@ export default function Shell(p:Props){
  },[drawer,url]);
  const student=records.find(x=>x.kind==='students'&&x.id===drawer);
  const requested=params.get('surface')||(params.get('view')?'tool':home);
- const page=requested==='teach'&&can('courses')||requested==='command'&&management||requested==='board'&&can('dispatch')||requested==='tool'||requested==='one'?requested:home;
+ const enterpriseSection=params.get('section')||'enrollment';
+ const page=requested==='enterprise'&&enterpriseSectionAllowed(p.role,enterpriseSection)||requested==='teach'&&can('courses')||requested==='command'&&management||requested==='board'&&can('dispatch')||requested==='tool'||requested==='one'?requested:home;
  const section=p.navigation.find(s=>s.pages.some(q=>q.id===p.view));
- const title=page==='one'?'Academy One':page==='command'?'Campus command':page==='teach'?'Instruction':page==='board'?'Rotation board':section?.pages.find(q=>q.id===p.view)?.label||'Workspace';
+ const title=page==='enterprise'?enterpriseSections.find(s=>s.id===enterpriseSection)?.name||'Administration':page==='one'?'Academy One':page==='command'?'Campus command':page==='teach'?'Instruction':page==='board'?'Rotation board':section?.pages.find(q=>q.id===p.view)?.label||'Workspace';
  function route(target:string,id?:string,nextCampus=page==='tool'&&campuses.some(c=>c.id===p.campusFilter)?p.campusFilter:cid,day?:string){
   const next=new URL(location.href);
-  for(const key of ['view','record','surface','day','vehicle'])next.searchParams.delete(key);
+  for(const key of ['view','record','surface','day','vehicle','section','lead','application'])next.searchParams.delete(key);
   if(nextCampus)next.searchParams.set('campus',nextCampus);
   if(day)next.searchParams.set('day',day);
-  if(['teach','board','command','one'].includes(target))next.searchParams.set('surface',target);
+  if(target==='enterprise'&&id&&enterpriseSectionAllowed(p.role,id)){next.searchParams.set('surface','enterprise');next.searchParams.set('section',id)}
+  else if(['teach','board','command','one'].includes(target))next.searchParams.set('surface',target);
   else if(can(target)){next.searchParams.set('view',target);if(id)next.searchParams.set('record',id);p.jump(target,id)}
   else return;
   history.pushState(null,'',next);setUrl(next);setDrawer('');p.setQuick(false);window.scrollTo(0,0);
@@ -99,10 +103,11 @@ export default function Shell(p:Props){
  <div className="sg-label">Operations</div><button title="Academy One" aria-label="Academy One" aria-current={page==='one'?'page':undefined} onClick={()=>route('one')}><Radio size={18}/><span>Academy One</span></button>{items.map(([id,label,target],i)=>{
  const Icon=({overview:Building2,courses:BookOpen,dispatch:CalendarDays,calendar:CalendarDays,students:Users,'yard-rotation':Truck,closeout:ShieldCheck} as any)[id];
  return <button key={id} title={label} aria-label={label} aria-current={(page===target||page==='tool'&&p.view===target)?'page':undefined} onClick={()=>route(target)}><Icon size={18}/><span>{label}</span></button>})}
+ {enterpriseRoles.includes(p.role)&&<><div className="sg-label">Administration & growth</div>{enterpriseSections.filter(s=>s.roles.includes(p.role)).map(s=><div key={s.id} className="ent-department"><button title={s.name} aria-label={s.name} aria-current={page==='enterprise'&&enterpriseSection===s.id?'page':undefined} onClick={()=>route('enterprise',s.id)}><Building2 size={17}/><span>{s.name}</span><ChevronRight size={14}/></button>{page==='enterprise'&&enterpriseSection===s.id&&s.tools.filter(t=>can(t)).map(t=><button className="ent-working" key={t} onClick={()=>route(t)}><span>{p.navigation.flatMap(g=>g.pages).find(q=>q.id===t)?.label||t}</span></button>)}</div>)}</>}
  <div className="sg-label">Departments</div>{departments.map(([label,id,help],i)=>{const Icon=icons[i];return can(id)&&<button key={label} title={help} aria-label={compact?label:undefined} onClick={()=>route(i===0&&management?'command':id)}><small aria-hidden="true">0{i+1}</small><Icon size={18}/><span>{label}</span><ChevronRight size={14}/></button>})}
  </>;
  const changeTheme=(v:string)=>{themeChange(v);writePreference('signature-theme',v)};
- const menu=<><label>Campus<select value={cid||''} onChange={e=>route(page==='one'?'one':home==='tool'?p.view:home,undefined,e.target.value)}>{campuses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+ const menu=<><label>Campus<select value={cid||''} onChange={e=>route(page==='enterprise'?'enterprise':page==='one'?'one':home==='tool'?p.view:home,page==='enterprise'?enterpriseSection:undefined,e.target.value)}>{campuses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
  <label>Appearance<select aria-label="Appearance" value={theme} onChange={e=>changeTheme(e.target.value)}><option value="system">Use system</option><option value="light">Signature Light</option><option value="dark">Signature Dark</option><option value="outdoor">Outdoor High Visibility</option></select></label>
  <label>Navigation<select value={guide?'1':'0'} onChange={e=>{setGuide(e.target.value==='1');writePreference('signature-guide',e.target.value)}}><option value="0">Standard Mode</option><option value="1">Guided Mode</option></select></label></>;
  return <div className={'sg sg-shell'+(compact?' narrow':'')} data-theme={theme}>
@@ -126,7 +131,7 @@ export default function Shell(p:Props){
   return s&&<button key={id} onClick={()=>setDrawer(id)}>Recent · {s.name}</button>
  })}
  </div>}
- {page==='one'?<AcademyOne key={cid} {...shared} allRecords={p.records} refresh={p.refresh} initialVehicle={params.get('vehicle')||undefined}/>:page==='board'?<Board {...shared} initialDay={validCalendarDay(params.get('day'))?params.get('day')!:undefined}/>:<Day {...shared} teaching={page==='teach'}/>}
+ {page==='enterprise'&&campus?<Enterprise key={cid+':'+enterpriseSection} {...shared} section={enterpriseSection} initialLead={params.get('lead')||undefined} initialEnrollment={params.get('application')||undefined}/>:page==='one'?<AcademyOne key={cid} {...shared} allRecords={p.records} refresh={p.refresh} initialVehicle={params.get('vehicle')||undefined}/>:page==='board'?<Board {...shared} initialDay={validCalendarDay(params.get('day'))?params.get('day')!:undefined}/>:<Day {...shared} teaching={page==='teach'}/>}
 
  {p.quick&&<QuickFind records={records} navigation={p.navigation} onClose={()=>p.setQuick(false)} onNavigate={(v,id)=>{p.setQuick(false);if(v==='students'&&id)setDrawer(id);else route(v,id)}}/>}
  </main>}
@@ -145,5 +150,6 @@ export default function Shell(p:Props){
  </Dialog>}
  </div>
 }
+
 
 

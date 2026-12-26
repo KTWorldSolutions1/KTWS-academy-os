@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {spawnSync} from 'node:child_process';
+import {enterpriseSections,enterpriseSectionAllowed,workProblem,enrollmentGate,enrollmentProblem,matchesIdentity,enrollmentDocumentCategories} from '../lib/academy-enterprise.ts';
+import {enrollmentChecks} from '../lib/admissions.ts';
+import {studentPlanningTargets} from '../lib/campus-training-policy.ts';
+assert.equal(enterpriseSections.length,10);
+assert.equal(enterpriseSectionAllowed('Instructor','enrollment'),false);
+assert.equal(enterpriseSectionAllowed('Front desk','hr'),false);
+assert.equal(enterpriseSectionAllowed('Front desk','office'),true);
+assert.ok(matchesIdentity({name:'A',phone:'(555) 123-4567'},{name:'B',phone:'5551234567'}));
+const campus={id:'campus',kind:'campuses',name:'Greensboro',status:'Active'};
+const cls={id:'class',kind:'classes',name:'Synthetic January class',status:'Open for enrollment',campusId:campus.id,program:'Class A',startDate:'2027-01-04',endDate:'2027-02-05',capacity:1,theoryHours:50,yardHours:50,roadHours:60};
+const student={id:'student',kind:'students',name:'Synthetic student',status:'Enrollment pending',campusId:campus.id,enrollmentId:'application',enrollment360Draft:true,classId:'',email:'test@academy.example',phone:'5551234567',address:'Synthetic address',documents:[],sessions:[],evaluations:[],assessments:[]};
+const app={id:'application',kind:'enrollments',name:'Synthetic application',status:'Application review',campusId:campus.id,studentId:student.id,leadId:'',workflowVersion:'360',classId:cls.id,fundingMethod:'Self-pay',fundingType:'Cash',tuition:3000,deposit:0,checks:{},emergencyName:'Test emergency contact',emergencyPhone:'5551234568',eligibilityReviewed:true,eligibilityNote:'Original file reviewed',fundingReviewed:true,fundingNote:'Cash quote reviewed',disclosuresDelivered:true,clearanceReviewed:true,clearanceNote:'Permit and drug-screen clearance remain pending; classroom only after release',approvalRequested:true};
+assert.equal(enrollmentProblem(app,undefined,student,[campus,cls,student,app],'Owner'),null);
+assert.equal(enrollmentGate(app,student,[campus,cls,student],()=>false).every(Boolean),false);
+assert.equal(enrollmentGate(app,student,[campus,cls,student],()=>true).every(Boolean),true);
+assert.equal(enrollmentGate(app,student,[campus,cls,student,{...student,id:'occupied',classId:cls.id,status:'Classroom'}],()=>true)[8],false);
+assert.ok(workProblem({id:'x',kind:'enterprise-work',section:'research',workType:'Regulatory research',name:'Test',status:'Open',campusId:campus.id},undefined,[campus],'Owner'));
+assert.ok(workProblem({id:'x',kind:'enterprise-work',section:'office',workType:'Student support request',name:'Test',status:'Open',campusId:campus.id},undefined,[campus],'Front desk'));
+process.env.ACADEMY_TEST='true';process.env.PUBLIC_ORIGIN='https://academy.test';process.env.RECORDS_ENCRYPTION_KEY='ab'.repeat(32);process.env.ACADEMY_DATA_DIR=mkdtempSync(join(tmpdir(),'academy-enterprise-'));process.env.SCHOOL_FILE_UPLOADS_ENABLED='true';
+const {handle}=await import('../dist-server/index.js');
+const json=async r=>{r=await r;return {status:r.status,body:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]};};
+const send=(path,data,cookie)=>json(handle(new Request('https://academy.test'+path,{method:data?'POST':'GET',headers:{Origin:'https://academy.test','Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},...(data?{body:JSON.stringify(data)}:{})})));
+try{
+ const setup=spawnSync(process.execPath,['dist-server/setup-owner.js','owner@test.example'],{env:process.env,encoding:'utf8'});assert.equal(setup.status,0,setup.stderr);
+ const owner=await send('/api/auth/activate',{token:setup.stdout.split('#token=')[1].trim(),password:'unique academy enterprise test secret'});assert.equal(owner.status,200);
+ const save=records=>send('/api/records',{records},owner.cookie),load=async()=> (await send('/api/records',null,owner.cookie)).body.records;
+ let result=await save([campus,cls]);assert.equal(result.status,200,JSON.stringify(result.body));
+ result=await save([student,app]);assert.equal(result.status,200,JSON.stringify(result.body));
+ let all=await load(),s=all.find(r=>r.id===student.id),e=all.find(r=>r.id===app.id);
+ assert.equal(s.classId,'');assert.equal(s.sessions.length,0);
+ assert.equal((await save([{...s,classId:cls.id,status:'Enrolled'}])).status,403);
+ assert.equal((await save([{...student,id:'duplicate',enrollmentId:'duplicate-app'},{...app,id:'duplicate-app',studentId:'duplicate'}])).status,409);
+ const activate=()=>[{...s,...studentPlanningTargets(cls,[campus,cls]),classId:cls.id,program:cls.program,startDate:cls.startDate,cohort:cls.name,tuition:e.tuition,status:'Enrolled',enrollment360Draft:false},{...e,status:'Enrolled',checks:Object.fromEntries(enrollmentChecks.map(k=>[k,true]))}];
+ assert.equal((await save(activate())).status,409,'Missing real verified documents block final approval');
+ for(const category of enrollmentDocumentCategories){
+  const form=new FormData();form.set('file',new File(['Fictional test document for '+category],'evidence.txt',{type:'text/plain'}));form.set('studentId',s.id);form.set('category',category);
+  const upload=await json(handle(new Request('https://academy.test/api/files',{method:'POST',headers:{Origin:'https://academy.test',Cookie:owner.cookie},body:form})));assert.equal(upload.status,200,JSON.stringify(upload.body));
+  result=await save([{...s,documents:[...(s.documents||[]),{...upload.body,verified:true}]}]);assert.equal(result.status,200,JSON.stringify(result.body));
+  s=(await load()).find(r=>r.id===s.id);
+ }
+ result=await save(activate());assert.equal(result.status,200,JSON.stringify(result.body));
+ all=await load();assert.equal(all.find(r=>r.id===student.id).classId,cls.id);assert.equal(all.find(r=>r.id===student.id).sessions.length,0);assert.equal(all.find(r=>r.id===app.id).status,'Enrolled');
+ assert.notEqual((await save(activate())).status,200,'Repeat approval cannot reserve a second seat');
+ const work={id:'research-1',kind:'enterprise-work',section:'research',workType:'Regulatory research',name:'Synthetic research',status:'Open',campusId:campus.id,sourceUrl:'https://example.test/source',sourceDate:'2026-12-25',details:'Test finding'};
+ result=await save([work]);assert.equal(result.status,200,JSON.stringify(result.body));const found=(await load()).find(r=>r.id===work.id);assert.equal(found.status,'Open');result=await save([{...found,status:'In review'}]);assert.equal(result.status,200,JSON.stringify(result.body));const review=(await load()).find(r=>r.id===work.id);assert.ok((await load()).some(r=>r.id==='ent-task:'+work.id));result=await save([{...review,status:'Complete'}]);assert.equal(result.status,200,JSON.stringify(result.body));
+ assert.equal((await save([{...found,status:'Cancelled'}])).status,409,'Stale edits are rejected');
+ console.log('Academy Enterprise: ten departments, identity, campus, draft isolation, evidence-backed approval, no attendance fabrication, research workflow and revision protection verified.');
+}finally{rmSync(process.env.ACADEMY_DATA_DIR,{recursive:true,force:true});}

@@ -83,6 +83,7 @@ export function growthLinkProblem(r:R,all:R[]){
  if(r.kind==='appointments'&&r.outreachEvent&&r.partnerId){const p=all.find(x=>x.id===r.partnerId&&x.kind==='partners');if(!p||campusOf(p,all)!==campusOf(r,all))return 'Event organization must exist in the same campus.';}
  return null;
 }
-export function sourcePerformance(records:R[],partnerId?:string,eventId?:string){const leads=records.filter(r=>r.kind==='leads'&&(partnerId?r.partnerId===partnerId:true)&&(eventId?r.eventId===eventId:true)),ids=new Set(leads.map(l=>l.id)),students=records.filter(s=>s.kind==='students'&&ids.has(s.sourceLead));return {leads:leads.length,enrolled:students.length,open:leads.filter(l=>!['Enrolled','Closed'].includes(l.status)).length,conversion:leads.length?Math.round(students.length/leads.length*100):null};}
+export function sourcePerformance(records:R[],partnerId?:string,eventId?:string){const leads=records.filter(r=>r.kind==='leads'&&(partnerId?r.partnerId===partnerId:true)&&(eventId?r.eventId===eventId:true)),ids=new Set(leads.map(l=>l.id)),students=records.filter(s=>s.kind==='students'&&!s.enrollment360Draft&&ids.has(s.sourceLead));return {leads:leads.length,enrolled:students.length,open:leads.filter(l=>!['Enrolled','Closed'].includes(l.status)).length,conversion:leads.length?Math.round(students.length/leads.length*100):null};}
 export function dueGrowth(records:R[],day:string){return records.filter(r=>(r.kind==='partners'&&r.status!=='Inactive'&&!['Closed','Paused'].includes(r.relationshipStage)&&r.nextContact&&r.nextContact<=day)||(r.kind==='referrals'&&['Received','Contact attempted'].includes(r.status)&&r.followUp<=day)||(r.kind==='appointments'&&r.outreachEvent&&r.status==='Completed'&&r.followUp&&r.followUp<=day));}
+
 

@@ -1,6 +1,7 @@
 // Optional local browser validation. Requires Playwright and a Chromium executable.
 // Uses only a temporary local server and synthetic school records; never production sessions.
 import {availableSchoolSections} from '../lib/simple-navigation.ts';
+import {enterpriseSections} from '../lib/academy-enterprise.ts';
 import {DatabaseSync} from 'node:sqlite';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -360,6 +361,24 @@ try{
    console.log('PASS fictional student portal browser: secure documents, NC hours, published windows, study, billing, career, and staff denial');
    await studentContext.close();
   }
+  if(role==='Owner'){
+   for(const section of enterpriseSections){
+    await page.goto(origin+'/?surface=enterprise&section='+section.id+'&campus='+campusId);
+    await page.locator('.ent').getByRole('heading',{name:section.name,exact:true}).waitFor();
+    assert.equal(await page.locator('.sg-shell').count(),1);
+   }
+   await page.goto(origin+'/?surface=enterprise&section=enrollment&campus='+campusId);
+   await page.getByRole('heading',{name:'Start or link an application'}).waitFor();
+   await page.setViewportSize({width:390,height:844});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Enrollment mobile view fits screen');
+   await page.setViewportSize({width:1440,height:960});
+   console.log('PASS ten Academy Enterprise departments and guided enrollment mobile layout');
+  }
+  if(role==='Front desk'){
+   await page.goto(origin+'/?surface=enterprise&section=hr&campus='+campusId);
+   await page.locator('.sg-shell').waitFor();
+   assert.equal(await page.locator('.ent').count(),0);
+  }
   await page.goto(origin+'/?surface=one&campus='+campusId);
   const one=page.getByRole('region',{name:'Academy One workspace'});
   await one.getByRole('heading',{name:'Academy One',exact:true}).waitFor();
@@ -382,5 +401,6 @@ try{
  assert.deepEqual(errors,[]);
  console.log('PASS single Signature workspace, legacy links and staff parity');
 }finally{await browser?.close();server.kill('SIGTERM');rmSync(dir,{recursive:true,force:true});}
+
 
 
