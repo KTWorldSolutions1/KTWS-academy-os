@@ -313,3 +313,18 @@ Schedule campus visits and configurable recruitment review sequences in Academy 
 ### RBusiness increment
 
 Route student approval requests and report campus performance in Academy One. Flow 62ce830 verified via 52001883109 with two passes and eight stable database indicators. Sequence #150 merged at 7302a2d. Manager-only campus report separates receipts from historical credit and invoices. Registrar requests leave the underlying student and ledger unchanged. Both builds, 119 automated checks, dry run and local fictional browser suite passed including approval readback and report access denial. Next verify production, then implement authorized file references, cross-role queue acceptance and concurrent duplicate review safeguards. Live authenticated role tests and provider tool calling remain open. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+## P0 · Training Accountability & Verification Center · pilot increment
+
+Base release 7805ba2. Staff use Academy One → Digital log. Students use My Training → Training log. Greensboro is the initial campus by name, with explicit owner overrides. No additional sidebar or replacement of the existing student timer. Use confirmed calendar assignments, active instructors and checked vehicles. The clock records evidence separately from the guarded attendance, billing, completion and TPR processes. No historical hours were imported.
+
+|Area|Evidence and next acceptance|
+|---|---|
+|Live capture and blocks|Server clock, guarded start, pause, resume, activity switch, assessment and separate signature. Unique student, driving vehicle and supervising driver constraints. Assigned instructor only. Next test inter-instructor handoff and block reassignment with concurrent managers.|
+|Statements and reviews|Visible after signing. Acknowledgment does not block a later dispute. Private case notes, escalation, corrective action and student-visible response. Exclude erroneous unverified clocks with reason. Still need signed-record amendments, instructor response, evidence attachments and independent investigation routing.|
+|Analysis and commands|Scoped day, student and cumulative minutes. Academy One queries for weekly verified driving by full name, missing verifications and disputed records. Expand peer adjustment, utilization, weekly report integration and additional confirmed commands.|
+|Supplemental and readiness|Supplemental activity requires confirmed supplemental assignment and instructor site attestation. Separate permission evidence, availability, testing accommodations and readiness reconciliation remain open. No new eligibility criteria.|
+|Reporting and integrations|Manager instructional CSV manifest logged before download. Delivery and vendor acceptance unverified. No administrative migration. Add discrepancy queue, printable reports and evidence packets.|
+|Release safety|Additive training_watch, training_reviews, training_pilot and scoped indexes in SQLite and D1. Schema replay tested. Revert application through reviewed PR while retaining evidence tables. Never delete populated tables to roll back. Check the implementation PR for deployment evidence. Live authenticated acceptance still required.|
+
+Fictional acceptance includes signature, pause/resume, separation of driving minutes, overlap constraints, role and campus denial, confidential dispute after acknowledgment and no change to training credit. Production checks are read-only. Do not infer actual hours from missing statements, use elapsed time to certify training, or infer misconduct from differences in opportunity.

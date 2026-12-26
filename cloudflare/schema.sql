@@ -1,3 +1,16 @@
+CREATE TABLE IF NOT EXISTS training_watch (
+ id TEXT PRIMARY KEY,campus TEXT NOT NULL,student TEXT NOT NULL,employee TEXT NOT NULL,lesson TEXT NOT NULL,
+ day TEXT NOT NULL,unit TEXT NOT NULL,state TEXT NOT NULL,driving INTEGER NOT NULL,
+ events TEXT NOT NULL,revision INTEGER NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS watch_student ON training_watch(student) WHERE state IN ('Running','Paused');
+CREATE UNIQUE INDEX IF NOT EXISTS watch_unit ON training_watch(unit) WHERE state='Running' AND driving=1 AND unit!='';
+CREATE UNIQUE INDEX IF NOT EXISTS watch_driver ON training_watch(employee) WHERE state='Running' AND driving=1;
+CREATE INDEX IF NOT EXISTS watch_day ON training_watch(campus,day,student);
+CREATE TABLE IF NOT EXISTS training_reviews (
+ id TEXT PRIMARY KEY,campus TEXT NOT NULL,student TEXT NOT NULL,session TEXT NOT NULL,
+ category TEXT NOT NULL,state TEXT NOT NULL,events TEXT NOT NULL,revision INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS review_campus ON training_reviews(campus,student);
+CREATE TABLE IF NOT EXISTS training_pilot(campus TEXT PRIMARY KEY,enabled INTEGER NOT NULL,history TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS academy_one_commands(
  id TEXT PRIMARY KEY, owner TEXT NOT NULL, actor TEXT NOT NULL, campus TEXT NOT NULL,
  role TEXT NOT NULL, action TEXT NOT NULL, prompt TEXT NOT NULL, state TEXT NOT NULL,
