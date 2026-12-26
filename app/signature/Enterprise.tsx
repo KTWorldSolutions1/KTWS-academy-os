@@ -3,7 +3,9 @@ import Catalyst from './Catalyst';
 import {Controls,ControlEditor} from './DepartmentControls';
 import ResearchEvent from './ResearchEvent';
 import {ResourceEditor} from './Resources';
-import {stockBalance} from '../../lib/resources';
+import {inventoryTypes,stockReport} from '../../lib/resources';
+import {useView} from './useView';
+import {viewKey} from '../../lib/view-preference';
 import CapacityWindow from './CapacityWindow';
 import {assumptions,forecast} from '../../lib/forecast';
 import {recoveryQueue} from '../../lib/nexus';
@@ -96,6 +98,15 @@ function Enrollment(p:P){
 }
 function MarketingQR({item}:{item:R}){const [url,setUrl]=useState(''),[qr,setQr]=useState('');useEffect(()=>{if(!item.sourceUrl){setQr('');return;}try{const u=new URL(item.sourceUrl);if(u.protocol!=='https:')return;u.searchParams.set('utm_source','academy');u.searchParams.set('utm_medium','qr');u.searchParams.set('utm_campaign',item.id);setUrl(u.href);QRCode.toDataURL(u.href,{width:220,margin:2}).then(setQr).catch(()=>setQr(''));}catch{setQr('');}},[item.id,item.sourceUrl]);return qr?<div className="ent-callout"><b>Campaign QR</b><img src={qr} alt="QR code for campaign link" width={180} height={180}/><a href={qr} download={'campaign-'+item.id+'.png'}>Download QR</a><button onClick={()=>navigator.clipboard.writeText(url)}>Copy campaign link</button><small>Use the campaign title in lead source attribution. External analytics require a connected website.</small></div>:null}
 function WorkDesk(p:P){
+ const stockView=useView(viewKey(p.account,p.role,p.campus.id,p.section,'stock'),{category:['',...inventoryTypes],attention:['','low','out','order'],group:['Category','Vendor']});
+ const report=p.section==='automation'?stockReport(p.records,p.campus.id,stockView.options.category,stockView.options.attention):[];
+ const [selectedGroup,drill]=useState('');
+ const groupName=(r:R)=>String((stockView.options.group==='Category'?r.category:r.vendor)||'Unspecified');
+ const groups=new Map<string,number>();
+ for(const {item} of report)groups.set(groupName(item),(groups.get(groupName(item))||0)+1);
+ const activeGroup=groups.has(selectedGroup)?selectedGroup:'';
+ const detailRows=report.filter(x=>!activeGroup||groupName(x.item)===activeGroup);
+ const csv=[['SKU','Category','On hand','Checked out','Reorder point','Open order'],...detailRows.map(({item,available,out,pending})=>[item.sku,item.category,available,out,item.minimum,pending?'Yes':'No'])].map(row=>row.map(x=>'"'+String(x).replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');
  const section=p.section,types=workTypes[section]||[],items=p.records.filter(r=>r.kind==='enterprise-work'&&r.section===section),[edit,setEdit]=useState<R|null>(null),[search,setSearch]=useState(''),[filter,setFilter]=useState('All'),[msg,setMsg]=useState('');
  const open=items.filter(status),leads=p.records.filter(r=>r.kind==='leads'),students=p.records.filter(r=>r.kind==='students'),partners=p.records.filter(r=>r.kind==='partners'),tasks=p.records.filter(r=>r.kind==='tasks'),manager=enterpriseManagers.includes(p.role);
  const metrics:Record<string,[string,any][]>={
@@ -133,10 +144,17 @@ function WorkDesk(p:P){
  {section==='marketing'&&<section className="ent-panel"><div className="ent-row"><h3>Campaign attribution</h3><button onClick={()=>newItem('Campaign')}>New campaign <Plus size={14}/></button></div>{!items.some(r=>r.workType==='Campaign')&&<p>No campaigns yet. Create a campaign and use its title as the inquiry source to measure recorded attribution.</p>}{items.filter(r=>r.workType==='Campaign').map(r=><div className="ent-row" key={r.id}><b>{r.name}</b><span>{leads.filter(l=>l.source===r.name).length} recorded inquiries</span><button onClick={()=>setEdit({...r})}>Campaign & QR</button></div>)}</section>}
  {section==='automation'&&<Controls rows={p.records} campus={p.campus.id} open={setEdit} create={newItem}/>}
  {section==='automation'&&<section className="ent-panel"><div className="ent-row"><h3>Campus inventory</h3><button onClick={()=>newItem('Inventory item')}>Register stock</button></div>
- {items.filter(x=>x.workType==='Inventory item').map(item=>{
-  const {available}=stockBalance(item.history);
-  const pending=p.records.some(x=>x.kind==='enterprise-work'&&x.linkedId===item.id&&x.workType==='Purchase order'&&status(x));
-  return <div className="ent-row" key={item.id}><button onClick={()=>setEdit({...item})}>{item.sku} · {item.name}</button><span>{available} on hand · reorder at {item.minimum}</span>
+ <div className="ent-fields">
+ <label>Report category<select value={stockView.options.category} onChange={e=>{drill('');stockView.change('category',e.target.value)}}><option value="">All categories</option>{inventoryTypes.map(t=><option key={t}>{t}</option>)}</select></label>
+ <label>Inventory exceptions<select value={stockView.options.attention} onChange={e=>{drill('');stockView.change('attention',e.target.value)}}><option value="">All items</option><option value="low">At or below reorder point</option><option value="out">Checked out</option><option value="order">Open orders</option></select></label>
+ <label>Group inventory by<select value={stockView.options.group} onChange={e=>{drill('');stockView.change('group',e.target.value)}}><option>Category</option><option>Vendor</option></select></label>
+ </div>
+ <div className="ent-tools"><button onClick={()=>stockView.save()}>Save inventory report</button><button onClick={()=>{drill('');stockView.save(true)}}>Reset report</button>
+ {detailRows.length>0&&<a href={'data:text/csv;charset=utf-8,'+encodeURIComponent(csv)} download={'inventory-'+p.date+'.csv'}>Download filtered stock</a>}</div>
+ <p role="status">{stockView.message} {detailRows.length} stock codes · {detailRows.filter(r=>r.low).length} at or below reorder point · {detailRows.filter(r=>r.pending).length} with open orders</p>
+ <div className="ent-tools">{Array.from(groups).map(([group,count])=><button key={group} aria-pressed={activeGroup===group} onClick={()=>drill(group===activeGroup?'':group)}>{group} · {count}</button>)}</div>
+ {detailRows.map(({item,available,out,pending})=>{
+  return <div className="ent-row" key={item.id}><button onClick={()=>setEdit({...item})}>{item.sku} · {item.name}</button><span>{available} on hand · reorder at {item.minimum}</span><span>{out} checked out</span>
   {available<=item.minimum&&(pending?<span>Order pending</span>:<button onClick={()=>{setEdit({id:uid(),kind:'enterprise-work',campusId:p.campus.id,status:'Open',workType:'Purchase order',section:'finance',due:p.date,linkedId:item.id,name:'Replenish '+item.sku,details:item.vendor||''})}}>Request replenishment</button>)}</div>;
  })}</section>}
  {section==='research'&&manager&&items.filter(r=>r.status==='Complete'&&r.reviewedAt&&['Community opportunity','Recruitment event'].includes(r.workType)).map(r=><section className="ent-panel" key={r.id}><h3>{r.name}</h3><ResearchEvent item={r} day={p.date} calendar={()=>p.route('calendar')}/></section>)}

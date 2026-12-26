@@ -172,3 +172,20 @@ Preview campus workflow matches and validate active management reviewers. R2 mer
 ### R4–5 increment
 
 Add revision gradebook and shared individual training plan breakdown. R2 and R3 live SHAs matched after runs 51960135994 and 51960589539. Both passed 14 entry checks, six asset comparisons, five access denials and eight selected D1 comparisons. R4 and R5 passed 99 automated PASS lines, builds, dry run and fictional Chrome including a missed answer, successful retry and category breakdown on both deep links. Respondent counts exclude nonrespondents. Training forecasts do not award hours. Next extend inventory reporting, provider diagnostics and certification checks. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### Release verification procedure
+
+Build the reviewed SHA with npm run build:cloudflare, retain its dist directory and run `node scripts/verify-titan-release.mjs MERGE_SHA DIST_DIRECTORY` after the established production release. This checks release identity before and after, 17 public URLs, entry and lazy Signature assets, and five anonymous denials. Timings include network and HTTP response only. This check cannot attest to role behavior, a complete restore, or authenticated performance.
+
+|Increment|Evidence|Outstanding|
+|---|---|---|
+|R2 #130|[Live e1131ff](https://github.com/KTWorldSolutions1/KTWS-academy-os/actions/runs/51960135994) and scoped date/selection tests|Batch mutation policies and reuse outside growth|
+|R3 #131|[Live 70b0164](https://github.com/KTWorldSolutions1/KTWS-academy-os/actions/runs/51960589539) and scheduler preview tests|Durable failure history, operator retries, form designer|
+|R4–5 #132|Merged 997a5d5. Local checks cover staff response retries and student category forecasts|Full student gradebook, course paths and conflict-aware rotation suggestions|
+|R6–9|Inventory exception and order filters, category/vendor drill-down, CSV, offline connection checks and public acceptance script|Scheduling, persistent provider history, background replay, live role and accessibility certification|
+
+Resend, Twilio, direct TPR and optional AI require authorized provider settings. Check each provider independently without live delivery or filing. Workers Builds logs need Workers CI Read. Confirm diagnostics before changing that integration. Production role tests require approved signed-in test sessions. No test is allowed to invent evidence.
+
+### R6–9 increment
+
+Extend campus inventory reporting, offline diagnostics and public release verification. 100 automated PASS lines, builds, Worker dry run and stable fictional browser run passed. An earlier browser run overlapped asset regeneration and logged a 503. Stable rerun clean. Next implement durable Flow execution failures with scoped reviewer recovery, then verify idempotent retries and denied access. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
