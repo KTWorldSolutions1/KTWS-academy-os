@@ -12,6 +12,7 @@ import {tmpdir} from 'node:os';
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const dir=mkdtempSync(join(tmpdir(),'academy-browser-')),origin='http://127.0.0.1:4177';
 const env={...process.env,ACADEMY_DATA_DIR:dir,PUBLIC_ORIGIN:origin,PORT:'4177',RECORDS_ENCRYPTION_KEY:'ef'.repeat(32),NODE_ENV:'test',ACADEMY_TEST:'false',STUDENT_PORTAL_ENABLED:'true',SCHOOL_FILE_UPLOADS_ENABLED:'true'};
+for(const name of ['RESEND_API_KEY','SCHOOL_EMAIL_FROM','TWILIO_ACCOUNT_SID','TWILIO_AUTH_TOKEN','TWILIO_FROM_NUMBER','TPR_PRIVATE_KEY','TPR_CREDENTIAL_ID'])delete env[name];
 const simulateMonday=process.env.ACADEMY_MONDAY==='1';
 const preload=simulateMonday?['--import','./tests/monday-clock.mjs']:[];
 const setClock=async page=>{if(simulateMonday)await page.clock.setFixedTime(new Date('2026-12-28T20:30:00Z'));};
@@ -369,6 +370,7 @@ try{
    await studentContext.close();
   }
   if(role==='Owner'){
+   await (await import('./nexus-browser.mjs')).nexusBrowser(page,ctx,origin,campusId);
    for(const section of enterpriseSections){
     await page.goto(origin+'/?surface=enterprise&section='+section.id+'&campus='+campusId);
     await page.locator('.ent').getByRole('heading',{name:section.name,exact:true}).waitFor();

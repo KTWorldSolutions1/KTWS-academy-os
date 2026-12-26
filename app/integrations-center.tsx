@@ -1,4 +1,5 @@
 'use client';
+import ProviderCheck from './provider-check';
 import {useEffect,useState} from 'react';
 import {Activity,ArrowUpRight,CheckCircle2,ChevronDown,Cloud,Database,FileLock2,Link2,LockKeyhole,Search,Settings2,ShieldCheck,Unplug,Wallet,Workflow} from 'lucide-react';
 import {INTEGRATION_CATALOG,integrationCategoryNames,type IntegrationDef} from '../lib/integration-catalog';
@@ -39,6 +40,7 @@ export default function IntegrationsCenter({role}:{role:string}){
        <a href={row.officialUrl} target="_blank" rel="noreferrer noopener">Vendor site <ArrowUpRight size={15}/></a></div>
       {opened&&<div className="integration-details"><h4>Capabilities</h4><div className="integration-tags">{row.features.map(item=><span key={item}>{item}</span>)}</div><h4>Connection procedure</h4><ol>{row.configuration.map((item,i)=><li key={i}>{item}</li>)}</ol>
         {row.credentialStatus?.length?<><h4>Server-only settings</h4>{row.credentialStatus.map(x=><div key={x.name} className="integration-secret"><code>{x.name}</code><span className={x.configured?'good':'muted'}>{x.configured?'Configured':'Not configured'}</span></div>)}</>:null}
+        {['resend','twilio','fmcsa-tpr'].includes(row.id)&&<ProviderCheck key={refreshAt+row.id} service={row.id} settings={row.credentialStatus||[]}/>}
         <p><b>Next action:</b> {row.nextAction}</p>{row.privacyNote&&<p className="integration-privacy"><ShieldCheck size={16}/> {row.privacyNote}</p>}
        </div>}
      </article>;

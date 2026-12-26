@@ -48,14 +48,19 @@ export default function TestingScheduler({records,busy,saveMany}:Props){
      <label>Start time<input required type="time" value={appointment.start} onChange={e=>setAppointment({...appointment,start:e.target.value})}/></label>
      <label>End time<input required type="time" value={appointment.end} onChange={e=>setAppointment({...appointment,end:e.target.value})}/></label>
      <label>Testing location<input required maxLength={200} value={appointment.location} onChange={e=>setAppointment({...appointment,location:e.target.value})}/></label>
+     <label>Instructor<select value={appointment.employeeId||''} onChange={e=>setAppointment({...appointment,employeeId:e.target.value})}><option value="">Unassigned</option>{records.filter(x=>x.kind==='staff'&&x.status==='Active'&&x.accessRole==='Instructor'&&x.campusIds?.includes(appointment.campusId)).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+     <label>Test vehicle<select value={appointment.unitId||''} onChange={e=>setAppointment({...appointment,unitId:e.target.value})}><option value="">Unassigned</option>{records.filter(x=>x.kind==='fleet'&&x.campusId===appointment.campusId&&x.status==='Ready').map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+     {appointment.status==='Completed'&&<><label>Documented outcome<select value={appointment.result||''} onChange={e=>setAppointment({...appointment,result:e.target.value})}><option value="">Result unavailable</option><option>Passed</option><option>Needs remediation</option></select></label>
+     {appointment.result&&<label>Evidence reference<input required maxLength={600} value={appointment.resultEvidence||''} onChange={e=>setAppointment({...appointment,resultEvidence:e.target.value})}/></label>}
+     {appointment.result==='Needs remediation'&&<label>Remediation plan<textarea required maxLength={1000} value={appointment.remediation||''} onChange={e=>setAppointment({...appointment,remediation:e.target.value})}/></label>}</>}
      <label>Examiner<input required maxLength={150} value={appointment.examiner} onChange={e=>setAppointment({...appointment,examiner:e.target.value})}/></label>
-     {bookings.some(r=>r.id===appointment.id)&&<label>Appointment status<select value={appointment.status} onChange={e=>setAppointment({...appointment,status:e.target.value})}>{testingStatuses.map(x=><option key={x}>{x}</option>)}</select></label>}
+     {bookings.some(r=>r.id===appointment.id)&&<label>Appointment status<select value={appointment.status} onChange={e=>setAppointment({...appointment,status:e.target.value,result:''})}>{testingStatuses.map(x=><option key={x}>{x}</option>)}</select></label>}
     </div>
     <button className="primary" disabled={busy}>Save test appointment</button>
    </form>
   </section>}
   <section className="panel"><h2>Testing schedule</h2><p className="muted">Appointment times are Eastern.</p>{!bookings.length?<p>No test appointments recorded.</p>:<div className="tablewrap"><table><thead><tr><th>Student</th><th>Test</th><th>Date and time</th><th>Location</th><th>Examiner</th><th>Status</th><th>Action</th></tr></thead><tbody>
-   {bookings.map(r=><tr key={r.id}><td>{records.find(x=>x.id===r.studentId)?.name||r.name}</td><td>{r.testType}</td><td>{r.date} · {r.start}–{r.end}</td><td>{r.location}</td><td>{r.examiner}</td><td>{r.status}</td><td>{r.status==='Scheduled'&&<button type="button" onClick={()=>setAppointment({...r})}>Edit appointment</button>}</td></tr>)}
+   {bookings.map(r=><tr key={r.id}><td>{records.find(x=>x.id===r.studentId)?.name||r.name}</td><td>{r.testType}</td><td>{r.date} · {r.start}–{r.end}</td><td>{r.location}</td><td>{r.examiner}</td><td>{r.status} {r.result} {r.remediation&&<p>{r.remediation}</p>}<small>{[r.employeeId,r.unitId].filter(Boolean).map(id=>records.find(x=>x.id===id)?.name).join(' · ')}</small></td><td>{r.status==='Scheduled'&&<button type="button" onClick={()=>setAppointment({...r})}>Edit appointment</button>}</td></tr>)}
   </tbody></table></div>}</section>
  </>;
 }

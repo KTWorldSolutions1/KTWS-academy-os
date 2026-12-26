@@ -36,3 +36,15 @@
  .sg .ent .ent-split{grid-template-columns:minmax(0,1fr)}
  .sg .ent .ent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.sg .catalyst{display:grid;gap:16px;min-width:0;overflow-wrap:anywhere}
+.sg .catalyst .ent-tools{max-width:none}
+.sg .catalyst button[aria-pressed=true]{background:var(--blue,#0965a4);color:white}
+.sg .catalyst article{padding:18px 0;border-top:1px solid var(--rule,#8194a655)}
+.sg .catalyst details,.sg .catalyst form{margin-top:12px}
+.sg .catalyst summary{cursor:pointer;font-weight:600}
+.sg .catalyst :is(select,input,textarea){max-width:100%;min-width:0}
+.sg .catalyst label{display:grid;gap:6px;margin:8px 0}
+.sg .catalyst input[type=checkbox]{width:auto;justify-self:start}
+.sg .catalyst :is(article,form,section){min-width:0}
+@media(max-width:600px){.sg .catalyst button{min-height:42px;white-space:normal}.sg .catalyst .ent-fields{grid-template-columns:minmax(0,1fr)}}

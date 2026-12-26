@@ -34,3 +34,53 @@ Production baseline [4a31d0c](https://github.com/KTWorldSolutions1/KTWS-academy-
 
 - Separate Chrome run clicked 321 top-level and grouped destinations across seven staff roles, including browser history traversal. Campus manager 67, instructor 23, regional admin 68, admin assistant 46, enrollment specialist 29, front desk 15 and owner 73. Use ACADEMY_CLICK_SIDEBAR=1 with the existing browser test. Mobile navigation smoke checks are separate.
 - [Draft PR 127](https://github.com/KTWorldSolutions1/KTWS-academy-os/pull/127) passed the [GitHub quality gate on 4b5f382](https://github.com/KTWorldSolutions1/KTWS-academy-os/actions/runs/51884073345). The separate Cloudflare Workers Builds check also failed on baseline main. Synchronizing the missing QR lockfile entries fixed dependency consistency but the external check still failed. Cloudflare returned HTTP 403 for build logs. Resolve before release.
+
+## Catalyst and continuation release candidate
+
+The matrix above records the first PR checkpoint. The following changes supersede the corresponding baseline entries. No feature is certified solely on the basis of these changes. Signed-in production acceptance remains separate from local synthetic testing.
+
+Admissions & Enrollment retains the enrollment section ID and opens the existing Enrollment 360 workflow. Old recruiting links resolve to its Prospects & follow-ups tab. The front desk retains prospect tools only. Underlying recruiting records keep their original section and revision history. No CRM migration or student duplication is needed.
+
+|Catalyst view|Topic in the enterprise catalyst URL|Evidence, workflows and limits|
+|---|---|---|
+|Growth dashboard|No topic|Campus counts based on existing leads, linked students and opportunities. Owner and regional comparison of active campuses.|
+|Market and labor demand|market|Source and discovery dates, geography, review, assignment and Research Intelligence link. Manual sourcing outside existing discovery coverage.|
+|Community outreach|community|Reviewed external opportunities use the existing campus calendar and staff response API. No automatic registration.|
+|Funding and grants|funding|Grant leads, provenance, follow-ups and funding authorizations.|
+|Strategic partnerships|partnerships|Approved opportunities can create a canonical partner or refer an inquiry with permission.|
+|Territories|territory|Compare areas by recorded opportunities and reviews. Filter the opportunity register by territory.|
+|Employer and carrier relations|carriers|Employer records, contact dates and existing employment offers.|
+|Campaigns|marketing|Campaign-source attribution and marked enrollments, Marketing Studio handoff. No invented ad spend.|
+|Forecasts|forecast|Persist prospect count, conversion assumption and net tuition separately from actual receipts.|
+|AI opportunities|ai|Explicit public context confirmation and existing AI API. Recommendations remain labeled and require human review. Live generation blocked without OPENAI_API_KEY.|
+
+Each channel uses the existing audited work API with staff, campus and revision checks. The browser test exercises the ten views, mobile width, legacy redirect, saved source review and reload. API tests cover calendar creation, duplicate refusal, role and campus filtering. An opportunity is a follow-up record, never a student, authorization, payment or registration.
+
+### Updated Nexus and Apex scope
+
+|ID|Implementation and checks|Remaining limitations|
+|---|---|---|
+|N01–N02|Assigned queue and authorized timeline from first checkpoint. New work links to the existing campus and student records.|Full cross-role production history reconciliation pending.|
+|N03|Optional local dictation and encrypted time-limited note drafts attached to staff, campus and timer revision. Negative decryption tests.|Browser support varies. Restore and submit online for evidence review. No background auto-credit.|
+|N04|CRM consolidation, canonical inquiry referral, missed visit workflow and scenario forecasting.|No external campaign analytics.|
+|N05|Independent approvals plus scheduled internal review escalation.|Approval does not execute refunds or adjust hours.|
+|N06|Current window simulation retained.|Long-range cohort planning remains partial.|
+|N07|Knowledge Hub training, per-revision assessments, acknowledgments and scoped completion history. Two additive tables and one unique completion index. API and browser coverage.|One question per revision. Review expanded course paths separately.|
+|N08–N09|Case and shift assignments with workflow review triggers, deadlines and existing reports.|Investigation and weekly summary coverage remains partial.|
+|N10|Management configures start dates, trigger types, conditions, reviewer and priority. Existing scheduler creates only internal tasks, with audit and idempotent retries. Local SQLite execution test.|No arbitrary side effects. Errors use Worker logs and automatic retry.|
+|A01|Attended check-in, signed-in QR, visit and host task, walk-in inquiry, departure and call log.|No unauthenticated access.|
+|A02|Local image recognition where supported, text classification, date and mismatch flags, manual review and encrypted upload.|No universal OCR or PDF extraction. Suggestions do not verify evidence.|
+|A03|NCWorks and additional funding categories, campus invoice deadlines and existing authorization checks.|Face values are not receipts or reconciled balances.|
+|A04|Existing discovery plus reviewed community event handoff and the Catalyst register.|Automatic research coverage remains limited.|
+|A05|Worker secret setup instructions and permission-scoped read-only checks for Resend and Twilio. TPR supports local signing check only.|Live email, SMS and TPR remain integration-blocked. No test messages or submissions.|
+|A06|Practice lab includes printable two-support load exercise. Regression checks validate arithmetic and bounds.|Simplified practice only. No certification.|
+|A07|Campus stock register, fleet linkage, checkout and returns, ledger, vendors and financial order requests. Browser and API persistence checks.|No vendor dispatch or automatic payments.|
+|A08|Evidence-linked evaluations, corrective action assignments and campus scorecards based on closed reviews.|Survey review uses recorded responses. Direct survey collection pending.|
+|A09|Booking resource conflict checks, attributed results and remediation. Existing graduation and TPR safeguards retained.|Government connectivity and final submissions not verified.|
+|A10|Forecasts, geographic comparison, campaign attribution and existing finance planning.|Staffing and equipment expansion scenarios remain partial.|
+
+### Release gates
+
+GitHub API reported no required checks or active branch rules for main. The established Academy OS production release follows successful main quality checks, independently confirms main SHA, creates a D1 recovery checkpoint and applies the idempotent schema. The separate Workers Builds project targets ktws-academy-os. The established workflow uses ktws-academy-independent. Workers Builds failed on the deployed baseline as well. The log API returned 403 code 12004. Request Workers CI Read for the account. No protection or deployment configuration was disabled.
+
+The deployed Worker secret inventory did not list Resend, Twilio, OpenAI or direct TPR settings. Use Cloudflare Secrets for the configured Worker. No secret values are collected through student or staff forms.

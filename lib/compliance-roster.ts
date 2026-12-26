@@ -1,5 +1,5 @@
 import {latestEvidence} from './student-documents.ts';
-export const FUNDING_TYPES=['Cash','WIOA','WRLP','Vocational Rehabilitation','Employer-sponsored','Scholarship','Other outside funding'] as const;
+export const FUNDING_TYPES=['Cash','WIOA','NCWorks','Grant','Payment arrangement','WRLP','Vocational Rehabilitation','Employer-sponsored','Scholarship','Other outside funding'] as const;
 export function dateAddDays(iso:string,days:number){const d=new Date(iso+'T12:00:00Z');if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||!Number.isFinite(d.getTime()))throw Error('Invalid ISO date');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);}
 export function proposedBiweeklyStarts(start='2026-11-16',count=6){return Array.from({length:Math.min(20,Math.max(0,count))},(_,i)=>dateAddDays(start,14*i));}
 export function classEnding(start:string){return dateAddDays(start,32);} // Five weeks, Monday start → Friday end.

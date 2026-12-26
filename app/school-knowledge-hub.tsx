@@ -1,4 +1,5 @@
 'use client';
+import StaffLearning from './staff-learning';
 import {useState} from 'react';
 import {BookOpen,FileText,FolderOpen,Globe2,Megaphone,Plus,Search,ShieldCheck,AlertTriangle,Clock3} from 'lucide-react';
 import type {RecordData as R} from '../lib/training';
@@ -46,7 +47,8 @@ export default function SchoolKnowledgeHub({records,role,demo,busy,saveMany,onNa
  <div>{current&&!editor?<div className="panel"><p className="eyebrow">{current.category} · {current.status}</p><h3>{current.name}</h3><p className="muted">Version {current.documentVersion} · Effective {current.effectiveDate||'Not set'} · Review by {current.reviewDate||'Not scheduled'}</p><p className="muted">Audience: {current.audience} · {current.campusId==='__school__'?'All authorized campuses':campuses.find(c=>c.id===current.campusId)?.name||'Assigned campus'}</p>{schoolKnowledgeNeedsReview(current,today())&&<p className="error"><AlertTriangle size={15}/> Review due. School management should confirm this procedure is current.</p>}
  <div style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{current.body}</div>
  {current.externalUrl&&<p><a href={current.externalUrl} target="_blank" rel="noopener noreferrer">Open linked OneDrive / SharePoint resource (external)</a></p>}
- <p className="footnote">{current.ackRequired?'Staff acknowledgment required by school policy; individual acknowledgment collection is not enabled in this release.':'No acknowledgment requirement selected.'}</p>
+ <p className="footnote">{current.ackRequired?'This revision requires staff acknowledgment.':'No acknowledgment requirement selected.'}</p>
+ {!demo&&current.status==='Published'&&<StaffLearning policy={current} key={current.id+':'+current.revision}/>}
  {manage&&<div className="reportactions"><button onClick={()=>setEditor({...current})}>Edit / publish a new version</button><button type="button" onClick={()=>setEditor({...current,status:'Archived',documentVersion:String(Number(current.documentVersion||1)+1)})}>Prepare archive revision</button></div>}
  {manage&&Array.isArray(current.history)&&current.history.length>0&&<details><summary>Earlier versions ({current.history.length})</summary>{current.history.slice().reverse().map((h:any,i:number)=><div key={i} className="reportrow"><div><b>Version {h.version} · {h.status}</b><small>Previously saved by {h.updatedBy||'School manager'}</small><p style={{whiteSpace:'pre-wrap'}}>{h.body}</p></div></div>)}</details>}</div>:!editor?<p className="muted">Select a school document to read its approved version.</p>:null}</div>
  </div></section>
@@ -61,7 +63,7 @@ export default function SchoolKnowledgeHub({records,role,demo,busy,saveMany,onNa
  <label>Next review date<input type="date" value={editor.reviewDate||''} onChange={e=>update('reviewDate',e.target.value)}/></label>
  <label>Linked OneDrive / SharePoint URL (optional)<input value={editor.externalUrl||''} onChange={e=>update('externalUrl',e.target.value)} placeholder="https://..."/></label></div>
  <label className="standalone">Procedure, announcement or document content<textarea rows={10} value={editor.body||''} maxLength={18000} onChange={e=>update('body',e.target.value)} placeholder="Purpose, effective date, responsible roles, exact steps, review and escalation process..."/></label>
- <label className="checkboxlabel"><input type="checkbox" checked={!!editor.ackRequired} onChange={e=>update('ackRequired',e.target.checked)}/> This policy requires staff acknowledgment (tracking must be configured separately)</label>
+ <label className="checkboxlabel"><input type="checkbox" checked={!!editor.ackRequired} onChange={e=>update('ackRequired',e.target.checked)}/> This policy requires staff acknowledgment</label>
  <p className="footnote">Published entries are visible to the selected staff audience. External URLs are references, not synced or copied documents. Do not paste private school records into the procedure text.</p>
  {error&&<p role="alert" className="error">{error}</p>}
  <div className="reportactions"><button className="primary" disabled={busy||demo} type="button" onClick={()=>void save()}><ShieldCheck size={16}/> {busy?'Saving…':'Save school document'}</button><button type="button" onClick={()=>{setEditor(null);setError('');}}>Cancel</button></div></section>}

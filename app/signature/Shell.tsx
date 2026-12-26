@@ -20,7 +20,7 @@ import './signature.css';
 type Props={records:R[];employeeId:string;role:string;email:string;navigation:SchoolSection[];jump:(page:string,id?:string,syncLocation?:boolean)=>void;
  view:string;original:ReactNode;refresh:()=>Promise<void>;save:(rows:R[])=>Promise<boolean>;busy:boolean;error:string;
  website:()=>void;campusFilter:string;quick:boolean;setQuick:(v:boolean)=>void;setCampus:(id:string)=>void};
-const groupIcons:Record<string,typeof Building2>={enrollment:GraduationCap,recruiting:Users,research:Search,outreach:Handshake,marketing:Megaphone,registrar:FileText,finance:Wallet,office:ClipboardList,hr:UserRound,automation:Radio,'tools-training':ShieldCheck,'tools-school':Settings,'tools-team':BriefcaseBusiness,'tools-home':Radio,'tools-students':Users,'tools-admissions':CalendarDays,'tools-partners':Handshake,'tools-payments':Wallet};
+const groupIcons:Record<string,typeof Building2>={enrollment:GraduationCap,catalyst:Users,research:Search,outreach:Handshake,marketing:Megaphone,registrar:FileText,finance:Wallet,office:ClipboardList,hr:UserRound,automation:Radio,'tools-training':ShieldCheck,'tools-school':Settings,'tools-team':BriefcaseBusiness,'tools-home':Radio,'tools-students':Users,'tools-admissions':CalendarDays,'tools-partners':Handshake,'tools-payments':Wallet};
 const readPreference=(key:string,fallback:string)=>{try{return localStorage.getItem(key)||fallback}catch{return fallback}};
 const writePreference=(key:string,value:string)=>{try{localStorage.setItem(key,value)}catch{}};
 export function Dialog({label,close,children}:{label:string;close:()=>void;children:ReactNode}){
@@ -64,7 +64,14 @@ export default function Shell(p:Props){
  },[drawer,url]);
  const student=records.find(x=>x.kind==='students'&&x.id===drawer);
  const requested=params.get('surface')||(params.get('view')?'tool':home);
- const enterpriseSection=params.get('section')||'enrollment';
+ const legacy=params.get('section')==='recruiting';
+ const enterpriseSection=legacy?'enrollment':params.get('section')||'enrollment';
+ useEffect(()=>{
+  if(!legacy||requested!=='enterprise')return;
+  const next=new URL(location.href);
+  next.searchParams.set('section','enrollment');next.searchParams.set('tab','prospects');
+  history.replaceState(null,'',next);setUrl(next);
+ },[legacy,requested,url]);
  const page=requested==='enterprise'&&enterpriseSectionAllowed(p.role,enterpriseSection)||requested==='teach'&&can('courses')||requested==='command'&&management||requested==='board'&&can('dispatch')||requested==='tool'||requested==='one'?requested:home;
  const section=p.navigation.find(s=>s.pages.some(q=>q.id===p.view));
  const groups=signatureGroups(p.navigation,p.role);
@@ -73,12 +80,12 @@ export default function Shell(p:Props){
  const title=page==='enterprise'?enterpriseSections.find(s=>s.id===enterpriseSection)?.name||'Administration':page==='one'?'Academy One':page==='command'?'Campus command':page==='teach'?'Instruction':page==='board'?'Rotation board':section?.pages.find(q=>q.id===p.view)?.label||'Workspace';
  function route(target:string,id?:string,nextCampus=page==='tool'?p.campusFilter:cid,day?:string){
   const next=new URL(location.href);
-  for(const key of ['view','record','surface','day','vehicle','section','lead','application'])next.searchParams.delete(key);
+  for(const key of ['view','record','surface','day','vehicle','section','lead','application','tab','topic'])next.searchParams.delete(key);
   const surface=target==='enterprise'||['teach','board','command','one'].includes(target);
   const scopedCampus=campuses.some(c=>c.id===nextCampus)?nextCampus:surface?cid:nextCampus;
   if(scopedCampus)next.searchParams.set('campus',scopedCampus==='All campuses'?'all':scopedCampus);else next.searchParams.delete('campus');
   if(day)next.searchParams.set('day',day);
-  if(target==='enterprise'&&id&&enterpriseSectionAllowed(p.role,id)){next.searchParams.set('surface','enterprise');next.searchParams.set('section',id)}
+  if(target==='enterprise'&&id&&enterpriseSectionAllowed(p.role,id)){next.searchParams.set('surface','enterprise');next.searchParams.set('section',id==='recruiting'?'enrollment':id);if(id==='recruiting')next.searchParams.set('tab','prospects')}
   else if(['teach','board','command','one'].includes(target))next.searchParams.set('surface',target);
   else if(can(target)&&p.navigation.some(s=>s.pages.some(q=>q.id===target))){next.searchParams.set('view',target);if(id)next.searchParams.set('record',id);p.jump(target,id,false)}
   else return;
@@ -151,7 +158,11 @@ export default function Shell(p:Props){
   return s&&<button key={id} onClick={()=>setDrawer(id)}>Recent · {s.name}</button>
  })}
  </div>}
- {page==='enterprise'&&campus?<Enterprise key={cid+':'+enterpriseSection} {...shared} section={enterpriseSection} initialLead={params.get('lead')||undefined} initialEnrollment={params.get('application')||undefined}/>:page==='one'?<AcademyOne key={cid} {...shared} allRecords={p.records} refresh={p.refresh} initialVehicle={params.get('vehicle')||undefined}/>:page==='board'?<Board {...shared} initialDay={validCalendarDay(params.get('day'))?params.get('day')!:undefined}/>:<Day {...shared} teaching={page==='teach'}/>}
+ {page==='enterprise'&&campus?<Enterprise key={cid+':'+enterpriseSection} {...shared} section={enterpriseSection} topic={params.get('topic')||''} onTopic={topic=>{
+ const next=new URL(location.href);
+ if(topic)next.searchParams.set('topic',topic);else next.searchParams.delete('topic');
+ if(next.href!==location.href){history.pushState(null,'',next);setUrl(next)}
+ }} allRecords={p.records} prospects={legacy||params.get('tab')==='prospects'} initialLead={params.get('lead')||undefined} initialEnrollment={params.get('application')||undefined}/>:page==='one'?<AcademyOne key={cid} {...shared} allRecords={p.records} refresh={p.refresh} initialVehicle={params.get('vehicle')||undefined}/>:page==='board'?<Board {...shared} initialDay={validCalendarDay(params.get('day'))?params.get('day')!:undefined}/>:<Day {...shared} teaching={page==='teach'}/>}
 
  {p.quick&&<QuickFind records={records} navigation={p.navigation} onClose={()=>p.setQuick(false)} onNavigate={(v,id)=>{p.setQuick(false);if(v==='students'&&id)setDrawer(id);else route(v,id)}}/>}
  </main>}

@@ -42,6 +42,13 @@ export default function FundingInvoices({records,role,busy,demo,saveMany}:Props)
  }
  return <section className="panel funding-invoice-center"><div className="sectionhead"><div><p className="eyebrow">FUNDING • AGENCY RECEIVABLES</p><h2>Generate WIOA & external funding invoices</h2><p className="muted">Create an invoice for a specific student, selected campus and verified agency authorization. Save as a school record and print/save a PDF to deliver by the approved secure billing channel.</p></div><FileText size={26}/></div>
  <div className="formgrid"><label>Campus<select value={campus?.id||''} onChange={e=>{setCampusId(e.target.value);setSelected('');}}>{campuses.map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</select></label><label>Student<select value={student?.id||''} onChange={e=>setSelected(e.target.value)}>{!students.length&&<option value="">No enrolled students</option>}{students.map(s=><option value={s.id} key={s.id}>{s.name} · {s.fundingType||'Funding unknown'}</option>)}</select></label></div>
+ <details><summary>Campus funding deadline report</summary>
+ <p>Invoice face values by sponsor program. These figures do not represent paid balances or collections.</p>
+ {BILLABLE_FUNDERS.map(program=>{
+  const issued=invoices.filter(x=>x.fundingType===program&&x.status!=='Void');
+  return issued.length?<div className="reportrow" key={program}><b>{program}</b><span>{issued.length} invoices · {issued.reduce((a,x)=>a+Number(x.amount||0),0).toLocaleString('en-US',{style:'currency',currency:'USD'})} · {issued.filter(x=>x.dueDate&&x.dueDate<=today()).length} due dates reached</span></div>:null;
+ })}
+ {!invoices.some(x=>x.status!=='Void')&&<p>No current campus invoices.</p>}</details>
  <button className="primary" disabled={busy||!student} onClick={create}><Plus size={18}/> Create student funding invoice</button>
  <p className="footnote">Do not treat funding as guaranteed. Amounts and authorization numbers must match a real case manager approval before management approval. Issued status means staff confirms delivery outside this app; it is not an electronic receipt or payment verification.</p>
  {draft&&<div className="vault-upload"><h3>{draft.name} — {draft.status}</h3>
