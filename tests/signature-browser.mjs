@@ -366,6 +366,9 @@ try{
     await page.goto(origin+'/?surface=enterprise&section='+section.id+'&campus='+campusId);
     await page.locator('.ent').getByRole('heading',{name:section.name,exact:true}).waitFor();
     assert.equal(await page.locator('.sg-shell').count(),1);
+    assert.equal(await page.locator('.sg-side .ent-department').count(),10);
+    assert.equal(await page.locator('.sg-side .ent-working').count(),0);
+    assert.equal(await page.locator('.sg-side').getByText('Departments',{exact:true}).count(),0);
    }
    await page.goto(origin+'/?surface=enterprise&section=enrollment&campus='+campusId);
    await page.getByRole('heading',{name:'Start or link an application'}).waitFor();

@@ -5,16 +5,16 @@ export const enterpriseManagers=['Owner','Regional admin','Campus manager'];
 export const enterpriseAdmissions=[...enterpriseManagers,'Enrollment specialist','Admin assistant'];
 export const enterpriseRoles=[...enterpriseAdmissions,'Front desk'];
 export const enterpriseSections=[
- {id:'enrollment',name:'Enrollment 360',tools:['leads','classes','document-center','student-access'],roles:enterpriseAdmissions},
- {id:'recruiting',name:'Recruiting CRM',tools:['leads','event-intake','calendar'],roles:enterpriseRoles},
- {id:'research',name:'Research Intelligence',tools:['intelligence','school-knowledge','tasks'],roles:enterpriseAdmissions},
- {id:'outreach',name:'Outreach & Partners',tools:['growth','partners','mous','agency','calendar'],roles:enterpriseAdmissions},
- {id:'marketing',name:'Marketing Studio',tools:['event-intake','growth','templates'],roles:enterpriseAdmissions},
+ {id:'enrollment',name:'Enrollment 360',tools:['classes'],roles:enterpriseAdmissions},
+ {id:'recruiting',name:'Recruiting CRM',tools:['leads','event-intake'],roles:enterpriseRoles},
+ {id:'research',name:'Research Intelligence',tools:['intelligence','school-knowledge'],roles:enterpriseAdmissions},
+ {id:'outreach',name:'Outreach & Partners',tools:['growth','partners','mous','agency'],roles:enterpriseAdmissions},
+ {id:'marketing',name:'Marketing Studio',tools:['templates'],roles:enterpriseAdmissions},
  {id:'registrar',name:'Registrar & Records',tools:['students','document-center','rosters','student-id-studio','student-access','audit'],roles:enterpriseAdmissions},
  {id:'finance',name:'Finance & Funding',tools:['student-payments','finance','funding','sponsorships','funding-invoices'],roles:enterpriseAdmissions},
  {id:'office',name:'Front Office',tools:['calendar','tasks','staff-messenger','school-notices'],roles:enterpriseRoles},
  {id:'hr',name:'People & HR',tools:['staff','credentials','shifts','timeclock','payroll-report'],roles:enterpriseManagers},
- {id:'automation',name:'Executive & Automation',tools:['overview','insights','attention','manager-brief','weekly-staff-reports','intelligence'],roles:enterpriseManagers}
+ {id:'automation',name:'Executive & Automation',tools:['overview','insights','attention','manager-brief','weekly-staff-reports'],roles:enterpriseManagers}
 ];
 export const workTypes={
  recruiting:['Recruiter follow-up','Tour follow-up','Reactivation review'],
@@ -68,3 +68,4 @@ export function enrollmentProblem(e:R,old:R|undefined,student:R|undefined,record
  return null;
 }
 export function attachedVerified(s:R|undefined,category:string){return latestEvidence(s,category)?.verified===true;}
+

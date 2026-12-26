@@ -16,7 +16,7 @@ assert.match(portal,/c\.paymentPending/);
 assert.match(portal,/Refresh balance/);
 const checkout=readFileSync(new URL('../app/api/student/billing/route.ts',import.meta.url),'utf8');
 assert.match(checkout,/!config\.ready\|\|config\.testMode/);
-assert.match(checkout,/SELECT \* FROM billing_charges WHERE id=\? AND owner='academy-owner' AND student=\? AND campus=\?/);
+assert.match(checkout,/billingChargeSelect\+.*WHERE c\.id=\? AND c\.owner='academy-owner' AND c\.student=\? AND c\.campus=\?/);
 const studentDemo=readFileSync(new URL('../app/demo-student-portal.tsx',import.meta.url),'utf8');
 assert.match(studentDemo,/DEMONSTRATION ONLY · NO REAL MONEY/);
 assert.match(studentDemo,/Pay my balance · Demo/);

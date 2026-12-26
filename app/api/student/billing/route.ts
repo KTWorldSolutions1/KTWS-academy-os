@@ -1,5 +1,5 @@
 import {self} from '../route';
-import {calculateStudentLedger} from '../../../../lib/student-payments';
+import {calculateStudentLedger,billingChargeSelect} from '../../../../lib/student-payments';
 import {stripeConfig,createStripeCheckout} from '../../../../lib/stripe-billing';
 const h={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 const response=(value:any,status=200)=>Response.json(value,{status,headers:h});
@@ -14,7 +14,7 @@ export async function POST(req:Request){
  const chargeId=data?.chargeId;
  if(typeof chargeId!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(chargeId))return response({error:'Choose a tuition charge.'},400);
  const {db,student,campus,user}=found;
- const row:any=await db.prepare("SELECT * FROM billing_charges WHERE id=? AND owner='academy-owner' AND student=? AND campus=? AND status='Open'")
+ const row:any=await db.prepare(billingChargeSelect+" WHERE c.id=? AND c.owner='academy-owner' AND c.student=? AND c.campus=? AND c.status='Open'")
   .bind(chargeId,student.id,campus.id).first();
  if(!row)return response({error:'This charge is not available on your school account.'},403);
  const p:any=await db.prepare("SELECT p.*,CASE WHEN v.id IS NOT NULL THEN 1 ELSE 0 END AS voided FROM billing_payments p LEFT JOIN billing_payment_reversals v ON v.payment_id=p.id WHERE p.owner='academy-owner' AND p.student=? AND p.campus=? AND p.charge_id=?")
@@ -35,3 +35,4 @@ export async function POST(req:Request){
   return response({checkoutUrl:checkout.url,testMode:config.testMode,notice:'Your balance updates only after Stripe confirms the payment. Save your receipt.'});
  }catch{return response({error:'School payment processor is temporarily unavailable; no payment was recorded.'},503);}
 }
+

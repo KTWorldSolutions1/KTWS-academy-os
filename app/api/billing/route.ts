@@ -1,7 +1,7 @@
 import {getWorkspaceAccess} from '../../../lib/workspace-access';
 import {database} from '../../../lib/storage';
 import {campusAllowed} from '../../../lib/enterprise';
-import {PAYMENT_ROLES,APPROVAL_ROLES,BILLING_PROVIDERS,calculateStudentLedger,staffBillingChargeRows,chargeIssue,manualPaymentIssue,publicBillingSummary,manualReversalIssue,chargeVoidIssue} from '../../../lib/student-payments';
+import {PAYMENT_ROLES,APPROVAL_ROLES,BILLING_PROVIDERS,calculateStudentLedger,staffBillingChargeRows,chargeIssue,manualPaymentIssue,publicBillingSummary,manualReversalIssue,chargeVoidIssue,billingChargeSelect} from '../../../lib/student-payments';
 import {stripeConfig,createStripeCheckout} from '../../../lib/stripe-billing';
 
 const h={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
@@ -27,7 +27,7 @@ export async function GET(req:Request){
  if(!idOk(studentId))return reply({error:'Invalid student'},400);
  const db=database(),student=await studentFor(db,access,studentId);
  if(!student)return reply({error:'Student unavailable or outside permitted campus'},403);
- const [cr,pr]=await Promise.all([db.prepare('SELECT * FROM billing_charges WHERE owner=? AND student=? ORDER BY created DESC').bind(access.scope,student.id).all(),
+ const [cr,pr]=await Promise.all([db.prepare(billingChargeSelect+' WHERE c.owner=? AND c.student=? ORDER BY c.created DESC').bind(access.scope,student.id).all(),
  db.prepare('SELECT p.*,CASE WHEN v.id IS NOT NULL THEN 1 ELSE 0 END AS voided,v.reason AS reversal_reason,v.reversed_at FROM billing_payments p LEFT JOIN billing_payment_reversals v ON v.payment_id=p.id AND v.owner=p.owner WHERE p.owner=? AND p.student=? ORDER BY p.created DESC').bind(access.scope,student.id).all()]);
  const charges=cr.results||[],payments=pr.results||[],summary=calculateStudentLedger(charges,payments);
  return reply({student:{id:student.id,name:student.name,campus:student.campusId,fundingType:student.fundingType||null},
@@ -59,12 +59,20 @@ export async function POST(req:Request){
  }
  const chargeId=data.chargeId;
  if(!idOk(chargeId))return reply({error:'Select a charge'},400);
- const charges:any=await db.prepare('SELECT * FROM billing_charges WHERE owner=? AND student=? AND campus=? AND status=?').bind(scope,student.id,student.campusId,'Open').all();
+ const charges:any=await db.prepare(billingChargeSelect+' WHERE c.owner=? AND c.student=? AND c.campus=? AND c.status=?').bind(scope,student.id,student.campusId,'Open').all();
  const payments:any=await db.prepare('SELECT p.*,CASE WHEN v.id IS NOT NULL THEN 1 ELSE 0 END AS voided FROM billing_payments p LEFT JOIN billing_payment_reversals v ON v.payment_id=p.id AND v.owner=p.owner WHERE p.owner=? AND p.student=? AND p.campus=?').bind(scope,student.id,student.campusId).all();
  const summary=calculateStudentLedger(charges.results||[],payments.results||[]);
  const charge=summary.charges.find((c:any)=>c.id===chargeId);
  if(!charge)return reply({error:'Open charge not found for this student'},404);
 
+ if(action==='revoke-historical-settlement'){
+  if(!manager)return reply({error:'Only campus management can correct historical settlements'},403);
+  if(data.confirm!=='REVOKE HISTORICAL SETTLEMENT'||typeof data.reason!=='string'||data.reason.trim().length<15||data.reason.length>400)return reply({error:'Explicit confirmation and a correction reason are required'},400);
+  const result:any=await db.prepare("UPDATE billing_historical_settlements SET revoked_at=?,revoked_by=?,revocation_reason=? WHERE charge_id=? AND owner=? AND campus=? AND student=? AND revoked_at IS NULL").bind(now,actor,data.reason.trim(),chargeId,scope,student.campusId,student.id).run();
+  if(!changes(result))return reply({error:'No active historical settlement'},409);
+  await audit(db,scope,student.id,'Historical tuition settlement revoked',actor,{chargeId,reason:data.reason.trim(),externalRefundIssued:false});
+  return reply({updated:true,notice:'Historical settlement revoked. Verified receipts are unchanged.'});
+ }
  if(action==='reverse-manual'){
   if(!manager)return reply({error:'Only an authorized campus manager or school leader may reverse a confirmed manual ledger entry'},403);
   if(data.confirm!=='REVERSE INCORRECT MANUAL PAYMENT')return reply({error:'Explicit accounting correction confirmation required'},400);
@@ -112,7 +120,7 @@ export async function POST(req:Request){
    .bind(paymentId,scope,student.id,student.campusId,charge.id).first();
   if(!p||p.status!=='Pending')return reply({error:'Pending payment not found'},409);
   if(p.created_by===actor&&action==='verify-manual')return reply({error:'A second authorized manager must confirm the funds; the original recorder cannot self-approve'},403);
-  if(action==='verify-manual'&&p.amount_cents>charge.outstanding_cents)return reply({error:'The remaining balance changed. Review overpayment before posting funds.'},409);
+  if(action==='verify-manual'&&p.amount_cents>Math.max(0,charge.amount_cents-charge.receipt_paid_cents))return reply({error:'The remaining balance changed. Review overpayment before posting funds.'},409);
   const next=action==='verify-manual'?'Confirmed':'Rejected';
   const update:any=await db.prepare("UPDATE billing_payments SET status=?,verified_by=?,verified_at=? WHERE id=? AND owner=? AND status='Pending'")
    .bind(next,actor,now,p.id,scope).run();
@@ -135,3 +143,4 @@ export async function POST(req:Request){
  }
  return reply({error:'Unsupported billing action'},400);
 }
+
