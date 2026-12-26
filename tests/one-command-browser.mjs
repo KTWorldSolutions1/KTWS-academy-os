@@ -42,6 +42,16 @@ export async function oneCommands(page,ctx,origin,campusId){
  await panel.getByText('Review plan').click();
  await panel.getByText('Confirm and save').click();
  await panel.getByText(/Saved · Internal request saved/).waitFor();
+ await run('Request approval for Sample One Alpha');
+ await choice.locator('option').nth(1).waitFor({state:'attached'});
+ await choice.selectOption({index:1});
+ await panel.getByLabel('Responsible employee').selectOption('jm');
+ await panel.getByLabel('Deadline',{exact:true}).fill('2031-01-11');
+ await panel.getByLabel('Approval type').selectOption('Schedule change');
+ await panel.getByLabel('Reason for review').fill('Review class availability');
+ await panel.getByText('Review plan').click();
+ await panel.getByText('Confirm and save').click();
+ await panel.getByText(/Saved · Routed to management/).waitFor();
  await run('Schedule a visit for Sample One Beta');
  await choice.selectOption('command-lead-b');
  await panel.getByLabel('Responsible employee').selectOption('jm');
@@ -60,6 +70,8 @@ export async function oneCommands(page,ctx,origin,campusId){
  await panel.getByText(/2031-03-07 Application review/).waitFor();
  await panel.getByText('Confirm and save').click();
  await panel.getByText(/Saved · 3 internal reviews/).waitFor();
+ await run('Show campus performance');
+ await panel.getByRole('status').filter({hasText:/Net confirmed receipts/}).waitFor();
  await run('What needs attention?');
  await panel.getByRole('status').filter({hasText:/Answered ·/}).waitFor();
  await run('Draft a review automation');
@@ -94,6 +106,7 @@ export async function oneCommands(page,ctx,origin,campusId){
  assert.equal(apps.length,1);
  assert.equal(records.filter(x=>x.kind==='students'&&x.id===apps[0].studentId&&x.status==='Enrollment pending').length,1);
  assert.equal(records.filter(x=>x.kind==='tasks'&&x.personId==='command-lead-b'&&x.assignedTo==='jm').length,1);
+ assert.equal(records.filter(x=>x.workType==='Approval request'&&x.linkedId===apps[0].studentId&&x.status==='In review'&&x.assignedTo==='jm'&&x.category==='Schedule change').length,1);
  assert.equal(records.filter(x=>x.kind==='enterprise-work'&&x.workType==='Correspondence'&&x.linkedId===apps[0].studentId).length,1);
  await panel.getByText('Close',{exact:true}).click();
  await page.setViewportSize({width:1440,height:960});

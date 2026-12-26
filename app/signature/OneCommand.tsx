@@ -5,7 +5,7 @@ import './one-command.css';
 
 type Alert={id:string;label:string;count:number;href:string};
 type Result={timeline?:{state:string;at:string;revision:number}[];id:string;prompt:string;action:string;state:string;revision:number;summary:string;href?:string;inputs:Record<string,string>;choices?:{id:string;label:string}[];categories?:string[];staff?:{id:string;label:string}[];day?:string;triggers?:string[];conditions?:string[];alerts?:Alert[]};
-const templates:Record<string,string>={'draft-rule':'Draft a review automation',exceptions:'What needs attention?',visit:'Schedule a visit for ',sequence:'Plan a recruitment sequence for ',enroll:'Create an enrollment for ',follow:'Follow up with ',request:'Request documents for ',due:'Show tasks due today',flow:'Open Academy Flow',open:'Open '};
+const templates:Record<string,string>={'draft-rule':'Draft a review automation',approval:'Request approval for ',performance:'Show campus performance',exceptions:'What needs attention?',visit:'Schedule a visit for ',sequence:'Plan a recruitment sequence for ',enroll:'Create an enrollment for ',follow:'Follow up with ',request:'Request documents for ',due:'Show tasks due today',flow:'Open Academy Flow',open:'Open '};
 export default function OneCommand({campus,context}:{campus:R;context?:R}){
  const ref=useRef<HTMLDialogElement>(null),entry=useRef<HTMLInputElement>(null);
  const [prompt,type]=useState(''),[task,set]=useState<Result>(),[history,list]=useState<Result[]>([]),[allowed,allow]=useState<any[]>([]),[error,warn]=useState(''),[busy,wait]=useState(false),[wide,expand]=useState(false);
@@ -45,14 +45,14 @@ export default function OneCommand({campus,context}:{campus:R;context?:R}){
  <dialog className={'one-palette'+(wide?' wide':'')} ref={ref} onClose={()=>recording.current?.abort()} aria-label="Academy One commands">
  <div className="one-heading"><strong>Academy One · {campus.name}</strong><button onClick={()=>expand(!wide)}>{wide?'Compact':'Expand'}</button><button onClick={()=>ref.current?.close()}>Close</button></div>
  <p>Command templates · Alt + J · Private staff history. Keep sensitive details out of commands.</p>
- <div className="one-tools">{allowed.map(a=><button disabled={busy} key={a.id} onClick={()=>{type(templates[a.id]+(context&&['enroll','follow','request','visit','sequence'].includes(a.id)?context.name:''));set(undefined);entry.current?.focus()}}>{a.mode} · {a.label}</button>)}</div>
+ <div className="one-tools">{allowed.map(a=><button disabled={busy} key={a.id} onClick={()=>{type(templates[a.id]+(context&&['enroll','follow','approval','request','visit','sequence'].includes(a.id)?context.name:''));set(undefined);entry.current?.focus()}}>{a.mode} · {a.label}</button>)}</div>
  <form onSubmit={e=>{e.preventDefault();void send('plan')}}><label>Command<input ref={entry} required maxLength={180} placeholder="Open School Calendar" value={prompt} disabled={busy} onChange={e=>{type(e.target.value);set(undefined)}}/></label>
  <button disabled={busy||!prompt.trim()}>Run command</button>{Speech&&<button type="button" aria-label="Dictate command" onClick={dictate}><Mic size={16}/></button>}</form>
  {error&&<p role="alert">{error}</p>}
  {task&&<article><strong>{task.prompt}</strong><p role="status">{task.state} · {task.summary}</p>
  {active&&<fieldset disabled={busy}>
  {!!task.choices?.length&&<label>Confirm record<select value={task.inputs.target||''} onChange={e=>change('target',e.target.value)}><option value="">Select match</option>{task.choices.map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>}
- {task.staff&&['follow','request','draft-rule','visit','sequence'].includes(task.action)&&<>
+ {task.staff&&['follow','approval','request','draft-rule','visit','sequence'].includes(task.action)&&<>
  {task.action==='draft-rule'&&(['trigger','condition','priority'] as const).map((key,i)=><label key={key}>{['Flow trigger','Flow condition','Flow priority'][i]}<select value={task.inputs[key]||''} onChange={e=>change(key,e.target.value)}><option value="">Choose</option>{[task.triggers||[],task.conditions||[],['High','Normal']][i].map(item=><option key={item}>{item}</option>)}</select></label>)}
  <label>Responsible employee<select value={task.inputs.employee||''} onChange={e=>change('employee',e.target.value)}><option value="">Choose employee</option>{task.staff.map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
  <label>{task.action==='visit'?'Visit date':task.action==='sequence'||task.action==='draft-rule'?'Start date':'Deadline'}<input type="date" min={task.day} value={task.inputs.deadline||''} onChange={e=>change('deadline',e.target.value)}/></label>
@@ -64,6 +64,7 @@ export default function OneCommand({campus,context}:{campus:R;context?:R}){
  <label>Review steps<input maxLength={120} value={task.inputs.steps||''} onChange={e=>change('steps',e.target.value)}/></label>
  <button onClick={()=>change('steps','0 Call review, 2 Email draft, 7 Application review')}>Use three-step schedule</button>
  <p>Enter two to five comma-separated steps. Use increasing day offsets from the start date, beginning at 0, through day 90. Choose Call review, Email draft, SMS draft, Application review or Funding review. These are internal tasks only.</p></>}
+ {task.action==='approval'&&<><label>Approval type<select value={task.inputs.category||''} onChange={e=>change('category',e.target.value)}><option value="">Choose request</option>{task.categories?.map(x=><option key={x}>{x}</option>)}</select></label><label>Reason for review<input maxLength={120} value={task.inputs.reason||''} onChange={e=>change('reason',e.target.value)}/></label><p>Use a short administrative reason. Leave sensitive details in the protected record. A separate manager reviews this request.</p></>}
  {task.action==='request'&&<label>Requested document<select value={task.inputs.category||''} onChange={e=>change('category',e.target.value)}><option value="">Choose document</option>{task.categories?.map(x=><option key={x}>{x}</option>)}</select></label>}</>}
  {task.state==='Ready'?<button onClick={()=>send('execute',task)}>Confirm and save</button>:<button onClick={()=>send('plan',task)}>Review plan</button>}
  <button onClick={()=>send('cancel',task)}>Cancel command</button></fieldset>}
