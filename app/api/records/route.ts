@@ -1,3 +1,4 @@
+import {formIssue,formData} from '../../../lib/process-form';
 import {attributionIssue} from '../../../lib/catalyst';
 import {inventoryFields} from '../../../lib/resources';
 import {permittedWork,enterpriseSectionAllowed,workProblem,enrollmentProblem,enrollmentGate,matchesIdentity,enterpriseAdmissions,enterpriseManagers,enrollmentDocumentCategories} from '../../../lib/academy-enterprise';
@@ -54,13 +55,14 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
    if(!old||old.assignedTo!==access.employeeId||old.createdBy===access.user.email||!access.employeeId)return Response.json({error:'Only the assigned independent reviewer can decide this request.'},{status:403});
    if(['assignedTo','category','details','name','due','linkedId'].some(k=>(r[k]||'')!==(old[k]||'')))return Response.json({error:'Save request changes before making a decision.'},{status:400});
   }
-  const issue=workProblem(r,old,proposed,access.role);if(issue)return Response.json({error:issue},{status:400});
+  const issue=workProblem(r,old,proposed,access.role)||formIssue(r,old,current);if(issue)return Response.json({error:issue},{status:400});
   r={id:r.id,kind:r.kind,revision:r.revision,campusId:r.campusId,section:r.section,workType:r.workType,name:r.name,status:r.status,details:String(r.details||''),sourceUrl:r.sourceUrl||'',sourceDate:r.sourceDate||'',
    assignedTo:r.assignedTo||'',
    ...(r.workType==='Visitor check-in'&&r.hostId?{hostId:r.hostId,appointmentId:r.appointmentId||''}:{}),
    ...(r.section==='catalyst'?{origin:r.origin,territory:r.territory,action:r.action,publishedDate:r.publishedDate||'',...(r.workType==='Enrollment & revenue'?{seats:r.seats,probability:r.probability}:{})}:{}),
    ...(r.workType==='Workflow rule'?{trigger:r.trigger,condition:r.condition,priority:r.priority}:{}),
    ...(r.workType==='Quality review'?{category:r.category,evidenceId:r.evidenceId,score:r.score,remediation:r.remediation||'',outcome:r.outcome||''}:{}),
+   ...formData(r,old,current),
    ...(r.workType==='Inventory item'?inventoryFields(r,old,now,access.user.email):{}),
    ...(r.workType==='Enrollment forecast'?{assumptions:r.assumptions}:{}),
    ...(r.section==='research'?{relevance:r.relevance,recommendation:r.recommendation,publishedDate:r.publishedDate||''}:{}),
