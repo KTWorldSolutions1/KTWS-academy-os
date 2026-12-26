@@ -288,3 +288,16 @@ Review sponsor allocations and receipt disputes in Funding Invoices. Resumed at 
 ### RMail increment
 
 Route assigned correspondence and document reviews through Front Office. Sponsor review merged at 5285c74 via #146. Correspondence links students, partners and inquiries. Closure requires management and file requests require a verified campus original. No automatic signature or delivery. Local tests, production builds, dry run and full fictional browser run passed, including saved filtering, bulk reassignment and timeline reload. Next register these workflows in the existing Academy One service and verify server authorization, recovery and persistence. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### Academy One execution checkpoint
+
+See [the coverage inventory](ACADEMY_ONE_COVERAGE.md). The staff command path is part of the existing Academy One API. It uses the signed-in account, active campus and current role, then delegates writes to the existing records service. The isolated student path has no command authority. A command creates no regulatory submission, signature, enrollment approval or external communication.
+
+- Registered deterministic workflows include creating or resuming Enrollment 360 drafts, assigned inquiry follow-ups, internal document requests, due-work counts and scoped navigation. The Flow handoff initially opens the manager workspace. Program selection, signatures, funding and approval remain in Enrollment 360.
+- The private history table and index are additive. Keep them on application rollback. Do not restore D1 over subsequent production activity. Verify the pre-release recovery artifact first.
+- Still open are broader action registration, proactive exceptions, automation configuration, context from approved documents, multi-action dependency planning, immutable execution transition history and live authenticated role acceptance. The existing OpenAI drafting service is isolated from command execution. No generative execution provider has been verified.
+- Preserve the administrative and financial checkpoints above. Next exercise independent denial and retry cases, then add Flow draft creation with editable preview and manager-only activation.
+
+### ROne increment
+
+Run scoped Academy One commands through Enrollment 360 and the records service. Sponsor reviews and correspondence deployed via 51998450309 and 52000468887. Each matched two release checks and eight unchanged D1 indicators. Local builds, dry run, 117 PASS lines, isolated double migration and restore, full synthetic Chrome and linked record readback passed. Next expand Flow preview and business exceptions. No generative provider or external send. Additive command history and index. Use a reviewed revert for rollback. See the associated PR for post-merge checks.

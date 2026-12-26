@@ -1,3 +1,4 @@
+import {runCommand} from "./commands";
 import {self} from '../student/route';
 import {POST as saveRecords} from '../records/route';
 import {database} from '../../../lib/storage';
@@ -118,6 +119,7 @@ export async function POST(req:Request){
  }
  const ctx=await staffAccess(req,b);if(!ctx)return fail('Campus access denied.',403);
  const {access,db,campus}=ctx,actor=access.user.email,now=new Date().toISOString();
+ if(b.action==='command')return await runCommand(req,b,ctx,await campusRows(db,campus.id));
  if(b.action==='reply'){
   if(!oneCommunicators.includes(access.role))return fail('Messaging authorization required.',403);
   const students=Array.isArray(b.studentIds)?[...new Set(b.studentIds)]:[b.studentId],text=oneMessageText(b.text);

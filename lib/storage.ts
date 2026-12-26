@@ -22,6 +22,12 @@ CREATE TABLE IF NOT EXISTS employee_punch_corrections(
  reviewed_by TEXT,reviewed_at TEXT);
 CREATE INDEX IF NOT EXISTS idx_punch_correction_employee ON employee_punch_corrections(employee_id,week,status);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_punch_correction_pending ON employee_punch_corrections(punch_id) WHERE status='Pending' AND punch_id!='';
+CREATE TABLE IF NOT EXISTS academy_one_commands(
+ id TEXT PRIMARY KEY, owner TEXT NOT NULL, actor TEXT NOT NULL, campus TEXT NOT NULL,
+ role TEXT NOT NULL, action TEXT NOT NULL, prompt TEXT NOT NULL, state TEXT NOT NULL,
+ inputs TEXT NOT NULL, result TEXT NOT NULL, created TEXT NOT NULL, updated TEXT NOT NULL,
+ revision INTEGER NOT NULL DEFAULT 1);
+CREATE INDEX IF NOT EXISTS one_command_history ON academy_one_commands(owner,actor,campus,role,updated);
 CREATE TABLE IF NOT EXISTS flow_incidents(
  id TEXT PRIMARY KEY, owner TEXT NOT NULL, campus TEXT NOT NULL, rule_id TEXT NOT NULL,
  rule_revision INTEGER NOT NULL, issue TEXT NOT NULL, first_seen TEXT NOT NULL,

@@ -328,3 +328,13 @@ for(const patch of [{fileKey:'bad'},{signatureChecked:false},{linkedId:'other'}]
 assert.ok(mailIssue(completeMail,pendingMail,recipients,'Admin assistant','a'));
 assert.equal(mailSnapshot({...envelope,mailHistory:[{}]},null,'actual',stamp).mailHistory[0].actor,'actual');
 console.log('PASS assigned correspondence, campus, file verification, signature review and immutable history');
+
+import {intent,candidates,registry,destinations} from '../lib/one-registry.ts';
+assert.equal(intent('Create an enrollment for Fictional Person.').query,'Fictional Person');
+assert.equal(intent('submit payroll'),null);
+assert.equal(intent('assign a follow-up for Test').id,'follow');
+assert.equal(new Set(registry.map(x=>x.id)).size,registry.length);
+assert.ok(registry.every(x=>x.handler&&x.scope&&x.audit&&x.recovery&&x.approval));
+assert.equal(candidates(['one','one','two'].map(campusId=>({kind:'leads',campusId,name:'Example'})),'one','enroll','example').length,2);
+assert.ok(!destinations('Instructor').some(x=>x.id==='section:finance'));
+console.log('PASS explicit command templates, scope, ambiguity, registry metadata and denied destinations');

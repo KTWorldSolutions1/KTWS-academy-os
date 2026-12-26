@@ -1,3 +1,4 @@
+import {prepareDraft} from '../../lib/enrollment-draft';
 import {enterpriseAdmissions} from '../../lib/academy-enterprise';
 import {AdmissionsQueue} from './AdmissionsQueue';
 import ProcessForm from './ProcessForm';
@@ -54,9 +55,7 @@ function Enrollment(p:P){
   if(existing&&(existing.status!=='Enrollment pending'||existing.classId||(existing.sessions||[]).length||existing.enrollmentId||existing.sourceLead&&existing.sourceLead!==leadId)){setMessage('This profile already has an enrollment or training history. Open Student 360 or request a registrar review.');return;}
   if(!existing&&!contact.name.trim()){setMessage('Enter the applicant name.');return;}
   if(lead?.studentId&&lead.studentId!==existingId){setMessage('Use the profile already linked to this inquiry.');return;}
-  const eid=uid(),student:R={...(existing||{id:uid(),kind:'students',name:contact.name.trim(),status:'Enrollment pending',sessions:[],evaluations:[],assessments:[],documents:[]}),campusId:cid,classId:'',enrollmentId:eid,enrollment360Draft:true,sourceLead:leadId||existing?.sourceLead||'',email:existing?.email||contact.email,phone:existing?.phone||contact.phone};
-  const app:R={id:eid,kind:'enrollments',name:student.name+' — Enrollment 360',status:'Application review',campusId:cid,studentId:student.id,leadId:leadId||'',workflowVersion:'360',classId:'',fundingMethod:'Self-pay',fundingType:'Cash',tuition:'',deposit:0,checks:{}};
-  const rows=[student,app];if(lead)rows.push({...lead,campusId:cid,studentId:student.id,status:'Application started'});
+  const eid=uid(),rows=prepareDraft(cid,contact,lead,existing,eid,uid());
   if(await p.save(rows)){setId(eid);setStep(1);setContact({name:'',email:'',phone:''});setLeadId('');setExistingId('');}
  };
  const verify=(c:string)=>attachedVerified(s||undefined,c)||s?.enrollmentDocumentStatus?.[c]==='Verified';

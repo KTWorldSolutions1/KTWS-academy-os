@@ -1,0 +1,117 @@
+import {canRead,canWrite} from '../../../lib/workspace-access';
+import {registry,candidates,destinations,intent} from '../../../lib/one-registry';
+import {prepareDraft} from '../../../lib/enrollment-draft';
+import {matchesIdentity,enterpriseAdmissions,enterpriseManagers} from '../../../lib/academy-enterprise';
+import {filingCategories} from '../../../lib/office-mail';
+import {validCalendarDay} from '../../../lib/group-plan';
+import {campusZone} from '../../../lib/academy-one';
+import {POST as saveRecords} from '../records/route';
+import type {RecordData as R} from '../../../lib/training';
+const reply=(data:any,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
+const deny=(error:string,status=400)=>reply({error},status);
+const link=(campus:string,path:string)=>'/?campus='+encodeURIComponent(campus)+'&'+path;
+const uuid=/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
+
+export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
+ const {db,access,campus}=ctx,{role,scope,employeeId}=access,actor=access.user.userId,cid=campus.id;
+ const now=new Date().toISOString(),day=new Date().toLocaleDateString('en-CA',{timeZone:campusZone(campus)});
+ const allowed=registry.filter(d=>d.roles.includes(role)&&d.requires.every(k=>canRead(role,k)&&(d.mode!=='EXECUTE'||canWrite(role,k))));
+ const local=all.filter(x=>x.campusId===cid&&canRead(role,x.kind));
+ const staff=all.filter(x=>x.kind==='staff'&&x.status==='Active'&&x.campusIds?.includes(cid)&&enterpriseAdmissions.includes(x.accessRole));
+ const options=destinations(role);
+ const who=[scope,actor,cid,role];
+ const where='owner=? AND actor=? AND campus=? AND role=?';
+ const read=()=>db.prepare('SELECT * FROM academy_one_commands WHERE '+where+' AND id=?').bind(...who,b.id).first();
+ const shape=(x:any)=>({id:x.id,prompt:x.prompt,action:x.action,state:x.state,updated:x.updated,revision:x.revision,inputs:JSON.parse(x.inputs),...JSON.parse(x.result)});
+ if(b.operation==='history'){
+  const list=await db.prepare('SELECT * FROM academy_one_commands WHERE '+where+' ORDER BY updated DESC LIMIT 40').bind(...who).all();
+  return reply({history:list.results.filter((x:any)=>allowed.some(d=>d.id===x.action)).map(shape),allowed,options,provider:'Deterministic templates'});
+ }
+ if(typeof b.id!=='string'||!uuid.test(b.id))return deny('Invalid request identifier.');
+ let prior=await read();
+ if(!prior){
+  if(b.operation!=='plan'||typeof b.prompt!=='string'||b.prompt.length>180)return deny('Start a new command.');
+  const parsed=intent(b.prompt);
+  if(!parsed)return deny('Unsupported command. Use one of the available templates.');
+  if(!allowed.some(d=>d.id===parsed.id))return deny('This command is outside your permissions.',403);
+  await db.prepare("INSERT OR IGNORE INTO academy_one_commands(id,owner,actor,campus,role,action,prompt,state,inputs,result,created,updated) VALUES(?,?,?,?,?,?,?,'Draft','{}','{}',?,?)").bind(b.id,...who,parsed.id,b.prompt,now,now).run();
+  prior=await read();
+ }
+ if(!prior)return deny('Command unavailable.',409);
+ const action=allowed.find(d=>d.id===prior.action);
+ if(!action)return deny('Permission changed.',403);
+ if(['Saved','Cancelled','Answered','Guided'].includes(prior.state))return reply(shape(prior));
+ if(!['plan','cancel','execute'].includes(b.operation))return deny('Unknown command operation.');
+ if(b.operation!=='plan'&&b.revision!==prior.revision)return deny('Reload the latest command.',409);
+ if(prior.state==='Running'&&Date.now()-Date.parse(prior.updated)<60000)return deny('Save in progress. Refresh history shortly.',409);
+ const fields=['target','employee','deadline','category'] as const;
+ const inputs:any=JSON.parse(prior.inputs);
+ if(b.operation==='execute'&&prior.state!=='Ready')return deny('Review the current plan before saving.',409);
+ if(b.operation==='plan'&&prior.state!=='Running')for(const key of fields)if(typeof b.inputs?.[key]==='string')inputs[key]=b.inputs[key].slice(0,120);
+ async function store(state:string,summary:string,href=''){
+  const result=JSON.stringify({summary,href});
+  const update=await db.prepare('UPDATE academy_one_commands SET state=?,inputs=?,result=?,updated=?,revision=revision+1 WHERE '+where+' AND id=? AND revision=?').bind(state,JSON.stringify(inputs),result,new Date().toISOString(),...who,b.id,prior.revision).run();
+  if(!Number(update.meta?.changes??update.changes))return false;
+  prior=await read();return true;
+ }
+ async function finish(state:string,summary:string,href='',extra={}){
+  if(!await store(state,summary,href))return deny('Command changed. Reload history.',409);
+  return reply({...shape(prior),...extra});
+ }
+ if(b.operation==='cancel')return prior.state==='Running'?deny('Check the in-progress save first.',409):finish('Cancelled','Cancelled before execution.');
+ const parsed=intent(prior.prompt)!;
+ const go=(p:string)=>link(cid,p);
+ if(action.id==='flow')return finish('Guided','Preview triggers and review assignment before enabling a rule in Academy Flow.',go('surface=enterprise&section=automation'));
+ if(action.id==='due'){
+  const due=local.filter(x=>x.kind==='tasks'&&x.due&&x.due<=day&&!['Complete','Cancelled','Completed'].includes(x.status)&&(enterpriseManagers.includes(role)&&!/^my |^show my |^list my /i.test(prior.prompt)||employeeId&&x.assignedTo===employeeId));
+  return finish('Answered',due.length+' open tasks due through '+day+' · '+(enterpriseManagers.includes(role)&&!/^my |^show my |^list my /i.test(prior.prompt)?'campus':'assigned to you'),go('view=tasks'));
+ }
+ if(action.id==='open'){
+  const choices=options.filter(x=>x.label.toLowerCase().includes(parsed.query.toLowerCase())||x.id.split(':')[1]===parsed.query.toLowerCase());
+  const choice=choices.find(x=>x.id===inputs.target)||(choices.length===1?choices[0]:null);
+  if(!choice)return finish('Draft',choices.length?'Choose a workspace.':'No authorized match. Try the workspace name.', '',{choices});
+  const [kind,key]=choice.id.split(':');
+  return finish('Guided',choice.label,go((kind==='view'?'view=':'surface=enterprise&section=')+encodeURIComponent(key)));
+ }
+ const matches=candidates(local,cid,action.id,parsed.query);
+ const choices=matches.map(r=>({id:r.id,label:r.name+' · '+r.kind+' · '+r.status+' · '+r.id.slice(-6)}));
+ const person=matches.find(x=>x.id===inputs.target);
+ const extra={choices,staff:staff.filter(x=>action.id!=='request'||enterpriseManagers.includes(role)||x.id===employeeId).map(x=>({id:x.id,label:x.name})),categories:filingCategories,day};
+ if(!person)return finish('Draft',choices.length?'Confirm the intended record at '+campus.name+'.':'No matching campus record. Check spelling or start the authorized intake workflow.','',extra);
+ const token='one-'+b.id;
+ let rows:R[]=[],href='',summary='';
+ if(action.id==='enroll'){
+  const lead=person.kind==='leads'?person:local.find(x=>x.kind==='leads'&&x.id===person.sourceLead);
+  const student=person.kind==='students'?person:local.find(x=>x.kind==='students'&&x.id===person.studentId);
+  const current=local.find(x=>x.kind==='enrollments'&&x.status!=='Cancelled'&&(student&&x.studentId===student.id||lead&&x.leadId===lead.id));
+  href=go('surface=enterprise&section=enrollment&application='+encodeURIComponent(current?.id||token));
+  if(current)return finish(current.id===token?'Saved':'Guided','Existing application · '+current.status+'. Continue without creating a duplicate.',current.workflowVersion==='360'?href:go('view=students&record='+encodeURIComponent(current.studentId)));
+  if(lead&&['Closed','Enrolled'].includes(lead.status)||student&&(student.status!=='Enrollment pending'||student.classId||student.enrollmentId||student.sessions?.length||student.sourceLead&&student.sourceLead!==lead?.id)||local.some(x=>x.kind==='students'&&x.id!==student?.id&&matchesIdentity(x,person))){
+   return finish('Guided','Existing profile or enrollment conflict. Review the identity in Enrollment 360.',go('surface=enterprise&section=enrollment'+(lead?'&lead='+encodeURIComponent(lead.id):'')));
+  }
+  rows=prepareDraft(cid,{name:person.name,email:person.email||'',phone:person.phone||''},lead,student,token,'student-'+b.id);
+  summary='Application draft saved. Complete contact details, program, funding and evidence in Enrollment 360. No seat or credit assigned.';
+ }else{
+  href=go(action.id==='follow'?'view=tasks&record='+token:'surface=enterprise&section=office');
+  if(local.some(x=>x.id===token))return finish('Saved','Recovered the existing saved record.',href);
+  const employee=extra.staff.find(x=>x.id===inputs.employee);
+  if(!employee||!validCalendarDay(inputs.deadline)||inputs.deadline<day)return finish('Draft','Select an authorized employee and a current or future deadline.','',extra);
+  if(action.id==='follow'){
+   if(['Closed','Enrolled'].includes(person.status))return finish('Failed','This inquiry is no longer active.');
+   const existing=local.find(x=>x.kind==='tasks'&&(x.leadId===person.id||x.personId===person.id)&&!['Cancelled','Complete','Completed'].includes(x.status));
+   if(existing)return finish('Guided','An open task already exists.',go('view=tasks&record='+encodeURIComponent(existing.id)));
+   rows=[{id:token,kind:'tasks',campusId:cid,personId:person.id,assignedTo:employee.id,owner:employee.label,due:inputs.deadline,name:'Admissions follow-up — '+person.name,status:'Open',priority:'Normal',signalKey:person.id+':sales',operationsCase:true,category:'General follow-up',plan:'Review the inquiry and determine the next authorized contact.'}];
+   summary='Follow-up saved in Tasks. No message was sent.';
+  }else{
+   if(!filingCategories.includes(inputs.category))return finish('Draft','Select the required document.','',extra);
+   rows=[{id:token,kind:'enterprise-work',workType:'Correspondence',section:'office',category:'Document request',linkedId:person.id,campusId:cid,due:inputs.deadline,assignedTo:employee.id,status:'Open',name:'Request '+inputs.category,details:'Collect and verify the original in the student file.',requestedFile:inputs.category}];
+   summary='Internal request saved in Front Office. No document has been verified or sent.';
+  }
+ }
+ if(prior.state==='Running'&&Date.now()-Date.parse(prior.updated)<60000)return deny('Save in progress. Refresh history shortly.',409);
+ if(b.operation!=='execute')return finish('Ready','Review '+action.label+' for '+person.name+' at '+campus.name+'.','',extra);
+ if(!await store('Running','Saving through the records service.'))return deny('Already processing this request.',409);
+ const result=await saveRecords(new Request(new URL('/api/records',req.url),{method:'POST',headers:{Origin:new URL(req.url).origin,'Content-Type':'application/json'},body:JSON.stringify({records:rows})}));
+ if(!result.ok)return finish('Failed',(await result.json() as any).error||'Save rejected. Check the record and retry.','',extra);
+ return finish('Saved',summary,href);
+}

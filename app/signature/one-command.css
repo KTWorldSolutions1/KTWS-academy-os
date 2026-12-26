@@ -1,0 +1,13 @@
+.one-launch{position:fixed;right:20px;bottom:146px;z-index:44;background:#143c65;color:white;border:1px solid #9db0c5;border-radius:50%;height:44px;width:44px;display:grid;place-items:center;cursor:pointer}
+.one-palette{box-sizing:border-box;margin:auto;width:min(570px,96vw);max-height:90dvh;padding:20px;border:1px solid #b6c8d7;border-radius:16px;background:#fff;color:#163755;overflow:auto;overflow-wrap:anywhere}
+.one-palette::backdrop{background:#061d35a8}
+.one-palette.wide{width:min(920px,96vw)}
+.one-palette .one-heading,.one-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.one-palette .one-heading strong{margin-right:auto}
+.one-palette :is(input,select,button){box-sizing:border-box;max-width:100%;min-height:40px;color:#163755;background:#eef5fa;border:1px solid #9ab6cc;border-radius:8px;padding:8px;white-space:normal}
+.one-palette :is(input,select,.one-history){display:block;width:100%;margin:5px 0 10px;text-align:left}
+.one-palette fieldset{min-width:0;border:0;padding:0}
+.one-palette :is(form,article){margin:14px 0;border-block-start:1px solid #bdccd8;padding-block-start:14px}
+.one-palette a{color:#075c82;text-decoration:underline}
+.one-palette button{cursor:pointer}
+.one-palette button:hover,.one-palette button:focus-visible{color:white;background:#143c65}
