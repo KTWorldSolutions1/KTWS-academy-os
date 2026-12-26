@@ -151,3 +151,21 @@ assert.ok(validate({...visitor,hostId:'other'},'Front desk'));
 assert.ok(validate({...visitor,id:'again'},'Front desk',[...rows,visitor]));
 assert.ok(validate({...visitor,appointmentId:'missing'},'Front desk'));
 console.log('PASS document discrepancy, practice loads, funder selection and visitor scope');
+import {capacitySeries} from '../lib/capacity-window.ts';
+const range=(role='Campus manager',days=4,weekdays=true)=>capacitySeries([shift,unit,{...employee,accessRole:'Instructor'},
+ {...shift,date:'2026-12-28'}, {kind:'closures',campusId:'test',status:'Confirmed',startDate:'2026-12-28',endDate:'2026-12-28'},
+ {kind:'closures',campusId:'other',status:'Confirmed',startDate:today,endDate:today}],role,'test',today,'08:00','09:00',2,days,weekdays);
+for(const role of ['Instructor','Student','Front desk'])assert.equal(range(role),null);
+for(const days of [0,32,2.5])assert.equal(range('Owner',days),null);
+assert.deepEqual(range().projections.map(r=>[r.day,r.covered,r.constraint]),[[today,1,'Staff and fleet'],['2026-12-28',0,'Campus closed']]);
+assert.equal(range().gapMinutes,180);
+assert.equal(range('Owner',4,false).requestedMinutes,480);
+assert.equal(range('Regional admin',8,false).projections.at(-1).day,'2027-01-01');
+console.log('PASS TITAN calendar forecast, closures, role denial and campus isolation');
+import {viewKey,readOptions} from '../lib/view-preference.ts';
+const keyParts=['test','Owner','test','catalyst','market'];
+for(let index=0;index<5;index++)assert.notEqual(viewKey(...keyParts),viewKey(...keyParts.with(index,'other')));
+assert.equal(viewKey('',...keyParts.slice(1)),'');
+assert.deepEqual(readOptions({stage:['All','Open']},'{"stage":"Open","query":"private"}'),{stage:'Open'});
+for(const invalid of ['{','null','{"stage":"arbitrary"}'])assert.equal(readOptions({stage:['All']},invalid).stage,'All');
+console.log('PASS scoped view preferences reject malformed values and discard free text');

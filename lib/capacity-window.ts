@@ -23,3 +23,25 @@ export function capacityWindow(rows:R[],role:string,campus:string,day:string,sta
  const slots=Math.min(teachers.length,fleet.length);
  return {teachers:teachers.length,vehicles:fleet.length,slots,minutes:slots*minutes,shortfall:Math.max(0,requested-slots)};
 }
+
+export function capacitySeries(rows:R[],role:string,campus:string,day:string,start:string,end:string,requested:number,days:number,weekdays:boolean){
+ if(!enterpriseManagers.includes(role)||!validCalendarDay(day)||!Number.isSafeInteger(days)||days<1||days>31||requested>10000)return null;
+ const first=Date.parse(day+'T12:00:00Z');
+ const projections=[];
+ for(let offset=0;offset<days;offset++){
+  const date=new Date(first+offset*86400000);
+  if(weekdays&&[0,6].includes(date.getUTCDay()))continue;
+  const dateKey=date.toISOString().slice(0,10);
+  const result=capacityWindow(rows,role,campus,dateKey,start,end,requested);
+  if(!result)return null;
+  const {teachers,vehicles,shortfall,slots}=result;
+  const closed=rows.some(r=>r.campusId===campus&&r.kind==='closures'&&r.status==='Confirmed'&&r.startDate<=dateKey&&dateKey<=r.endDate);
+  const constraint=closed?'Campus closed':!shortfall?'Within estimate':teachers===vehicles?'Staff and fleet':teachers<vehicles?'Instructor coverage':'Vehicle availability';
+  projections.push({...result,day:dateKey,constraint,covered:Math.min(requested,slots)});
+ }
+ if(!projections.length)return null;
+ const duration=timeMinutes(end)-timeMinutes(start);
+ const requestedMinutes=duration*requested*projections.length;
+ const coveredMinutes=duration*projections.reduce((sum,r)=>sum+r.covered,0);
+ return {projections,requestedMinutes,coveredMinutes,gapMinutes:requestedMinutes-coveredMinutes};
+}

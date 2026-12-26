@@ -158,7 +158,7 @@ export default function Shell(p:Props){
   return s&&<button key={id} onClick={()=>setDrawer(id)}>Recent · {s.name}</button>
  })}
  </div>}
- {page==='enterprise'&&campus?<Enterprise key={cid+':'+enterpriseSection} {...shared} section={enterpriseSection} topic={params.get('topic')||''} onTopic={topic=>{
+ {page==='enterprise'&&campus?<Enterprise account={p.email} key={JSON.stringify([p.email,p.role,cid,enterpriseSection])} {...shared} section={enterpriseSection} topic={params.get('topic')||''} onTopic={topic=>{
  const next=new URL(location.href);
  if(topic)next.searchParams.set('topic',topic);else next.searchParams.delete('topic');
  if(next.href!==location.href){history.pushState(null,'',next);setUrl(next)}

@@ -19,7 +19,7 @@ import {displayNameForPage,schoolSections} from '../../lib/simple-navigation';
 import {moduleAllowed} from '../../lib/roles';
 import {latestEvidence} from '../../lib/student-documents';
 import './enterprise.css';
-type P={records:R[];allRecords?:R[];topic?:string;onTopic?:(id:string)=>void;prospects?:boolean;campus:R;role:string;employeeId:string;date:string;busy:boolean;save:(rows:R[])=>Promise<boolean>;route:(target:string,id?:string)=>void;section:string;initialLead?:string;initialEnrollment?:string};
+type P={account:string;records:R[];allRecords?:R[];topic?:string;onTopic?:(id:string)=>void;prospects?:boolean;campus:R;role:string;employeeId:string;date:string;busy:boolean;save:(rows:R[])=>Promise<boolean>;route:(target:string,id?:string)=>void;section:string;initialLead?:string;initialEnrollment?:string};
 const uid=()=>crypto.randomUUID();
 const money=(v:any)=>Number(v||0).toLocaleString('en-US',{style:'currency',currency:'USD'});
 const status=(r:R)=>!['Complete','Cancelled','Closed','Enrolled'].includes(r.status);

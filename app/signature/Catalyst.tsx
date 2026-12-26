@@ -1,3 +1,5 @@
+import {useView} from './useView';
+import {viewKey} from '../../lib/view-preference';
 import {useState} from 'react';
 import {channels,growthRoutes,origins,growthSummary,projection} from '../../lib/catalyst';
 import {enterpriseManagers,enterpriseAdmissions} from '../../lib/academy-enterprise';
@@ -5,7 +7,7 @@ import {moduleAllowed} from '../../lib/roles';
 import type {RecordData as R} from '../../lib/training';
 import ResearchEvent from './ResearchEvent';
 
-type Props={campus:R;records:R[];allRecords?:R[];topic?:string;onTopic?:(id:string)=>void;role:string;date:string;busy:boolean;route:(page:string,id?:string)=>void;save:(rows:R[])=>Promise<boolean>};
+type Props={account:string;campus:R;records:R[];allRecords?:R[];topic?:string;onTopic?:(id:string)=>void;role:string;date:string;busy:boolean;route:(page:string,id?:string)=>void;save:(rows:R[])=>Promise<boolean>};
 const destinations=[
  ['research','Research Intelligence'],['calendar','School calendar'],['funding','Funding authorizations'],
  ['growth','Outreach & Partners'],['event-intake','Recruiting events'],['employment-offers','Employer offers'],
@@ -20,7 +22,10 @@ export default function Catalyst(p:Props){
  const manager=enterpriseManagers.includes(p.role),regional=['Owner','Regional admin'].includes(p.role);
  const campus=p.campus.id,rows=p.records,all=p.allRecords||rows;
  const opportunities=rows.filter(r=>r.kind==='enterprise-work'&&r.section==='catalyst'&&r.campusId===campus);
- const shown=opportunities.filter(x=>(!channel||x.workType===channel)&&(x.name+' '+x.territory+' '+x.status).toLowerCase().includes(search.toLowerCase()));
+ const view=useView(viewKey(p.account,p.role,campus,'catalyst',p.topic||''),{stage:['All','Open','In review','Complete','Cancelled'],order:['Default','Due first','Title']});
+ const shown=opportunities.filter(x=>(view.options.stage==='All'||x.status===view.options.stage)&&(!channel||x.workType===channel)&&(x.name+' '+x.territory+' '+x.status).toLowerCase().includes(search.toLowerCase()));
+ if(view.options.order==='Due first')shown.sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999')));
+ if(view.options.order==='Title')shown.sort((a,b)=>a.name.localeCompare(b.name));
  const staff=rows.filter(r=>r.kind==='staff'&&r.status==='Active'&&r.campusIds?.includes(campus)&&enterpriseAdmissions.includes(r.accessRole));
  const linked=rows.filter(r=>['students','leads','partners','appointments'].includes(r.kind)||r.kind==='enterprise-work'&&['marketing','research','finance'].includes(r.section));
  const go=(id:string)=>department(id)?p.route('enterprise',id):p.route(id);
@@ -69,6 +74,12 @@ export default function Catalyst(p:Props){
  <button className="ent-primary" disabled={p.busy}>Save opportunity</button></form>}
  <p role="status">{notice}</p>
  <section className="ent-panel"><label>Find opportunities<input value={search} onChange={e=>find(e.target.value)} placeholder="Title, territory or stage"/></label>
+ <div className="ent-fields">
+ <label>Filter by stage<select value={view.options.stage} onChange={e=>view.change('stage',e.target.value)}>{['All','Open','In review','Complete','Cancelled'].map(v=><option key={v}>{v}</option>)}</select></label>
+ <label>Sort opportunities<select value={view.options.order} onChange={e=>view.change('order',e.target.value)}>{['Default','Due first','Title'].map(v=><option key={v}>{v}</option>)}</select></label>
+ </div>
+ <button onClick={()=>view.save()}>Save filters and order</button> <button onClick={()=>{find('');view.save(true)}}>Reset view</button>
+ <p role="status">{view.message} Showing {shown.length} matching opportunities. Search text stays temporary.</p>
  {!shown.length&&<p>No matching campus opportunities. {channel?'Use New opportunity to record a finding.':'Choose a growth topic to add one.'}</p>}
  {shown.map(r=><article key={r.id}>
  <h3>{r.name}</h3><small>{r.workType} · {r.territory} · {r.origin} · {r.status==='Complete'?(r.origin===origins[1]?'Source verified':'Reviewed'):r.status} · {r.createdAt}</small>
