@@ -1,3 +1,4 @@
+import {buildCampusBriefing} from '../lib/campus-intelligence.ts';
 // Optional local browser validation. Requires Playwright and a Chromium executable.
 // Uses only a temporary local server and synthetic school records; never production sessions.
 import {availableSchoolSections} from '../lib/simple-navigation.ts';
@@ -33,7 +34,8 @@ try{
  const trucks=['Silverline 01','Day Cab 02','Sleeper 03'].map((name,i)=>({...base,id:'t'+i,name,kind:'fleet',status:i===2?'Maintenance':'Ready'}));
  const runs=[['07','09',0,'ar',0,'Yard'],['07','09',9,'em',null,'Classroom'],['09','11',6,'dp',1,'Road'],['09','11',2,'ar',0,'Yard'],['12','14',7,'ar',1,'Road'],['14','16',4,'ar',0,'Yard'],['14','16',8,'dp',1,'Road']].map(([a,b,n,employeeId,unit,phase],i)=>({...base,id:'r'+i,kind:'training-assignments',name:'Training lesson',phase,employeeId,studentId:'s'+n,unitId:unit==null?'':'t'+unit,date,start:a+':00',end:b+':00',status:i===6?'Planned':'Confirmed',lessonObjective:phase==='Road'?'Lane control and turns':'Straight-line backing'}));
  const db=new DatabaseSync(join(dir,'academy.sqlite'));
- for(const row of [{kind:'campuses',name:'Greensboro',id:campusId,status:'Active'},{kind:'campuses',name:'Mansfield',id:'south',status:'Active'},{kind:'campuses',name:'Dallas',id:'west',status:'Active'},...people,...students,...students.map(s=>({id:'source-'+s.id,kind:'source-attendance-audits',name:'PoliSchool attendance snapshot',status:'Needs category reconciliation',campusId,studentId:s.id,source:'PoliSchool',asOf:'2026-12-25',sourceAttended:136,sourceOffered:144,sourceNotes:'PRIVATE synthetic review note',auditedAt:'2026-12-25T12:00:00Z'})),{...students[0],id:'excluded',campusId:'south',name:'Other campus'},...trucks,...runs,
+ const sampleBrief=buildCampusBriefing({id:campusId,name:'Greensboro'},[{id:'supply',kind:'enterprise-work',campusId,section:'automation',workType:'Inventory item',minimum:1,history:[]}],[],date,'America/New_York');
+ for(const row of [sampleBrief,{kind:'campuses',name:'Greensboro',id:campusId,status:'Active'},{kind:'campuses',name:'Mansfield',id:'south',status:'Active'},{kind:'campuses',name:'Dallas',id:'west',status:'Active'},...people,...students,...students.map(s=>({id:'source-'+s.id,kind:'source-attendance-audits',name:'PoliSchool attendance snapshot',status:'Needs category reconciliation',campusId,studentId:s.id,source:'PoliSchool',asOf:'2026-12-25',sourceAttended:136,sourceOffered:144,sourceNotes:'PRIVATE synthetic review note',auditedAt:'2026-12-25T12:00:00Z'})),{...students[0],id:'excluded',campusId:'south',name:'Other campus'},...trucks,...runs,
  {...base,kind:'rotation-days',id:'rotation:north:'+date,date,status:'Published',fullDay:['s0'],revision:1,coverage:['ar','em','dp'],
   blocks:[{start:'14:00',end:'16:00',studentIds:['s10'],conditional:true}]},
  {...base,kind:'rotation-days',id:'rotation:north:2026-12-29',date:'2026-12-29',status:'Published',fullDay:[],revision:1,coverage:[],blocks:[{start:'09:00',end:'11:00',studentIds:['s11'],confirmationPending:true}]},
@@ -153,6 +155,9 @@ try{
   const href=await page.getByText('Calendar 14:00–16:00').getAttribute('href');
   assert.match(decodeURIComponent(href),/STATUS:TENTATIVE/);
   assert.ok(!decodeURIComponent(href).includes('Franklin'));
+  await board.getByText('Suggest alternative times').click();
+  await board.getByText('No alternative meets the planning checks.').waitFor();
+  await board.getByText('Suggest alternative times').click();
   await page.locator('.sg-board select').first().selectOption('12:00');
   await page.getByText('Cancel',{exact:true}).click();
   await page.locator('.sg-board select').first().selectOption('07:00');

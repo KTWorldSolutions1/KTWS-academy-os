@@ -176,6 +176,17 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  const generated=quizRows.find(r=>r.kind==='quizzes'&&r.generatedFromApprovedQuestionPool&&r.campusId===campusId);
  assert.equal(generated.status,'Draft');assert.equal(generated.questions.length,3);
  console.log('PASS randomized practice persisted as three-question draft only');
+ await page.goto(origin+'/?view=intelligence&campus=all');
+ const briefingCampus=page.getByLabel('Briefing campus');
+ await briefingCampus.selectOption(campusId);
+ await page.getByText('Inventory trends · 1 saved briefings').click();
+ await page.getByText(/1 low · 1 without open orders/).waitFor();
+ const [historical]=await Promise.all([page.waitForEvent('download'),page.getByText('Export inventory history').click()]);
+ assert.ok((await import('node:fs')).readFileSync(await historical.path(),'utf8').includes('2026-12-28,1,1,1,0'));
+ await briefingCampus.selectOption('south');
+ await page.getByText(/No stored briefing yet/).waitFor();
+ assert.equal(await page.getByText(/Inventory trends/).count(),0);
+ console.log('PASS campus inventory history, export and campus change');
  console.log('PASS management form publish, required response, save and reload');
  console.log('PASS R6–8 stock drilldown, CSV contents, saved report and offline diagnostics');
  console.log('PASS fictional staff learning, disconnected provider, inventory receipt and reload');
