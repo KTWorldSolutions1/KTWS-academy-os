@@ -12,6 +12,7 @@ import {tmpdir} from 'node:os';
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const dir=mkdtempSync(join(tmpdir(),'academy-browser-')),origin='http://127.0.0.1:4177';
 const env={...process.env,ACADEMY_DATA_DIR:dir,PUBLIC_ORIGIN:origin,PORT:'4177',RECORDS_ENCRYPTION_KEY:'ef'.repeat(32),NODE_ENV:'test',ACADEMY_TEST:'false',STUDENT_PORTAL_ENABLED:'true',SCHOOL_FILE_UPLOADS_ENABLED:'true'};
+for(const name of ['RESEND_API_KEY','SCHOOL_EMAIL_FROM','TWILIO_ACCOUNT_SID','TWILIO_AUTH_TOKEN','TWILIO_FROM_NUMBER','TPR_PRIVATE_KEY','TPR_CREDENTIAL_ID'])delete env[name];
 const simulateMonday=process.env.ACADEMY_MONDAY==='1';
 const preload=simulateMonday?['--import','./tests/monday-clock.mjs']:[];
 const setClock=async page=>{if(simulateMonday)await page.clock.setFixedTime(new Date('2026-12-28T20:30:00Z'));};
@@ -51,6 +52,7 @@ try{
  const createOutreach=await post(owner,outreachPath,{action:'add',event:testEvent});assert.equal(createOutreach.status(),200,await createOutreach.text());
  const outreachData=await (await owner.request.get(origin+outreachPath)).json();const outreachId=outreachData.events.find(x=>x.name===testEvent.name)?.id;assert.ok(outreachId);
  async function openModules(ctx,role){
+  if(process.env.ACADEMY_CLICK_SIDEBAR==="1")await (await import("./signature-sidebar.mjs")).checkSidebar(ctx,origin,role);
   if(process.env.ACADEMY_ALL_MODULES!=='1')return;
   const pages=availableSchoolSections(role).flatMap(s=>s.pages);
   const tab=await ctx.newPage();
@@ -128,6 +130,12 @@ try{
   await attendance.getByText('PoliSchool credited attendance',{exact:true}).waitFor();
   assert.match(await attendance.innerText(),/136\s*\/\s*144 h/);
   assert.match(await attendance.innerText(),/88 h unreconciled difference/);await pair('dossier');
+  const billingResponse=page.waitForResponse(r=>r.url().includes('/api/billing?studentId='));
+  await page.locator('.sg-tabs').getByRole('button',{name:'Journey'}).click();
+  await page.getByRole('heading',{name:'Student timeline'}).waitFor();
+  assert.equal((await billingResponse).status(),200);
+  await page.getByText('Loading payment history…').waitFor({state:'hidden'});
+  assert.equal(await page.getByText(/Payment history unavailable/).count(),0);
   await page.keyboard.press('Escape');
   await page.locator('.sg-side').getByLabel('Rotation board').click();
   await page.locator('.sg-board').waitFor();await pair('board');
@@ -362,6 +370,7 @@ try{
    await studentContext.close();
   }
   if(role==='Owner'){
+   await (await import('./nexus-browser.mjs')).nexusBrowser(page,ctx,origin,campusId);
    for(const section of enterpriseSections){
     await page.goto(origin+'/?surface=enterprise&section='+section.id+'&campus='+campusId);
     await page.locator('.ent').getByRole('heading',{name:section.name,exact:true}).waitFor();
@@ -372,6 +381,20 @@ try{
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Department fits the desktop canvas');
     assert.equal(await page.locator('.sg-side').getByText('Departments',{exact:true}).count(),0);
    }
+   await page.goto(origin+'/?surface=enterprise&section=finance&campus='+campusId);
+   await page.locator('.ent').getByRole('button',{name:'New item'}).click();
+   const editor=page.locator('#enterprise-work-editor');
+   await editor.getByLabel('Type').selectOption('Enrollment forecast');
+   await editor.getByLabel('Title',{exact:true}).fill('Synthetic planning scenario');
+   for(const [i,value] of ['10','1000','500','3001','500','2'].entries())await editor.locator('input[type=number]').nth(i).fill(value);
+   await editor.getByText(/Break-even seats 8/).waitFor();
+   await editor.getByRole('button',{name:'Save work item'}).click();
+   await page.locator('.ent-item').filter({hasText:'Synthetic planning scenario'}).waitFor();
+   await page.reload();
+   await page.locator('.ent-item').filter({hasText:'Synthetic planning scenario'}).getByRole('button',{name:'Open',exact:true}).click();
+   await editor.getByText(/Break-even seats 8/).waitFor();
+   await editor.getByRole('button',{name:'Close',exact:true}).click();
+   console.log('PASS fictional finance scenario save and reload');
    await page.setViewportSize({width:1100,height:800});
    await page.locator('.sg-side').getByRole('button',{name:'Marketing Studio',exact:true}).click();
    await page.getByRole('region',{name:'Marketing actions'}).waitFor();

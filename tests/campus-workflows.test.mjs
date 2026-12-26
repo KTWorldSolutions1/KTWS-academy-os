@@ -50,3 +50,12 @@ assert.equal(yardChange({...turn,queuedAt:'forged'},undefined,returning,'Instruc
 assert.equal(yardChange({...turn,status:'In progress'},turn,returning,'Instructor',instructor.email,clockAt('09:00')).status,409);
 assert.equal(yardChange({...turn,status:'In progress'},turn,returning,'Instructor',instructor.email,clockAt('08:00')),null);
 assert.equal(alumni.status,'Graduated');
+const assignedTest={...booking,employeeId:instructor.id,unitId:truck.id};
+assert.equal(validate(assignedTest,undefined,'Owner','fixture@test.example',[ready,truck]),null);
+assert.equal(validate(assignedTest,undefined,'Owner','fixture@test.example',[ready,{...truck,campusId:'other'}]).status,400);
+assert.equal(validate(assignedTest,undefined,'Owner','fixture@test.example',[ready,truck,{...assignedTest,id:'lesson',kind:'training-assignments'}]).status,409);
+const outcome={...assignedTest,status:'Completed',result:'Needs remediation',resultEvidence:'Synthetic test reference'};
+assert.equal(validate(outcome,assignedTest,'Owner','fixture@test.example',[ready,truck]).status,400);
+assert.equal(validate({...outcome,remediation:'Review range skills'},assignedTest,'Instructor',instructor.email,[ready,truck]).status,403);
+assert.equal(validate({...outcome,remediation:'Review range skills'},assignedTest,'Owner','fixture@test.example',[ready,truck]),null);
+console.log('PASS vehicle and instructor conflicts, result authority and remediation evidence');

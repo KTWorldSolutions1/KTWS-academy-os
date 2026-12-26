@@ -1,6 +1,6 @@
 import type {RecordData as R} from './training.ts';
 export const INVOICE_STATUSES=['Draft','Approved','Issued — manually confirmed','Void'] as const;
-export const BILLABLE_FUNDERS=['WIOA','WRLP','Vocational Rehabilitation','Employer-sponsored','Scholarship','Other outside funding'] as const;
+export const BILLABLE_FUNDERS=['WIOA','NCWorks','Grant','Payment arrangement','WRLP','Vocational Rehabilitation','Employer-sponsored','Scholarship','Other outside funding'] as const;
 export function invoiceIssue(invoice:R,records:R[]){
  if(invoice.kind!=='funding-invoices')return null;
  if(!INVOICE_STATUSES.includes(invoice.status as any))return 'Choose a draft, approved, manually issued or void invoice status.';

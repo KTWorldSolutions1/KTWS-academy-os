@@ -25,6 +25,17 @@ export async function POST(req:Request){
  const ctx=await context(req);if(ctx.error)return ctx.error;
  const {db,access,campusId}=ctx;
  const b=await req.json().catch(()=>null),at=new Date().toISOString();
+ if(b?.action==='research'){
+  if(!outreachManagers.includes(access.role))return json({error:'Management review required'},403);
+  if(typeof b.id!=='string'||b.verified!=='yes')return json({error:'Verify organizer details first.'},400);
+  const row=await db.prepare("SELECT payload,revision FROM records WHERE owner=? AND kind='enterprise-work' AND id=?").bind(access.scope,b.id).first() as any;
+  const item=row&&JSON.parse(row.payload);
+  if(!item||item.campusId!==campusId||!(item.section==='research'&&['Community opportunity','Recruitment event'].includes(item.workType)||item.section==='catalyst'&&item.workType==='Community outreach'&&item.origin==='External source')||item.status!=='Complete'||!item.reviewedAt||b.revision!==row.revision)return json({error:'Choose a current reviewed campus opportunity.'},409);
+  const event=candidate({name:item.name,sourceUrl:item.sourceUrl,location:b.location,date:b.date,start:b.start,end:b.end,description:'Reviewed campus opportunity. Confirm with the organizer before attending.'});
+  if(!event||event.date<localDay())return json({error:'Choose a valid upcoming event and time range.'},400);
+  if(!await saveCandidate(db,campusId,event,access.user.email,at))return json({error:'This event is already saved'},409);
+  return json({ok:true});
+ }
  if(b?.action==='add'){
   if(!outreachManagers.includes(access.role))return json({error:'Management approval required to add an event'},403);
   const event=candidate(b.event);if(!event||event.date<localDay())return json({error:'Enter an upcoming event with an organizer link, date, location and both times (or neither)'},400);

@@ -1,3 +1,5 @@
+import {unresolvedVehicleDefects} from './training-dispatch.ts';
+import {unavailableForLesson} from './staff-availability.ts';
 import {campusOf} from './enterprise.ts';
 import {today,type RecordData as R} from './training.ts';
 
@@ -69,7 +71,20 @@ export function campusWorkflowChange(record:R,old:R|undefined,records:R[],role:s
  if(!old&&record.status!=='Scheduled')return error('New appointments must start as scheduled.');
  if(old&&old.status!=='Scheduled')return error('Closed appointments remain in history. Create a new appointment for a retest.');
  if(record.status==='Completed'&&record.date>today())return error('A future test cannot be marked completed.');
+ if(record.result&&record.status!=='Completed')return error('Only completed appointments may carry a result.');
+ if(record.result){
+  if(!['Passed','Needs remediation'].includes(record.result)||!validText(record.resultEvidence,600))return error('Document the test result and its evidence reference.');
+  if(record.result==='Needs remediation'&&!validText(record.remediation,1000))return error('Document the remediation plan before retesting.');
+  if(record.testType!=='Mock skills test'&&!['Owner','Campus manager','Regional admin'].includes(role))return error('Management must record official results.',403);
+  record.resultBy=email;record.resultAt=now;
+ }else{
+  delete record.resultBy;delete record.resultAt;delete record.resultEvidence;delete record.remediation;
+ }
  if(record.status==='Scheduled'){
+  if(record.employeeId&&(!records.some(x=>x.id===record.employeeId&&activeCampusInstructor(x,record.campusId))||unavailableForLesson(records,record.employeeId,record.date,record.start,record.end)))return error('Choose an available campus instructor.');
+  if(record.unitId&&(!records.some(x=>x.id===record.unitId&&x.kind==='fleet'&&x.campusId===record.campusId&&x.status==='Ready')||unresolvedVehicleDefects(records,record.unitId).length))return error('Choose a ready campus vehicle with no open defect.');
+  if(records.some(x=>['training-assignments','test-bookings'].includes(x.kind)&&x.id!==record.id&&x.status!=='Cancelled'&&x.date===record.date&&x.start<record.end&&record.start<x.end&&(record.employeeId&&x.employeeId===record.employeeId||record.unitId&&x.unitId===record.unitId)))return error('Vehicle or instructor already booked.',409);
+
   if(record.testType!=='Mock skills test'&&!records.some(r=>r.kind==='test-readiness'&&r.studentId===student.id&&r.status==='Ready'))return error('Record the student as ready before scheduling an official skills test.');
   const overlap=records.some(r=>r.kind==='test-bookings'&&r.id!==record.id&&r.status==='Scheduled'&&r.date===record.date&&r.start<record.end&&record.start<r.end&&
    (r.studentId===record.studentId||r.examiner?.trim().toLowerCase()===record.examiner.trim().toLowerCase()));

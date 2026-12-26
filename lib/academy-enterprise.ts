@@ -1,3 +1,9 @@
+import {channels,catalystIssue} from './catalyst.ts';
+import {controlIssue} from './department-controls.ts';
+import {inventoryProblem} from './resources.ts';
+import {forecast} from './forecast.ts';
+import {validCalendarDay} from './group-plan.ts';
+import {assignmentIssue} from './assignment-workflow.ts';
 import type {RecordData as R} from './training';
 import {classSeats,enrollmentChecks} from './admissions.ts';
 import {latestEvidence} from './student-documents.ts';
@@ -5,9 +11,9 @@ export const enterpriseManagers=['Owner','Regional admin','Campus manager'];
 export const enterpriseAdmissions=[...enterpriseManagers,'Enrollment specialist','Admin assistant'];
 export const enterpriseRoles=[...enterpriseAdmissions,'Front desk'];
 export const enterpriseSections=[
- {id:'enrollment',name:'Enrollment 360',tools:['classes'],roles:enterpriseAdmissions},
- {id:'recruiting',name:'Recruiting CRM',tools:['leads','event-intake'],roles:enterpriseRoles},
- {id:'research',name:'Research Intelligence',tools:['intelligence','school-knowledge'],roles:enterpriseAdmissions},
+ {id:'enrollment',name:'Admissions & Enrollment',tools:['leads','event-intake','classes'],roles:enterpriseRoles},
+ {id:'catalyst',name:'Growth Intelligence',tools:['intelligence'],roles:enterpriseAdmissions},
+ {id:'research',name:'Research Intelligence',tools:['school-knowledge'],roles:enterpriseAdmissions},
  {id:'outreach',name:'Outreach & Partners',tools:['growth','partners','mous','agency','employment-offers'],roles:enterpriseAdmissions},
  {id:'marketing',name:'Marketing Studio',tools:['templates'],roles:enterpriseAdmissions},
  {id:'registrar',name:'Registrar & Records',tools:['students','document-center','rosters','student-id-studio','student-access','audit','student-communications','student-portal-preview'],roles:enterpriseAdmissions},
@@ -16,33 +22,92 @@ export const enterpriseSections=[
  {id:'hr',name:'People & HR',tools:['staff','credentials','shifts','timeclock','payroll-report'],roles:enterpriseManagers},
  {id:'automation',name:'Executive & Automation',tools:['overview','insights','attention','manager-brief','weekly-staff-reports','innovation-studio'],roles:enterpriseManagers}
 ];
+export const requestTypes=['Schedule change','Attendance correction','Refund','Purchase','Equipment','Employee request','Additional training'];
 export const workTypes={
+ catalyst:[...channels],
  recruiting:['Recruiter follow-up','Tour follow-up','Reactivation review'],
- research:['Regulatory research','Market research','Funding research','Community opportunity'],
+ research:['Regulatory research','Market research','Funding research','Community opportunity','State DMV requirements','Recruitment event','Competitor tuition','Employer demand','Referral partner','Labor market','Industry growth'],
  outreach:['Partner follow-up','Referral review','Meeting plan'],
  marketing:['Campaign','Content draft','Reputation review'],
- registrar:['Duplicate review','Record reconciliation','Migration review'],
- finance:['Tuition quote','Budget proposal','Expense review'],
- office:['Visitor check-in','Incoming message','Office request','Supply request','Student support request'],
+ registrar:['Duplicate review','Record reconciliation','Migration review','Approval request'],
+ finance:['Tuition quote','Budget proposal','Expense review','Enrollment forecast','Purchase order'],
+ office:['Visitor check-in','Incoming message','Incoming call','Campus tour','Office request','Supply request','Student support request'],
  hr:['Leave request','Hiring review','Credential follow-up','Staff feedback'],
- automation:['Automation proposal','Executive action','Process review']
+ automation:['Automation proposal','Inventory item','Quality review','Workflow rule','Executive action','Process review']
 } as Record<string,string[]>;
 export const enrollmentSteps=['Identity & profile','Contact details','Eligibility review','Program selection','Funding plan','Required documents','Agreements & disclosures','Training clearance','Class assignment','Final approval'];
+for(const [section,types] of Object.entries(workTypes))if(section!=='catalyst')types.push('Shift handoff');
 const normalize=(v:unknown)=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
 const phone=(v:unknown)=>String(v||'').replace(/\D/g,'').slice(-10);
 export function matchesIdentity(a:R,b:R){return !!((normalize(a.email)&&normalize(a.email)===normalize(b.email))||(phone(a.phone).length===10&&phone(a.phone)===phone(b.phone))||(normalize(a.name)&&normalize(a.name)===normalize(b.name)));}
-export function enterpriseSectionAllowed(role:string,section:string){return !!enterpriseSections.find(s=>s.id===section&&s.roles.includes(role));}
-export function enterpriseRecordAllowed(role:string,r:R){return enterpriseSectionAllowed(role,r.section)&&!(role==='Front desk'&&r.section==='office'&&r.workType==='Student support request');}
+export function enterpriseSectionAllowed(role:string,section:string){return !!enterpriseSections.find(s=>s.id===(section==='recruiting'?'enrollment':section)&&s.roles.includes(role));}
+export function enterpriseRecordAllowed(role:string,r:R){return enterpriseSectionAllowed(role,r.section)&&(r.workType!=='Purchase order'||enterpriseManagers.includes(role))&&!(role==='Front desk'&&r.section==='office'&&r.workType==='Student support request');}
+export function permittedWork(role:string,r:R,employeeId?:string){
+ if(!enterpriseRecordAllowed(role,r))return false;
+ if(enterpriseManagers.includes(role))return true;
+ if(r.workType==='Student support request')return !!employeeId&&r.assignedTo===employeeId;
+ return true;
+}
 export function workProblem(r:R,old:R|undefined,records:R[],role:string){
  if(!enterpriseRecordAllowed(role,r)||!workTypes[r.section]?.includes(r.workType))return 'This department is outside your role.';
  if(!records.some(x=>x.kind==='campuses'&&x.id===r.campusId))return 'Select a valid campus.';
  if(old&&(old.section!==r.section||old.workType!==r.workType||old.campusId!==r.campusId))return 'Department, type and campus are fixed.';
- if(!String(r.name||'').trim()||String(r.name).length>160||String(r.details||'').length>4000)return 'Enter a title and up to 4,000 characters of notes.';
+ if(typeof r.name!=='string'||!String(r.name||'').trim()||String(r.name).length>160||String(r.details||'').length>4000)return 'Enter a title and up to 4,000 characters of notes.';
  if(!['Open','In review','Complete','Cancelled'].includes(r.status))return 'Invalid workflow status.';
  if(['Complete','Cancelled'].includes(r.status)&&!enterpriseManagers.includes(role)&&['finance','hr','registrar','research','automation'].includes(r.section))return 'Management must review this work item.';
- if(r.due&&!/^\d{4}-\d{2}-\d{2}$/.test(r.due))return 'Choose a valid due date.';
+ if(r.due&&!validCalendarDay(r.due))return 'Choose a valid due date.';
+ if(r.workType==='Shift handoff'&&(!r.assignedTo||!r.due||typeof r.details!=='string'||!r.details.trim()))return 'Choose a recipient, deadline and handoff notes.';
+ if(r.workType==='Approval request'){
+  if(old&&['Complete','Cancelled'].includes(old.status))return 'Closed requests are permanent. Start a new request.';
+  if(!requestTypes.includes(r.category)||!r.due||typeof r.details!=='string'||!r.details.trim())return 'Provide a request type, deadline and reason.';
+  const reviewer=records.find(x=>x.kind==='staff'&&x.id===r.assignedTo);
+  if(!reviewer||!enterpriseManagers.includes(reviewer.accessRole))return 'Choose a campus manager to review this request.';
+  if(['Complete','Cancelled'].includes(r.status)&&(!old||old.status!=='In review'||!enterpriseManagers.includes(role)||typeof r.outcome!=='string'||!r.outcome.trim()))return 'Management must document the decision after review.';
+ }
+ const growthIssue=catalystIssue(r,old,records,enterpriseManagers.includes(role));
+ if(growthIssue)return growthIssue;
+ const issue=controlIssue(r,old,records);
+ if(issue)return issue;
+ if(r.workType==='Purchase order'){
+  if(old&&r.linkedId!==old.linkedId)return 'The stock item on an order is fixed.';
+  if(!enterpriseManagers.includes(role)||!records.some(x=>x.kind==='enterprise-work'&&x.workType==='Inventory item'&&x.id===r.linkedId&&x.campusId===r.campusId))return 'Management must select a campus inventory item.';
+  if(!String(r.details||'').trim()||!(Number(r.amount)>0))return 'Include vendor, quantity and estimated order cost.';
+  if(!['Complete','Cancelled'].includes(r.status)&&records.some(x=>x.kind==='enterprise-work'&&x.workType==='Purchase order'&&x.linkedId===r.linkedId&&x.id!==r.id&&x.campusId===r.campusId&&!['Complete','Cancelled'].includes(x.status)))return 'An open order already exists for this stock code.';
+ }
+ if(r.workType==='Inventory item'){
+  const problem=inventoryProblem(r,old,records);
+  if(problem)return problem;
+ }
+ if(r.workType==='Enrollment forecast'&&!forecast(r.assumptions))return 'Enter all projection inputs with valid costs and whole enrollment counts.';
+ if(r.assignedTo){
+  const error=assignmentIssue({...r,kind:'tasks'},records);
+  if(error)return error;
+  const staff=records.find(x=>x.kind==='staff'&&x.id===r.assignedTo);
+  if(!enterpriseRecordAllowed(staff?.accessRole,r))return 'Choose an employee authorized for this department.';
+ }
+ if(r.workType==='Visitor check-in'&&(r.hostId||old?.hostId)){
+  if(old&&(old.hostId!==r.hostId||old.appointmentId!==r.appointmentId||r.name!==old.name||r.due!==old.due||old.status!=='Open'||r.status!=='Complete'))return 'Check-in history is fixed. Record a departure only.';
+  if(!old){
+   if(r.status!=='Open'||!r.due||!String(r.details||'').trim()||!records.some(x=>x.kind==='staff'&&x.id===r.hostId&&x.status==='Active'&&x.campusIds?.includes(r.campusId)))return 'Choose an active campus host and record the visit purpose.';
+   if(r.appointmentId&&!records.some(x=>x.id===r.appointmentId&&x.kind==='appointments'&&x.campusId===r.campusId&&x.date===r.due&&['Scheduled','Confirmed'].includes(x.status)))return 'Choose a scheduled appointment on this campus and date.';
+   if(records.some(x=>x.kind==='enterprise-work'&&x.workType===r.workType&&x.id!==r.id&&x.campusId===r.campusId&&(r.appointmentId?x.appointmentId===r.appointmentId:x.status==='Open'&&x.hostId===r.hostId&&normalize(x.name)===normalize(r.name))))return 'This visitor has already checked in.';
+  }
+ }
+ if(r.workType==='Student support request'){
+  if(old&&old.linkedId&&r.linkedId!==old.linkedId)return 'The student on an existing case cannot be changed.';
+  if(old&&['Complete','Cancelled'].includes(old.status)&&!enterpriseManagers.includes(role))return 'Management must reopen a resolved case.';
+  if(!r.assignedTo||!r.due||!records.some(x=>x.kind==='students'&&x.campusId===r.campusId&&x.id===r.linkedId))return 'Select a student, case manager and resolution deadline.';
+  if(!['Complaint','Investigation','Financial concern','Remediation','Other'].includes(r.category))return 'Choose a support category.';
+  if(['Complete','Cancelled'].includes(r.status)&&(!enterpriseManagers.includes(role)||!String(r.outcome||'').trim()))return 'Management must document the outcome to close this case.';
+ }
+ for(const key of ['outcome','category','relevance','recommendation']){
+  if(r[key]!==undefined&&(typeof r[key]!=='string'||r[key].length>2000))return 'Use up to 2,000 characters per field.';
+ }
  if(r.sourceUrl){try {const u=new URL(r.sourceUrl);if(u.protocol!=='https:'||u.username||u.password)return 'Use an HTTPS source link.';}catch{return 'Use a valid HTTPS source link.';}}
- if(r.section==='research'&&(!r.sourceUrl||!/^\d{4}-\d{2}-\d{2}$/.test(r.sourceDate||'')))return 'Research requires an original source link and publication/check date.';
+ if(r.section==='research'&&r.workType!=='Shift handoff'){
+  if(typeof r.sourceUrl!=='string'||!r.sourceUrl||!validCalendarDay(r.sourceDate)||typeof r.details!=='string'||!r.details.trim()||!r.relevance?.trim()||!r.recommendation?.trim())return 'Include the source, discovery date, finding, relevance and recommended action.';
+  if(r.publishedDate&&(!validCalendarDay(r.publishedDate)||r.publishedDate>r.sourceDate))return 'Publication must be on or before discovery.';
+ }
  if(r.linkedId&&!records.some(x=>x.id===r.linkedId&&x.campusId===r.campusId&&['students','leads','partners','appointments','enterprise-work'].includes(x.kind)&&(!['enterprise-work'].includes(x.kind)||enterpriseRecordAllowed(role,x))))return 'Select a record in this campus.';
  if(role==='Front desk'&&(r.linkedId||r.section==='office'&&r.workType==='Student support request'))return 'Send private student cases to administration.';
  if(r.amount!==undefined&&r.amount!==''&&(!Number.isFinite(Number(r.amount))||Number(r.amount)<0||Number(r.amount)>10000000))return 'Enter a valid nonnegative amount.';

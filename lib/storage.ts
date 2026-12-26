@@ -22,6 +22,15 @@ CREATE TABLE IF NOT EXISTS employee_punch_corrections(
  reviewed_by TEXT,reviewed_at TEXT);
 CREATE INDEX IF NOT EXISTS idx_punch_correction_employee ON employee_punch_corrections(employee_id,week,status);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_punch_correction_pending ON employee_punch_corrections(punch_id) WHERE status='Pending' AND punch_id!='';
+CREATE TABLE IF NOT EXISTS staff_learning_checks(
+ owner TEXT NOT NULL, policy TEXT NOT NULL, revision INTEGER NOT NULL, question TEXT NOT NULL,
+ options TEXT NOT NULL, correct INTEGER NOT NULL CHECK(correct BETWEEN 0 AND 3),
+ author TEXT NOT NULL, created TEXT NOT NULL, PRIMARY KEY(owner,policy,revision));
+CREATE TABLE IF NOT EXISTS staff_learning_attempts(
+ id TEXT PRIMARY KEY, owner TEXT NOT NULL, policy TEXT NOT NULL, revision INTEGER NOT NULL,
+ campus TEXT NOT NULL, employee TEXT NOT NULL, actor TEXT NOT NULL, completed INTEGER NOT NULL CHECK(completed IN(0,1)),
+ answer INTEGER, acknowledged INTEGER NOT NULL, recorded TEXT NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS staff_learning_completion ON staff_learning_attempts(owner,policy,revision,employee) WHERE completed=1;
 CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,owner TEXT NOT NULL,kind TEXT NOT NULL,payload TEXT NOT NULL,revision INTEGER NOT NULL DEFAULT 1,updated TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_records_owner_kind ON records(owner,kind);
 CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY,owner TEXT NOT NULL,record_id TEXT NOT NULL,action TEXT NOT NULL,at TEXT NOT NULL,payload TEXT NOT NULL,revision INTEGER,actor TEXT,snapshot TEXT);
