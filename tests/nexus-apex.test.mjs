@@ -183,3 +183,8 @@ for(const blocked of [{...employee,status:'Inactive'},{...employee,campusIds:['o
 assert.deepEqual(rulePreview(previewRule,[employee,quality,{...quality,campusId:'other'}],'test',today).matches,[quality]);
 assert.equal(previewRule.status,'Open');
 console.log('PASS R3 preview matches scheduler, blocks inactive reviewers and preserves draft');
+import {responseSummary} from '../lib/learning-history.ts';
+const missed={employee:'a',actor:'fictional@example.test',recorded:'2026-12-01',completed:0};
+assert.deepEqual(responseSummary([{...missed,recorded:'2026-12-02',completed:1},missed,{...missed,employee:'b'}]).map(x=>[x.employee,x.completed,x.attempts]),[['b',false,1],['a',true,2]]);
+assert.deepEqual(responseSummary([]),[]);
+console.log('PASS R4 per-employee revision attempts, retry and completion counts');

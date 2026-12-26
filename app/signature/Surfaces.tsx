@@ -7,6 +7,7 @@ import GroupPlan from '../group-plan';
 import {useState,useEffect} from 'react';
 import {ArrowRight,ArrowUpRight,ChevronRight,Clock3,GripVertical,Plus,Truck} from 'lucide-react';
 import {sourceAttendanceSummary} from '../../lib/polischool-audit';
+import CategoryPlan from '../category-plan';
 import {activeSessions,recordedTrainingHours,instructionHours,type RecordData as R} from '../../lib/training';
 import {studentDisplayStatus} from '../../lib/ceremony-recognition';
 import {returningStudent} from '../../lib/returning-training';
@@ -166,6 +167,7 @@ export function Dossier(p:Context&{student:R}){
  const sum=totals(s),records=p.records,source=sourceAttendanceSummary(s,records);
 
  const gaps=graduationReadiness(s,records).gaps;
+
  const confirmed=field(s).filter((x:any)=>records.some(y=>y.kind==='instructional-outbox'&&y.studentId===s.id&&y.sessionId===x.id&&y.status==='Approved'&&x.hours===y.hours&&x.attendance===y.attendance));
  return <><div className="sg-identity"><span className="sg-label">{p.campus?.name} / {s.status}</span><h1>{s.name}</h1><p>{s.program||'Training program'} · {s.cohort||'Cohort unassigned'}</p></div>
  <div className="sg-tabs">{['Training','Evidence','Journey'].map(x=><button key={x} aria-pressed={tab===x} onClick={()=>change(x)}>{x}</button>)}</div>
@@ -175,6 +177,7 @@ export function Dossier(p:Context&{student:R}){
  <p>{sum.driving} h individual driving · {sum.observation} h observation</p>
  <small>Yard and road recorded totals include observation. Classroom counts instruction only. Verify evidence before awarding credit.</small>
  {confirmed.length>0&&<p>Locally reviewed attendance · {amount(confirmed.reduce((n:number,x:any)=>n+Number(x.hours),0))} h</p>}
+ <CategoryPlan student={s} records={records} campus={p.campus?.id||''}/>
  <h2>Attendance history</h2>{activeSessions(s).sort((a:any,b:any)=>b.date.localeCompare(a.date)).map((x:any,i:number)=><details key={x.id||i}><summary>{x.date} · {x.phase} · {x.hours} h</summary><p>{x.attendance} · {x.mode} · {x.instructor}</p><p>{x.notes}</p></details>)}
  {!activeSessions(s).length&&<p>No attendance recorded.</p>}</>:tab==='Evidence'?<>
  <h2>Skill progression</h2>{s.evaluations?.map((x:any)=><p key={x.id}>{x.skill} · {x.level} · {x.notes}</p>)}{!s.evaluations?.length&&<p>No skill entries.</p>}

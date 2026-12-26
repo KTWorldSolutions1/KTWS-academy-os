@@ -33,3 +33,10 @@ const correction={id:'void',kind:contactKind,name:'Corrected contact',status:'Vo
 assert.equal(programContactProblem(correction,undefined,[s,...campuses,contact,correction],'2026-12-25'),null);
 assert.equal(programContactTotals(s,[contact,correction]).testing,0);
 console.log('PASS campus program jurisdiction, source audit and separate Texas contact evidence');
+import {categoryPlan} from '../lib/training.ts';
+assert.equal(categoryPlan(s,campuses,'north'),null);
+const planned=categoryPlan({...s,campusId:'north',sessions:[{id:'one',mode:'Observation',phase:'Road',attendance:'Present',hours:44}]},campuses,'north');
+assert.equal(planned.categories.find(x=>x.label==='Road driving').remaining,20);
+assert.equal(planned.summary.remaining,120);
+assert.equal(categoryPlan(s,campuses,'dallas').summary.target,180);
+console.log('PASS R5 individual plan caps categories and enforces campus');
