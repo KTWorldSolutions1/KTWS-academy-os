@@ -195,6 +195,7 @@ function go(v:string){if(v!=='maneuver-grading')setGradeTarget(null);setView(v);
 function jump(v:string,recordId?:string){
  if(!moduleAllowed(workspaceRole,v))return;
  if(v==='courses')setTrainingStart('Daily board');
+ if(['document-center','student-id-studio','student-payments','student-communications'].includes(v))setStudentFocus(recordId||'');
  go(v);
  if(recordId){const record=records.find(r=>r.id===recordId);
   if(record&&((v==='students'&&record.kind==='students')||(v==='leads'&&record.kind==='leads')||(v==='tasks'&&record.kind==='tasks')||(v==='fleet'&&record.kind==='fleet'))){setSelected(record);setTab(record.kind==='students'?'Student 360':'Overview');}
