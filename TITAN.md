@@ -205,3 +205,25 @@ Publish and preserve versioned campus process forms. R6–9 released a2770d7 via
 ### RLearn increment
 
 Build randomized practice drafts from reviewed objectives. Flow recovery live e38a125 via 51962178753. D1 table and indexes confirmed, anonymous incident requests denied and integrity indicators unchanged. Territory entry asset mismatch cleared on repeat and full verifier passed. Studio merged at 0d457bb. Learning checks passed 103 automated PASS lines, both builds, Worker dry run and fictional Chrome confirming draft persistence. Randomization does not grant grades or publish tests. Next extend Rotation Board with conflict-aware alternatives for draft assignments. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+## Enterprise balance directive
+
+Planning targets for upcoming delivery are approximately 55% administration, admissions, funding and growth, 25% learning and instruction, and 20% executive oversight, compliance and verification. These are effort targets. No feature count or delivery percentage implies acceptance.
+
+The underlying role catalog currently distinguishes Owner, Regional admin, Campus manager, Admin assistant, Enrollment specialist, Front desk and Instructor. Recruiter, finance, student services and fleet duties need scoped task views and explicit grants before treating them as independent login roles. Do not infer access from job titles.
+
+|Workstream|Existing integration|Remaining operational acceptance|
+|---|---|---|
+|Personal workspaces|Signature Day, assignments, calendar and alerts|Campus managers and executives need approval and exception drilldowns. Admin assistants need filing and correspondence. Enrollment specialists and recruiters need assigned pipelines. Finance needs sponsor deadlines. Instructors need eligible rosters. Student services needs confidential interventions. Fleet needs repair queues. Test daily tasks, appointments, alert handling, metrics, quick actions and record access for each.|
+|Admissions and Appointment Center|Enrollment 360, lead links, appointment conflicts and missed visits|Officer queue, configurable application fields, follow-up sequences, collection, verification, review and approval, funding eligibility, deferral and scheduling, prospect communication history, productivity and conversion denominators|
+|Administrative Workbench and Operations Desk|Front desk, scoped support requests, forms, approvals and calendar|Opening and closing checklists, case histories, filing, correspondence, signature requests, recurring tasks and appointment coordination|
+|Finance and Funding Center|Student ledger, sponsor evidence, invoices, purchase requests|Agency relationships, WIOA and other authorization matching, sponsor billing, payment plans, balance follow-up, refund calculations and independent approvals, ledger reconciliation, campus reporting|
+|Growth and Relationship Center|Catalyst register, event intake, referrals and partner links|Outreach campaigns and events, prospective organization research, territory ownership, employer sponsorships, attribution, templates, partner scorecards and demand forecasting|
+|Shared tools|Studio forms, report filters, communication consent, campus intelligence|Document Studio generation, Forms Studio reuse, Report Studio schedules, Communications Center authorization and Business Intelligence drilldowns. All ten tools reuse scoped data, named settings, record panels, approvals, audit and controlled bulk actions.|
+|Administrative automation|Flow internal review tasks, Guard permissions and Pulse notifications|Trace referral to application, application to enrollment, funding to billing, enrollment to assignment, attendance exception to intervention, graduation to reconciliation and placement, complaint to investigation and resolution, onboarding to credential review, purchase request to approval and reconciliation. Check duplicate events, stale data and independent human decisions at every handoff.|
+
+Every row above is partially functional. Apply acceptance rows 90–100 plus mobile, reporting, automation, accessibility and production checks. Provider access does not block internal queues. No third-party sends, money movement, signatures, training credits or filings originate from a forecast or reminder.
+
+### ROperations increment
+
+Extend scheduled inventory reporting and suggest draft rotation alternatives. Studio and Learn deployed via 51962565301 and 51962940886. Both passed 17 entry checks, six asset comparisons, five denied reads and unchanged selected integrity checks. Operations passed 104 automated PASS lines, builds, dry run and fictional browser tests including inventory history, CSV and campus change. Seven sampled axe views returned zero violations. Next link verified sponsor authorizations to the existing funding invoice editor and enforce campus and authorized amount checks. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.

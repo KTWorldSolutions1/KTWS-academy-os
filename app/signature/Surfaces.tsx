@@ -1,3 +1,4 @@
+import {alternativeTimes} from '../../lib/capacity-window';
 import {PAYMENT_ROLES} from '../../lib/student-payments';
 import {myDay,journey} from '../../lib/nexus';
 import StudentGroupSchedule from '../student-group-schedule';
@@ -156,6 +157,7 @@ export function Board(p:Context&{initialDay?:string}){
  <button onClick={()=>p.open(x.studentId)}>{label(p.records,x.studentId)} <ArrowUpRight size={16}/></button>
  <p>{x.start}–{x.end}<br/>{label(p.records,x.employeeId)}<br/>{x.unitId?label(p.records,x.unitId):'Classroom'}</p>
  {manager&&x.status==='Planned'&&<label><GripVertical size={16}/> Move draft<select aria-label={'Move '+label(p.records,x.studentId)} value={x.start} onChange={e=>move(x.id,e.target.value)}>{!slots.includes(x.start)&&<option>{x.start}</option>}{slots.map(t=><option key={t}>{t}</option>)}</select></label>}
+ {manager&&x.status==='Planned'&&<RotationSuggestions rows={p.records} role={p.role} campus={p.campus?.id||''} today={p.date} time={p.time} id={x.id} move={move}/>}
  </article>)}{!list.length&&!groups.length&&<p>Open slot</p>}</section>})}</div>
  {pending&&<div className="sg-actions" role="group" aria-label="Confirm schedule change"><b>Move {label(p.records,pending.row.studentId)} to {pending.slot} for two hours?</b><button disabled={p.busy} className="sg-primary" onClick={confirm}>Save move</button><button onClick={()=>setPending(null)}>Cancel</button></div>}
  <p role="status">{message}</p>
@@ -221,4 +223,13 @@ function Timeline(p:Context&{student:R}){
  {state==='failed'&&<p role="alert">Payment history unavailable. <button onClick={()=>retry(x=>x+1)}>Retry</button></p>}
  {state==='ready'&&!history.length&&<p>No dated events available for this profile.</p>}
  {history.map((event,i)=><div className="sg-line" key={i}><time>{event.day}</time><span>{event.label}</span></div>)}</>;
+}
+
+function RotationSuggestions(p:{rows:R[];role:string;campus:string;today:string;time:string;id:string;move:(id:string,start:string)=>void}){
+ const [show,toggle]=useState(false);
+ const times=show?alternativeTimes(p.rows,p.role,p.campus,p.id,p.today,p.time):[];
+ return <details onToggle={e=>toggle(e.currentTarget.open)}><summary>Suggest alternative times</summary>
+ <p>Same-day two-hour drafts only. Check shared staff, breaks and eligibility before confirming. Uses visible schedules and approved shifts.</p>
+ {times.length?times.map(start=><button key={start} onClick={()=>p.move(p.id,start)}>Review {start}</button>):<p>No alternative meets the planning checks.</p>}
+ </details>
 }

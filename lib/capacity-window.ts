@@ -1,7 +1,7 @@
 import type {RecordData as R} from './training.ts';
 import {assignmentSlotIssue} from './intelligence-actions.ts';
 import {instructorCredentialWarnings} from './staff-credentials.ts';
-import {unresolvedVehicleDefects} from './training-dispatch.ts';
+import {dispatchRecordProblem,validateTrainingDispatch,unresolvedVehicleDefects} from './training-dispatch.ts';
 import {publishedRotationDays,validCalendarDay} from './group-plan.ts';
 import {enterpriseManagers} from './academy-enterprise.ts';
 import {timeMinutes} from './staff-scheduling.ts';
@@ -44,4 +44,27 @@ export function capacitySeries(rows:R[],role:string,campus:string,day:string,sta
  const requestedMinutes=duration*requested*projections.length;
  const coveredMinutes=duration*projections.reduce((sum,r)=>sum+r.covered,0);
  return {projections,requestedMinutes,coveredMinutes,gapMinutes:requestedMinutes-coveredMinutes};
+}
+
+// Same-day alternatives preserve the selected student, instructor, unit and phase.
+// The planner returns time labels only and never persists assignments.
+export function alternativeTimes(rows:R[],role:string,campus:string,id:string,today:string,now:string){
+ if(!campus||!['Owner','Campus manager'].includes(role)||!validCalendarDay(today)||!Number.isFinite(timeMinutes(now)))return [];
+ const lesson=rows.find(r=>r.kind==='training-assignments'&&r.id===id&&r.campusId===campus&&r.status==='Planned');
+ if(!lesson||!validCalendarDay(lesson.date)||lesson.date<today||lesson.supplemental||timeMinutes(lesson.end)-timeMinutes(lesson.start)!==120)return [];
+ const day=lesson.date;
+ const student=rows.find(r=>r.kind==='students'&&r.id===lesson.studentId&&r.campusId===campus);
+ if(!student||student.status!==lesson.phase||rows.some(r=>r.kind==='closures'&&r.campusId===campus&&r.status==='Confirmed'&&r.startDate<=day&&r.endDate>=day))return [];
+ const groups=publishedRotationDays(rows).filter(r=>r.date===day);
+ return ['07:00','09:00','12:00','14:00'].filter(start=>{
+  if(start===lesson.start||day===today&&start<=now)return false;
+  const end=String(Number(start.slice(0,2))+2).padStart(2,'0')+':00';
+  const candidate={...lesson,start,end};
+  if(assignmentSlotIssue(rows,campus,lesson.employeeId,day,start,end,id)||validateTrainingDispatch(candidate)||dispatchRecordProblem(candidate,rows,role,today))return false;
+  const overlaps=(r:R)=>!r.start||!r.end||r.start<end&&r.end>start;
+  if(rows.some(r=>['test-bookings','appointments'].includes(r.kind)&&r.date===day&&!['Cancelled','Complete'].includes(r.status)&&overlaps(r)&&
+   (r.studentId===lesson.studentId||r.employeeId===lesson.employeeId||r.instructorId===lesson.employeeId||!!lesson.unitId&&r.unitId===lesson.unitId)))return false;
+  return !groups.some(g=>g.fullDay?.includes(lesson.studentId)||g.blocks?.some((b:R)=>overlaps(b)&&b.studentIds?.includes(lesson.studentId))||
+   g.coverage?.includes(lesson.employeeId)&&(g.fullDay?.length||g.blocks?.some((b:R)=>b.studentIds?.length&&overlaps(b))));
+ });
 }

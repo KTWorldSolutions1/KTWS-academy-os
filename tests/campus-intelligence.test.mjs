@@ -25,11 +25,16 @@ await assert.rejects(retrieveOfficialSource(officialSources[0],async()=>new Resp
 await assert.rejects(retrieveOfficialSource(officialSources[0],async()=>new Response('{}',{headers:{'content-type':'application/json'}})),/Unsupported/);
 const add=r=>raw.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,'2026-12-19T00:00:00Z')").run(r.id,r.kind,JSON.stringify(r));
 const g={id:'g',kind:'campuses',name:'Greensboro',status:'Active'},d={id:'d',kind:'campuses',name:'Dallas',status:'Active'};add(g);add(d);
+const supply={id:'stock',kind:'enterprise-work',section:'automation',campusId:'g',workType:'Inventory item',minimum:2,history:[{action:'Receive',quantity:3},{action:'Check out',employee:'PRIVATE',quantity:1}]};
+add(supply);add({...supply,id:'foreign',campusId:'d'});
+add({id:'foreign-order',kind:'enterprise-work',section:'finance',campusId:'d',workType:'Purchase order',linkedId:'stock',status:'Open'});
 add({id:'s1',kind:'students',campusId:'g',name:'PRIVATE student',status:'Road'});add({id:'s2',kind:'students',campusId:'d',name:'Other private student',status:'Road'});
 assert.equal((await runCampusIntelligence(db,new Date('2026-12-21T10:45:00Z'),fetcher)).generated,0);
 assert.equal((await runCampusIntelligence(db,new Date('2026-12-21T11:00:00Z'),fetcher)).generated,1);
 assert.equal((await runCampusIntelligence(db,new Date('2026-12-21T11:15:00Z'),fetcher)).generated,0);
-let row=raw.prepare("SELECT payload FROM records WHERE kind='campus-briefings'").get();let report=JSON.parse(row.payload);assert.equal(report.metrics.activeStudents,1);assert.equal(report.sections.length,6);assert(report.priorities.length<=3);assert(!row.payload.includes('PRIVATE'));assert.equal(raw.prepare("SELECT COUNT(*) n FROM audit WHERE action='Campus intelligence generated'").get().n,1);
+let row=raw.prepare("SELECT payload FROM records WHERE kind='campus-briefings'").get();let report=JSON.parse(row.payload);assert.equal(report.metrics.activeStudents,1);
+assert.deepEqual(report.metrics.inventory,{codes:1,low:1,awaitingOrder:1,loanedCodes:1});
+assert.match(JSON.stringify(report.sections),/1 without an open order/);assert.equal(report.sections.length,6);assert(report.priorities.length<=3);assert(!row.payload.includes('PRIVATE'));assert.equal(raw.prepare("SELECT COUNT(*) n FROM audit WHERE action='Campus intelligence generated'").get().n,1);
 await generateCampusBriefing(db,g,'America/New_York',new Date('2026-12-21T11:16:00Z'),true);assert.equal(raw.prepare("SELECT revision FROM records WHERE kind='campus-briefings'").get().revision,2);assert.equal(raw.prepare("SELECT COUNT(*) n FROM audit WHERE action='Campus intelligence generated'").get().n,2);
 await generateCampusBriefing(db,g,'America/New_York',new Date('2026-12-21T11:16:30Z'),true);assert.equal(raw.prepare("SELECT revision FROM records WHERE kind='campus-briefings'").get().revision,2);
 // Simulate another writer committing between the read and guarded batch.
