@@ -8,6 +8,12 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  await page.getByRole('heading',{name:'Start or link an application'}).waitFor();
  await page.getByText(/Admissions follow-up ·/).click();
  await page.getByLabel('Find inquiry').fill('Fictional applicant');
+ if(process.env.ACADEMY_MONDAY==='1'){
+  await page.getByLabel('Follow-up employee').selectOption('jm');
+  await page.getByLabel('Internal follow-up plan').fill('Review the application checklist');
+  await page.getByRole('button',{name:'Assign review for today'}).click();
+  await page.getByText(/Assigned in Tasks/).waitFor();
+ }
  await page.getByLabel('Visit officer').selectOption('jm');
  await page.getByLabel('Visit day').fill('2027-02-09');
  await page.getByLabel('Visit start').fill('11:00');
@@ -19,6 +25,10 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  await page.reload();
  await page.getByText(/Admissions follow-up ·/).click();
  await page.getByText(/Next visit · 2027-02-09/).waitFor();
+ if(process.env.ACADEMY_MONDAY==='1'){
+  await page.locator('.ent').getByRole('button',{name:/Admissions follow-up due/}).waitFor();
+  assert.equal(await page.getByLabel('Follow-up employee').count(),0);
+ }
  await page.goBack();
  await page.getByRole('heading',{name:'Live recruiting pipeline'}).waitFor();
  await page.locator('.sg-side').getByRole('button',{name:'Growth Intelligence',exact:true}).click();

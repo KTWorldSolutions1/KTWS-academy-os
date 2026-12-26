@@ -256,3 +256,11 @@ for(const round of ['Opening','Closing']){
  assert.equal(previous.checks.length,3);
 }
 console.log('PASS daily check order, date boundary, campus, actor and duplicate prevention');
+import {reviewIssue} from '../lib/admission-followup.ts';
+const reviewTask={kind:'tasks',id:'case',personId:'p',signalKey:'p:sales',admissionReview:true,operationsCase:true,category:'General follow-up',status:'Open',due:today,assignedTo:'a',campusId:'test'};
+const caseLinks=[{...queueLinks[0],followUp:today},queueLinks[1]];
+assert.equal(reviewIssue(reviewTask,null,caseLinks,'Enrollment specialist'),undefined);
+assert.ok(reviewIssue(reviewTask,null,caseLinks,'Instructor'));
+assert.ok(reviewIssue({...reviewTask,campusId:'other'},null,caseLinks,'Owner'));
+assert.ok(reviewIssue(reviewTask,null,[...caseLinks,{kind:'tasks',leadId:'p',campusId:'test',status:'Open'}],'Owner'));
+console.log('PASS assigned admissions cases reject wrong role, campus and duplicate tasks');

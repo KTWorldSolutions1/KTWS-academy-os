@@ -235,3 +235,7 @@ Link campus sponsorships to invoice drafts and enforce authorization limits. Ope
 ### RAdmissions increment
 
 Connect Enrollment 360 follow-up, referral scorecards and Front Office daily checks. Funding 7886d0b deployed through 51964663941 with 17 public URLs, six matched assets, five access denials and eight unchanged D1 checks. This increment passed both builds, dry run, npm test and fictional Chrome scenarios including checklist persistence, admissions visits and partner links. These areas remain partial. Next connect overdue applications to assigned internal follow-up tasks with deduplication, campus and role denial tests, then verify live role behavior with authorized accounts. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### RReview increment
+
+Assign due inquiries through existing Operations cases. Admissions merged at 3bc3d07 via #139. Existing cases and lead-linked tasks suppress duplicate assignments. Local npm test, production builds, dry run and the fictional browser suite passed including assignment, reload and duplicate suppression. Next add configurable application fields using versioned Studio definitions with campus and role tests, then test the complete referral through enrollment path. Production acceptance remains open across all balance areas. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
