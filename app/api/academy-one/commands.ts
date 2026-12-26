@@ -1,10 +1,11 @@
+import {campusReport} from './business';
 import {planRecruitment} from '../../../lib/one-recruitment';
 import {recommendations} from '../../../lib/one-insights';
 import {conditions,triggers,rulePreview} from '../../../lib/department-controls';
 import {canRead,canWrite} from '../../../lib/workspace-access';
 import {registry,candidates,destinations,intent} from '../../../lib/one-registry';
 import {prepareDraft} from '../../../lib/enrollment-draft';
-import {matchesIdentity,enterpriseAdmissions,enterpriseManagers} from '../../../lib/academy-enterprise';
+import {requestTypes,matchesIdentity,enterpriseAdmissions,enterpriseManagers} from '../../../lib/academy-enterprise';
 import {filingCategories} from '../../../lib/office-mail';
 import {validCalendarDay} from '../../../lib/group-plan';
 import {campusZone} from '../../../lib/academy-one';
@@ -47,7 +48,7 @@ export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
  if(!['plan','cancel','execute'].includes(b.operation))return deny('Unknown command operation.');
  if(b.operation!=='plan'&&b.revision!==prior.revision)return deny('Reload the latest command.',409);
  if(prior.state==='Running'&&Date.now()-Date.parse(prior.updated)<60000)return deny('Save in progress. Refresh history shortly.',409);
- const fields=['target','employee','deadline','category','trigger','condition','priority','start','end','room','steps'] as const;
+ const fields=['target','employee','deadline','category','trigger','condition','priority','start','end','room','steps','reason'] as const;
  const inputs:any=JSON.parse(prior.inputs);
  if(b.operation==='execute'&&prior.state!=='Ready')return deny('Review the current plan before saving.',409);
  if(b.operation==='plan'&&prior.state!=='Running')for(const key of fields)if(typeof b.inputs?.[key]==='string')inputs[key]=b.inputs[key].slice(0,120);
@@ -78,6 +79,7 @@ export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
   const [kind,key]=choice.id.split(':');
   return finish('Guided',choice.label,go((kind==='view'?'view=':'surface=enterprise&section=')+encodeURIComponent(key)));
  }
+ if(action.id==='performance')return finish('Answered',await campusReport(ctx,local,day),go('surface=enterprise&section=finance'));
  if(action.id==='exceptions'){
   const alerts=recommendations(local,role,cid,employeeId,day);
   return finish('Answered',alerts.length?alerts.map(a=>a.label+' · '+a.count).join(' / '):'No matching exceptions in the authorized checks.','',{alerts});
@@ -101,7 +103,7 @@ export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
  const matches=candidates(local,cid,action.id,parsed.query);
  const choices=matches.map(r=>({id:r.id,label:r.name+' · '+r.kind+' · '+r.status+' · '+r.id.slice(-6)}));
  const person=matches.find(x=>x.id===inputs.target);
- const extra={choices,staff:staff.filter(x=>action.id!=='request'||enterpriseManagers.includes(role)||x.id===employeeId).map(x=>({id:x.id,label:x.name})),categories:filingCategories,day};
+ const extra={choices,staff:staff.filter(x=>action.id==='approval'?enterpriseManagers.includes(x.accessRole)&&x.id!==employeeId:action.id!=='request'||enterpriseManagers.includes(role)||x.id===employeeId).map(x=>({id:x.id,label:x.name})),categories:action.id==="approval"?requestTypes.filter(t=>["Schedule change","Attendance correction","Refund","Additional training"].includes(t)):filingCategories,day};
  if(!person)return finish('Draft',choices.length?'Confirm the intended record at '+campus.name+'.':'No matching campus record. Check spelling or start the authorized intake workflow.','',extra);
  const token='one-'+b.id;
  let rows:R[]=[],href='',summary='';
@@ -128,11 +130,17 @@ export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
   rows=prepareDraft(cid,{name:person.name,email:person.email||'',phone:person.phone||''},lead,student,token,'student-'+b.id);
   summary='Application draft saved. Complete contact details, program, funding and evidence in Enrollment 360. No seat or credit assigned.';
  }else{
-  href=go(action.id==='follow'?'view=tasks&record='+token:'surface=enterprise&section=office');
+  href=go(action.id==='approval'?'surface=enterprise&section=registrar':action.id==='follow'?'view=tasks&record='+token:'surface=enterprise&section=office');
   if(local.some(x=>x.id===token))return finish('Saved','Recovered the existing saved record.',href);
   const employee=extra.staff.find(x=>x.id===inputs.employee);
   if(!employee||!validCalendarDay(inputs.deadline)||inputs.deadline<day)return finish('Draft','Select an authorized employee and a current or future deadline.','',extra);
-  if(action.id==='follow'){
+  if(action.id==='approval'){
+   const reason=inputs.reason?.trim();
+   if(!extra.categories.includes(inputs.category)||!reason)return finish('Draft','Select a student request and enter the reason.','',extra);
+   if(local.some(x=>x.kind==='enterprise-work'&&x.workType==='Approval request'&&x.linkedId===person.id&&x.category===inputs.category&&!['Cancelled','Complete'].includes(x.status)))return finish('Guided','A matching request is already under review.',href);
+   rows=[{id:token,kind:'enterprise-work',workType:'Approval request',section:'registrar',category:inputs.category,linkedId:person.id,campusId:cid,due:inputs.deadline,assignedTo:employee.id,status:'In review',name:inputs.category+' review',details:reason}];
+   summary='Routed to management for review. No decision or change to the student record was made.';
+  }else if(action.id==='follow'){
    if(['Closed','Enrolled'].includes(person.status))return finish('Failed','This inquiry is no longer active.');
    const existing=local.find(x=>x.kind==='tasks'&&(x.leadId===person.id||x.personId===person.id)&&!['Cancelled','Complete','Completed'].includes(x.status));
    if(existing)return finish('Guided','An open task already exists.',go('view=tasks&record='+encodeURIComponent(existing.id)));

@@ -227,6 +227,7 @@ try{
  if(id==='ar'){
   assert.equal((await post(ctx,'/api/academy-one',oneRequest)).status(),403);
   assert.equal((await post(ctx,'/api/academy-one',{...oneRequest,prompt:'Open Academy Flow'})).status(),403);
+  assert.equal((await post(ctx,'/api/academy-one',{...oneRequest,prompt:'Show campus performance'})).status(),403);
  }
  assert.equal((await ctx.request.get(origin+'/api/flow-incidents?campus='+campusId)).status(),id==='jm'?200:403);
  const expected=availableSchoolSections(id==='jm'?'Campus manager':'Instructor').flatMap(s=>s.pages.map(q=>q.label));
