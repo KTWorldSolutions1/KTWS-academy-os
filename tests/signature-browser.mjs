@@ -372,6 +372,20 @@ try{
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Department fits the desktop canvas');
     assert.equal(await page.locator('.sg-side').getByText('Departments',{exact:true}).count(),0);
    }
+   await page.goto(origin+'/?surface=enterprise&section=finance&campus='+campusId);
+   await page.locator('.ent').getByRole('button',{name:'New item'}).click();
+   const editor=page.locator('#enterprise-work-editor');
+   await editor.getByLabel('Type',{exact:true}).selectOption('Enrollment forecast');
+   await editor.getByLabel('Title',{exact:true}).fill('Synthetic planning scenario');
+   for(const [i,value] of ['10','1000','500','3001','500','2'].entries())await editor.locator('input[type=number]').nth(i).fill(value);
+   await editor.getByText(/Break-even seats 8/).waitFor();
+   await editor.getByRole('button',{name:'Save work item'}).click();
+   await page.locator('.ent-item').filter({hasText:'Synthetic planning scenario'}).waitFor();
+   await page.reload();
+   await page.locator('.ent-item').filter({hasText:'Synthetic planning scenario'}).getByRole('button',{name:'Open',exact:true}).click();
+   await editor.getByText(/Break-even seats 8/).waitFor();
+   await editor.getByRole('button',{name:'Close',exact:true}).click();
+   console.log('PASS fictional finance scenario save and reload');
    await page.setViewportSize({width:1100,height:800});
    await page.locator('.sg-side').getByRole('button',{name:'Marketing Studio',exact:true}).click();
    await page.getByRole('region',{name:'Marketing actions'}).waitFor();

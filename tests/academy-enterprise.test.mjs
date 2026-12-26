@@ -46,7 +46,7 @@ try{
  result=await save(activate());assert.equal(result.status,200,JSON.stringify(result.body));
  all=await load();assert.equal(all.find(r=>r.id===student.id).classId,cls.id);assert.equal(all.find(r=>r.id===student.id).sessions.length,0);assert.equal(all.find(r=>r.id===app.id).status,'Enrolled');
  assert.notEqual((await save(activate())).status,200,'Repeat approval cannot reserve a second seat');
- const work={id:'research-1',kind:'enterprise-work',section:'research',workType:'Regulatory research',name:'Synthetic research',status:'Open',campusId:campus.id,sourceUrl:'https://example.test/source',sourceDate:'2026-12-25',details:'Test finding'};
+ const work={id:'research-1',kind:'enterprise-work',section:'research',workType:'Regulatory research',name:'Synthetic research',status:'Open',campusId:campus.id,sourceUrl:'https://example.test/source',sourceDate:'2026-12-25',details:'Test finding',relevance:'Training',recommendation:'Review policy'};
  result=await save([work]);assert.equal(result.status,200,JSON.stringify(result.body));const found=(await load()).find(r=>r.id===work.id);assert.equal(found.status,'Open');result=await save([{...found,status:'In review'}]);assert.equal(result.status,200,JSON.stringify(result.body));const review=(await load()).find(r=>r.id===work.id);assert.ok((await load()).some(r=>r.id==='ent-task:'+work.id));result=await save([{...review,status:'Complete'}]);assert.equal(result.status,200,JSON.stringify(result.body));
  assert.equal((await save([{...found,status:'Cancelled'}])).status,409,'Stale edits are rejected');
  console.log('Academy Enterprise: ten departments, identity, campus, draft isolation, evidence-backed approval, no attendance fabrication, research workflow and revision protection verified.');

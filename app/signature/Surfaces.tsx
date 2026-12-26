@@ -1,3 +1,4 @@
+import {myDay,journey} from '../../lib/nexus';
 import StudentGroupSchedule from '../student-group-schedule';
 import {studentGroupWindows,validCalendarDay} from '../../lib/group-plan';
 import {rotationCalendarEntries} from '../../lib/school-calendar';
@@ -37,6 +38,7 @@ function Timer({start}:{start?:string}){
 }
 export function Day(p:Context&{teaching:boolean}){
  const {records:r,date,time,route,teaching}=p;
+ const queue=myDay(r,p.campus?.id||'',p.employeeId,p.role,date);
  const [focus,setFocus]=useState(''),[expanded,expand]=useState(''),[notice,say]=useState('');
  const learners=r.filter(x=>x.kind==='students'&&x.status!=='Withdrawn'&&!returningStudent(x,r,date));
  const fleet=r.filter(x=>x.kind==='fleet');
@@ -62,6 +64,11 @@ export function Day(p:Context&{teaching:boolean}){
  }
  return <>
  {band(p,teaching?'My instruction':title,teaching?'02   /   Instruction     •     '+title:'01   /   Campus command',teaching?label(r,p.employeeId)+'   /   '+blocks.length+' assigned blocks':fieldCount+' in field training   /   '+learners.filter(s=>s.status==='Classroom').length+' in classroom')}
+ {p.employeeId&&<details open={queue.length>0}><summary>My Day · {queue.length} pending through today</summary>
+ {queue.length===0&&<p>No assigned tasks, appointments or department items due.</p>}
+ {queue.map(x=><div className="sg-line" key={x.id}><button className="sg-link" onClick={()=>route(x.page,x.key)}>{x.title}</button>
+ <span>{[x.day&&x.day<date?'Carried forward':'',x.day||'Undated',x.priority,x.status].filter(Boolean).join(' · ')}</span></div>)}
+ </details>}
  {p.guide&&<p className="sg-guidance">{teaching?'Select a student to review progress. Record each turn only when stationary.':'Review the training plan and fleet holds before publishing. Choose a phase below to see its roster.'}</p>}
  {teaching?<><div className="sg-current">
  <div><span className="sg-label">{live?'Current block':next?'Up next':'Schedule'}{shift?'   /   '+shift.start+' – '+shift.end:''}</span>
@@ -156,6 +163,7 @@ export function Board(p:Context&{initialDay?:string}){
 export function Dossier(p:Context&{student:R}){
  const s=p.student,[tab,change]=useState('Training');
  const sum=totals(s),records=p.records,source=sourceAttendanceSummary(s,records);
+ const history=journey(s,records,p.campus?.id||"",p.role);
  const gaps=graduationReadiness(s,records).gaps;
  const confirmed=field(s).filter((x:any)=>records.some(y=>y.kind==='instructional-outbox'&&y.studentId===s.id&&y.sessionId===x.id&&y.status==='Approved'&&x.hours===y.hours&&x.attendance===y.attendance));
  return <><div className="sg-identity"><span className="sg-label">{p.campus?.name} / {s.status}</span><h1>{s.name}</h1><p>{s.program||'Training program'} · {s.cohort||'Cohort unassigned'}</p></div>
@@ -172,6 +180,9 @@ export function Dossier(p:Context&{student:R}){
  <h2>Readiness review</h2>{gaps.map(x=><p key={x}>{x}</p>)}
  <p>TPR · {records.find(x=>x.kind==='tpr'&&x.studentId===s.id)?.status||'Check evidence'}</p>
  {p.can('document-center')&&<button className="sg-link" onClick={()=>p.route('document-center')}>Open documents <ArrowUpRight/></button>}</>:<>
+ <h2>Student timeline</h2>
+ {history.length===0&&<p>No dated events available for this profile.</p>}
+ {history.map((event,i)=><div className="sg-line" key={i}><time>{event.day}</time><span>{event.label}</span></div>)}
  <h2>Enrollment</h2><p>{s.startDate||'Start date pending'} · {studentDisplayStatus(s,records)}</p>{s.fundingStatus&&<p>Funding · {s.fundingStatus}</p>}
  <h2>Employment</h2><p>{s.career?.stage||'No placement recorded'}</p>
  {p.can('student-communications')&&<button className="sg-link" onClick={()=>p.route('student-communications')}>Communications <ArrowUpRight/></button>}</>}
