@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {checkTarget} from '../scripts/check-worker-target.mjs';
+const config=JSON.parse(readFileSync('cloudflare/wrangler.jsonc','utf8'));
+checkTarget(config,{GITHUB_ACTIONS:'true'});
+assert.throws(()=>checkTarget({...config,name:'other'},{}),/hostname/);
+assert.throws(()=>checkTarget({...config,d1_databases:[]},{}),/D1/);
+assert.throws(()=>checkTarget(config,{WRANGLER_CI_OVERRIDE_NAME:'ktws-academy-os'}),/override/);
+assert.throws(()=>checkTarget(config,{WORKERS_CI_BRANCH:'main'}),/checkpoint/);
+assert.throws(()=>checkTarget(config,{WORKERS_CI:'1'}),/checkpoint/);
+assert.match(JSON.parse(readFileSync('package.json')).scripts['deploy:cloudflare'],/^node scripts\/check-worker-target.mjs && wrangler d1/);
+console.log('PASS production target checks reject different Workers and competing production deploys');

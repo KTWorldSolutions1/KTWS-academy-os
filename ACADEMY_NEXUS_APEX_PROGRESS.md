@@ -84,3 +84,17 @@ Each channel uses the existing audited work API with staff, campus and revision 
 GitHub API reported no required checks or active branch rules for main. The established Academy OS production release follows successful main quality checks, independently confirms main SHA, creates a D1 recovery checkpoint and applies the idempotent schema. The separate Workers Builds project targets ktws-academy-os. The established workflow uses ktws-academy-independent. Workers Builds failed on the deployed baseline as well. The log API returned 403 code 12004. Request Workers CI Read for the account. No protection or deployment configuration was disabled.
 
 The deployed Worker secret inventory did not list Resend, Twilio, OpenAI or direct TPR settings. Use Cloudflare Secrets for the configured Worker. No secret values are collected through student or staff forms.
+
+## Production acceptance record for PR 127
+
+[PR 127](https://github.com/KTWorldSolutions1/KTWS-academy-os/pull/127) merged as `b1c389c9bb1e119f0ece80e6dc5268821c3399ce`. The tested branch and merge have the same Git tree. [Main quality](https://github.com/KTWorldSolutions1/KTWS-academy-os/actions/runs/51895160505) and the [production release](https://github.com/KTWorldSolutions1/KTWS-academy-os/actions/runs/51895383890) succeeded. The release verified recovery and applied the additive staff training schema. All capabilities above shipped at the stated level of coverage. Full acceptance remains open.
+
+Chrome using fictional records exercised 321 rendered staff destinations, staff and portal access boundaries, the ten Catalyst views at phone width, legacy redirects, review and reload, visitor check-in and departure, inventory and finance persistence, training completion and disconnected provider handling. All 13 public department and topic URLs served the same JS and CSS bytes as the tested application. Unauthenticated API reads were denied. Production role-specific signed-in acceptance was not available.
+
+Production health returned the merge SHA. Domain metadata confirmed ktws-academy-independent with the expected records key present. Before and after release, checksums over selected canonical record IDs, kinds, revisions, timestamps and payload lengths and billing entries matched. Counts also matched for audit rows, file references, reversals, voids, historical settlements and student sessions. These are integrity indicators, not complete comparisons of every file or payload.
+
+### Competing deployment safeguard
+
+The separate Workers Builds check failed on the branch but succeeded on main at 04:13 UTC on December 26. Before GitHub finished its main quality job, the public domain was attached to ktws-academy-os, health returned development and that Worker lacked the records encryption key. The official release restored the intended domain binding and release SHA. The contributing build command is unconfirmed because reading that integration’s logs returned HTTP 403.
+
+The release guard checks the intended domain, Worker and D1 configuration before the established production operations. It rejects a different Wrangler CI Worker name and prevents the separate Workers Builds runner from publishing this production configuration. The manual npm deployment entry point checks before migration. Local Wrangler dry runs succeeded for the intended configuration and rejected the competing target. A Cloudflare administrator should set the extra integration to validation only. The production credentials must remain on the intended Worker.

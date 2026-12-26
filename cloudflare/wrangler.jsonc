@@ -1,5 +1,6 @@
 {
   "name": "ktws-academy-independent",
+  "build": {"command": "node scripts/check-worker-target.mjs"},
   "main": "../dist-worker/worker.js",
   "compatibility_date": "2026-05-15",
   "compatibility_flags": [
