@@ -94,6 +94,35 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  await front.getByRole('button',{name:'Check in and assign host'}).click();
  await front.getByRole('button',{name:'Record departure'}).click();
  await front.getByRole('button',{name:'Record departure'}).waitFor({state:'hidden'});
+ const mail=page.locator('#enterprise-work-editor');
+ for(const subject of ['Sample reference A','Sample reference B']){
+  await front.getByRole('button',{name:'New item',exact:true}).click();
+  await mail.getByLabel(/^Type/).selectOption('Correspondence');
+  await mail.getByLabel('Title',{exact:true}).fill(subject);
+  await mail.getByLabel('Correspondence category').selectOption('Document request');
+  await mail.getByLabel('Document category').selectOption('Enrollment agreement');
+  await mail.getByLabel('Assigned employee').selectOption('jm');
+  await mail.getByLabel('Linked record').selectOption('s0');
+  await mail.getByLabel('Notes / next action').fill('Review original agreement');
+  await mail.getByText('Save work item').click();
+  await mail.waitFor({state:'hidden'});
+  await front.getByLabel('Select '+subject).check();
+ }
+ await front.getByLabel('Work type').selectOption('Correspondence');
+ await front.getByText('Save queue view').click();
+ await front.getByLabel('Select Sample reference A').check();
+ await front.getByLabel('Select Sample reference B').check();
+ const delegate=front.getByLabel('Delegate selected correspondence');
+ await delegate.selectOption({index:2});
+ page.once('dialog',d=>d.accept());
+ await front.getByText('Reassign 2',{exact:true}).click();
+ await front.getByText('Correspondence reassigned.').waitFor();
+ await page.reload();
+ assert.equal(await front.getByLabel('Work type').inputValue(),'Correspondence');
+ await front.locator('.ent-item').filter({hasText:'Sample reference A'}).getByText('Open',{exact:true}).click();
+ await mail.getByText('Correspondence history · 2').click();
+ await mail.getByRole('button',{name:'Close',exact:true}).click();
+ console.log('PASS linked correspondence, saved filter, bulk delegation and timeline');
  const policy={id:'fixture-procedure',kind:'school-knowledge',name:'Fictional campus orientation',status:'Published',category:'Training & compliance',audience:'All staff',campusId,body:'Review the fictional training procedure for this campus.',documentVersion:'1.0',effectiveDate:'2025-01-01',approvedBy:'Test owner',ackRequired:true};
  const res=await ctx.request.post(origin+'/api/records',{headers:{Origin:origin},data:{records:[policy]}});
  assert.equal(res.status(),200);

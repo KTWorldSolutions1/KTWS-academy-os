@@ -284,3 +284,7 @@ Require consecutive production SHA and asset matches after Cloudflare deployment
 ### RSponsor increment
 
 Review sponsor allocations and receipt disputes in Funding Invoices. Resumed at 2d31ec6. Manager proposals reserve confirmed credit without posting money. Independent decisions, internal disputes, releases and reversal exclusions use audited work records. The ledger remains authoritative. Local builds, dry run, 115 PASS lines and fictional Chrome including phone submission and queue reload passed. Two-account billing regression covered denial, independent approval, reversal, dispute and release. External dispute filing and live staff acceptance remain open. Next implement assigned correspondence and verified student filing. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### RMail increment
+
+Route assigned correspondence and document reviews through Front Office. Sponsor review merged at 5285c74 via #146. Correspondence links students, partners and inquiries. Closure requires management and file requests require a verified campus original. No automatic signature or delivery. Local tests, production builds, dry run and full fictional browser run passed, including saved filtering, bulk reassignment and timeline reload. Next register these workflows in the existing Academy One service and verify server authorization, recovery and persistence. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
