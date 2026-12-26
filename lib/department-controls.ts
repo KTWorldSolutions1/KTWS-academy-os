@@ -19,7 +19,7 @@ export function controlIssue(r:R,old:R|undefined,rows:R[]){
  }
  if(r.workType==='Workflow rule'){
   if(!triggers.includes(r.trigger)||!conditions.includes(r.condition)||!['Normal','High'].includes(r.priority)||!r.due)return 'Choose a trigger, condition, start date and priority.';
-  if(!rows.some(x=>x.kind==='staff'&&x.id===r.assignedTo&&['Campus manager','Regional admin'].includes(x.accessRole)))return 'Assign a management reviewer.';
+  if(!rows.some(x=>x.kind==='staff'&&x.id===r.assignedTo&&x.status==='Active'&&x.campusIds?.includes(r.campusId)&&['Campus manager','Regional admin'].includes(x.accessRole)))return 'Assign an active management reviewer at this campus.';
   if(!['Open','In review','Cancelled'].includes(r.status))return 'Use Open for a draft, In review to run, or Cancelled to disable.';
  }
  return null;
@@ -34,4 +34,14 @@ export function matchesRule(rule:R,r:R,day:string){
  if(r.kind!=='enterprise-work'||r.campusId!==rule.campusId||r.workType!==rule.trigger||final(r))return false;
  if(rule.condition==='Awaiting review')return r.status==='In review';
  return !!r.due&&(rule.condition==='Due or overdue'?r.due<=day:rule.condition==='Overdue'&&r.due<day);
+}
+
+// Preview only sources already available to this viewer. Scheduler deduplication
+// remains authoritative and the preview never issues a task or approval.
+export function rulePreview(rule:R,records:R[],campus:string,day:string){
+ if(!campus||rule.campusId!==campus||rule.workType!=='Workflow rule'||rule.section!=='automation'||rule.kind!=='enterprise-work')return null;
+ const issue=controlIssue(rule,undefined,records);
+ if(issue)return {issue,matches:[]};
+ const enabled={...rule,status:'In review'};
+ return {issue:'',matches:records.filter(r=>matchesRule(enabled,r,day))};
 }

@@ -67,3 +67,7 @@
 .sg .op-grid button{white-space:normal;min-width:120px;max-width:280px;text-align:left;overflow-wrap:anywhere}
 .sg .op-split>section{min-width:0;overflow-wrap:anywhere}
 @media(max-width:1000px){.sg .op-split{grid-template-columns:minmax(0,1fr)}.sg .op-grid{max-height:38vh}}
+.sg .flow-preview{grid-column:1/-1;padding:12px;border-inline-start:3px solid #3685cf;background:#528dcc12}
+.sg .flow-preview ol{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+.sg .flow-preview li{padding:8px;border:1px solid #8798b550;border-radius:6px}
+.sg .flow-preview li+li:before{content:"→ ";font-weight:bold}

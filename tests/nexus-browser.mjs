@@ -78,6 +78,15 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  await card.getByRole('button',{name:'Test provider and sender'}).click();
  await card.getByRole('status').filter({hasText:'Disconnected'}).waitFor();
  await page.goto(origin+'/?surface=enterprise&section=automation&campus='+campusId);
+ await page.getByRole('button',{name:'Build review rule'}).click();
+ const flow=page.locator('#enterprise-work-editor');
+ await flow.getByLabel('Trigger record').selectOption('Quality review');
+ await flow.getByLabel('Condition').selectOption('Overdue');
+ await flow.getByLabel('Review task priority').selectOption('High');
+ await flow.getByLabel('Assigned employee').selectOption('jm');
+ await flow.getByText(/visible records match before duplicate checks/).waitFor();
+ await flow.getByRole('button',{name:'Close',exact:true}).click();
+ console.log('PASS R3 manager workflow preview without activating a rule');
  await page.getByRole('button',{name:'Register stock'}).click();
  const editor=page.locator('#enterprise-work-editor');
  await editor.getByLabel('Title',{exact:true}).fill('Synthetic workbook');

@@ -154,9 +154,9 @@ function WorkDesk(p:P){
  </>}
  <label>{edit.workType==='Student support request'?'Case manager':'Assigned employee'}<select value={edit.assignedTo||''} onChange={e=>change('assignedTo',e.target.value)}>
  <option value="">Unassigned</option>
- {p.records.filter(x=>x.kind==='staff'&&x.status==='Active'&&x.campusIds?.includes(p.campus.id)&&permittedWork(x.accessRole,{...edit,assignedTo:x.id},x.id)&&(edit.workType!=='Student support request'||manager||x.id===p.employeeId)&&(edit.workType!=='Approval request'||enterpriseManagers.includes(x.accessRole))).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
+ {p.records.filter(x=>x.kind==='staff'&&x.status==='Active'&&x.campusIds?.includes(p.campus.id)&&(edit.workType!=='Workflow rule'||['Campus manager','Regional admin'].includes(x.accessRole))&&permittedWork(x.accessRole,{...edit,assignedTo:x.id},x.id)&&(edit.workType!=='Student support request'||manager||x.id===p.employeeId)&&(edit.workType!=='Approval request'||enterpriseManagers.includes(x.accessRole))).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
  </select></label>
- <ControlEditor item={edit} rows={p.records} change={change}/>
+ <ControlEditor day={p.date} campus={p.campus.id} item={edit} rows={p.records} change={change}/>
  {edit.workType==='Inventory item'&&<ResourceEditor item={edit} rows={p.records} change={change}/>}
  {edit.workType==='Approval request'&&<>
  <label>Request category<select value={edit.category||''} onChange={e=>change('category',e.target.value)}><option value="">Choose category</option>{requestTypes.map(c=><option key={c}>{c}</option>)}</select></label>

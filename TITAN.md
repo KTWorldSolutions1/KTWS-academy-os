@@ -164,3 +164,7 @@ Release 1 was verified at 5ee1f7d0fdd38f5bc0ec4ee0ca7848c7cc087d65 in [run 51958
 |100|Acceptance|Production verification|Partially functional|Repeat for each applicable workflow using fictional records|
 
 R2 local evidence includes 96 PASS lines, production builds, Worker dry run and fictional Chrome scenarios for keyboard navigation, scoped activity, selection, compact column reload and narrow screens. Release checks and exact merge SHA are tracked in the associated PR.
+
+### R3 increment
+
+Preview campus workflow matches and validate active management reviewers. R2 merged via #130 at e1131ffa9463c015b5fdc2a46f2d23dfa05264a7. R3 passed 97 automated PASS lines, builds, dry run and fictional browser preview after one student drawer timeout on the first run. Run failure recovery and configurable actions remain partial. Next extend learning response history. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
