@@ -30,9 +30,11 @@ const money=(v:any)=>Number(v||0).toLocaleString('en-US',{style:'currency',curre
 const status=(r:R)=>!['Complete','Cancelled','Closed','Enrolled'].includes(r.status);
 function Field({label,value,onChange,type='text'}:{label:string;value:any;onChange:(v:string)=>void;type?:string}){return <label>{label}<input type={type} value={value??''} onChange={e=>onChange(e.target.value)}/></label>}
 function Check({label,checked,onChange}:{label:string;checked:boolean;onChange:(v:boolean)=>void}){return <label className="ent-check"><input type="checkbox" checked={checked} onChange={e=>onChange(e.target.checked)}/>{label}</label>}
+import {pendingDeferrals} from '../../lib/application-hold';
 function Enrollment(p:P){
  const [id,setId]=useState(p.initialEnrollment||''),[step,setStep]=useState(0),[e,setE]=useState<R|null>(null),[s,setS]=useState<R|null>(null),[query,setQuery]=useState(''),[leadId,setLeadId]=useState(p.initialLead||''),[existingId,setExistingId]=useState(''),[contact,setContact]=useState({name:'',email:'',phone:''}),[message,setMessage]=useState('');
  const cid=p.campus.id,manager=enterpriseManagers.includes(p.role),students=p.records.filter(r=>r.kind==='students'),leads=p.records.filter(r=>r.kind==='leads'),classes=p.records.filter(r=>r.kind==='classes'&&['Open for enrollment','In progress'].includes(r.status)),applications=p.records.filter(r=>r.kind==='enrollments');
+ const deferrals=pendingDeferrals(applications,cid,p.role);
  const saved=applications.find(r=>r.id===id);
  const savedStudent=students.find(r=>r.id===saved?.studentId);
  useEffect(()=>{if(saved&&savedStudent){setE({...saved});setS({...savedStudent});}},[id,saved?.revision,savedStudent?.revision]);
@@ -87,6 +89,10 @@ function Enrollment(p:P){
  const selectClass=(v:string)=>{const c=classes.find(r=>r.id===v);setE(a=>a?{...a,classId:v,tuition:a.tuition===''?c?.tuition??'':a.tuition}:a);};
  const selected=!!e&&!!s;
  return <div className="ent-enrollment">
+ {!!deferrals.length&&<details className="ent-panel"><summary>Deferred applications · {deferrals.filter(x=>x.day<=p.date).length} due · {deferrals.length} waiting</summary>
+ {deferrals.map(x=><div className="ent-row" key={x.id}>
+ <button onClick={()=>{setId(x.id);setStep(Number(x.step||0));setMessage('')}}>{x.name} · {x.day<=p.date?'Review due':'Upcoming'} · {x.day}</button>
+ <a href={'/?view=calendar&campus='+encodeURIComponent(cid)+'&day='+x.day}>Calendar for {x.day}</a></div>)}</details>}
  <AdmissionsQueue {...p} resume={(lead,application)=>{
   if(application?.workflowVersion==='360'){setId(application.id);setStep(Number(application.step||0));setMessage('');return}
   if(application){p.route(application.studentId?'students':'leads',application.studentId||lead.id);return}

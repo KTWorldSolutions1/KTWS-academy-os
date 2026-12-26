@@ -286,3 +286,11 @@ assert.ok(decideHold({...holdRow,status:'Enrolled',holdHistory:[]},holdRow).issu
 assert.ok(decideHold({...holdRow,classId:'other'},holdRow).issue);
 assert.equal(decideHold({...holdRow,status:'Application review',holdRequest:{action:'Resume',reason:'Ready to review'}},holdRow).history.length,2);
 console.log('PASS management-only deferral, campus, retained decision history and enrollment hold');
+import {pendingDeferrals} from '../lib/application-hold.ts';
+const pendingRow={...holdRow,kind:'enrollments',id:'hold',workflowVersion:'360'};
+assert.equal(pendingDeferrals([pendingRow],'one','Campus manager').length,1);
+assert.deepEqual(pendingDeferrals([pendingRow],'one','Instructor'),[]);
+assert.deepEqual(pendingDeferrals([pendingRow],'two','Owner'),[]);
+assert.deepEqual(pendingDeferrals([{...pendingRow,holdHistory:[...pendingRow.holdHistory,{action:'Resume'}]}],'one','Owner'),[]);
+assert.equal('reason' in pendingDeferrals([pendingRow],'one','Owner')[0],false);
+console.log('PASS scoped deferral calendar omits reasons and removes resumed applications');

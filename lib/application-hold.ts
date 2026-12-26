@@ -20,3 +20,12 @@ export function holdDecision(row:R,old:R|undefined,rows:R[],role:string,actor:st
  }else if(action!=='Defer'||row.status!=='Waitlist'||row.classId||!validCalendarDay(reviewOn)||reviewOn<=today)return {issue:'Choose a future review date and release the proposed cohort.'};
  return {history:[...history,{action,reason:reason.trim(),at:now,actor,reviewOn:held?'':reviewOn,previousClassId:old.classId||''}]};
 }
+
+export function pendingDeferrals(rows:R[],campusId:string,role:string){
+ if(!campusId||!enterpriseManagers.includes(role))return [];
+ return rows.filter(r=>r.kind==='enrollments'&&r.workflowVersion==='360'&&r.campusId===campusId&&r.status==='Waitlist')
+ .flatMap(application=>{
+  const hold=Array.isArray(application.holdHistory)?application.holdHistory.at(-1):null;
+  return hold?.action==='Defer'&&validCalendarDay(hold.reviewOn)?[{id:application.id,name:application.name,day:String(hold.reviewOn),step:application.step}]:[];
+ }).sort((a,b)=>a.day.localeCompare(b.day)||String(a.name).localeCompare(String(b.name)));
+}
