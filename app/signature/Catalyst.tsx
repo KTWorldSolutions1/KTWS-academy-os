@@ -1,3 +1,4 @@
+import {PartnerScores} from './AdmissionsQueue';
 import OpportunityGrid from './OpportunityGrid';
 import {useView} from './useView';
 import {viewKey} from '../../lib/view-preference';
@@ -52,6 +53,7 @@ export default function Catalyst(p:Props){
  <div className="ent-tools"><button onClick={()=>go('enrollment')}>Admissions & Enrollment</button><button onClick={()=>go('registrar')}>Student records</button><button onClick={()=>go('calendar')}>Campus calendar</button>{manager&&<button onClick={()=>go('automation')}>Executive reporting</button>}</div></section>}
  {channel&&<section className="ent-panel"><div className="ent-row"><h2>{channel}</h2><button className="ent-primary" onClick={()=>start(channel)}>New opportunity</button>
  {(department(target)||moduleAllowed(p.role,target))&&<button onClick={()=>go(target)}>{label}</button>}</div>
+ {channel===channels[3]&&<PartnerScores {...p}/>}
  {channel===channels[4]&&<Territories rows={opportunities} filter={find}/>}
  {channel===channels[6]&&rows.filter(x=>x.kind==='enterprise-work'&&x.workType==='Campaign').map(c=>{
   const cohort=rows.filter(x=>x.kind==='leads'&&x.source===c.name);

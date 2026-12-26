@@ -1,3 +1,4 @@
+import {AdmissionsQueue} from './AdmissionsQueue';
 import ProcessForm from './ProcessForm';
 import {formIssue} from '../../lib/process-form';
 import FrontDesk from './FrontDesk';
@@ -78,6 +79,11 @@ function Enrollment(p:P){
  const selectClass=(v:string)=>{const c=classes.find(r=>r.id===v);setE(a=>a?{...a,classId:v,tuition:a.tuition===''?c?.tuition??'':a.tuition}:a);};
  const selected=!!e&&!!s;
  return <div className="ent-enrollment">
+ <AdmissionsQueue {...p} resume={(lead,application)=>{
+  if(application?.workflowVersion==='360'){setId(application.id);setStep(Number(application.step||0));setMessage('');return}
+  if(application){p.route(application.studentId?'students':'leads',application.studentId||lead.id);return}
+  setId('');setE(null);setS(null);setStep(0);setMessage('');selectLead(lead.id);
+ }}/>
  <div className="ent-grid ent-metrics"><div><small>Open applications</small><strong>{applications.filter(status).length}</strong></div><div><small>Waitlist</small><strong>{applications.filter(r=>r.status==='Waitlist').length}</strong></div><div><small>Confirmed enrollments</small><strong>{applications.filter(r=>r.status==='Enrolled').length}</strong></div><div><small>Open seats</small><strong>{classes.reduce((n,c)=>n+classSeats(p.records,c),0)}</strong></div></div>
  <div className="ent-split"><section className="ent-panel" aria-label="Applications"><div className="ent-row"><h3>Applications</h3><button onClick={()=>{setId('');setE(null);setS(null);setStep(0);setMessage('')}}><Plus size={15}/> New</button></div><label>Search applications<input value={query} onChange={x=>setQuery(x.target.value)} placeholder="Name or status"/></label>{applications.filter(a=>(a.name+' '+a.status).toLowerCase().includes(query.toLowerCase())).map(a=><button className="ent-listbutton" key={a.id} aria-pressed={a.id===id} onClick={()=>{if(a.workflowVersion==='360'){setId(a.id);setStep(Number(a.step||0));setMessage('')}else if(a.studentId&&students.some(s=>s.id===a.studentId))p.route('students',a.studentId);else p.route('leads',a.leadId)}}><b>{a.name}</b><small>{a.status}</small></button>)}{!applications.length&&<p>No applications yet.</p>}</section>
  <section className="ent-panel ent-workflow">{!selected?<><h2>Start or link an application</h2><label>Existing inquiry<select value={leadId} onChange={x=>selectLead(x.target.value)}><option value="">Direct applicant</option>{leads.filter(l=>l.status!=='Closed').map(l=><option key={l.id} value={l.id}>{l.name} — {l.status}</option>)}</select></label><div className="ent-fields"><Field label="Full legal name" value={contact.name} onChange={v=>setContact({...contact,name:v})}/><Field label="Email" type="email" value={contact.email} onChange={v=>setContact({...contact,email:v})}/><Field label="Phone" value={contact.phone} onChange={v=>setContact({...contact,phone:v})}/></div><label>Link an existing student profile<select value={existingId} onChange={x=>setExistingId(x.target.value)}><option value="">Create new pending profile</option>{students.map(r=><option value={r.id} key={r.id}>{r.name} — {r.status}</option>)}</select></label>{matches.length>0&&<div className="ent-callout"><b>Possible existing profile</b>{matches.map(r=><div className="ent-row" key={r.id}>{r.name} · {r.status}<button onClick={()=>setExistingId(r.id)}>Link</button><button onClick={()=>p.route('students',r.id)}>Open</button></div>)}</div>}<button className="ent-primary" disabled={p.busy} onClick={launch}>Create / link application <ArrowRight size={16}/></button></>:<>
@@ -99,6 +105,7 @@ function Enrollment(p:P){
  {message&&<p role="status" className="ent-callout">{message}</p>}</section></div></div>
 }
 function MarketingQR({item}:{item:R}){const [url,setUrl]=useState(''),[qr,setQr]=useState('');useEffect(()=>{if(!item.sourceUrl){setQr('');return;}try{const u=new URL(item.sourceUrl);if(u.protocol!=='https:')return;u.searchParams.set('utm_source','academy');u.searchParams.set('utm_medium','qr');u.searchParams.set('utm_campaign',item.id);setUrl(u.href);QRCode.toDataURL(u.href,{width:220,margin:2}).then(setQr).catch(()=>setQr(''));}catch{setQr('');}},[item.id,item.sourceUrl]);return qr?<div className="ent-callout"><b>Campaign QR</b><img src={qr} alt="QR code for campaign link" width={180} height={180}/><a href={qr} download={'campaign-'+item.id+'.png'}>Download QR</a><button onClick={()=>navigator.clipboard.writeText(url)}>Copy campaign link</button><small>Use the campaign title in lead source attribution. External analytics require a connected website.</small></div>:null}
+import {DeskChecks} from './DeskChecks';
 function WorkDesk(p:P){
  const stockView=useView(viewKey(p.account,p.role,p.campus.id,p.section,'stock'),{category:['',...inventoryTypes],attention:['','low','out','order'],group:['Category','Vendor']});
  const report=p.section==='automation'?stockReport(p.records,p.campus.id,stockView.options.category,stockView.options.attention):[];
@@ -109,7 +116,7 @@ function WorkDesk(p:P){
  const activeGroup=groups.has(selectedGroup)?selectedGroup:'';
  const detailRows=report.filter(x=>!activeGroup||groupName(x.item)===activeGroup);
  const csv=[['SKU','Category','On hand','Checked out','Reorder point','Open order'],...detailRows.map(({item,available,out,pending})=>[item.sku,item.category,available,out,item.minimum,pending?'Yes':'No'])].map(row=>row.map(x=>'"'+String(x).replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');
- const section=p.section,types=workTypes[section]||[],items=p.records.filter(r=>r.kind==='enterprise-work'&&r.section===section),[edit,setEdit]=useState<R|null>(null),[search,setSearch]=useState(''),[filter,setFilter]=useState('All'),[msg,setMsg]=useState('');
+ const section=p.section,types=(workTypes[section]||[]).filter(t=>t!=='Desk checklist'),items=p.records.filter(r=>r.kind==='enterprise-work'&&r.section===section&&r.workType!=='Desk checklist'),[edit,setEdit]=useState<R|null>(null),[search,setSearch]=useState(''),[filter,setFilter]=useState('All'),[msg,setMsg]=useState('');
  const open=items.filter(status),leads=p.records.filter(r=>r.kind==='leads'),students=p.records.filter(r=>r.kind==='students'),partners=p.records.filter(r=>r.kind==='partners'),tasks=p.records.filter(r=>r.kind==='tasks'),manager=enterpriseManagers.includes(p.role);
  const metrics:Record<string,[string,any][]>={
  recruiting:[['Open inquiries',leads.filter(status).length],['Follow-ups due',leads.filter(l=>status(l)&&l.followUp&&l.followUp<=p.date).length],['Conversion',leads.length?Math.round(leads.filter(l=>l.status==='Enrolled').length/leads.length*100)+'%':'—']],
@@ -161,7 +168,7 @@ function WorkDesk(p:P){
   {available<=item.minimum&&(pending?<span>Order pending</span>:<button onClick={()=>{setEdit({id:uid(),kind:'enterprise-work',campusId:p.campus.id,status:'Open',workType:'Purchase order',section:'finance',due:p.date,linkedId:item.id,name:'Replenish '+item.sku,details:item.vendor||''})}}>Request replenishment</button>)}</div>;
  })}</section>}
  {section==='research'&&manager&&items.filter(r=>r.status==='Complete'&&r.reviewedAt&&['Community opportunity','Recruitment event'].includes(r.workType)).map(r=><section className="ent-panel" key={r.id}><h3>{r.name}</h3><ResearchEvent item={r} day={p.date} calendar={()=>p.route('calendar')}/></section>)}
- {section==='office'&&<FrontDesk {...p}/>}
+ {section==='office'&&<><FrontDesk {...p}/><DeskChecks key={p.campus.id} {...p}/></>}
  <button onClick={handoff}>Prepare shift handoff</button>
  <section className="ent-panel"><div className="ent-row"><div><h3>{section==='marketing'?'Campaign & content queue':section==='outreach'?'Partner work queue':'Work queue'}</h3><p>{open.length} active · {items.filter(r=>r.status==='Complete').length} completed</p></div><button className="ent-primary" onClick={()=>newItem()}><Plus size={16}/> New item</button></div>
  <div className="ent-fields"><label>Search<input value={search} onChange={x=>setSearch(x.target.value)} placeholder="Find a work item"/></label><label>Status<select value={filter} onChange={x=>setFilter(x.target.value)}>{['All','Open','In review','Complete','Cancelled'].map(t=><option key={t}>{t}</option>)}</select></label></div>
