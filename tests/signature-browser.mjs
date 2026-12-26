@@ -51,6 +51,7 @@ try{
  const createOutreach=await post(owner,outreachPath,{action:'add',event:testEvent});assert.equal(createOutreach.status(),200,await createOutreach.text());
  const outreachData=await (await owner.request.get(origin+outreachPath)).json();const outreachId=outreachData.events.find(x=>x.name===testEvent.name)?.id;assert.ok(outreachId);
  async function openModules(ctx,role){
+  if(process.env.ACADEMY_CLICK_SIDEBAR==="1")await (await import("./signature-sidebar.mjs")).checkSidebar(ctx,origin,role);
   if(process.env.ACADEMY_ALL_MODULES!=='1')return;
   const pages=availableSchoolSections(role).flatMap(s=>s.pages);
   const tab=await ctx.newPage();
@@ -375,7 +376,7 @@ try{
    await page.goto(origin+'/?surface=enterprise&section=finance&campus='+campusId);
    await page.locator('.ent').getByRole('button',{name:'New item'}).click();
    const editor=page.locator('#enterprise-work-editor');
-   await editor.getByLabel('Type',{exact:true}).selectOption('Enrollment forecast');
+   await editor.getByLabel('Type').selectOption('Enrollment forecast');
    await editor.getByLabel('Title',{exact:true}).fill('Synthetic planning scenario');
    for(const [i,value] of ['10','1000','500','3001','500','2'].entries())await editor.locator('input[type=number]').nth(i).fill(value);
    await editor.getByText(/Break-even seats 8/).waitFor();
