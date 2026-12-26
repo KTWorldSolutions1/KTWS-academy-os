@@ -33,7 +33,24 @@ export function reviewFields(row:R,prior:R|undefined,records:R[]):Field[]|undefi
  return records.find(x=>x.kind==='enterprise-work'&&x.section==='automation'&&x.workType==='Process form'&&x.campusId===row.campusId&&x.status==='Complete'&&x.id===row.formId&&x.revision===row.formVersion)?.fields;
 }
 export function formData(row:R,prior:R|undefined,records:R[]){
- if(row.workType==='Process form')return {fields:row.fields.map(({label,type,required}:Field)=>({label:label.trim(),type,required}))};
+ if(row.workType==='Process form')return {...(row.forApplications===true?{forApplications:true}:{}),fields:row.fields.map(({label,type,required}:Field)=>({label:label.trim(),type,required}))};
  if(row.workType==='Process review'&&row.formId)return {formId:row.formId,formVersion:row.formVersion,formFields:reviewFields(row,prior,records),answers:row.answers};
  return {};
+}
+
+export function applicationTemplate(r:R){
+ return r.kind==='enterprise-work'&&r.section==='automation'&&r.workType==='Process form'&&r.status==='Complete'&&r.forApplications===true;
+}
+// New applications inherit only published field definitions. Never trust a client snapshot.
+export function applicationFields(row:R,old:R|undefined,records:R[]){
+ const template=!old&&records.find(x=>x.campusId===row.campusId&&applicationTemplate(x));
+ const snapshot=old?.applicationFields||(template?{formId:template.id,formVersion:template.revision,formFields:template.fields}:undefined);
+ if(!snapshot)return {};
+ const fields:Field[]=snapshot.formFields;
+ const answers=old?row.applicationFields?.answers:fields.map(()=>'');
+ const required=row.status==='Enrolled'||row.approvalRequested===true;
+ const review={section:'automation',workType:'Process review',formId:snapshot.formId,formVersion:snapshot.formVersion,answers};
+ const issue=formIssue(review,{...review,formFields:required?fields:fields.map(f=>({...f,required:false}))},[]);
+ if(issue)return {issue};
+ return {value:{formId:snapshot.formId,formVersion:snapshot.formVersion,formFields:fields,answers}};
 }

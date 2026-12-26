@@ -34,6 +34,7 @@ import {validateTprTracking} from '../../../lib/tpr-preflight';
 import {validateSafetyRecord} from '../../../lib/safety-incidents';
 import {validateLessonRecord,validateLessonLinks} from '../../../lib/lesson-checkoffs';
 import {validateGrowth,preserveGrowth,growthLinkProblem} from '../../../lib/growth';
+import {applicationFields,applicationTemplate} from '../../../lib/process-form';
 import {deskUpdate} from '../../../lib/desk-checks';
 import {visitIssue,reviewIssue} from '../../../lib/admission-followup';
 import {assignmentIssue} from '../../../lib/assignment-workflow';
@@ -57,6 +58,7 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
    if(!old||old.assignedTo!==access.employeeId||old.createdBy===access.user.email||!access.employeeId)return Response.json({error:'Only the assigned independent reviewer can decide this request.'},{status:403});
    if(['assignedTo','category','details','name','due','linkedId'].some(k=>(r[k]||'')!==(old[k]||'')))return Response.json({error:'Save request changes before making a decision.'},{status:400});
   }
+  if(applicationTemplate(r)&&proposed.some(x=>x.id!==r.id&&x.campusId===r.campusId&&applicationTemplate(x)))return Response.json({error:'Retire the other campus application form before publishing.'},{status:409});
   let confirmation;
   if(r.workType==='Desk checklist'){
    const campus=current.find(x=>x.kind==='campuses'&&x.id===r.campusId);
@@ -78,9 +80,14 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
    ...(['Approval request','Student support request'].includes(r.workType)?{category:r.category,outcome:r.outcome||''}:{}),
    due:r.due||'',linkedId:r.linkedId||'',amount:r.amount??'',createdAt:old?.createdAt||now,createdBy:old?.createdBy||access.user.email,updatedAt:now,updatedBy:access.user.email,reviewedBy:(r.status==='Complete'||r.workType==='Approval request'&&r.status==='Cancelled')?access.user.email:old?.reviewedBy,reviewedAt:(r.status==='Complete'||r.workType==='Approval request'&&r.status==='Cancelled')?now:old?.reviewedAt};
  }
+ if(r.kind==='enrollments'&&r.workflowVersion!=='360')delete r.applicationFields;
  if(r.kind==='enrollments'&&(r.workflowVersion==='360'||old?.workflowVersion==='360')){
   if(r.workflowVersion!=='360'||old&&Number(r.revision)!==Number(old.revision))return Response.json({error:'Reload the enrollment workflow.'},{status:409});
   const student=proposed.find(x=>x.kind==='students'&&x.id===r.studentId);
+  const custom=applicationFields(r,old,current);
+  if(custom.issue)return Response.json({error:custom.issue},{status:400});
+  if(custom.value)r.applicationFields=custom.value;
+  else delete r.applicationFields;
   const issue=enrollmentProblem(r,old,student,proposed,access.role);if(issue)return Response.json({error:issue},{status:400});
   if(r.status==='Enrolled'){
    const original=current.find(x=>x.kind==='students'&&x.id===r.studentId);
