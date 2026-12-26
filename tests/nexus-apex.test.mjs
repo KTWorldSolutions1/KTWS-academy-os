@@ -275,3 +275,14 @@ assert.ok(applicationFields({...versioned,status:'Enrolled'},versioned,[]).issue
 const answered={...versioned,applicationFields:{formFields:[],answers:['Morning']},approvalRequested:true};
 assert.deepEqual(applicationFields(answered,versioned,[]).value.formFields,enrollmentTemplate.fields);
 console.log('PASS application snapshots, campus scoping and required fields before approval');
+import {holdDecision} from '../lib/application-hold.ts';
+const priorApp={campusId:'one',status:'Application review',classId:'old'},deferApp={...priorApp,classId:'',status:'Waitlist',holdRequest:{action:'Defer',reason:'Review schedule',reviewOn:'2027-02-01'}};
+const decideHold=(row,old,role='Owner')=>holdDecision(row,old,[{...lobby,kind:'campuses'}],role,'reviewer',stamp);
+assert.ok(decideHold(deferApp,priorApp,'Enrollment specialist').issue);
+assert.ok(decideHold({...deferApp,campusId:'other'},priorApp).issue);
+const holdRow={...deferApp,holdRequest:null,holdHistory:decideHold(deferApp,priorApp).history};
+assert.equal(holdRow.holdHistory[0].previousClassId,'old');
+assert.ok(decideHold({...holdRow,status:'Enrolled',holdHistory:[]},holdRow).issue);
+assert.ok(decideHold({...holdRow,classId:'other'},holdRow).issue);
+assert.equal(decideHold({...holdRow,status:'Application review',holdRequest:{action:'Resume',reason:'Ready to review'}},holdRow).history.length,2);
+console.log('PASS management-only deferral, campus, retained decision history and enrollment hold');

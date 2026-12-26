@@ -243,3 +243,18 @@ Assign due inquiries through existing Operations cases. Admissions merged at 3bc
 ### RApplications increment
 
 Publish versioned campus application fields from Academy Studio. Admissions 3bc3d07 deployed via 51965824506. Initial forecast entry mismatch cleared on two full retries. Eight D1 checks unchanged. Review merged at 9c92ab5. Applications keep the server-selected fields from creation. Existing profiles and past submissions are unchanged. Local tests, both builds, dry run and fictional Chrome application creation, save and reload passed. Next test deferral and rescheduling with explicit approval, linked calendar history and no reserved seat before approval. Live staff acceptance remains open. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### Enterprise balance acceptance checkpoint
+
+|Area|Verified with fictional records or local regression tests|Still open|
+|---|---|---|
+|Funding|Linked sponsorship validation, draft invoice, filter, edit and reload (#138)|Receipt reconciliation, sponsor disputes, refunds and complete receivables aging|
+|Enrollment and Growth|Personal queue, scheduled visit, linked inquiry, partner counts (#139), due assignment and duplicate suppression (#140)|Recurring sequences, attribution exceptions, recruiter territories and end-to-end productivity reporting|
+|Front Office|Individual server-attributed steps, date boundaries and opening reload (#139)|Escalation for incomplete rounds, correspondence, filing and signatures|
+|Studio and Enrollment|Campus fields, server snapshot, approval checks (#141), waitlist and hold history|Due-review calendar links, seat reassessment, notification and access review|
+
+Treat these as partially functional until authenticated production acceptance. Assignment release 9c92ab53e566566d4ba654e7f3e04193d0a14b59 passed production run 51966300877, 17 public entries, six assets, five protected endpoint denials and eight unchanged D1 indicators. No production case or applicant was created by the tests.
+
+### RHolds increment
+
+Preserve waitlists and record management deferrals in Enrollment 360. Application fields merged at 56efeee. Server checks prevent enrollment while deferred. Resume requires a separate decision and leaves the proposed cohort empty. Local npm test, builds, dry run and synthetic Chrome deferral, reload and release passed. Next connect due review dates to the admissions queue and calendar without generating appointments or changing original visits. Retest duplicate, mobile and role paths before promotion. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
