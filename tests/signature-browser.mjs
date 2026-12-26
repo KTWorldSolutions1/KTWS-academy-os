@@ -384,6 +384,12 @@ try{
    await studentContext.close();
   }
   if(role==='Owner'){
+   const fixture=new DatabaseSync(join(dir,'academy.sqlite'));
+   const remittance={id:'example-invoice',kind:'funding-invoices',studentId:'s0',campusId,ledgerChargeId:'example-fee',invoiceNumber:'EXAMPLE-2',funder:'Training sponsor',amount:85,status:'Issued — manually confirmed',name:'Fictional linked invoice',issueDate:date};
+   fixture.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(remittance.id,remittance.kind,JSON.stringify(remittance),date);
+   fixture.prepare("INSERT INTO billing_charges(id,owner,campus,student,amount_cents,description,category,due_date,status,created,created_by) VALUES('example-fee','academy-owner',?,'s0',8500,'Sample training','Tuition',?,'Open',?,'test')").run(campusId,date,date);
+   fixture.prepare("INSERT INTO billing_payments(id,owner,campus,student,charge_id,provider,source,amount_cents,status,created,created_by) VALUES('example-remittance','academy-owner',?,'s0','example-fee','WIOA','Manual',8500,'Confirmed',?,'fixture')").run(campusId,date);
+   fixture.close();
    await setClock(page);
    await (await import('./nexus-browser.mjs')).nexusBrowser(page,ctx,origin,campusId);
    for(const section of enterpriseSections){

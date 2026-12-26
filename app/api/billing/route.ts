@@ -33,7 +33,8 @@ export async function GET(req:Request){
  if(new URL(req.url).searchParams.get('purpose')==='invoice'){
   if(!isManager(access.role))return reply({error:'Manager required'},403);
   const local=calculateStudentLedger(charges.filter((x:any)=>x.campus===student.campusId),payments.filter((x:any)=>x.campus===student.campusId));
-  return reply({campus:student.campusId,student:student.id,charges:staffBillingChargeRows(local)});
+  const receipts=payments.filter((p:any)=>p.campus===student.campusId&&p.status==='Confirmed').map(({id,charge_id,provider,status,amount_cents,disputed_cents,refunded_cents,voided,created}:any)=>({id,charge_id,provider,status,amount_cents,disputed_cents,refunded_cents,voided,created}));
+  return reply({campus:student.campusId,student:student.id,charges:staffBillingChargeRows(local),receipts});
  }
  return reply({student:{id:student.id,name:student.name,campus:student.campusId,fundingType:student.fundingType||null},
  summary:publicBillingSummary(summary),charges:staffBillingChargeRows(summary),payments:payments.map((p:any)=>({
