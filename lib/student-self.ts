@@ -1,5 +1,5 @@
 import {sourceAttendanceSummary} from './polischool-audit.ts';
-import {studentGroupWindows} from './group-plan.ts';
+import {studentGroupWindows,publishedRotationDays} from './group-plan.ts';
 import {studentJourney} from './student-journey.ts';
 import {studentFacingNotices} from './school-calendar.ts';
 import {safeStudentDocuments,profilePhotoKey} from './student-documents.ts';
@@ -9,6 +9,7 @@ import {drivingTimeSummary} from './attendance.ts';
 import {lessonProgress} from './lesson-checkoffs.ts';
 import {studentStudyLibrary} from './student-study.ts';
 import {reviewProgress} from './driver-training-plan.ts';
+import {campusZone} from './academy-one.ts';
 
 /** Privacy-minimized, student-owned training view. Never expose enrollment
  * identifiers, financial information, private staff notes, R2 metadata, raw
@@ -39,6 +40,7 @@ export function studentSelfView(s:R,records:R[]){
    skillCounts:{yardProficient:skills.Yard.filter(name=>latestSkill(s,name)?.level==='Proficient').length,yardTotal:skills.Yard.length,roadProficient:skills.Road.filter(name=>latestSkill(s,name)?.level==='Proficient').length,roadTotal:skills.Road.length},
   attendance:latest.map(x=>({date:x.date,phase:x.phase,attendance:x.attendance,hours:Number(x.hours)||0,mode:x.mode||'Instruction'})),
   groupWindows:studentGroupWindows(s,records,new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'})),
+  rotationAcknowledgments:publishedRotationDays(records).filter(r=>r.campusId===s.campusId&&r.date>=new Date().toLocaleDateString('en-CA',{timeZone:campus?campusZone(campus):'America/New_York'})&&(r.fullDay?.includes(s.id)||r.blocks?.some((slot:any)=>slot.studentIds?.includes(s.id)))).map(r=>({id:r.id,date:r.date,revision:Number(r.revision||0)})),
   nextLessons:records.filter(x=>x.kind==='training-assignments'&&x.campusId===s.campusId&&x.studentId===s.id&&s.status!=='Withdrawn'&&x.status==='Confirmed'&&x.date>=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}))
     .sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).slice(0,8)
     .map(x=>({date:x.date,start:x.start,end:x.end,phase:x.phase,status:x.status,topic:x.lessonObjective||'Lesson planned'})),

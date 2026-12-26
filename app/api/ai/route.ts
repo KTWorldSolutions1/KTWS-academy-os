@@ -6,7 +6,7 @@ import {env} from '../../../lib/env';
 
 /** Sends only user-approved, manually entered non-student context to OpenAI.
  * Never loads student records, documents, rosters, attendance, or financial data. */
-const scenarios=new Set(['WIOA intake','Carrier partnership','CLP remediation','Community event','Marketing campaign','App guidance']);
+const scenarios=new Set(['WIOA intake','Carrier partnership','CLP remediation','Community event','Marketing campaign','App guidance','Campus operations']);
 const outputs=new Set(['Questions','Marketing draft','Action plan']);
 const sensitivePattern=/(?:\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\b\d{3}[- ]?\d{2}[- ]?\d{4}\b|\b(?:\+?1[- .]?)?\(?\d{3}\)?[- .]?\d{3}[- .]?\d{4}\b)/i;
 

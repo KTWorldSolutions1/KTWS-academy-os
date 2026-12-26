@@ -320,6 +320,11 @@ try{
    studentPage.on('pageerror',e=>errors.push('student '+e.message));
    await studentPage.goto(origin+'/student');
    await studentPage.getByRole('heading',{name:'My Training',exact:true}).waitFor();
+   await studentPage.getByRole('region',{name:'Academy One student workspace'}).getByRole('button',{name:'Goals & achievements'}).click();
+   await studentPage.getByRole('heading',{name:'Verified milestones'}).waitFor();
+   await studentPage.getByRole('region',{name:'Academy One student workspace'}).getByRole('button',{name:'Confirm schedule'}).click();
+   await studentPage.getByRole('heading',{name:'Published rotation acknowledgments'}).waitFor();
+   await studentPage.getByRole('region',{name:'Academy One student workspace'}).getByRole('button',{name:'Training log'}).click();
    await studentPage.getByRole('heading',{name:'My hours',exact:true}).waitFor();
    await studentPage.getByText('North Carolina Class A · 160 hours',{exact:true}).waitFor();
    const studentData=await (await studentContext.request.get(origin+'/api/student/portal')).json();
@@ -355,6 +360,18 @@ try{
    console.log('PASS fictional student portal browser: secure documents, NC hours, published windows, study, billing, career, and staff denial');
    await studentContext.close();
   }
+  await page.goto(origin+'/?surface=one&campus='+campusId);
+  const one=page.getByRole('region',{name:'Academy One workspace'});
+  await one.getByRole('heading',{name:'Academy One',exact:true}).waitFor();
+  await one.getByRole('button',{name:'Intelligence',exact:true}).click();
+  await one.getByRole('button',{name:'Who is falling behind?'}).click();
+  await one.getByRole('heading',{name:'From current school records'}).waitFor();
+  await one.getByRole('button',{name:'Fleet',exact:true}).click();
+  await one.getByRole('heading',{name:'Smart Fleet & Equipment'}).waitFor();
+  await one.getByRole('img',{name:/Scan to open/}).waitFor();
+  await one.getByRole('button',{name:/Digital log/}).click();
+  await one.getByRole('heading',{name:'Student training timer review'}).waitFor();
+  assert.equal(await page.locator('.sg-shell').count(),1);
   await openModules(ctx,role);
   await ctx.close();
  }
