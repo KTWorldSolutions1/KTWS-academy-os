@@ -219,6 +219,9 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  await page.getByRole('button',{name:'Confirm deferral'}).click();
  await page.getByText(/Deferred · review/).waitFor();
  await page.reload();
+ await page.getByText(/Deferred applications ·/).click();
+ await page.getByRole('link',{name:'Calendar for 2035-04-10'}).click();
+ await page.getByRole('link',{name:'Review deferred application'}).click();
  await page.getByText('Lift application hold',{exact:true}).click();
  await page.getByLabel('Decision reason').fill('Fictional request to resume');
  page.once('dialog',d=>d.accept());

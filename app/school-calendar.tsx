@@ -1,6 +1,7 @@
 'use client';
 import OutreachCalendar,{useOutreach} from './outreach-calendar';
 import {useState} from 'react';
+import {pendingDeferrals} from '../lib/application-hold';
 import {moduleAllowed} from '../lib/roles';
 import {validCalendarDay} from '../lib/group-plan';
 import type {RecordData as R} from '../lib/training';
@@ -26,7 +27,10 @@ export default function SchoolCalendar({records,role,demo,busy,saveMany,onNaviga
  const instructor=role==='Instructor';
  const manage=['Owner','Regional admin','Campus manager'].includes(role);
  const outreach=useOutreach(instructor?'':campus?.id||'',demo);
- const all=[...calendarEntries(scoped,year,month).filter(e=>manage||!e.private),...outreach.data.events.flatMap(e=>Array.from({length:monthDays},(_,i)=>visibleMonth+'-'+String(i+1).padStart(2,'0')).filter(d=>d>=e.date&&d<=e.endDate).map(date=>({id:e.id+':'+date,date,label:e.name,category:'Outreach',campusId:campus?.id||'',status:e.status,description:e.location+(e.start?' · '+e.start+'–'+e.end+' ET':'')})))],byDay=all.filter(x=>x.date===selectedDay);
+ const reviews=pendingDeferrals(scoped,campus?.id,role).filter(x=>x.day.startsWith(visibleMonth+'-')).map(x=>({
+  id:x.id+':deferral',date:x.day,label:x.name,category:'Deferral review',campusId:campus.id,status:'Waitlist',description:'Internal review only',application:x.id
+ }));
+ const all=[...reviews,...calendarEntries(scoped,year,month).filter(e=>manage||!e.private),...outreach.data.events.flatMap(e=>Array.from({length:monthDays},(_,i)=>visibleMonth+'-'+String(i+1).padStart(2,'0')).filter(d=>d>=e.date&&d<=e.endDate).map(date=>({id:e.id+':'+date,date,label:e.name,category:'Outreach',campusId:campus?.id||'',status:e.status,description:e.location+(e.start?' · '+e.start+'–'+e.end+' ET':'')})))],byDay=all.filter(x=>x.date===selectedDay);
  const notices=scoped.filter(r=>['announcements','closures'].includes(r.kind)).sort((a,b)=>String(b.startDate).localeCompare(String(a.startDate)));
  const preview=campus?studentFacingNotices(scoped,campus.id,today):[];
  function move(offset:number){const d=new Date(Date.UTC(year,month-1+offset,1));const value=d.toISOString().slice(0,7);setVisibleMonth(value);setSelectedDay(value+'-01');}
@@ -66,7 +70,7 @@ export default function SchoolCalendar({records,role,demo,busy,saveMany,onNaviga
    </div>
    <div className="calendar-detail" aria-label="Selected day schedule" role="region"><div className="sectionhead"><h3>{selectedDay?pretty(selectedDay):'Select a day'}</h3><span className="badge">{byDay.length} events</span></div>
     {campus&&!demo&&moduleAllowed(role,'dispatch')&&<p><a href={'/?campus='+encodeURIComponent(campus.id)+'&surface=board&day='+encodeURIComponent(selectedDay)}>Open rotation board for this day</a></p>}
-    {byDay.length?byDay.map(item=><div key={item.id} className="vault-doc-row"><div><b>{item.label}</b><small>{item.category} {item.category==='Student birthday'||item.category==='Staff birthday'?' · private management view':''} · {item.status||'Scheduled'}{item.description?' · '+item.description:''}</small></div><span className="badge">{item.date}</span></div>):<p className="muted">No recorded events for this day.</p>}</div>
+    {byDay.length?byDay.map(item=><div key={item.id} className="vault-doc-row"><div><b>{item.label}</b>{'application' in item&&<a href={'/?surface=enterprise&section=enrollment&campus='+encodeURIComponent(campus.id)+'&application='+encodeURIComponent(String(item.application))}>Review deferred application</a>}<small>{item.category} {item.category==='Student birthday'||item.category==='Staff birthday'?' · private management view':''} · {item.status||'Scheduled'}{item.description?' · '+item.description:''}</small></div><span className="badge">{item.date}</span></div>):<p className="muted">No recorded events for this day.</p>}</div>
   </section>
   {!instructor&&<OutreachCalendar scope={outreach} role={role} demo={demo}/>}
   {!instructor&&<section className="panel calendar-publishing"><div className="sectionhead"><div><p className="eyebrow">ANNOUNCEMENTS • STUDENT PORTAL BANNERS</p><h2>Publish campus notices and closures</h2><p className="muted">Send only current, published announcements to students assigned to this campus. Confirmed closures also appear as a prominent portal banner. Posting here does not send an SMS/email or reschedule instructors.</p></div><Megaphone size={27}/></div>

@@ -258,3 +258,7 @@ Treat these as partially functional until authenticated production acceptance. A
 ### RHolds increment
 
 Preserve waitlists and record management deferrals in Enrollment 360. Application fields merged at 56efeee. Server checks prevent enrollment while deferred. Resume requires a separate decision and leaves the proposed cohort empty. Local npm test, builds, dry run and synthetic Chrome deferral, reload and release passed. Next connect due review dates to the admissions queue and calendar without generating appointments or changing original visits. Retest duplicate, mobile and role paths before promotion. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### RCalendar increment
+
+Link management deferral dates to the campus calendar and application queue. Application fields deployed at 56efeee via 51966764799. Initial inconsistent reads cleared on three complete repeats. Holds merged at 8204aea. Calendar entries are derived from active holds and omit reasons. Isolated local builds, npm test, dry run and Chrome on port 4188 passed including queue to calendar to linked application and resumption. Next reconcile outstanding sponsor billing to existing ledger entries without automatic payment posting, test permissions and compare balances. Outstanding live role checks and balance backlog above still apply. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
