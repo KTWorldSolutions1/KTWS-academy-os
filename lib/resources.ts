@@ -30,3 +30,14 @@ export function inventoryFields(item:R,old:R|undefined,now:string,actor:string){
  if(m)history.push({action:m.action,quantity:m.quantity,reference:m.reference,employee:['Check out','Return'].includes(m.action)?m.employee:'',at:now,actor});
  return {history,sku:item.sku,category:item.category,minimum:item.minimum,vendor:item.vendor||'',unitId:item.unitId||''};
 }
+
+export function stockReport(rows:R[],campus:string,category:string,attention:string){
+ if(!campus)return [];
+ const local=rows.filter(r=>r.kind==='enterprise-work'&&r.campusId===campus);
+ const pending=new Set(local.filter(r=>r.workType==='Purchase order'&&r.section==='finance'&&['Open','In review'].includes(r.status)).map(r=>r.linkedId));
+ return local.filter(r=>r.section==='automation'&&r.workType==='Inventory item'&&(!category||r.category===category)).map(item=>{
+  const {available,loans}=stockBalance(item.history);
+  const out=Array.from(loans.values()).reduce((sum,q)=>sum+q,0);
+  return {item,available,out,pending:pending.has(item.id),low:available<=item.minimum};
+ }).filter(r=>!attention||attention==='low'&&r.low||attention==='order'&&r.pending||attention==='out'&&r.out>0);
+}

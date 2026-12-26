@@ -91,6 +91,13 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  await card.getByRole('button',{name:/Connection details/}).click();
  await card.getByRole('button',{name:'Test provider and sender'}).click();
  await card.getByRole('status').filter({hasText:'Disconnected'}).waitFor();
+ await card.getByText('Recent checks in this panel (1)').click();
+ await ctx.setOffline(true);
+ await card.getByRole('status').filter({hasText:'Device offline'}).waitFor();
+ assert.ok(await card.getByRole('button',{name:'Test provider and sender'}).isDisabled());
+ await ctx.setOffline(false);
+ await card.getByRole('status').filter({hasText:'Disconnected'}).waitFor();
+ await card.getByRole('button',{name:'Clear check history'}).click();
  await page.goto(origin+'/?surface=enterprise&section=automation&campus='+campusId);
  await page.getByRole('button',{name:'Build review rule'}).click();
  const flow=page.locator('#enterprise-work-editor');
@@ -114,5 +121,19 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  await page.getByText('3 on hand · reorder at 1').waitFor();
  await page.reload();
  await page.getByText('3 on hand · reorder at 1').waitFor();
+ await page.getByLabel('Inventory exceptions').selectOption('low');
+ await page.getByText(/0 stock codes/).waitFor();
+ await page.getByLabel('Inventory exceptions').selectOption('');
+ await page.getByLabel('Report category').selectOption('Textbooks');
+ await page.getByRole('button',{name:'Textbooks · 1',exact:true}).click();
+ await page.getByRole('button',{name:'Save inventory report'}).click();
+ const [stockFile]=await Promise.all([page.waitForEvent('download'),page.getByText('Download filtered stock').click()]);
+ assert.equal(await stockFile.failure(),null);
+ const csv=(await import('node:fs')).readFileSync(await stockFile.path(),'utf8');
+ assert.ok(csv.includes('"TEST01","Textbooks","3","0","1","No"'));
+ await page.reload();
+ assert.equal(await page.getByLabel('Report category').inputValue(),'Textbooks');
+ await page.getByRole('button',{name:'Reset report'}).click();
+ console.log('PASS R6–8 stock drilldown, CSV contents, saved report and offline diagnostics');
  console.log('PASS fictional staff learning, disconnected provider, inventory receipt and reload');
 }

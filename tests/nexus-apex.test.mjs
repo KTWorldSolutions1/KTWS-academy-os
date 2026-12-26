@@ -188,3 +188,11 @@ const missed={employee:'a',actor:'fictional@example.test',recorded:'2026-12-01',
 assert.deepEqual(responseSummary([{...missed,recorded:'2026-12-02',completed:1},missed,{...missed,employee:'b'}]).map(x=>[x.employee,x.completed,x.attempts]),[['b',false,1],['a',true,2]]);
 assert.deepEqual(responseSummary([]),[]);
 console.log('PASS R4 per-employee revision attempts, retry and completion counts');
+import {stockReport} from '../lib/resources.ts';
+const catalogItem={...stock,section:'automation',minimum:2,category:'Textbooks',history:[{action:'Receive',quantity:3},{action:'Check out',employee:'staff',quantity:1}]};
+const order={...stock,section:'finance',workType:'Purchase order',linkedId:stock.id,status:'Open',campusId:'other'};
+assert.equal(stockReport([catalogItem,order],'test','','order').length,0);
+assert.equal(stockReport([catalogItem,{...order,campusId:'test'}],'test','Textbooks','low')[0].pending,true);
+assert.equal(stockReport([catalogItem],'test','','out')[0].out,1);
+assert.equal(stockReport([catalogItem],'other','','').length,0);
+console.log('PASS R6 and R7 stock grouping inputs, active orders and campus isolation');
