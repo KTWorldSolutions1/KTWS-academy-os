@@ -51,3 +51,13 @@ export function attributionIssue(r:R,old:R|undefined,rows:R[],role:string){
  )))return 'A matching record already exists. Open it in the original department.';
  return null;
 }
+
+export function visibleOpportunities(rows:R[],campus:string,selected:string[]){
+ const ids=new Set(selected);
+ return rows.filter(r=>r.kind==='enterprise-work'&&r.section==='catalyst'&&r.campusId===campus&&ids.has(r.id));
+}
+export function opportunityDates(r:R,rows:R[]){
+ const events=[{date:r.createdAt,label:'Recorded'},...(r.origin==='External source'?[{date:r.sourceDate,label:'Discovered'},{date:r.publishedDate,label:'Published'}]:[]),
+ ...rows.filter(x=>x.campusId===r.campusId&&x.opportunityId===r.id&&['tasks','partners','leads'].includes(x.kind)).map(x=>({date:x.createdAt,label:'Linked · '+x.name}))];
+ return events.filter(x=>x.date).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+}

@@ -29,6 +29,13 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  await hub.getByRole('button',{name:'Save opportunity'}).click();
  await hub.getByRole('button',{name:'I verified the source'}).click();
  await hub.getByText(/Source verified/).waitFor();
+ await hub.getByLabel('Visible columns').selectOption('Compact');
+ await hub.getByRole('button',{name:'Select visible'}).click();
+ await hub.getByRole('button',{name:'Review selection (1)'}).click();
+ await hub.getByText('Recorded activity').click();
+ await hub.locator('li').filter({hasText:'Discovered'}).waitFor();
+ await hub.getByRole('button',{name:'Clear selection'}).click();
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await hub.getByLabel('Filter by stage').selectOption('Open');
  assert.equal(await hub.getByText(/Source verified/).count(),0);
  await hub.getByLabel('Filter by stage').selectOption('Complete');
@@ -38,6 +45,7 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  await page.reload();
  await hub.getByLabel('Filter by stage').waitFor();
  assert.equal(await hub.getByLabel('Filter by stage').inputValue(),'Complete');
+ assert.equal(await hub.getByLabel('Visible columns').inputValue(),'Compact');
  assert.equal(await hub.getByLabel('Sort opportunities').inputValue(),'Due first');
  await hub.getByRole('button',{name:'Reset view'}).click();
  assert.equal(await hub.getByLabel('Filter by stage').inputValue(),'All');
