@@ -530,6 +530,15 @@ try{
   }else assert.equal(await one.getByRole('button',{name:/Digital log/}).count(),0);
   assert.equal(await page.locator('.sg-shell').count(),1);
   await openModules(ctx,role);
+  if(role==='Owner'){
+   await page.goto(origin+'/?view=weekly-staff-reports&campus='+campusId);
+   const weekly=page.getByRole('region',{name:'Weekly training evidence'});
+   await weekly.getByText('Review weekly training evidence').click();
+   await weekly.getByText(/signed sessions/).waitFor();
+   await weekly.getByText('Add evidence summary to draft').click();
+   await page.getByText(/Campus performance, staffing/).first().waitFor();
+   console.log('PASS weekly evidence handoff to manager draft');
+  }
   await ctx.close();
  }
  assert.deepEqual(errors,[]);

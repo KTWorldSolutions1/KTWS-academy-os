@@ -1,3 +1,4 @@
+import {reportFriday} from '../../../lib/campus-workflows.ts';
 import {accountTime,activityIssue,concerns,driving} from '../../../lib/accountability.ts';
 import {campusZone,localTime,oneManagers,oneReviewers} from '../../../lib/academy-one.ts';
 import {dispatchRecordProblem,sameDayVehicleCheck} from '../../../lib/training-dispatch.ts';
@@ -18,13 +19,35 @@ export async function watch(ctx:any,b:any,rows:any[]){
   await db.prepare("INSERT INTO training_pilot VALUES(?,?,json_array(json(?))) ON CONFLICT(campus) DO UPDATE SET enabled=excluded.enabled,history=json_insert(history,'$[#]',json(?))").bind(c,+b.enabled,entry,entry).run();
   return reply({saved:true});
  }
- if(!enabled&&!['list','respond','case','export','exclude'].includes(op))return fail('Pilot inactive.',403);
+ if(!enabled&&!['list','respond','case','export','exclude','week'].includes(op))return fail('Pilot inactive.',403);
  const text=(s:any)=>typeof s==='string'?s.trim():'';
  const note=text(b.note);
  if(note.length>1000)return fail('Use up to 1,000 characters.');
  const list=async(q:string,...args:any[])=>(await db.prepare(q).bind(c,...args).all()).results.map(parse);
  const name=(id:string)=>rows.find(r=>r.id===id)?.name||id;
  const assigned=rows.filter(r=>r.kind==='training-assignments'&&r.campusId===c&&r.date===day&&r.status==='Confirmed'&&(manager||r.employeeId===employee));
+ if(op==='week'&&manager){
+  const friday=text(b.friday);
+  if(!friday||reportFriday(friday)!==friday)return fail('Choose a Friday.');
+  const date=new Date(friday+'T12:00Z');date.setUTCDate(date.getUTCDate()-6);
+  const from=date.toISOString().slice(0,10);
+  const sessions=await list('SELECT * FROM training_watch WHERE campus=? AND day BETWEEN ? AND ?',from,friday);
+  const signed=sessions.filter((r:any)=>r.state==='Verified').map((r:any)=>({...r,time:accountTime(r.events,now)}));
+  const lessons=rows.filter(x=>x.kind==='training-assignments'&&x.campusId===c&&['Confirmed','Completed'].includes(x.status)&&reportFriday(x.date)===friday);
+  const summarize=(items:any[])=>{
+   const sum=(key:string)=>items.reduce((n,x)=>n+x.time[key],0);
+   return {driving:sum('driving'),range:sum('range'),road:sum('road'),waiting:sum('waiting'),observation:sum('observation'),other:sum('other'),interruptions:sum('breaks')+sum('paused')};
+  };
+  const group=(key:string,assignment:string)=>{
+   const ids=[...new Set([...lessons.map(r=>r[assignment]),...signed.map((x:any)=>x[key])].filter(Boolean))];
+   return ids.map(id=>{
+    const subset=signed.filter((x:any)=>x[key]===id);
+    const blocks=lessons.filter(x=>x[assignment]===id);
+    return {name:name(id),id,blocks:blocks.length,sessions:subset.length,...summarize(subset)};
+   }).sort((a,b)=>a.driving-b.driving);
+  };
+  return reply({from,friday,blocks:lessons.length,verified:signed.length,pending:sessions.filter((x:any)=>x.state==='Completed').length,...summarize(signed),students:group('student','studentId'),vehicles:group('unit','unitId'),instructors:group('employee','employeeId')});
+ }
  if(op==='export'&&manager){
   const selected=await list("SELECT * FROM training_watch WHERE campus=? AND state='Verified' AND (?='' OR day=?) AND (?='' OR student=?) ORDER BY id",text(b.date),text(b.date),text(b.student),text(b.student));
   if(!selected.length)return fail('No verified records match.');
@@ -101,5 +124,5 @@ export async function watch(ctx:any,b:any,rows:any[]){
  try{
   if(start)return updated(await db.prepare('INSERT INTO training_watch VALUES(?,?,?,?,?,?,?,?,?,?,1)').bind(crypto.randomUUID(),c,lesson.studentId,employee,lesson.id,day,lesson.unitId||'',state,+driving.includes(activity),payload).run());
   return updated(await db.prepare('UPDATE training_watch SET state=?,driving=?,events=?,revision=revision+1 WHERE campus=? AND id=? AND revision=?').bind(state,+driving.includes(activity),payload,c,old.id,old.revision).run());
- }catch(e){if(/unique constraint/i.test(String(e)))return fail('Student, instructor or vehicle already in use. Refresh the block.');throw e;}
+ }catch(e){if(/unique constraint|active training conflict/i.test(String(e)))return fail('Student, instructor or vehicle already in use. Refresh the block.');throw e;}
 }
