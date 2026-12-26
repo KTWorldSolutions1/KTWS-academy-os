@@ -1,3 +1,4 @@
+import {planRecruitment} from '../../../lib/one-recruitment';
 import {recommendations} from '../../../lib/one-insights';
 import {conditions,triggers,rulePreview} from '../../../lib/department-controls';
 import {canRead,canWrite} from '../../../lib/workspace-access';
@@ -46,12 +47,14 @@ export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
  if(!['plan','cancel','execute'].includes(b.operation))return deny('Unknown command operation.');
  if(b.operation!=='plan'&&b.revision!==prior.revision)return deny('Reload the latest command.',409);
  if(prior.state==='Running'&&Date.now()-Date.parse(prior.updated)<60000)return deny('Save in progress. Refresh history shortly.',409);
- const fields=['target','employee','deadline','category','trigger','condition','priority'] as const;
+ const fields=['target','employee','deadline','category','trigger','condition','priority','start','end','room','steps'] as const;
  const inputs:any=JSON.parse(prior.inputs);
  if(b.operation==='execute'&&prior.state!=='Ready')return deny('Review the current plan before saving.',409);
  if(b.operation==='plan'&&prior.state!=='Running')for(const key of fields)if(typeof b.inputs?.[key]==='string')inputs[key]=b.inputs[key].slice(0,120);
  async function store(state:string,summary:string,href=''){
-  const result=JSON.stringify({summary,href});
+  const previous=JSON.parse(prior.result);
+  const timeline=[...(previous.timeline||[]),{state,at:new Date().toISOString(),revision:prior.revision+1}];
+  const result=JSON.stringify({summary,href,timeline});
   const update=await db.prepare('UPDATE academy_one_commands SET state=?,inputs=?,result=?,updated=?,revision=revision+1 WHERE '+where+' AND id=? AND revision=?').bind(state,JSON.stringify(inputs),result,new Date().toISOString(),...who,b.id,prior.revision).run();
   if(!Number(update.meta?.changes??update.changes))return false;
   prior=await read();return true;
@@ -102,6 +105,17 @@ export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
  if(!person)return finish('Draft',choices.length?'Confirm the intended record at '+campus.name+'.':'No matching campus record. Check spelling or start the authorized intake workflow.','',extra);
  const token='one-'+b.id;
  let rows:R[]=[],href='',summary='';
+ if(action.id==='visit'||action.id==='sequence'){
+  const visit=action.id==='visit';
+  const href=go(visit?'view=calendar&day='+encodeURIComponent(inputs.deadline||day):'surface=enterprise&section=enrollment&lead='+encodeURIComponent(person.id));
+  if(local.some(x=>x.id===token))return finish('Saved','Recovered existing scheduled work.',href);
+  const owner=staff.find(x=>x.id===inputs.employee);
+  if(!owner)return finish('Draft','Choose a responsible employee.', '',extra);
+  const plan=planRecruitment(action.id,person,owner,inputs,local,day,token);
+  if('error' in plan)return finish('Draft',plan.error,'',extra);
+  if(b.operation!=='execute')return finish('Ready',plan.preview+' · Review the plan. No messages will be sent.','',extra);
+  return persist(plan.items,visit?'Visit saved to the calendar. No invitation sent.':plan.items.length+' internal reviews saved together. No messages sent.',href,extra);
+ }
  if(action.id==='enroll'){
   const lead=person.kind==='leads'?person:local.find(x=>x.kind==='leads'&&x.id===person.sourceLead);
   const student=person.kind==='students'?person:local.find(x=>x.kind==='students'&&x.id===person.studentId);

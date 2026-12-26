@@ -305,3 +305,7 @@ Run scoped Academy One commands through Enrollment 360 and the records service. 
 ### ROneFlow increment
 
 Preview Flow drafts and surface authorized operational exceptions in Academy One. Command service merged in #148 at 900c819. Existing Flow predicates preview current matching work, including correspondence and sponsor reviews. Saving creates an inactive rule only. The manager must enable through Academy Flow. Local builds, dry run, 118 PASS lines and Chrome verified manager draft readback and no generated task before activation. Recommendations link to authorized campus queues. Next integrate configurable internal recruitment sequences and visit scheduling. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### RSequence increment
+
+Schedule campus visits and configurable recruitment review sequences in Academy One. Command release 900c819 deployed via 52001322197 with two verification passes, D1 table and index present and eight unchanged indicators. Flow merged at 62ce830 via #149. New internal two to five step review tasks and conflict checked visits use existing records. No external sends. Both local builds, tests, dry run and fictional Chrome passed including mobile record readback, replay and cancellation. Next add scoped business reports, approval requests and file attachment review. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
