@@ -12,6 +12,8 @@ Every command rechecks campus, authenticated account, current role and dependenc
 |follow|EXECUTE|internal|lead, employee, deadline|Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant|tasks, leads|Internal assignment only|reviewTask|Registered for local acceptance|
 |request|EXECUTE|review|student, document category, employee, deadline|Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant|students, enterprise-work|Internal only. Management verifies the file.|officeRequest|Registered for local acceptance|
 |due|ASK|read||Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant, Front desk, Instructor|tasks|Read only|dueWork|Registered for local acceptance|
+|draft-rule|AUTOMATE|review|trigger, condition, employee, deadline, priority|Owner, Regional admin, Campus manager|enterprise-work|Manager must enable separately in Flow|draftRule|Registered for local acceptance|
+|exceptions|ASK|read||Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant, Front desk, Instructor||Read only|recommendations|Registered for local acceptance|
 |flow|AUTOMATE|review||Owner, Regional admin, Campus manager|enterprise-work|Manager previews and enables in Flow|openFlow|Guided handoff only|
 |open|GUIDE|read|workspace|Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant, Front desk, Instructor||Destination checks apply|navigate|Registered for local acceptance|
 
@@ -278,6 +280,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/nexus.ts` · myDay, journey, recoveryQueue
 - `lib/notifications.ts` · preferenceProblem, inQuietHours, notificationCandidates
 - `lib/office-mail.ts` · mailIssue, mailSnapshot
+- `lib/one-insights.ts` · recommendations
 - `lib/one-registry.ts` · destinations, intent, candidates
 - `lib/operations.ts` · studentPlan, dayOffset, attendanceEvidence, operationsSignals, relatedCase, makeCase, campusSnapshot, cohortSnapshot, studentProgressReport
 - `lib/operator-demo.ts` · sampleOperatorStudent, applyOperatorExample

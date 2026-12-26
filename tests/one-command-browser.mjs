@@ -42,6 +42,18 @@ export async function oneCommands(page,ctx,origin,campusId){
  await panel.getByText('Review plan').click();
  await panel.getByText('Confirm and save').click();
  await panel.getByText(/Saved · Internal request saved/).waitFor();
+ await run('What needs attention?');
+ await panel.getByRole('status').filter({hasText:/Answered ·/}).waitFor();
+ await run('Draft a review automation');
+ await panel.getByLabel('Flow trigger').selectOption('Correspondence');
+ await panel.getByLabel('Flow condition').selectOption('Overdue');
+ await panel.getByLabel('Flow priority').selectOption('High');
+ await panel.getByLabel('Responsible employee').selectOption('jm');
+ await panel.getByLabel('Deadline',{exact:true}).fill('2031-01-15');
+ await panel.getByText('Review plan').click();
+ await panel.getByText(/current records would match/).waitFor();
+ await panel.getByText('Confirm and save').click();
+ await panel.getByText(/Saved · Rule saved as a draft/).waitFor();
  const post=async fields=>ctx.request.post(origin+'/api/academy-one',{headers:{Origin:origin},data:{campusId,action:'command',...fields}});
  const previous=(await (await post({operation:'history'})).json()).history.find(x=>x.action==='enroll');
  assert.equal(previous.state,'Saved');
@@ -54,6 +66,9 @@ export async function oneCommands(page,ctx,origin,campusId){
  assert.equal((await (await post({operation:'execute',id:pending.id})).json()).state,'Cancelled');
  const response=await ctx.request.get(origin+'/api/records');
  const {records}=await response.json();
+ const rule=records.find(x=>x.workType==='Workflow rule'&&x.trigger==='Correspondence');
+ assert.equal(rule.status,'Open');
+ assert.equal(records.some(x=>x.flowRule===rule.id),false);
  const apps=records.filter(x=>x.kind==='enrollments'&&x.leadId==='command-lead-a');
  assert.equal(apps.length,1);
  assert.equal(records.filter(x=>x.kind==='students'&&x.id===apps[0].studentId&&x.status==='Enrollment pending').length,1);

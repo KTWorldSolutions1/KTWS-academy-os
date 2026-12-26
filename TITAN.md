@@ -301,3 +301,7 @@ See [the coverage inventory](ACADEMY_ONE_COVERAGE.md). The staff command path is
 ### ROne increment
 
 Run scoped Academy One commands through Enrollment 360 and the records service. Sponsor reviews and correspondence deployed via 51998450309 and 52000468887. Each matched two release checks and eight unchanged D1 indicators. Local builds, dry run, 117 PASS lines, isolated double migration and restore, full synthetic Chrome and linked record readback passed. Next expand Flow preview and business exceptions. No generative provider or external send. Additive command history and index. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### ROneFlow increment
+
+Preview Flow drafts and surface authorized operational exceptions in Academy One. Command service merged in #148 at 900c819. Existing Flow predicates preview current matching work, including correspondence and sponsor reviews. Saving creates an inactive rule only. The manager must enable through Academy Flow. Local builds, dry run, 118 PASS lines and Chrome verified manager draft readback and no generated task before activation. Recommendations link to authorized campus queues. Next integrate configurable internal recruitment sequences and visit scheduling. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.

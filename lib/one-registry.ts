@@ -2,7 +2,7 @@ import {availableSchoolSections} from './simple-navigation.ts';
 import {enterpriseAdmissions,enterpriseManagers,enterpriseSections,enterpriseSectionAllowed} from './academy-enterprise.ts';
 import type {RecordData as R} from './training.ts';
 
-export type ActionId='enroll'|'follow'|'request'|'due'|'flow'|'open';
+export type ActionId='enroll'|'follow'|'request'|'due'|'flow'|'open'|'draft-rule'|'exceptions';
 type Definition={id:ActionId;label:string;mode:'ASK'|'GUIDE'|'EXECUTE'|'AUTOMATE';risk:'read'|'internal'|'review';roles:string[];inputs:string[];requires:string[];approval:string;handler:string};
 const staff=[...enterpriseAdmissions,'Front desk','Instructor'];
 export const definitions:Definition[]=[
@@ -10,6 +10,8 @@ export const definitions:Definition[]=[
  {id:'follow',label:'Assign an inquiry follow-up',mode:'EXECUTE',risk:'internal',roles:enterpriseAdmissions,inputs:['lead','employee','deadline'],requires:['tasks','leads'],approval:'Internal assignment only',handler:'reviewTask'},
  {id:'request',label:'Prepare a student document request',mode:'EXECUTE',risk:'review',roles:enterpriseAdmissions,inputs:['student','document category','employee','deadline'],requires:['students','enterprise-work'],approval:'Internal only. Management verifies the file.',handler:'officeRequest'},
  {id:'due',label:'Show work due at this campus',mode:'ASK',risk:'read',roles:staff,inputs:[],requires:['tasks'],approval:'Read only',handler:'dueWork'},
+ {id:'draft-rule',label:'Draft a review automation',mode:'AUTOMATE',risk:'review',roles:enterpriseManagers,inputs:['trigger','condition','employee','deadline','priority'],requires:['enterprise-work'],approval:'Manager must enable separately in Flow',handler:'draftRule'},
+ {id:'exceptions',label:'Review operational exceptions',mode:'ASK',risk:'read',roles:staff,inputs:[],requires:[],approval:'Read only',handler:'recommendations'},
  {id:'flow',label:'Configure Academy Flow',mode:'AUTOMATE',risk:'review',roles:enterpriseManagers,inputs:[],requires:['enterprise-work'],approval:'Manager previews and enables in Flow',handler:'openFlow'},
  {id:'open',label:'Open a workspace',mode:'GUIDE',risk:'read',roles:staff,inputs:['workspace'],requires:[],approval:'Destination checks apply',handler:'navigate'}
 ];
@@ -25,6 +27,8 @@ export function intent(text:string):{id:ActionId;query:string}|null{
  ['follow',/^(?:follow up with|assign (?:a )?follow-up for)\s+(.+)$/i],
  ['request',/^(?:request documents? (?:from|for)|create (?:a )?document request for)\s+(.+)$/i],
  ['due',/^(?:show |list )?(?:my |campus )?(?:tasks|work|follow-ups) due(?: today)?$/i],
+ ['draft-rule',/^(?:draft (?:a )?(?:review )?automation|create (?:a )?(?:workflow|flow) rule)$/i],
+ ['exceptions',/^(?:show (?:operational )?exceptions|what needs attention|review exceptions)$/i],
  ['flow',/^(?:open academy flow|create (?:an? )?automation|automate)$/i],
  ['open',/^(?:open|guide me to|go to)\s+(.+)$/i]];
  for(const [id,re] of rules){const m=t.match(re);if(m)return {id,query:(m[1]||'').trim()}}
