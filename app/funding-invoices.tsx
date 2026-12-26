@@ -16,7 +16,8 @@ export default function FundingInvoices({records,role,busy,demo,saveMany}:Props)
  const invoices=records.filter(x=>x.kind==='funding-invoices'&&x.campusId===campus?.id);
  const [filter,filterBy]=useState('All'),[query,find]=useState('');
  const awards=records.filter(r=>r.kind==='sponsorships'&&r.campusId===campus?.id&&r.status==='Authorized');
- const visible=invoices.filter(x=>(filter==='All'||filter===x.status||filter==='Due for review'&&x.status!=='Void'&&x.dueDate<=today())&&
+ const reviews=managerReviews(records,campus?.id);
+ const visible=invoices.filter(x=>(filter==='All'||filter===x.status||reviews.some(r=>r.invoiceId===x.id&&(filter==='Allocation pending'&&r.status==='In review'||filter==='Disputes'&&r.status==='Open'||filter==='Overdue allocations'&&r.status!=='Complete'&&r.due<today()))||filter==='Due for review'&&x.status!=='Void'&&x.dueDate<=today())&&
   [x.invoiceNumber,x.funder,students.find(s=>s.id===x.studentId)?.name].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
  const manager=['Owner','Regional admin','Campus manager'].includes(role);
  function create(award?:R){
@@ -92,14 +93,19 @@ export default function FundingInvoices({records,role,busy,demo,saveMany}:Props)
  {feedback&&<p className="notice" role="status">{feedback}</p>}
  <h3>Invoices at this campus</h3>
  <div className="formgrid"><label>Find student, agency or invoice<input type="search" value={query} onChange={e=>find(e.target.value)}/></label>
- <label>Invoice queue<select value={filter} onChange={e=>filterBy(e.target.value)}>{['All','Due for review','Draft','Approved','Issued — manually confirmed','Void'].map(x=><option key={x}>{x}</option>)}</select></label></div>
+ <label>Invoice queue<select value={filter} onChange={e=>filterBy(e.target.value)}>{['All','Due for review',...(manager?['Allocation pending','Disputes','Overdue allocations']:[]),'Draft','Approved','Issued — manually confirmed','Void'].map(x=><option key={x}>{x}</option>)}</select></label></div>
  <p role="status">{visible.length} matching invoices · {visible.filter(x=>x.status==='Draft').length} awaiting review. A due date alone does not establish nonpayment.</p>{invoices.length===0&&<p className="muted">No school funding invoices saved.</p>}
- {visible.map(x=><div className="vault-doc-row" key={x.id}><div><b>{x.invoiceNumber} · {x.funder||'Funder pending'} · {Number(x.amount||0).toLocaleString('en-US',{style:'currency',currency:'USD'})}</b><small>{records.find(s=>s.id===x.studentId)?.name} · {x.status} · {x.issueDate}</small></div><div>{manager&&!demo&&x.ledgerChargeId&&!draft&&<ChargeComparison invoice={x}/>}<button onClick={()=>print(x)}><Printer size={16}/> Print</button>{x.status==='Draft'&&(manager||!x.ledgerChargeId)&&(!x.sponsorshipId||['Owner','Campus manager','Enrollment specialist'].includes(role))&&<button disabled={!!draft} onClick={()=>{setSelected(x.studentId);setDraft({...x})}}>Edit</button>}</div></div>)}
+ {visible.map(x=><div className="vault-doc-row" key={x.id}><div><b>{x.invoiceNumber} · {x.funder||'Funder pending'} · {Number(x.amount||0).toLocaleString('en-US',{style:'currency',currency:'USD'})}</b><small>{records.find(s=>s.id===x.studentId)?.name} · {x.status} · {x.issueDate}</small></div><div>{manager&&!demo&&x.ledgerChargeId&&!draft&&<ChargeComparison invoice={x} records={records} save={saveMany} busy={busy}/>}<button onClick={()=>print(x)}><Printer size={16}/> Print</button>{x.status==='Draft'&&(manager||!x.ledgerChargeId)&&(!x.sponsorshipId||['Owner','Campus manager','Enrollment specialist'].includes(role))&&<button disabled={!!draft} onClick={()=>{setSelected(x.studentId);setDraft({...x})}}>Edit</button>}</div></div>)}
  </section>;
 }
 
-import {dollar} from '../lib/student-payments';
-function ChargeComparison({invoice,change}:{invoice:R;change?:(id:string)=>void}){
+import {activeReviews,reviewReason} from '../lib/sponsor-review';
+import {creditedPayment,dollar} from '../lib/student-payments';
+function managerReviews(records:R[],campusId:string){
+ return activeReviews(records).filter(x=>x.campusId===campusId);
+}
+function ChargeComparison({invoice,change,records,save,busy}:{invoice:R;change?:(id:string)=>void;records?:R[];save?:Props['saveMany'];busy?:boolean}){
+ const [receipts,setReceipts]=useState<any[]>([]);
  const [rows,show]=useState<R[]|null>(null),[error,report]=useState(''),[loading,wait]=useState(false);
  async function read(){
   wait(true);report('');show(null);
@@ -108,7 +114,7 @@ function ChargeComparison({invoice,change}:{invoice:R;change?:(id:string)=>void}
    if(!res.ok)throw Error();
    const body=await res.json();
    if(body.student!==invoice.studentId||body.campus!==invoice.campusId||!Array.isArray(body.charges))throw Error();
-   show(body.charges);
+   setReceipts(body.receipts||[]);show(body.charges);
   }catch{report('Unable to verify the campus ledger. Check access and retry.')}
   finally{wait(false)}
  }
@@ -124,5 +130,40 @@ function ChargeComparison({invoice,change}:{invoice:R;change?:(id:string)=>void}
  {charge&&<div><strong>{charge.description} · {dollar(charge.amountCents)}</strong>
  <p>Net receipts {dollar(charge.receiptPaidCents)} · Historical credit {dollar(charge.historicalCreditCents)} · Outstanding {dollar(charge.outstandingCents)}</p>
  <p>Charge balance less this invoice {dollar(charge.outstandingCents-Math.round(Number(invoice.amount)*100))}. This comparison includes all payers. Verify sponsor remittance separately.</p></div>}
+ {rows&&save&&records&&invoice.status==='Issued — manually confirmed'&&<AllocationReview invoice={invoice} receipts={receipts.filter(p=>p.charge_id===invoice.ledgerChargeId)} records={records} save={save} busy={!!busy} open={!!charge}/>}
  </div>
+}
+
+function AllocationReview({invoice,receipts,records,save,busy,open}:{invoice:R;receipts:any[];records:R[];save:Props['saveMany'];busy:boolean;open:boolean}){
+ const [feedback,say]=useState('');
+ const active=activeReviews(records);
+ const cases=records.filter(x=>x.kind==='enterprise-work'&&x.workType==='Sponsor allocation'&&x.invoiceId===invoice.id&&x.campusId===invoice.campusId);
+ const reserved=(id:string)=>active.filter(x=>x.paymentId===id).reduce((n,x)=>n+x.cents,0);
+ const issue=(r:R)=>open?reviewReason(receipts.find(x=>x.id===r.paymentId),reserved(r.paymentId)):'Charge unavailable';
+ const approved=cases.filter(x=>x.status==='Complete'&&!issue(x)).reduce((n,x)=>n+x.cents,0);
+ async function submit(form:HTMLFormElement,status:string,prior?:R){
+  const data=new FormData(form);
+  const row=prior||{kind:'enterprise-work',workType:'Sponsor allocation',section:'finance',id:crypto.randomUUID(),campusId:invoice.campusId,linkedId:invoice.studentId,invoiceId:invoice.id,paymentId:data.get('receipt'),cents:Math.round(Number(data.get('amount'))*100),due:data.get('due'),name:'Sponsor review'};
+  say('');
+  const ok=await save([{...row,status,reviewNote:data.get('note')}]);
+  if(ok)form.reset();
+  say(ok?'Review recorded. Refresh comparison for current receipt credit.':'Review not saved. Check the workspace error and refresh the ledger.');
+ }
+ const note=<label>Review note or remittance reference<input name="note" required maxLength={500}/></label>;
+ const available=receipts.filter(p=>open&&!reviewReason(p,reserved(p.id))&&creditedPayment(p)>reserved(p.id)&&!cases.some(c=>c.paymentId===p.id&&c.status!=='Cancelled'));
+ return <section aria-label="Sponsor allocation review"><h4>Sponsor allocation review</h4>
+ <p>Approved at last comparison {dollar(approved)} · Invoice amount awaiting attribution {dollar(Math.round(Number(invoice.amount)*100)-approved)}</p>
+ <p>Check the sponsor remittance before proposing a match. Review decisions do not post money, reverse payments or submit disputes to providers.</p>
+ {available.length?<form onSubmit={e=>{e.preventDefault();void submit(e.currentTarget,'In review')}}>
+ <label>Confirmed receipt<select name="receipt" required defaultValue=""><option value="">Choose receipt</option>{available.map(p=><option key={p.id} value={p.id}>{p.provider} · {p.created.slice(0,10)} · {p.id.slice(-8)} · {dollar(creditedPayment(p)-reserved(p.id))} available</option>)}</select></label>
+ <label>Proposed allocation ($)<input name="amount" type="number" min="0.01" step="0.01" required/></label>
+ <label>Review deadline<input type="date" name="due" required/></label>{note}
+ <button disabled={busy}>Request independent review</button></form>:<p>No further eligible confirmed receipts.</p>}
+ {cases.map(c=><details key={c.id+c.revision}><summary>{c.status==='Open'?'Disputed':c.status} · {dollar(c.cents)} · due {c.due} · {c.paymentId.slice(-8)} {c.status!=='Cancelled'&&issue(c)}</summary>
+ {c.history.map((h:R,i:number)=><p key={i}>{h.at} · {h.actor} · {h.status} · {h.note}</p>)}
+ {c.status!=='Cancelled'&&<form onSubmit={e=>{e.preventDefault();const action=(e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;if(action)void submit(e.currentTarget,action.value,c)}}>
+ {note}{c.status==='Complete'?<button disabled={busy} value="Open">Open internal dispute</button>:<>
+ <button disabled={busy||!!issue(c)} value="Complete">Approve allocation</button>
+ <button disabled={busy} value="Cancelled">Reject and release</button></>}</form>}</details>)}
+ <p role="status">{feedback}</p></section>
 }

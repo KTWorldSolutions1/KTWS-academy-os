@@ -36,6 +36,7 @@ import {validateLessonRecord,validateLessonLinks} from '../../../lib/lesson-chec
 import {validateGrowth,preserveGrowth,growthLinkProblem} from '../../../lib/growth';
 import {holdDecision} from '../../../lib/application-hold';
 import {applicationFields,applicationTemplate} from '../../../lib/process-form';
+import {sponsorDecision} from '../../../lib/sponsor-review';
 import {deskUpdate} from '../../../lib/desk-checks';
 import {visitIssue,reviewIssue} from '../../../lib/admission-followup';
 import {assignmentIssue} from '../../../lib/assignment-workflow';
@@ -61,6 +62,18 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
   }
   if(applicationTemplate(r)&&proposed.some(x=>x.id!==r.id&&x.campusId===r.campusId&&applicationTemplate(x)))return Response.json({error:'Retire the other campus application form before publishing.'},{status:409});
   let confirmation;
+  if(r.workType==='Sponsor allocation'){
+   if(!enterpriseManagers.includes(access.role))return Response.json({error:'Manager required.'},{status:403});
+   if(list.length!==1||typeof r.paymentId!=='string')return Response.json({error:'Review one receipt at a time.'},{status:400});
+   const payment=await db.prepare(`SELECT p.*,c.status AS chargeStatus,v.id AS voided FROM billing_payments p
+    JOIN billing_charges c ON c.id=p.charge_id AND c.owner=p.owner AND c.campus=p.campus AND c.student=p.student
+    LEFT JOIN billing_payment_reversals v ON v.payment_id=p.id AND v.owner=p.owner
+    WHERE p.owner=? AND p.id=? AND p.campus=? AND p.student=?`).bind(access.scope,r.paymentId,r.campusId,r.linkedId).first();
+   const decision=sponsorDecision(r,old,current,payment,access.role,access.user.email,now);
+   if('error' in decision)return Response.json({error:decision.error},{status:400});
+   confirmation=decision.value;
+   r={...r,...confirmation};
+  }
   if(r.workType==='Desk checklist'){
    const campus=current.find(x=>x.kind==='campuses'&&x.id===r.campusId);
    confirmation=campus&&deskUpdate(r,old,campus,now,access.user.email);
