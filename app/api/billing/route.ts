@@ -30,6 +30,11 @@ export async function GET(req:Request){
  const [cr,pr]=await Promise.all([db.prepare(billingChargeSelect+' WHERE c.owner=? AND c.student=? ORDER BY c.created DESC').bind(access.scope,student.id).all(),
  db.prepare('SELECT p.*,CASE WHEN v.id IS NOT NULL THEN 1 ELSE 0 END AS voided,v.reason AS reversal_reason,v.reversed_at FROM billing_payments p LEFT JOIN billing_payment_reversals v ON v.payment_id=p.id AND v.owner=p.owner WHERE p.owner=? AND p.student=? ORDER BY p.created DESC').bind(access.scope,student.id).all()]);
  const charges=cr.results||[],payments=pr.results||[],summary=calculateStudentLedger(charges,payments);
+ if(new URL(req.url).searchParams.get('purpose')==='invoice'){
+  if(!isManager(access.role))return reply({error:'Manager required'},403);
+  const local=calculateStudentLedger(charges.filter((x:any)=>x.campus===student.campusId),payments.filter((x:any)=>x.campus===student.campusId));
+  return reply({campus:student.campusId,student:student.id,charges:staffBillingChargeRows(local)});
+ }
  return reply({student:{id:student.id,name:student.name,campus:student.campusId,fundingType:student.fundingType||null},
  summary:publicBillingSummary(summary),charges:staffBillingChargeRows(summary),payments:payments.map((p:any)=>({
   id:p.id,chargeId:p.charge_id,provider:p.provider,amountCents:p.amount_cents,status:p.status,source:p.source,

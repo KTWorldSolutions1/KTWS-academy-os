@@ -57,3 +57,13 @@ export function linkedInvoiceIssue(invoice:R,prior:R|undefined,current:R[],propo
  if(Number(invoice.amount)<=0||Math.round(Number(invoice.amount)*100)>room.cents)return 'Amount must be positive and within the remaining authorization including open drafts.';
  return null;
 }
+
+export function chargeLinkIssue(invoice:R,old:R|undefined,rows:R[],charge:any,manager:boolean){
+ if(!invoice.ledgerChargeId&&!old?.ledgerChargeId)return;
+ if(!manager)return 'Management must review charge-linked invoices.';
+ if(!invoice.ledgerChargeId||invoice.status==='Void')return;
+ if(charge?.status!=='Open'||charge.id!==invoice.ledgerChargeId||charge.student!==invoice.studentId||charge.campus!==invoice.campusId)return 'Choose an open charge for this student and campus.';
+ const reserved=rows.filter(x=>x.kind==='funding-invoices'&&x.id!==invoice.id&&x.ledgerChargeId===charge.id&&x.status!=='Void').reduce((n,x)=>n+Math.round(Number(x.amount)*100),0);
+ const total=reserved+Math.round(Number(invoice.amount)*100);
+ if(!Number.isSafeInteger(total)||total>charge.amount_cents)return 'Linked invoices including drafts exceed the original charge.';
+}
