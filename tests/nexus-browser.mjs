@@ -99,6 +99,9 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  await card.getByRole('status').filter({hasText:'Disconnected'}).waitFor();
  await card.getByRole('button',{name:'Clear check history'}).click();
  await page.goto(origin+'/?surface=enterprise&section=automation&campus='+campusId);
+ await page.getByText('Reviewer incident history').click();
+ await page.getByRole('button',{name:'Check reviewer history'}).click();
+ await page.getByText('No reviewer incidents recorded for this campus.').waitFor();
  await page.getByRole('button',{name:'Build review rule'}).click();
  const flow=page.locator('#enterprise-work-editor');
  await flow.getByLabel('Trigger record').selectOption('Quality review');

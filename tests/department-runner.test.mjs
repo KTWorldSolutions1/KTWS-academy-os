@@ -21,6 +21,28 @@ try{
  assert.ok(!tasks[0].payload.includes('Confidential fixture'));
  assert.equal(JSON.parse(tasks[0].payload).assignedTo,'m');
  assert.equal(sql.prepare("SELECT count(*) n FROM audit WHERE actor='academy-scheduler'").get().n,1);
+ const patch=(id,value)=>sql.prepare("UPDATE records SET payload=?,revision=revision+1 WHERE id=?").run(JSON.stringify(value),id);
+ const manager={id:'m',kind:'staff',campusIds:['c'],accessRole:'Campus manager'};
+ patch('m',{...manager,status:'Inactive'});
+ patch('q',{...source,status:'In review'});
+ const incident=()=>sql.prepare("SELECT * FROM flow_incidents WHERE campus='c'").all();
+ assert.equal(await run('2026-01-05'),0);
+ assert.equal(await run('2026-01-06'),0);
+ assert.equal(incident().length,1);
+ assert.equal(incident()[0].failed_checks,2);
+ assert.equal(incident()[0].closed_at,null);
+ assert.ok(!JSON.stringify(incident()).includes('Confidential fixture'));
+ patch('m',{...manager,status:'Active'});
+ assert.equal(await run('2026-01-07'),1);
+ assert.equal(await run('2026-01-07'),0);
+ assert.equal(incident()[0].resolution,'Reviewer validated');
+ patch('m',{...manager,status:'Inactive'});
+ await run('2026-01-08');
+ patch('w',{...rule,status:'Cancelled'});
+ await run('2026-01-09');
+ assert.equal(incident().length,2);
+ assert.ok(incident().every(row=>row.closed_at));
+ console.log('PASS Flow incident aggregation, recovery, disable and duplicate prevention');
  sql.close();
  console.log('PASS department scheduler with synthetic scoped records, audit and safe retries');
 }finally{rmSync(dir,{recursive:true,force:true})}

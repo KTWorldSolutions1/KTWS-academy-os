@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import {rulePreview,conditions,observations,qualitySummary,triggers} from '../../lib/department-controls';
 import type {RecordData as R} from '../../lib/training';
 
@@ -37,6 +38,7 @@ export function Controls({rows,campus,open,create}:{rows:R[];campus:string;open:
  return <section className="ent-panel"><div className="ent-row"><h3>Quality assurance</h3><button onClick={()=>create('Quality review')}>New evaluation</button></div>
  <p>{summary.count} completed · {summary.mean===null?'No scored reviews':summary.mean.toFixed(2)+' / 5 average'} · {summary.corrective} open corrective actions</p>
  <div className="ent-row"><h3>Academy Flow</h3><button onClick={()=>create('Workflow rule')}>Build review rule</button></div>
+ <IncidentLog key={campus} campus={campus} rules={rules} open={open}/>
  {rules.map(r=>{
   const tasks=rows.filter(t=>t.campusId===campus&&t.kind==='tasks'&&t.flowRule===r.id);
   const reviewer=rows.find(x=>x.kind==='staff'&&x.id===r.assignedTo&&x.status==='Active'&&x.campusIds?.includes(campus)&&['Campus manager','Regional admin'].includes(x.accessRole));
@@ -48,4 +50,32 @@ export function Controls({rows,campus,open,create}:{rows:R[];campus:string;open:
   })}</details>;
  })}
  </section>;
+}
+
+type Incident={rule_id:string;rule_revision:number;issue:string;first_seen:string;last_seen:string;failed_checks:number;closed_at:string|null;resolution:string|null};
+function IncidentLog({campus,rules,open}:{campus:string;rules:R[];open:(r:R)=>void}){
+ const [rows,set]=useState<Incident[]>(),[busy,lock]=useState(false),[error,fail]=useState(false);
+ async function refresh(){
+  lock(true);fail(false);set(undefined);
+  try{
+   const response=await fetch('/api/flow-incidents?campus='+encodeURIComponent(campus),{cache:'no-store'});
+   if(!response.ok)throw Error();
+   const body=await response.json();
+   if(!Array.isArray(body.incidents))throw Error();
+   set(body.incidents);
+  }catch{fail(true)}finally{lock(false)}
+ }
+ return <details><summary>Reviewer incident history</summary>
+ <p>Shows up to 100 scheduler incidents, open first. Reassign unavailable reviewers and save the rule. The next scheduled check validates the reviewer. Task history confirms which actions ran.</p>
+ <button disabled={busy} onClick={refresh}>{busy?'Loading…':'Check reviewer history'}</button>
+ {error&&<p role="alert">History unavailable. Check permissions and retry.</p>}
+ {rows?.length===0&&<p role="status">No reviewer incidents recorded for this campus.</p>}
+ {rows?.map((row,i)=>{
+  const rule=rules.find(r=>r.id===row.rule_id);
+  return <section key={i}><h4>{rule?.name||'Unavailable rule'} · revision {row.rule_revision}</h4>
+   <p>{row.issue} · {row.failed_checks} failed checks · {row.first_seen} to {row.last_seen}</p>
+   {row.closed_at?<p>{row.resolution} · {row.closed_at}</p>:rule&&<button onClick={()=>open(rule)}>Review assignment</button>}
+  </section>
+ })}
+ </details>
 }
