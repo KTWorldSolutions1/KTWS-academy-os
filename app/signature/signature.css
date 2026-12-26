@@ -292,3 +292,30 @@ body:has(.sg-shell) .accountbar{display:none}
 .sg .sg-board .sg-published-group button{align-items:center;gap:6px;padding:5px 0;line-height:1.3;min-width:0}
 .sg .sg-board .sg-published-group button span{min-width:0;overflow-wrap:anywhere}
 .sg .sg-board .sg-published-group button svg{flex-shrink:0}
+
+/* One consistent workspace gutter, scrollable sidebar groups, and compact rail. */
+.sg-shell{--workspace-gutter:clamp(16px,3vw,42px)}
+.sg .sg-bar{padding-inline:var(--workspace-gutter)}
+.sg .sg-main{padding-inline:var(--workspace-gutter);box-sizing:border-box;width:100%}
+.sg .sg-tool .content{padding-inline:var(--workspace-gutter);box-sizing:border-box;width:100%;max-width:1700px;margin-inline:auto}
+.sg .sg-tool .academy-topbar{padding-inline:var(--workspace-gutter)}
+.sg .sg-side .sg-logo{flex-shrink:0}
+.sg .sg-side nav .sg-nav-group-row,.sg .sg-sheet nav .sg-nav-group-row{display:flex;align-items:stretch;min-width:0}
+.sg .sg-side nav .sg-nav-parent,.sg .sg-sheet nav .sg-nav-parent{flex:1 1 0;min-width:0;width:auto;gap:10px;padding-inline:20px 6px}
+.sg .sg-side nav .sg-nav-parent span,.sg .sg-sheet nav .sg-nav-parent span{flex:1;min-width:0;overflow-wrap:anywhere;white-space:normal}
+.sg .sg-side nav .sg-nav-parent svg,.sg .sg-sheet nav .sg-nav-parent svg{flex-shrink:0}
+.sg .sg-side nav .sg-nav-expand,.sg .sg-sheet nav .sg-nav-expand{width:34px;flex:0 0 34px;padding:0;justify-content:center;min-height:44px}
+.sg .sg-side nav .sg-nav-children,.sg .sg-sheet nav .sg-nav-children{margin:0 10px 5px 30px;border-left:1px solid #7c96b85c}
+.sg .sg-side nav .sg-nav-children button,.sg .sg-sheet nav .sg-nav-children button{font-size:12px;min-height:36px;width:100%;margin:0;padding:8px 9px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.sg .sg-open-chevron{transform:rotate(90deg)}
+.sg.narrow .sg-side nav .ent-department{display:block}
+.sg.narrow .sg-side nav .sg-nav-parent{justify-content:center;padding:10px 0}
+.sg.narrow .sg-side nav .sg-nav-expand,.sg.narrow .sg-side nav .sg-nav-children,.sg.narrow .sg-side nav .sg-nav-parent span+svg{display:none}
+.sg .sg-sheet nav .sg-nav-parent{padding-inline:0 6px;color:var(--ink)}
+.sg .sg-sheet nav .sg-nav-parent[aria-current],.sg .sg-sheet nav .sg-nav-children button[aria-current]{color:var(--blue);background:var(--tint)}
+.sg .sg-tool .content :is(.titlebar,.campusbar,.section-chooser){width:100%;min-width:0;box-sizing:border-box}
+.sg .sg-tool .content .titlebar>div{min-width:0;overflow-wrap:anywhere}
+.sg .sg-tool .content .titlebar{align-items:flex-start;flex-wrap:wrap}
+@media(max-width:700px){.sg-shell{--workspace-gutter:16px}.sg .sg-bar{padding-inline:12px}.sg .sg-tool .content{padding-inline:var(--workspace-gutter)}}
+
+.sg .sg-side nav .sg-nav-parent[data-active-group=true]{background:#12365f;color:white}

@@ -1,5 +1,5 @@
 import {useState,useEffect,useRef,type ReactNode} from 'react';
-import {Menu,ClipboardCheck,Search,ChevronDown,ChevronRight,ArrowUpRight,PanelLeftClose,MapPin,RefreshCw,X,Clock3,Truck,Users,BookOpen,CalendarDays,ShieldCheck,Radio,Building2,GraduationCap,SlidersHorizontal} from 'lucide-react';
+import {Menu,ClipboardCheck,Search,ChevronDown,ChevronRight,ArrowUpRight,PanelLeftClose,MapPin,RefreshCw,X,Clock3,Truck,Users,BookOpen,CalendarDays,ShieldCheck,Radio,Building2,GraduationCap,SlidersHorizontal,Megaphone,Handshake,Wallet,FileText,UserRound,BriefcaseBusiness,Settings,ClipboardList} from 'lucide-react';
 import {secureLogout} from '../../lib/secure-logout';
 import {moduleAllowed} from '../../lib/roles';
 import {validCalendarDay} from '../../lib/group-plan';
@@ -12,17 +12,15 @@ import NotificationCenter from '../notification-center';
 import {Day,Board,Dossier} from './Surfaces';
 import AcademyOne from './AcademyOne';
 import Enterprise from './Enterprise';
-import {enterpriseSections,enterpriseSectionAllowed,enterpriseRoles} from '../../lib/academy-enterprise';
+import {enterpriseSections,enterpriseSectionAllowed} from '../../lib/academy-enterprise';
+import {signatureGroups} from '../../lib/signature-navigation';
 import logo from './mark.png';
 import './signature.css';
 
-type Props={records:R[];employeeId:string;role:string;email:string;navigation:SchoolSection[];jump:(page:string,id?:string)=>void;
+type Props={records:R[];employeeId:string;role:string;email:string;navigation:SchoolSection[];jump:(page:string,id?:string,syncLocation?:boolean)=>void;
  view:string;original:ReactNode;refresh:()=>Promise<void>;save:(rows:R[])=>Promise<boolean>;busy:boolean;error:string;
  website:()=>void;campusFilter:string;quick:boolean;setQuick:(v:boolean)=>void;setCampus:(id:string)=>void};
-const departments=[
- ['Assurance','tpr','Compliance and readiness'],['Workforce','timeclock','Staff and payroll'],['Intelligence','intelligence','Briefings and reports']
-];
-const icons=[ShieldCheck,Clock3,Radio];
+const groupIcons:Record<string,typeof Building2>={enrollment:GraduationCap,recruiting:Users,research:Search,outreach:Handshake,marketing:Megaphone,registrar:FileText,finance:Wallet,office:ClipboardList,hr:UserRound,automation:Radio,'tools-training':ShieldCheck,'tools-school':Settings,'tools-team':BriefcaseBusiness,'tools-home':Radio,'tools-students':Users,'tools-admissions':CalendarDays,'tools-partners':Handshake,'tools-payments':Wallet};
 const readPreference=(key:string,fallback:string)=>{try{return localStorage.getItem(key)||fallback}catch{return fallback}};
 const writePreference=(key:string,value:string)=>{try{localStorage.setItem(key,value)}catch{}};
 export function Dialog({label,close,children}:{label:string;close:()=>void;children:ReactNode}){
@@ -38,6 +36,7 @@ export default function Shell(p:Props){
  const home=instructor?'teach':management?'command':'tool';
  const campuses=p.records.filter(r=>r.kind==='campuses');
  const [url,setUrl]=useState(()=>new URL(location.href)),[drawer,setDrawer]=useState(''),[compact,setCompact]=useState(false);
+ const [expandedGroup,setExpandedGroup]=useState<string|undefined>(undefined);
  const [theme,themeChange]=useState(()=>readPreference('signature-theme','system'));
  const [guide,setGuide]=useState(()=>readPreference('signature-guide','0')==='1');
  const [now,setNow]=useState(()=>new Date()),[online,setOnline]=useState(navigator.onLine),[sync,setSync]=useState(false);
@@ -68,44 +67,67 @@ export default function Shell(p:Props){
  const enterpriseSection=params.get('section')||'enrollment';
  const page=requested==='enterprise'&&enterpriseSectionAllowed(p.role,enterpriseSection)||requested==='teach'&&can('courses')||requested==='command'&&management||requested==='board'&&can('dispatch')||requested==='tool'||requested==='one'?requested:home;
  const section=p.navigation.find(s=>s.pages.some(q=>q.id===p.view));
+ const groups=signatureGroups(p.navigation,p.role);
+ const activeGroup=page==='enterprise'?enterpriseSection:page==='tool'?groups.find(g=>g.pages.some(q=>q.id===p.view))?.id:undefined;
+ useEffect(()=>setExpandedGroup(activeGroup),[activeGroup]);
  const title=page==='enterprise'?enterpriseSections.find(s=>s.id===enterpriseSection)?.name||'Administration':page==='one'?'Academy One':page==='command'?'Campus command':page==='teach'?'Instruction':page==='board'?'Rotation board':section?.pages.find(q=>q.id===p.view)?.label||'Workspace';
- function route(target:string,id?:string,nextCampus=page==='tool'&&campuses.some(c=>c.id===p.campusFilter)?p.campusFilter:cid,day?:string){
+ function route(target:string,id?:string,nextCampus=page==='tool'?p.campusFilter:cid,day?:string){
   const next=new URL(location.href);
   for(const key of ['view','record','surface','day','vehicle','section','lead','application'])next.searchParams.delete(key);
-  if(nextCampus)next.searchParams.set('campus',nextCampus);
+  const surface=target==='enterprise'||['teach','board','command','one'].includes(target);
+  const scopedCampus=campuses.some(c=>c.id===nextCampus)?nextCampus:surface?cid:nextCampus;
+  if(scopedCampus)next.searchParams.set('campus',scopedCampus==='All campuses'?'all':scopedCampus);else next.searchParams.delete('campus');
   if(day)next.searchParams.set('day',day);
   if(target==='enterprise'&&id&&enterpriseSectionAllowed(p.role,id)){next.searchParams.set('surface','enterprise');next.searchParams.set('section',id)}
   else if(['teach','board','command','one'].includes(target))next.searchParams.set('surface',target);
-  else if(can(target)){next.searchParams.set('view',target);if(id)next.searchParams.set('record',id);p.jump(target,id)}
+  else if(can(target)&&p.navigation.some(s=>s.pages.some(q=>q.id===target))){next.searchParams.set('view',target);if(id)next.searchParams.set('record',id);p.jump(target,id,false)}
   else return;
-  history.pushState(null,'',next);setUrl(next);setDrawer('');p.setQuick(false);window.scrollTo(0,0);
+  if(next.href!==location.href)history.pushState(null,'',next);setUrl(next);setDrawer('');p.setQuick(false);window.scrollTo(0,0);
  }
  useEffect(()=>{
-  if(page!=='tool'||activeCampus)p.setCampus(cid||'All campuses');
+  if(page!=='tool')p.setCampus(cid||'All campuses');
+  else if(activeCampus==='all')p.setCampus('All campuses');
+  else if(activeCampus==='__legacy__')p.setCampus('__legacy__');
+  else if(activeCampus&&campuses.some(c=>c.id===activeCampus))p.setCampus(activeCampus);
  },[cid,page,activeCampus]);
  useEffect(()=>{
-  const back=()=>{const next=new URL(location.href);setUrl(next);setDrawer('');p.setQuick(false);const target=next.searchParams.get('view');if(target&&p.navigation.some(s=>s.pages.some(q=>q.id===target))&&can(target))p.jump(target,next.searchParams.get('record')||undefined)};
+  const back=()=>{const next=new URL(location.href);setUrl(next);setDrawer('');p.setQuick(false);const target=next.searchParams.get('view');if(target&&p.navigation.some(s=>s.pages.some(q=>q.id===target))&&can(target))p.jump(target,next.searchParams.get('record')||undefined,false)};
   const update=()=>setOnline(navigator.onLine);
+  const toolNav=()=>{setUrl(new URL(location.href));setDrawer('');p.setQuick(false)};
   const timer=setInterval(()=>setNow(new Date()),15000);
-  window.addEventListener('popstate',back);window.addEventListener('online',update);window.addEventListener('offline',update);
+  window.addEventListener('popstate',back);window.addEventListener('academy:navigation',toolNav);window.addEventListener('online',update);window.addEventListener('offline',update);
   document.body.classList.add('sig-on');
-  return ()=>{clearInterval(timer);window.removeEventListener('popstate',back);window.removeEventListener('online',update);window.removeEventListener('offline',update);document.body.classList.remove('sig-on')};
+  return ()=>{clearInterval(timer);window.removeEventListener('popstate',back);window.removeEventListener('academy:navigation',toolNav);window.removeEventListener('online',update);window.removeEventListener('offline',update);document.body.classList.remove('sig-on')};
  },[cid,p.records]);
- useEffect(()=>{const target=params.get('view');if(target&&can(target)&&p.navigation.some(s=>s.pages.some(q=>q.id===target))&&target!==p.view)p.jump(target,params.get('record')||undefined)},[url]);
+ useEffect(()=>{const target=params.get('view');if(target&&can(target)&&p.navigation.some(s=>s.pages.some(q=>q.id===target))&&target!==p.view)p.jump(target,params.get('record')||undefined,false)},[url]);
  const timeZone=/dallas|mansfield/i.test(campus?.name)?'America/Chicago':'America/New_York';
  const date=now.toLocaleDateString('en-CA',{timeZone}),time=now.toLocaleTimeString('en-GB',{timeZone,hour:'2-digit',minute:'2-digit'});
  const shared={records,campus,date,time,now,can,guide,employeeId:p.employeeId,route,open:setDrawer,busy:p.busy,save:p.save,role:p.role};
  const items=[['overview','Campus command','command'],['courses','My instruction','teach'],['dispatch','Rotation board','board'],['calendar','School calendar','calendar'],['students','Students','students'],['yard-rotation','Yard turns','yard-rotation'],['closeout','Daily review','closeout']].filter(([id])=>can(id)&&(id!=='overview'||management));
  const nav=<><button onClick={()=>setDrawer('All tools')} aria-label="All tools"><SlidersHorizontal size={18}/><span>All tools</span></button>
- {can('courses')&&<button onClick={()=>route('courses')} aria-label="Classroom attendance"><ClipboardCheck size={18}/><span>Classroom attendance</span></button>}
+ {can('courses')&&<button onClick={()=>route('courses')} aria-label="Classroom attendance" aria-current={page==='tool'&&p.view==='courses'?'page':undefined}><ClipboardCheck size={18}/><span>Classroom attendance</span></button>}
  <div className="sg-label">Operations</div><button title="Academy One" aria-label="Academy One" aria-current={page==='one'?'page':undefined} onClick={()=>route('one')}><Radio size={18}/><span>Academy One</span></button>{items.map(([id,label,target],i)=>{
  const Icon=({overview:Building2,courses:BookOpen,dispatch:CalendarDays,calendar:CalendarDays,students:Users,'yard-rotation':Truck,closeout:ShieldCheck} as any)[id];
  return <button key={id} title={label} aria-label={label} aria-current={(page===target||page==='tool'&&p.view===target)?'page':undefined} onClick={()=>route(target)}><Icon size={18}/><span>{label}</span></button>})}
- {enterpriseRoles.includes(p.role)&&<><div className="sg-label">Administration & growth</div>{enterpriseSections.filter(s=>s.roles.includes(p.role)).map(s=><div key={s.id} className="ent-department"><button title={s.name} aria-label={s.name} aria-current={page==='enterprise'&&enterpriseSection===s.id?'page':undefined} onClick={()=>route('enterprise',s.id)}><Building2 size={17}/><span>{s.name}</span><ChevronRight size={14}/></button></div>)}</>}
- {!enterpriseRoles.includes(p.role)&&<><div className="sg-label">Departments</div>{departments.map(([label,id,help],i)=>{const Icon=icons[i];return can(id)&&<button key={label} title={help} aria-label={compact?label:undefined} onClick={()=>route(id)}><small aria-hidden="true">0{i+1}</small><Icon size={18}/><span>{label}</span><ChevronRight size={14}/></button>})}</>}
+ {groups.some(g=>g.enterprise)&&<div className="sg-label">Administration & growth</div>}
+ {groups.map((g,i)=>{
+  const Icon=groupIcons[g.id]||Building2,open=expandedGroup===g.id,active=activeGroup===g.id;
+  const openParent=()=>{if(g.enterprise){setExpandedGroup(g.id);g.landing?route(g.landing):route('enterprise',g.id)}else {if(compact)setCompact(false);setExpandedGroup(open?undefined:g.id)}};
+  return <div key={g.id} className={g.enterprise?'ent-department sg-nav-group':'sg-nav-group'}>
+   {!g.enterprise&&(i===0||groups[i-1].enterprise)&&<div className="sg-label">More school tools</div>}
+   <div className="sg-nav-group-row">
+    <button className="sg-nav-parent" title={g.name} aria-label={g.name} data-active-group={active?'true':undefined} aria-current={g.enterprise&&((page==='enterprise'&&enterpriseSection===g.id&&!g.landing)||(page==='tool'&&p.view===g.landing))?'page':undefined} aria-expanded={!g.enterprise?open:undefined} onClick={openParent}><Icon size={17}/><span>{g.name}</span>{!g.enterprise&&<ChevronRight size={14} className={open?'sg-open-chevron':''}/>}</button>
+    {g.enterprise&&<button className="sg-nav-expand" aria-label={(open?'Collapse ':'Expand ')+g.name+' tools'} aria-expanded={open} onClick={()=>{if(compact)setCompact(false);setExpandedGroup(open?undefined:g.id)}}><ChevronRight size={14} className={open?'sg-open-chevron':''}/></button>}
+   </div>
+   {open&&<div className="sg-nav-children">
+    {g.enterprise&&g.landing&&<button className="ent-working" aria-label={'Open '+g.name+' work queue'} aria-current={page==='enterprise'&&enterpriseSection===g.id?'page':undefined} onClick={()=>route('enterprise',g.id)}>Department work queue</button>}
+    {g.pages.filter(q=>q.id!==g.landing).map(q=><button className="ent-working" aria-label={'Open '+q.label} aria-current={page==='tool'&&p.view===q.id?'page':undefined} key={q.id} title={q.help} onClick={()=>route(q.id)}>{q.label}</button>)}
+   </div>}
+  </div>
+ })}
  </>;
  const changeTheme=(v:string)=>{themeChange(v);writePreference('signature-theme',v)};
- const menu=<><label>Campus<select value={cid||''} onChange={e=>route(page==='enterprise'?'enterprise':page==='one'?'one':home==='tool'?p.view:home,page==='enterprise'?enterpriseSection:undefined,e.target.value)}>{campuses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+ const menu=<><label>Campus<select value={cid||''} onChange={e=>route(page==='tool'?p.view:page,page==='enterprise'?enterpriseSection:undefined,e.target.value)}>{campuses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
  <label>Appearance<select aria-label="Appearance" value={theme} onChange={e=>changeTheme(e.target.value)}><option value="system">Use system</option><option value="light">Signature Light</option><option value="dark">Signature Dark</option><option value="outdoor">Outdoor High Visibility</option></select></label>
  <label>Navigation<select value={guide?'1':'0'} onChange={e=>{setGuide(e.target.value==='1');writePreference('signature-guide',e.target.value)}}><option value="0">Standard Mode</option><option value="1">Guided Mode</option></select></label></>;
  return <div className={'sg sg-shell'+(compact?' narrow':'')} data-theme={theme}>

@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import {calculateStudentLedger,billingChargeSelect,chargeVoidIssue} from '../lib/student-payments.ts';
 import {buildPlan,applySql,batchId} from '../scripts/academy-tuition-reconciliation.mjs';
 import {enterpriseSections} from '../lib/academy-enterprise.ts';
+import {availableSchoolSections} from '../lib/simple-navigation.ts';
+import {signatureGroups,signatureDirectPages} from '../lib/signature-navigation.ts';
 const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('../cloudflare/schema.sql',import.meta.url),'utf8'));
 const now='2026-12-25T23:00:00Z',campus='synthetic-campus',owner='academy-owner';
 const students=Array.from({length:17},(_,i)=>({id:'synthetic-'+i,campusId:campus,kind:'students',revision:1,classId:i<11?'nov2':'other',status:'Yard',tuition:4750,sessions:[{hours:8}]}));
@@ -52,4 +54,12 @@ db.exec("UPDATE billing_payments SET status='Rejected' WHERE id='receipt'; UPDAT
 assert.equal(ledger().outstanding_cents,300000);
 assert.equal(enterpriseSections.length,10);
 const tools=enterpriseSections.flatMap(s=>s.tools);assert.equal(new Set(tools).size,tools.length);
+for(const role of ['Owner','Regional admin','Campus manager','Enrollment specialist','Admin assistant','Front desk','Instructor']){
+ const nav=availableSchoolSections(role),permitted=nav.flatMap(s=>s.pages).map(q=>q.id),groups=signatureGroups(nav,role);
+ const direct=signatureDirectPages.filter(id=>permitted.includes(id));
+ const reachable=[...direct,...groups.flatMap(g=>g.pages.map(q=>q.id))];
+ assert.deepEqual(reachable.sort(),permitted.sort(),role+' every authorized page has exactly one sidebar destination');
+ assert.equal(new Set(reachable).size,reachable.length);
+ if(role==='Owner')assert.equal(groups.find(g=>g.id==='outreach').landing,'growth');
+}
 console.log('PASS: guarded atomic tuition reconciliation, historical settlement math, receipt preservation, campus isolation, and unique enterprise shortcuts.');

@@ -367,9 +367,35 @@ try{
     await page.locator('.ent').getByRole('heading',{name:section.name,exact:true}).waitFor();
     assert.equal(await page.locator('.sg-shell').count(),1);
     assert.equal(await page.locator('.sg-side .ent-department').count(),10);
-    assert.equal(await page.locator('.sg-side .ent-working').count(),0);
+    await page.locator('.sg-side .sg-nav-children button').first().waitFor();
+    assert.ok(await page.evaluate(()=>{const h=document.querySelector('.ent-header'),next=h?.nextElementSibling;return !!next&&h.getBoundingClientRect().bottom<=next.getBoundingClientRect().top+1}),'Department header cannot overlap tools or content');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Department fits the desktop canvas');
     assert.equal(await page.locator('.sg-side').getByText('Departments',{exact:true}).count(),0);
    }
+   await page.setViewportSize({width:1100,height:800});
+   await page.locator('.sg-side').getByRole('button',{name:'Marketing Studio',exact:true}).click();
+   await page.getByRole('region',{name:'Marketing actions'}).waitFor();
+   await page.getByRole('button',{name:/Create a campaign/}).click();
+   await page.locator('#enterprise-work-editor').getByRole('heading',{name:'New work item'}).waitFor();
+   assert.equal(await page.locator('#enterprise-work-editor').getByLabel('Type').inputValue(),'Campaign');
+   await page.locator('#enterprise-work-editor').getByRole('button',{name:'Close',exact:true}).click();
+   await page.locator('.sg-side').getByRole('button',{name:'Outreach & Partners',exact:true}).click();
+   await page.locator('.growthcenter').getByRole('heading',{name:'Organization relationships'}).waitFor();
+   assert.equal(new URL(page.url()).searchParams.get('view'),'growth');
+   await page.locator('.growthcenter').getByRole('button',{name:'Referrals',exact:true}).click();
+   await page.locator('.growthcenter').getByRole('button',{name:'Receive referral',exact:true}).waitFor();
+   await page.locator('.sg-side').getByRole('button',{name:'Open Partner List',exact:true}).click();
+   await page.getByRole('heading',{name:'Partner List',exact:true,level:1}).waitFor();
+   assert.equal(new URL(page.url()).searchParams.get('view'),'partners');
+   // Original in-page module shortcuts also update the canonical URL and history.
+   await page.getByRole('navigation',{name:'Funding & Employers tasks'}).getByRole('button',{name:/Outreach Calls/}).click();
+   await page.locator('.growthcenter').waitFor();
+   assert.equal(new URL(page.url()).searchParams.get('view'),'growth');
+   await page.goBack();
+   await page.getByRole('heading',{name:'Partner List',exact:true,level:1}).waitFor();
+   await page.locator('.sg-side').getByRole('button',{name:'Collapse sidebar',exact:true}).click();
+   assert.ok(await page.locator('.sg-side').getByRole('button',{name:'Marketing Studio',exact:true}).isVisible());
+   await page.locator('.sg-side').getByRole('button',{name:'Expand sidebar',exact:true}).click();
    await page.goto(origin+'/?surface=enterprise&section=enrollment&campus='+campusId);
    await page.getByRole('heading',{name:'Start or link an application'}).waitFor();
    await page.setViewportSize({width:390,height:844});
