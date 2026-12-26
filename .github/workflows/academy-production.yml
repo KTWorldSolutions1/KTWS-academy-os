@@ -26,6 +26,8 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: ACADEMY_RELEASE_SHA="$(git rev-parse HEAD)" npm run build:cloudflare
+      - name: Verify the production Worker and D1 target before any remote operation
+        run: node scripts/check-worker-target.mjs
       - name: Check Cloudflare credentials safely
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
