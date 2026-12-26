@@ -1,3 +1,5 @@
+import {recommendations} from '../../../lib/one-insights';
+import {conditions,triggers,rulePreview} from '../../../lib/department-controls';
 import {canRead,canWrite} from '../../../lib/workspace-access';
 import {registry,candidates,destinations,intent} from '../../../lib/one-registry';
 import {prepareDraft} from '../../../lib/enrollment-draft';
@@ -25,7 +27,7 @@ export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
  const shape=(x:any)=>({id:x.id,prompt:x.prompt,action:x.action,state:x.state,updated:x.updated,revision:x.revision,inputs:JSON.parse(x.inputs),...JSON.parse(x.result)});
  if(b.operation==='history'){
   const list=await db.prepare('SELECT * FROM academy_one_commands WHERE '+where+' ORDER BY updated DESC LIMIT 40').bind(...who).all();
-  return reply({history:list.results.filter((x:any)=>allowed.some(d=>d.id===x.action)).map(shape),allowed,options,provider:'Deterministic templates'});
+  return reply({history:list.results.filter((x:any)=>allowed.some(d=>d.id===x.action)).map(shape),allowed,options,alerts:recommendations(local,role,cid,employeeId,day),provider:'Deterministic templates'});
  }
  if(typeof b.id!=='string'||!uuid.test(b.id))return deny('Invalid request identifier.');
  let prior=await read();
@@ -44,7 +46,7 @@ export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
  if(!['plan','cancel','execute'].includes(b.operation))return deny('Unknown command operation.');
  if(b.operation!=='plan'&&b.revision!==prior.revision)return deny('Reload the latest command.',409);
  if(prior.state==='Running'&&Date.now()-Date.parse(prior.updated)<60000)return deny('Save in progress. Refresh history shortly.',409);
- const fields=['target','employee','deadline','category'] as const;
+ const fields=['target','employee','deadline','category','trigger','condition','priority'] as const;
  const inputs:any=JSON.parse(prior.inputs);
  if(b.operation==='execute'&&prior.state!=='Ready')return deny('Review the current plan before saving.',409);
  if(b.operation==='plan'&&prior.state!=='Running')for(const key of fields)if(typeof b.inputs?.[key]==='string')inputs[key]=b.inputs[key].slice(0,120);
@@ -72,6 +74,26 @@ export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
   if(!choice)return finish('Draft',choices.length?'Choose a workspace.':'No authorized match. Try the workspace name.', '',{choices});
   const [kind,key]=choice.id.split(':');
   return finish('Guided',choice.label,go((kind==='view'?'view=':'surface=enterprise&section=')+encodeURIComponent(key)));
+ }
+ if(action.id==='exceptions'){
+  const alerts=recommendations(local,role,cid,employeeId,day);
+  return finish('Answered',alerts.length?alerts.map(a=>a.label+' · '+a.count).join(' / '):'No matching exceptions in the authorized checks.','',{alerts});
+ }
+ if(action.id==='draft-rule'){
+  const id='one-'+b.id;
+  const href=go('surface=enterprise&section=automation');
+  const reviewers=staff.filter(x=>['Campus manager','Regional admin'].includes(x.accessRole));
+  const extra={staff:reviewers.map(x=>({id:x.id,label:x.name})),triggers,conditions,day};
+  if(local.some(x=>x.id===id))return finish('Saved','Recovered the existing rule.',href);
+  const {employee,deadline,trigger,condition,priority}=inputs;
+  const rule={kind:'enterprise-work',section:'automation',workType:'Workflow rule',id,campusId:cid,status:'Open',name:trigger+' · '+condition,trigger,condition,due:deadline,assignedTo:employee,priority,details:'Generate an internal review task only. Management activation required.'};
+  if(!validCalendarDay(deadline)||deadline<day||!reviewers.some(x=>x.id===employee)||!triggers.includes(trigger)||!conditions.includes(condition)||!['Normal','High'].includes(priority))return finish('Draft','Select a trigger, condition, reviewer, priority and start date.','',extra);
+  const duplicate=local.some(x=>x.kind==='enterprise-work'&&x.workType==='Workflow rule'&&x.status!=='Cancelled'&&x.trigger===trigger&&x.condition===condition&&x.assignedTo===employee);
+  if(duplicate)return finish('Guided','Review the existing rule for this trigger and reviewer.',href);
+  const preview=rulePreview(rule,all,cid,deadline);
+  if(!preview||preview.issue)return finish('Failed',preview?.issue||'Preview unavailable.','',extra);
+  if(b.operation!=='execute')return finish('Ready',preview.matches.length+' current records would match on '+deadline+'. This saves a disabled draft only.','',extra);
+  return persist([rule],'Rule saved as a draft. Edit and activate in Academy Flow after review.',href,extra);
  }
  const matches=candidates(local,cid,action.id,parsed.query);
  const choices=matches.map(r=>({id:r.id,label:r.name+' · '+r.kind+' · '+r.status+' · '+r.id.slice(-6)}));
@@ -108,10 +130,12 @@ export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
    summary='Internal request saved in Front Office. No document has been verified or sent.';
   }
  }
- if(prior.state==='Running'&&Date.now()-Date.parse(prior.updated)<60000)return deny('Save in progress. Refresh history shortly.',409);
  if(b.operation!=='execute')return finish('Ready','Review '+action.label+' for '+person.name+' at '+campus.name+'.','',extra);
+ return persist(rows,summary,href,extra);
+ async function persist(rows:R[],summary:string,href:string,extra:any){
  if(!await store('Running','Saving through the records service.'))return deny('Already processing this request.',409);
- const result=await saveRecords(new Request(new URL('/api/records',req.url),{method:'POST',headers:{Origin:new URL(req.url).origin,'Content-Type':'application/json'},body:JSON.stringify({records:rows})}));
- if(!result.ok)return finish('Failed',(await result.json() as any).error||'Save rejected. Check the record and retry.','',extra);
- return finish('Saved',summary,href);
+  const result=await saveRecords(new Request(new URL('/api/records',req.url),{method:'POST',headers:{Origin:new URL(req.url).origin,'Content-Type':'application/json'},body:JSON.stringify({records:rows})}));
+  if(!result.ok)return finish('Failed',(await result.json() as any).error||'Save rejected. Check the record and retry.','',extra);
+  return finish('Saved',summary,href);
+ }
 }

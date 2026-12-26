@@ -4,7 +4,7 @@ export const observations:Record<string,string[]>={
  'Enrollment audit':['enrollments'],'Training effectiveness':['unit-evidence','training-assignments'],
  'Student survey review':['students']
 };
-export const triggers=['Approval request','Student support request','Shift handoff','Quality review','Purchase order','Funding research','Regulatory research'];
+export const triggers=['Approval request','Correspondence','Sponsor allocation','Student support request','Shift handoff','Quality review','Purchase order','Funding research','Regulatory research'];
 export const conditions=['Due or overdue','Overdue','Awaiting review'];
 export const final=(r:R)=>['Complete','Cancelled'].includes(r.status);
 export function controlIssue(r:R,old:R|undefined,rows:R[]){

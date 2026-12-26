@@ -338,3 +338,10 @@ assert.ok(registry.every(x=>x.handler&&x.scope&&x.audit&&x.recovery&&x.approval)
 assert.equal(candidates(['one','one','two'].map(campusId=>({kind:'leads',campusId,name:'Example'})),'one','enroll','example').length,2);
 assert.ok(!destinations('Instructor').some(x=>x.id==='section:finance'));
 console.log('PASS explicit command templates, scope, ambiguity, registry metadata and denied destinations');
+import {recommendations} from '../lib/one-insights.ts';
+const sampleAlerts=[{kind:'funding-invoices',campusId:'one',status:'Issued — manually confirmed',dueDate:'2020-01-01'},{kind:'tasks',campusId:'two',assignedTo:'other',due:today,status:'Open'}];
+assert.equal(recommendations(sampleAlerts,'Owner','one','',today)[0].count,1);
+assert.deepEqual(recommendations(sampleAlerts,'Instructor','one','',today),[]);
+assert.deepEqual(recommendations(sampleAlerts,'Instructor','two','own',today),[]);
+assert.equal(intent('Draft a review automation').id,'draft-rule');
+console.log('PASS Academy One exception scope and automation intent');
