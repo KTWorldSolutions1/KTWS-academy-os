@@ -95,7 +95,7 @@ function WorkDesk(p:P){
  marketing:[['Campaigns',items.filter(r=>r.workType==='Campaign').length],['Content drafts',items.filter(r=>r.workType==='Content draft').length],['Attributed inquiries',leads.filter(l=>items.some(r=>r.workType==='Campaign'&&l.source===r.name)).length]],
  registrar:[['Student profiles',students.length],['Pending profiles',students.filter(s=>s.status==='Enrollment pending').length],['Review queue',open.length]],
  finance:[['Recorded tuition',money(students.reduce((n,s)=>n+Number(s.tuition||0),0))],['Outstanding manual ledger',money(p.records.filter(r=>r.kind==='finance'&&r.status==='Outstanding').reduce((n,r)=>n+Number(r.amount||0),0))],['Funding approvals',p.records.filter(r=>r.kind==='sponsorships'&&r.status==='Authorized').length]],
- office:[['Visitors today',items.filter(i=>i.workType==='Visitor check-in'&&i.createdAt?.slice(0,10)===p.date).length],['Open desk requests',open.length],['Today's appointments',p.records.filter(r=>r.kind==='appointments'&&r.date===p.date).length]],
+ office:[['Visitors today',items.filter(i=>i.workType==='Visitor check-in'&&i.createdAt?.slice(0,10)===p.date).length],['Open desk requests',open.length],["Today's appointments",p.records.filter(r=>r.kind==='appointments'&&r.date===p.date).length]],
  hr:[['Active employees',p.records.filter(r=>r.kind==='staff'&&r.status==='Active').length],['Open HR reviews',open.length],['Credential records',p.records.filter(r=>r.kind==='staff-credentials').length]],
  automation:[['Active students',students.filter(s=>!['Graduated','Withdrawn','Enrollment pending'].includes(s.status)).length],['Open staff tasks',tasks.filter(status).length],['Proposals pending',open.length]]
  };

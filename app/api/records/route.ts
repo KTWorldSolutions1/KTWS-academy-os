@@ -74,6 +74,7 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
   if(old&&!old.enrollment360Draft&&(old.status!=='Enrollment pending'||old.classId||(old.sessions||[]).length))return Response.json({error:'Existing active or historical student requires registrar review, not re-enrollment.'},{status:409});
   if(e.status==='Enrolled'&&(!old?.enrollment360Draft||!enterpriseManagers.includes(access.role)||!list.some(x=>x.id===e.id&&x.status==='Enrolled')))return Response.json({error:'Approve enrollment and student together.'},{status:403});
   if(e.status==='Enrolled'){
+   if(JSON.stringify(r.documents||[])!==JSON.stringify(old?.documents||[])||['yardClearance','theorySignoff','testResult','drugScreen','clpNumber','medicalQualification'].some(k=>JSON.stringify(r[k]??null)!==JSON.stringify(old?.[k]??null)))return Response.json({error:'Approval must preserve verified files and existing training clearance evidence.'},{status:409});
    const cls=proposed.find(x=>x.kind==='classes'&&x.id===e.classId&&x.campusId===e.campusId);if(!cls)return Response.json({error:'Choose an approved campus class.'},{status:400});
    const plan=studentPlanningTargets(cls,proposed);if(Object.entries(plan).some(([k,v])=>JSON.stringify(r[k]??null)!==JSON.stringify(v??null))||r.program!==cls.program||r.startDate!==cls.startDate||Number(r.tuition)!==Number(e.tuition))return Response.json({error:'Student program, tuition and training targets must match the approved class and quote.'},{status:400});
   }
