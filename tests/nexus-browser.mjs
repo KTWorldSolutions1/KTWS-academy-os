@@ -137,6 +137,28 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  await page.reload();
  assert.equal(await page.getByLabel('Report category').inputValue(),'Textbooks');
  await page.getByRole('button',{name:'Reset report'}).click();
+ const newWork=page.locator('.ent').getByRole('button',{name:'New item',exact:true});
+ await newWork.click();
+ await editor.getByLabel(/^Type/).selectOption('Process form');
+ await editor.getByLabel('Title',{exact:true}).fill('Fictional room inventory');
+ await editor.getByRole('button',{name:'Add field'}).click();
+ await editor.getByLabel('Field label').fill('Desks');
+ await editor.getByLabel('Input type').selectOption('Number');
+ await editor.getByLabel(/^Status/).selectOption('Complete');
+ await editor.getByRole('button',{name:'Save work item'}).click();
+ await editor.waitFor({state:'hidden'});
+ await newWork.click();
+ await editor.getByLabel(/^Type/).selectOption('Process review');
+ await editor.getByLabel('Title',{exact:true}).fill('Fictional room response');
+ await editor.getByLabel('Published campus form').selectOption({index:1});
+ assert.ok(await editor.getByRole('button',{name:'Save work item'}).isDisabled());
+ await editor.getByLabel(/^Desks/).fill('12');
+ await editor.getByRole('button',{name:'Save work item'}).click();
+ await editor.waitFor({state:'hidden'});
+ await page.reload();
+ await page.locator('.ent-item').filter({hasText:'Fictional room response'}).getByRole('button',{name:'Open',exact:true}).click();
+ assert.equal(await editor.getByLabel(/^Desks/).inputValue(),'12');
+ console.log('PASS management form publish, required response, save and reload');
  console.log('PASS R6–8 stock drilldown, CSV contents, saved report and offline diagnostics');
  console.log('PASS fictional staff learning, disconnected provider, inventory receipt and reload');
 }

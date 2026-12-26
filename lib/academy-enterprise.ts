@@ -33,7 +33,7 @@ export const workTypes={
  finance:['Tuition quote','Budget proposal','Expense review','Enrollment forecast','Purchase order'],
  office:['Visitor check-in','Incoming message','Incoming call','Campus tour','Office request','Supply request','Student support request'],
  hr:['Leave request','Hiring review','Credential follow-up','Staff feedback'],
- automation:['Automation proposal','Inventory item','Quality review','Workflow rule','Executive action','Process review']
+ automation:['Automation proposal','Inventory item','Quality review','Workflow rule','Executive action','Process review','Process form']
 } as Record<string,string[]>;
 export const enrollmentSteps=['Identity & profile','Contact details','Eligibility review','Program selection','Funding plan','Required documents','Agreements & disclosures','Training clearance','Class assignment','Final approval'];
 for(const [section,types] of Object.entries(workTypes))if(section!=='catalyst')types.push('Shift handoff');
