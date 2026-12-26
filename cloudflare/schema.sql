@@ -1,3 +1,9 @@
+CREATE TABLE IF NOT EXISTS academy_one_commands(
+ id TEXT PRIMARY KEY, owner TEXT NOT NULL, actor TEXT NOT NULL, campus TEXT NOT NULL,
+ role TEXT NOT NULL, action TEXT NOT NULL, prompt TEXT NOT NULL, state TEXT NOT NULL,
+ inputs TEXT NOT NULL, result TEXT NOT NULL, created TEXT NOT NULL, updated TEXT NOT NULL,
+ revision INTEGER NOT NULL DEFAULT 1);
+CREATE INDEX IF NOT EXISTS one_command_history ON academy_one_commands(owner,actor,campus,role,updated);
 CREATE TABLE IF NOT EXISTS flow_incidents(
  id TEXT PRIMARY KEY, owner TEXT NOT NULL, campus TEXT NOT NULL, rule_id TEXT NOT NULL,
  rule_revision INTEGER NOT NULL, issue TEXT NOT NULL, first_seen TEXT NOT NULL,

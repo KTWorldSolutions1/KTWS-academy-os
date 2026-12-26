@@ -1,3 +1,4 @@
+import OneCommand from "./OneCommand";
 import {useState,useEffect,useRef,type ReactNode} from 'react';
 import {Menu,ClipboardCheck,Search,ChevronDown,ChevronRight,ArrowUpRight,PanelLeftClose,MapPin,RefreshCw,X,Clock3,Truck,Users,BookOpen,CalendarDays,ShieldCheck,Radio,Building2,GraduationCap,SlidersHorizontal,Megaphone,Handshake,Wallet,FileText,UserRound,BriefcaseBusiness,Settings,ClipboardList} from 'lucide-react';
 import {secureLogout} from '../../lib/secure-logout';
@@ -167,6 +168,7 @@ export default function Shell(p:Props){
  {p.quick&&<QuickFind records={records} navigation={p.navigation} onClose={()=>p.setQuick(false)} onNavigate={(v,id)=>{p.setQuick(false);if(v==='students'&&id)setDrawer(id);else route(v,id)}}/>}
  </main>}
  </div>
+ {campus&&<OneCommand key={cid+p.email+p.role} campus={campus} context={student||records.find(x=>x.id===params.get("record"))}/>}
  <div className={instructor?'sg-dock teaching':'sg-dock'}>
  {instructor&&<><button onClick={()=>route('teach')}>Today</button><button onClick={()=>route('students')}>Students</button><button onClick={()=>route('yard-rotation')}>Training</button></>}
  {can('courses')&&<button onClick={()=>route('courses')}><ClipboardCheck size={19}/>Attendance</button>}
