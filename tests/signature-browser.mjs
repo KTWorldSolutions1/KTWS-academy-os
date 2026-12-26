@@ -395,7 +395,7 @@ try{
    fixture.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(remittance.id,remittance.kind,JSON.stringify(remittance),date);
    fixture.prepare("INSERT INTO billing_charges(id,owner,campus,student,amount_cents,description,category,due_date,status,created,created_by) VALUES('example-fee','academy-owner',?,'s0',8500,'Sample training','Tuition',?,'Open',?,'test')").run(campusId,date,date);
    fixture.prepare("INSERT INTO billing_payments(id,owner,campus,student,charge_id,provider,source,amount_cents,status,created,created_by) VALUES('example-remittance','academy-owner',?,'s0','example-fee','WIOA','Manual',8500,'Confirmed',?,'fixture')").run(campusId,date);
-   for(const [id,name,location] of [['command-lead-a','Sample One Alpha',campusId],['command-lead-b','Sample One Beta',campusId],['command-lead-c','Sample One Gamma','south']]){
+   for(const [id,name,location] of [['command-lead-a','Sample One Alpha',campusId],['command-lead-b','Sample One Beta',campusId],['command-lead-c','Sample One Gamma','south'],['command-lead-d','Sample Sequence',campusId]]){
     const lead={id,name,campusId:location,kind:'leads',status:'New inquiry',notes:[]};
     fixture.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(id,lead.kind,JSON.stringify(lead),date);
    }
