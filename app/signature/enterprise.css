@@ -48,3 +48,12 @@
 .sg .catalyst input[type=checkbox]{width:auto;justify-self:start}
 .sg .catalyst :is(article,form,section){min-width:0}
 @media(max-width:600px){.sg .catalyst button{min-height:42px;white-space:normal}.sg .catalyst .ent-fields{grid-template-columns:minmax(0,1fr)}}
+.sg .capacity-series .capacity-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.sg .capacity-series input[type=checkbox]{width:auto;min-height:0;vertical-align:middle}
+.sg .capacity-series .capacity-scroll{overflow:auto;max-height:24rem;margin-bottom:12px}
+.sg .capacity-scroll table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sg .capacity-scroll :is(th,td){padding:10px;text-align:left;white-space:nowrap;border-bottom:1px solid #8295ab55}
+.sg .capacity-scroll th{position:sticky;top:0;background:#183650;color:white}
+.sg .ent .capacity-series{contain:inline-size;width:100%;box-sizing:border-box}
+.sg .ent .capacity-series .capacity-scroll{display:block;width:100%;min-width:0;contain:inline-size}
+@media(max-width:600px){.sg .ent .capacity-series .ent-fields{grid-template-columns:minmax(0,1fr)}.sg .ent .capacity-series .capacity-tools>*{min-width:0;max-width:100%;white-space:normal}}
