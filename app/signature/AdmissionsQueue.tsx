@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import type {RecordData as R} from '../../lib/training';
 import {admissionsQueue,partnerResults} from '../../lib/admission-followup';
+import {makeCase,operationsSignals} from '../../lib/operations';
 import {appointmentConflict} from '../../lib/admissions';
 import {enterpriseAdmissions} from '../../lib/academy-enterprise';
 import {moduleAllowed} from '../../lib/roles';
@@ -17,6 +18,13 @@ export function AdmissionsQueue(p:Props&{resume:(r:R,application?:R)=>void}){
  const matches=queue.filter(x=>[true,x.mine,x.due,x.missed,x.today][filters.indexOf(view.options.filter)]&&x.lead.name.toLowerCase().includes(query.trim().toLowerCase()));
  const item=matches.find(x=>x.lead.id===selected)||matches[0];
  const staff=p.records.filter(x=>x.kind==='staff'&&x.status==='Active'&&x.campusIds?.includes(p.campus.id)&&enterpriseAdmissions.includes(x.accessRole));
+ const signal=item&&operationsSignals([item.lead],p.date).find(x=>x.key===item.lead.id+':sales');
+ async function assign(form:HTMLFormElement){
+  const fields=new FormData(form),owner=staff.find(x=>x.id===fields.get('assignee'));
+  if(!owner||!signal||item.tasks.length)return;
+  const task={...makeCase(signal,p.records,p.date,crypto.randomUUID()),admissionReview:true,assignedTo:owner.id,owner:owner.name,plan:String(fields.get('plan')||'').trim()};
+  say(await p.save([task])?'Assigned in Tasks. No message sent.':'Assignment failed. Reload to check for another open case.');
+ }
  async function schedule(form:HTMLFormElement){
   const fields=new FormData(form),owner=staff.find(x=>x.id===fields.get('officer'));
   if(!owner||!item)return;
@@ -35,6 +43,11 @@ export function AdmissionsQueue(p:Props&{resume:(r:R,application?:R)=>void}){
  <p>Follow-up {item.lead.followUp||'unscheduled'} · {item.tasks.length} open tasks</p>
  <button onClick={()=>p.route('leads',item.lead.id)}>Open inquiry</button>
  <button onClick={()=>p.resume(item.lead,item.application)}>{item.application?'Resume application':'Use in Enrollment 360'}</button>
+ {moduleAllowed(p.role,'tasks')&&item.tasks.map(t=><button key={t.id} onClick={()=>p.route('tasks',t.id)}>{t.name} · {t.owner} · {t.due}</button>)}
+ {moduleAllowed(p.role,'tasks')&&signal&&!item.tasks.length&&<form className="ent-fields" onSubmit={e=>{e.preventDefault();void assign(e.currentTarget)}}>
+ <label>Follow-up employee<select name="assignee" required defaultValue=""><option value="">Choose staff</option>{staff.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+ <label>Internal follow-up plan<input name="plan" required maxLength={1000}/></label>
+ <button disabled={p.busy}>Assign review for today</button></form>}
  <details><summary>Visit and contact history</summary>
  {item.visits.map(r=><p key={r.id}>{r.date} · {r.start} · {r.owner} · {r.status}</p>)}
  {(Array.isArray(item.lead.notes)?item.lead.notes:[]).map((note:any,i:number)=><p key={i}>{note.at} · {note.channel} · {note.text}</p>)}
