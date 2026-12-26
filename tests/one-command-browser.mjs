@@ -70,6 +70,8 @@ export async function oneCommands(page,ctx,origin,campusId){
  await panel.getByText(/2031-03-07 Application review/).waitFor();
  await panel.getByText('Confirm and save').click();
  await panel.getByText(/Saved · 3 internal reviews/).waitFor();
+ await run('Identify missing instructor verifications');
+ await panel.getByRole('status').filter({hasText:/completed sessions awaiting verification/}).waitFor();
  await run('Show campus performance');
  await panel.getByRole('status').filter({hasText:/Net confirmed receipts/}).waitFor();
  await run('What needs attention?');

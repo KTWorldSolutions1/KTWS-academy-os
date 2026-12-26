@@ -16,6 +16,9 @@ Every command rechecks campus, authenticated account, current role and dependenc
 |request|EXECUTE|review|student, document category, employee, deadline|Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant|students, enterprise-work|Internal only. Management verifies the file.|officeRequest|Registered for local acceptance|
 |due|ASK|read||Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant, Front desk, Instructor|tasks|Read only|dueWork|Registered for local acceptance|
 |draft-rule|AUTOMATE|review|trigger, condition, employee, deadline, priority|Owner, Regional admin, Campus manager|enterprise-work|Manager must enable separately in Flow|draftRule|Registered for local acceptance|
+|accountability|ASK|read||Owner, Regional admin, Campus manager, Instructor|students|Read only within assigned evidence|trainingReport|Registered for local acceptance|
+|wheel|ASK|read|student name|Owner, Regional admin, Campus manager, Instructor|students|Read only within assigned evidence|trainingReport|Registered for local acceptance|
+|disputes|ASK|read||Owner, Regional admin, Campus manager|students|Read only within assigned evidence|trainingReport|Registered for local acceptance|
 |performance|ASK|read||Owner, Regional admin, Campus manager|tasks, students, leads, enterprise-work, funding-invoices|Management only|campusReport|Registered for local acceptance|
 |exceptions|ASK|read||Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant, Front desk, Instructor||Read only|recommendations|Registered for local acceptance|
 |flow|AUTOMATE|review||Owner, Regional admin, Campus manager|enterprise-work|Manager previews and enables in Flow|openFlow|Guided handoff only|
@@ -174,7 +177,7 @@ Generative planning is blocked pending a validated provider. The existing OpenAI
 
 Methods and literal action names are discovery evidence. Each remains unregistered for direct invocation unless a handler above explicitly delegates to it.
 
-- `/api/academy-one` · GET, POST · start, stop, goal, goal-done, application, application-update, message, message-read, ack, command, reply, reject
+- `/api/academy-one` · GET, POST · accountability, start, stop, goal, goal-done, application, application-update, message, message-read, ack, command, reply, reject
 - `/api/academy-search` · POST · inspect handler
 - `/api/ai` · POST · inspect handler
 - `/api/billing` · GET, POST · create-charge, revoke-historical-settlement, reverse-manual, void-charge, record-manual, verify-manual, reject-manual, stripe-checkout
@@ -222,6 +225,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/academy-one.ts` · campusZone, localTime, timedLog, conflictingLog, oneMetrics, coachingCues, oneMessageText
 - `lib/academy-scenarios.ts` · studentOperationalFlags, campusOperationalFlags
 - `lib/account-invite-email.ts` · emailAccountInvite
+- `lib/accountability.ts` · accountTime, activityIssue
 - `lib/actions.ts` · trainingFollowUps
 - `lib/admission-followup.ts` · admissionsQueue, partnerResults, visitIssue, reviewIssue
 - `lib/admissions.ts` · classRoster, classSeats, appointmentConflict, validateAdmissions

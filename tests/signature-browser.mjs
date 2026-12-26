@@ -282,6 +282,34 @@ try{
   assert.equal(await page.getByText(/No reported classroom hours saved/).count(),0);
  }
  assert.deepEqual(await saved(),before);
+ if(id==='ar'){
+  const result=await post(ctx,'/api/academy-one',{action:'accountability',op:'list',campusId});
+  const {day}=await result.json();
+  const file=new DatabaseSync(join(dir,'academy.sqlite'));
+  const lesson=day===date?runs[5]:{...runs[0],id:'watch-lesson',date:day,start:'00:00',end:'24:00',unitId:''};
+  if(day>=students[0].startDate){
+   if(day!==date)
+   file.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(lesson.id,lesson.kind,JSON.stringify(lesson),day);
+   await page.setViewportSize({width:390,height:844});
+   await page.goto(origin+'/?surface=one&accountability=1&campus='+campusId);
+   const watch=page.getByRole('region',{name:'Training accountability'});
+   await watch.getByLabel('Training block').selectOption(lesson.id);
+   await watch.getByText('Start selected activity').click();
+   await watch.getByRole('button',{name:'Pause',exact:true}).click();
+   await watch.getByRole('button',{name:'Resume'}).click();
+   await watch.getByRole('button',{name:'Pause',exact:true}).waitFor();
+   await watch.getByLabel('Student-visible notes').fill('Observed demonstration');
+   await watch.getByText('Finish with assessment').click();
+   await watch.getByText('Verify with progress notes').waitFor();
+   await watch.getByLabel('Student-visible notes').fill('Next step review');
+   page.once('dialog',d=>d.accept());
+   await watch.getByText('Verify with progress notes').click();
+   await watch.getByText(/1 verified sessions/).waitFor();
+   assert.deepEqual(await saved(),before);
+   console.log('PASS mobile instructor observation, pause, resume, sign, no student credit');
+  }
+  file.close();
+ }
  await openModules(ctx,id==='jm'?'Campus manager':'Instructor');
  await ctx.close();
  }
@@ -355,6 +383,11 @@ try{
    await studentPage.getByRole('region',{name:'Academy One student workspace'}).getByRole('button',{name:'Confirm schedule'}).click();
    await studentPage.getByRole('heading',{name:'Published rotation acknowledgments'}).waitFor();
    await studentPage.getByRole('region',{name:'Academy One student workspace'}).getByRole('button',{name:'Training log'}).click();
+   const statement=studentPage.getByRole('region',{name:'Training accountability'});
+   await statement.getByRole('combobox',{name:'Concern',exact:true}).selectOption('Training quality');
+   await statement.getByRole('textbox',{name:'Statement',exact:true}).fill('Fictional review');
+   await statement.getByText('Submit to management').click();
+   await statement.getByText(/Training quality · Submitted/).waitFor();
    await studentPage.getByRole('heading',{name:'My hours',exact:true}).waitFor();
    await studentPage.getByText('North Carolina Class A · 160 hours',{exact:true}).waitFor();
    const studentData=await (await studentContext.request.get(origin+'/api/student/portal')).json();
@@ -492,10 +525,20 @@ try{
   }else assert.equal(await one.getByRole('button',{name:'Fleet',exact:true}).count(),0);
   if(['Owner','Regional admin'].includes(role)){
    await one.getByRole('button',{name:/Digital log/}).click();
+   await one.getByLabel('Training block').waitFor();
    await one.getByRole('heading',{name:'Student training timer review'}).waitFor();
   }else assert.equal(await one.getByRole('button',{name:/Digital log/}).count(),0);
   assert.equal(await page.locator('.sg-shell').count(),1);
   await openModules(ctx,role);
+  if(role==='Owner'){
+   await page.goto(origin+'/?view=weekly-staff-reports&campus='+campusId);
+   const weekly=page.getByRole('region',{name:'Weekly training evidence'});
+   await weekly.getByText('Review weekly training evidence').click();
+   await weekly.getByText(/signed sessions/).waitFor();
+   await weekly.getByText('Add evidence summary to draft').click();
+   await page.getByText(/Campus performance, staffing/).first().waitFor();
+   console.log('PASS weekly evidence handoff to manager draft');
+  }
   await ctx.close();
  }
  assert.deepEqual(errors,[]);

@@ -1,3 +1,5 @@
+import {watch} from './watch';
+import {minutes} from '../../../lib/accountability';
 import {campusReport} from './business';
 import {planRecruitment} from '../../../lib/one-recruitment';
 import {recommendations} from '../../../lib/one-insights';
@@ -78,6 +80,24 @@ export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
   if(!choice)return finish('Draft',choices.length?'Choose a workspace.':'No authorized match. Try the workspace name.', '',{choices});
   const [kind,key]=choice.id.split(':');
   return finish('Guided',choice.label,go((kind==='view'?'view=':'surface=enterprise&section=')+encodeURIComponent(key)));
+ }
+ if(['wheel','disputes','accountability'].includes(action.id)){
+  const result=await watch(ctx,{op:'list'},all);
+  if(!result.ok)return result;
+  const {sessions,cases,day:today}=await result.json() as any;
+  const href=go('surface=one&accountability=1');
+  if(action.id==='wheel'){
+   const monday=new Date(today+'T12:00Z');
+   monday.setUTCDate(monday.getUTCDate()-(monday.getUTCDay()+6)%7);
+   const from=monday.toISOString().slice(0,10);
+   const matches=local.filter(x=>x.kind==='students'&&x.name?.toLowerCase()===parsed.query.toLowerCase());
+   if(matches.length!==1)return finish('Guided','Unique full name required. Check the campus roster.',href);
+   const entries=sessions.filter((r:any)=>r.student===matches[0].id&&r.day>=from&&r.day<=today&&r.state==='Verified');
+   return finish('Answered',entries.length?minutes(entries.reduce((n:number,x:any)=>n+x.time.driving,0))+' verified driving minutes since '+from+' in your visible sessions. No credit inferred.':'No verified sessions visible this week. Actual driving time is unknown.',href);
+  }
+  const ids:string[]=action.id==='disputes'?cases.filter((x:any)=>['Correction','Disputed duration','Record inaccuracies'].includes(x.category)&&x.state!=='Resolved').map((x:any)=>x.student):sessions.filter((x:any)=>x.state==='Completed').map((x:any)=>x.student);
+  const names=[...new Set(ids)].map(id=>local.find(x=>x.kind==='students'&&x.id===id)?.name||'See case');
+  return finish('Answered',ids.length+(action.id==='disputes'?' open record concerns':' completed sessions awaiting verification')+'. '+names.join(', '),href);
  }
  if(action.id==='performance')return finish('Answered',await campusReport(ctx,local,day),go('surface=enterprise&section=finance'));
  if(action.id==='exceptions'){

@@ -1,3 +1,4 @@
+import {minutes} from '../lib/accountability';
 import {yardWeek} from '../lib/yard-rotation';
 import {useState} from 'react';
 import {activeCampusInstructor,reportAssignment,reportFriday,reportId,reportTypes} from '../lib/campus-workflows';
@@ -66,6 +67,7 @@ export default function WeeklyStaffReports({records,role,busy,saveMany}:Props){
     {report?.results&&<><p><strong>{labels[0]}</strong><br/>{report.results}</p><p><strong>{labels[1]}</strong><br/>{report.concerns}</p><p><strong>{labels[2]}</strong><br/>{report.actions}</p><p className="muted">Submitted {submissionDate} by {report.submittedBy}</p></>}
     {report?.feedback&&<p><strong>Owner feedback and Monday action items</strong><br/>{report.feedback}</p>}
     {!report&&canSubmit&&open!==type&&<button type="button" onClick={()=>{reset();setOpen(type);}}>Prepare report</button>}
+    {type==='Campus manager'&&['Campus manager','Regional admin','Owner'].includes(role)&&<VerifiedWeek key={campus.id+friday} campusId={campus.id} friday={friday} append={!report&&canSubmit?summary=>{setOpen(type);setFields(f=>({...f,results:f.results.includes(summary)?f.results:[f.results,summary].filter(Boolean).join('\n')}))}:undefined}/>}
     {type==='Lead instructor'&&(yard.turns>0||yard.updates.length>0||yard.coaching.length>0)&&<details>
      <summary>Yard handoff · {yard.turns} turns · {yard.driving} driving min · {yard.observing} observation min</summary>
      {yard.coaching.length>0&&<p><strong>Maneuver coaching</strong><br/>{yard.coaching.join('; ')}</p>}
@@ -83,4 +85,30 @@ export default function WeeklyStaffReports({records,role,busy,saveMany}:Props){
    </section>;
   })}
  </>;
+}
+
+function VerifiedWeek({campusId,friday,append}:{campusId:string;friday:string;append?:(summary:string)=>void}){
+ const [report,set]=useState<any>(),[error,warn]=useState(''),[busy,lock]=useState(false);
+ async function load(){
+  lock(true);warn('');set(null);
+  try{
+   const response=await fetch('/api/academy-one',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'accountability',op:'week',campusId,friday})});
+   const result=await response.json();
+   if(!response.ok)throw Error(result.error||'Weekly data unavailable.');
+   set(result);
+  }catch(e:any){warn(e.message)}finally{lock(false)}
+ }
+ const summary=report&&[report.from+' through '+friday,report.blocks+' confirmed or completed assignments',report.verified+' signed sessions',report.pending+' awaiting verification',report.verified?('Verified minutes · range '+minutes(report.range)+' · road '+minutes(report.road)+' · observation '+minutes(report.observation)+' · waiting '+minutes(report.waiting)+' · other instruction '+minutes(report.other)+' · pauses and breaks '+minutes(report.interruptions)):'Actual minutes unknown'].join(' / ');
+ return <section aria-label="Weekly training evidence">
+ <button type="button" disabled={busy} onClick={load}>Review weekly training evidence</button>
+ {error&&<p role="alert">{error}</p>}
+ {report&&<><p>{summary}</p>
+ <p>Signed activity only. Missing records are unknown. Review attendance, readiness, training stage and equipment before comparing students. Differences alone do not establish misconduct.</p>
+ {['students','vehicles','instructors'].map(key=><details key={key}>
+ <summary>Driving minutes by {key} ({report[key].length})</summary>
+ {report[key].map((r:any)=><p key={r.id}><strong>{r.name}</strong> · {r.blocks} blocks · {r.sessions?minutes(r.driving)+' driving / '+minutes(r.observation)+' observing / '+minutes(r.waiting)+' waiting':'No signed activity'}</p>)}
+ </details>)}
+ {append&&<button type="button" onClick={()=>append(summary)}>Add evidence summary to draft</button>}
+ </>}
+ </section>
 }

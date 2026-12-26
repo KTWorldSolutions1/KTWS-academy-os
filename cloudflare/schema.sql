@@ -1,3 +1,16 @@
+CREATE TABLE IF NOT EXISTS training_watch (
+ id TEXT PRIMARY KEY,campus TEXT NOT NULL,student TEXT NOT NULL,employee TEXT NOT NULL,lesson TEXT NOT NULL,
+ day TEXT NOT NULL,unit TEXT NOT NULL,state TEXT NOT NULL,driving INTEGER NOT NULL,
+ events TEXT NOT NULL,revision INTEGER NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS watch_student ON training_watch(student) WHERE state IN ('Running','Paused');
+CREATE UNIQUE INDEX IF NOT EXISTS watch_unit ON training_watch(unit) WHERE state='Running' AND driving=1 AND unit!='';
+CREATE UNIQUE INDEX IF NOT EXISTS watch_driver ON training_watch(employee) WHERE state='Running' AND driving=1;
+CREATE INDEX IF NOT EXISTS watch_day ON training_watch(campus,day,student);
+CREATE TABLE IF NOT EXISTS training_reviews (
+ id TEXT PRIMARY KEY,campus TEXT NOT NULL,student TEXT NOT NULL,session TEXT NOT NULL,
+ category TEXT NOT NULL,state TEXT NOT NULL,events TEXT NOT NULL,revision INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS review_campus ON training_reviews(campus,student);
+CREATE TABLE IF NOT EXISTS training_pilot(campus TEXT PRIMARY KEY,enabled INTEGER NOT NULL,history TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS academy_one_commands(
  id TEXT PRIMARY KEY, owner TEXT NOT NULL, actor TEXT NOT NULL, campus TEXT NOT NULL,
  role TEXT NOT NULL, action TEXT NOT NULL, prompt TEXT NOT NULL, state TEXT NOT NULL,
@@ -21,6 +34,36 @@ CREATE TABLE IF NOT EXISTS staff_learning_attempts(
  answer INTEGER, acknowledged INTEGER NOT NULL, recorded TEXT NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS staff_learning_completion ON staff_learning_attempts(owner,policy,revision,employee) WHERE completed=1;
 CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,owner TEXT NOT NULL,kind TEXT NOT NULL,payload TEXT NOT NULL,revision INTEGER NOT NULL DEFAULT 1,updated TEXT NOT NULL);
+CREATE TRIGGER IF NOT EXISTS guard_yard_watch_insert BEFORE INSERT ON records
+WHEN NEW.kind='yard-turns' AND json_extract(NEW.payload,'$.status')='In progress'
+AND EXISTS(SELECT 1 FROM training_watch w WHERE w.state IN ('Running','Paused') AND
+ (w.student=json_extract(NEW.payload,'$.studentId') OR (w.state='Running' AND w.driving=1 AND json_extract(NEW.payload,'$.mode')!='Observing' AND
+ (w.unit=json_extract(NEW.payload,'$.unitId') OR w.employee=json_extract(NEW.payload,'$.employeeId')))))
+BEGIN
+ SELECT RAISE(ABORT,'active training conflict');
+END;
+CREATE TRIGGER IF NOT EXISTS guard_watch_yard_insert BEFORE INSERT ON training_watch
+WHEN NEW.state='Running' AND EXISTS(SELECT 1 FROM records y WHERE y.kind='yard-turns' AND json_extract(y.payload,'$.status')='In progress'
+ AND (NEW.student=json_extract(y.payload,'$.studentId') OR (NEW.driving=1 AND json_extract(y.payload,'$.mode')!='Observing' AND
+ (NEW.unit=json_extract(y.payload,'$.unitId') OR NEW.employee=json_extract(y.payload,'$.employeeId')))))
+BEGIN
+ SELECT RAISE(ABORT,'active training conflict');
+END;
+CREATE TRIGGER IF NOT EXISTS guard_yard_watch_update BEFORE UPDATE ON records
+WHEN NEW.kind='yard-turns' AND json_extract(NEW.payload,'$.status')='In progress'
+AND EXISTS(SELECT 1 FROM training_watch w WHERE w.state IN ('Running','Paused') AND
+ (w.student=json_extract(NEW.payload,'$.studentId') OR (w.state='Running' AND w.driving=1 AND json_extract(NEW.payload,'$.mode')!='Observing' AND
+ (w.unit=json_extract(NEW.payload,'$.unitId') OR w.employee=json_extract(NEW.payload,'$.employeeId')))))
+BEGIN
+ SELECT RAISE(ABORT,'active training conflict');
+END;
+CREATE TRIGGER IF NOT EXISTS guard_watch_yard_update BEFORE UPDATE ON training_watch
+WHEN NEW.state='Running' AND EXISTS(SELECT 1 FROM records y WHERE y.kind='yard-turns' AND json_extract(y.payload,'$.status')='In progress'
+ AND (NEW.student=json_extract(y.payload,'$.studentId') OR (NEW.driving=1 AND json_extract(y.payload,'$.mode')!='Observing' AND
+ (NEW.unit=json_extract(y.payload,'$.unitId') OR NEW.employee=json_extract(y.payload,'$.employeeId')))))
+BEGIN
+ SELECT RAISE(ABORT,'active training conflict');
+END;
 CREATE INDEX IF NOT EXISTS idx_records_owner_kind ON records(owner,kind);
 CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY,owner TEXT NOT NULL,record_id TEXT NOT NULL,action TEXT NOT NULL,at TEXT NOT NULL,payload TEXT NOT NULL,revision INTEGER,actor TEXT,snapshot TEXT);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_audit_record_revision ON audit(owner,record_id,revision);

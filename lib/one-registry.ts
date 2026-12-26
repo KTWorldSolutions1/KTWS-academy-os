@@ -2,7 +2,7 @@ import {availableSchoolSections} from './simple-navigation.ts';
 import {enterpriseAdmissions,enterpriseManagers,enterpriseSections,enterpriseSectionAllowed} from './academy-enterprise.ts';
 import type {RecordData as R} from './training.ts';
 
-export type ActionId='approval'|'performance'|'enroll'|'follow'|'request'|'due'|'flow'|'open'|'draft-rule'|'exceptions'|'visit'|'sequence';
+export type ActionId='accountability'|'wheel'|'disputes'|'approval'|'performance'|'enroll'|'follow'|'request'|'due'|'flow'|'open'|'draft-rule'|'exceptions'|'visit'|'sequence';
 type Definition={id:ActionId;label:string;mode:'ASK'|'GUIDE'|'EXECUTE'|'AUTOMATE';risk:'read'|'internal'|'review';roles:string[];inputs:string[];requires:string[];approval:string;handler:string};
 const staff=[...enterpriseAdmissions,'Front desk','Instructor'];
 export const definitions:Definition[]=[
@@ -14,6 +14,7 @@ export const definitions:Definition[]=[
  {id:'request',label:'Prepare a student document request',mode:'EXECUTE',risk:'review',roles:enterpriseAdmissions,inputs:['student','document category','employee','deadline'],requires:['students','enterprise-work'],approval:'Internal only. Management verifies the file.',handler:'officeRequest'},
  {id:'due',label:'Show work due at this campus',mode:'ASK',risk:'read',roles:staff,inputs:[],requires:['tasks'],approval:'Read only',handler:'dueWork'},
  {id:'draft-rule',label:'Draft a review automation',mode:'AUTOMATE',risk:'review',roles:enterpriseManagers,inputs:['trigger','condition','employee','deadline','priority'],requires:['enterprise-work'],approval:'Manager must enable separately in Flow',handler:'draftRule'},
+ ...(['accountability','wheel','disputes'] as const).map(id=>({id,label:id==='wheel'?'Verified driving this week':id==='disputes'?'Disputed records':'Missing instructor verifications',mode:'ASK' as const,risk:'read' as const,roles:id==='disputes'?enterpriseManagers:[...enterpriseManagers,'Instructor'],inputs:id==='wheel'?['student name']:[],requires:['students'],approval:'Read only within assigned evidence',handler:'trainingReport'})),
  {id:'performance',label:'Show campus performance',mode:'ASK',risk:'read',roles:enterpriseManagers,inputs:[],requires:['tasks','students','leads','enterprise-work','funding-invoices'],approval:'Management only',handler:'campusReport'},
  {id:'exceptions',label:'Review operational exceptions',mode:'ASK',risk:'read',roles:staff,inputs:[],requires:[],approval:'Read only',handler:'recommendations'},
  {id:'flow',label:'Configure Academy Flow',mode:'AUTOMATE',risk:'review',roles:enterpriseManagers,inputs:[],requires:['enterprise-work'],approval:'Manager previews and enables in Flow',handler:'openFlow'},
@@ -35,6 +36,9 @@ export function intent(text:string):{id:ActionId;query:string}|null{
  ['request',/^(?:request documents? (?:from|for)|create (?:a )?document request for)\s+(.+)$/i],
  ['due',/^(?:show |list )?(?:my |campus )?(?:tasks|work|follow-ups) due(?: today)?$/i],
  ['draft-rule',/^(?:draft (?:a )?(?:review )?automation|create (?:a )?(?:workflow|flow) rule)$/i],
+ ['wheel',/^(?:show (?:me )?)?(.+?)[’']s (?:actual |verified )?driving time this week$/i],
+ ['disputes',/^(?:show |list )(?:all )?students with disputed training records$/i],
+ ['accountability',/^(?:identify |show |list )?missing instructor verifications$/i],
  ['performance',/^(?:show |review )?campus performance$/i],
  ['exceptions',/^(?:show (?:operational )?exceptions|what needs attention|review exceptions)$/i],
  ['flow',/^(?:open academy flow|create (?:an? )?automation|automate)$/i],

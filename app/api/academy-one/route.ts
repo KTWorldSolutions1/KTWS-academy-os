@@ -1,3 +1,4 @@
+import {watch} from './watch';
 import {runCommand} from "./commands";
 import {self} from '../student/route';
 import {POST as saveRecords} from '../records/route';
@@ -71,6 +72,7 @@ export async function POST(req:Request){
  if(own){
   const {db,student,campus,user}=own,actor=user.email,now=new Date().toISOString();
   const zone=campusZone(campus),action=b.action;let id='';
+  if(action==='accountability')return await watch(own,b,[]);
   if(action==='start'){
    if(!logModes.includes(b.mode))return fail('Choose a supported activity.');
    if(student.status==='Graduated'&&!['Lunch / break','Off duty'].includes(b.mode)){
@@ -119,6 +121,7 @@ export async function POST(req:Request){
  }
  const ctx=await staffAccess(req,b);if(!ctx)return fail('Campus access denied.',403);
  const {access,db,campus}=ctx,actor=access.user.email,now=new Date().toISOString();
+ if(b.action==='accountability')return await watch(ctx,b,await campusRows(db,campus.id));
  if(b.action==='command')return await runCommand(req,b,ctx,await campusRows(db,campus.id));
  if(b.action==='reply'){
   if(!oneCommunicators.includes(access.role))return fail('Messaging authorization required.',403);
