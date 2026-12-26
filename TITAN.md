@@ -201,3 +201,7 @@ Local evidence includes 101 automated PASS lines, builds, Worker dry run, Chrome
 ### RStudio increment
 
 Publish and preserve versioned campus process forms. R6–9 released a2770d7 via 51961742937 with 17 entry checks, six matching assets, five anonymous denials and unchanged selected D1 indicators. Flow recovery merged as e38a125 via #134. Studio adds management-only field definitions to the process review editor. Existing audited records hold responses and server-sourced field snapshots. 102 automated PASS lines, builds, dry run and fictional publish, required-field and reload browser tests passed. Next extend reviewed practice diagnostics with randomized selection and missed-objective targeting. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### RLearn increment
+
+Build randomized practice drafts from reviewed objectives. Flow recovery live e38a125 via 51962178753. D1 table and indexes confirmed, anonymous incident requests denied and integrity indicators unchanged. Territory entry asset mismatch cleared on repeat and full verifier passed. Studio merged at 0d457bb. Learning checks passed 103 automated PASS lines, both builds, Worker dry run and fictional Chrome confirming draft persistence. Randomization does not grant grades or publish tests. Next extend Rotation Board with conflict-aware alternatives for draft assignments. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
