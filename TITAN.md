@@ -168,3 +168,7 @@ R2 local evidence includes 96 PASS lines, production builds, Worker dry run and 
 ### R3 increment
 
 Preview campus workflow matches and validate active management reviewers. R2 merged via #130 at e1131ffa9463c015b5fdc2a46f2d23dfa05264a7. R3 passed 97 automated PASS lines, builds, dry run and fictional browser preview after one student drawer timeout on the first run. Run failure recovery and configurable actions remain partial. Next extend learning response history. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### R4–5 increment
+
+Add revision gradebook and shared individual training plan breakdown. R2 and R3 live SHAs matched after runs 51960135994 and 51960589539. Both passed 14 entry checks, six asset comparisons, five access denials and eight selected D1 comparisons. R4 and R5 passed 99 automated PASS lines, builds, dry run and fictional Chrome including a missed answer, successful retry and category breakdown on both deep links. Respondent counts exclude nonrespondents. Training forecasts do not award hours. Next extend inventory reporting, provider diagnostics and certification checks. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.

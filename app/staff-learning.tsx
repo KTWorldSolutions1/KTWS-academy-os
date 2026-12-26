@@ -1,3 +1,4 @@
+import {responseSummary,type Attempt} from '../lib/learning-history';
 import {useEffect,useState} from 'react';
 import type {RecordData as R} from '../lib/training';
 
@@ -33,6 +34,24 @@ export default function StaffLearning({policy}:{policy:R}){
  {[1,2,3].map(i=><label key={i}>Choice {i}<input name="choice" required maxLength={200}/></label>)}
  <label>Correct choice<select name="correct" required defaultValue=""><option value="">Choose</option>{[0,1,2].map(i=><option key={i} value={i}>{i+1}</option>)}</select></label>
  <p>Publishing locks the question for this revision.</p><button disabled={busy}>Publish knowledge check</button></form></details>}
+ {data?.manager&&data.history.length>0&&<Responses history={data.history}/>}
  {data?.history.length>0&&<details><summary>Recorded responses ({data.history.length})</summary>{data.history.map((x:any,i:number)=><p key={i} style={{overflowWrap:'anywhere'}}>{x.actor} · {new Date(x.recorded).toLocaleString()} · {x.completed?'Completed':'Retry needed'}</p>)}</details>}
  <p role="status">{message}</p><button disabled={busy} onClick={()=>load()}>Refresh training history</button></section>;
+}
+
+function Responses({history}:{history:Attempt[]}){
+ const [retry,show]=useState(false);
+ const rows=responseSummary(history),remaining=rows.filter(x=>!x.completed);
+ const visible=retry?remaining:rows;
+ return <section aria-label="Revision gradebook">
+ <h4>Revision gradebook</h4>
+ <p role="status">{rows.length-remaining.length} of {rows.length} respondents completed · {remaining.length} need follow-up</p>
+ <p>Only staff with recorded responses to this revision are counted. Missing responses are excluded.</p>
+ <label className="checkboxlabel"><input type="checkbox" checked={retry} onChange={e=>show(e.target.checked)}/>Show only staff needing follow-up</label>
+ {!visible.length&&<p>No outstanding retries among respondents.</p>}
+ {visible.map(row=><details key={row.employee}>
+ <summary style={{overflowWrap:'anywhere'}}>{row.actor} · {row.completed?'Completed':'Review and retry'} · Attempts {row.attempts}</summary>
+ {history.filter(r=>r.employee===row.employee).map((r,i)=><p key={i}><time>{r.recorded}</time> · {r.completed===1?'Completed':'Needs review'}</p>)}
+ </details>)}
+ </section>
 }

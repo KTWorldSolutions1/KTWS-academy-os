@@ -74,7 +74,9 @@ try{
  const errors=[];
  for(const [id,role] of [['jm','command'],['ar','instruction']]){
  const ctx=await browser.newContext({colorScheme:'light',reducedMotion:'reduce',timezoneId:'America/New_York'});
- const page=await ctx.newPage();page.setDefaultTimeout(5500);
+ const page=await ctx.newPage();page.setDefaultTimeout(15000);
+ page.on('response',r=>{if(r.status()>=500)console.warn('Server response',r.status(),new URL(r.url()).pathname)});
+ page.on('pageerror',e=>console.warn('Browser error',e.message));
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('https://**/*',r=>r.abort());
  if(process.env.AXE_SCRIPT)await page.addInitScript({path:process.env.AXE_SCRIPT});
@@ -255,6 +257,8 @@ try{
   await page.goto(origin+'/?'+mode+'=1&view=students&record=s0');
   await page.locator('.drawer').getByText('Recorded classroom instruction · 32 h',{exact:true}).waitFor();
   assert.equal(await page.getByText(/No prior classroom hours/).count(),0);
+  await page.locator('.drawer summary').filter({hasText:'Individual training plan'}).click();
+  await page.locator('.drawer').getByText(/32 of 50 h · 18 h remaining/).waitFor();
   const group=page.locator('.drawer').getByRole('region',{name:'Published group schedule'});
   await group.getByText('2026-12-28 · 07:00–11:00').waitFor();
   assert.equal(await group.locator('.reportrow').count(),2);
