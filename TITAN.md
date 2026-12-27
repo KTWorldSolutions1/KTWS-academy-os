@@ -342,3 +342,7 @@ Guide managers directly to graduation evidence from Academy One. PR #153 verifie
 ### RStable increment
 
 Stabilize daily operations and synchronize the role-aware Live User Guide. Baseline 106073f. Includes supervised training corrections, home routing, document request deduplication, balance alerts and contextual help. Local suite, builds, dry run and registry validation passed for 73 staff destinations, 10 staff paths, student help and 16 command definitions. Full browser rerun pending after correcting duplicate fixture. See docs/OPERATIONS-HANDOFF.md for release and maintenance steps. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### RMobile increment
+
+Restore safe-area mobile navigation and fit student portal controls. Recovered production 080c646. Reproduced the 32 by 42 menu and 441 px student header. Chrome and WebKit touch checks passed for five widths. The fictional portal upload now fits at each width. Automated suite, builds and dry run passed. Physical iPhone and authenticated production acceptance remain open. Live Guide includes updated mobile procedures. See docs/OPERATIONS-HANDOFF.md. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.

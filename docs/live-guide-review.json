@@ -1,7 +1,7 @@
 {
   "revision": [
     "2026-12-27",
-    "Reviewed role paths, source controls, activity corrections and task instructions."
+    "Updated mobile navigation, notifications and installed app guidance."
   ],
   "inventory": {
     "Owner": [
@@ -439,7 +439,7 @@
     "app/event-intake.tsx": "132f9a249a5d0861",
     "app/executive-feedback-board.tsx": "1fb49d88a691e8a2",
     "app/funding-invoices.tsx": "ab8b974e5859c36d",
-    "app/globals.css": "b5150ac6d6c47a97",
+    "app/globals.css": "5b1a5e9e282454de",
     "app/group-plan.tsx": "95b70db5d10e2d93",
     "app/growth-center.tsx": "90d7269a87e25d20",
     "app/historical-theory.tsx": "2041a1e6f72fef29",
@@ -454,10 +454,10 @@
     "app/launch-acceptance.tsx": "bf5218ff9ea3e9f7",
     "app/learning-diagnostics.tsx": "0f5e751d006a9c7b",
     "app/lesson-checkoffs.tsx": "85693c38eff5bf26",
-    "app/live-guide.tsx": "8271dfdcf382475a",
+    "app/live-guide.tsx": "89294042fcae65d4",
     "app/manager-brief.tsx": "b5b5976ce6654ed1",
     "app/mobile-app.tsx": "0c2adee947698dc2",
-    "app/notification-center.tsx": "f8d032a1d05da16f",
+    "app/notification-center.tsx": "5f395c821d458611",
     "app/operations-center.tsx": "78f8ca46a61c27fe",
     "app/operator-demo.tsx": "7e63dbdb2ed16e95",
     "app/outreach-calendar.tsx": "e9654111942946bd",
@@ -503,12 +503,12 @@
     "app/signature/ProcessForm.tsx": "5a088679ba3ca6f0",
     "app/signature/ResearchEvent.tsx": "022bc77078220b5d",
     "app/signature/Resources.tsx": "3495581847ec6abe",
-    "app/signature/Shell.tsx": "0e9e78dc5adcbc4f",
+    "app/signature/Shell.tsx": "caa96561ce656437",
     "app/signature/Surfaces.tsx": "7ad33ed94501b092",
     "app/signature/enterprise.css": "1407882a2a66d112",
     "app/signature/flag.ts": "7a26121cf0bd1855",
     "app/signature/one-command.css": "a93619b7c9f253be",
-    "app/signature/signature.css": "4c5df4b0129a69e0",
+    "app/signature/signature.css": "c0914846ca6475c2",
     "app/signature/useView.ts": "d77ee38377351140",
     "app/sponsor-approvals.tsx": "4a698b5f24f4ee74",
     "app/staff-availability.tsx": "421ac0ca1624a224",
@@ -605,7 +605,7 @@
     "lib/learning-diagnostics.ts": "b32f06348f02a0f7",
     "lib/learning-history.ts": "60df459226c2631b",
     "lib/lesson-checkoffs.ts": "359b2c70cc35be9d",
-    "lib/live-guide.ts": "04c8976a11eecbcb",
+    "lib/live-guide.ts": "84cdf1f4070a9bda",
     "lib/lone-star-program.ts": "87f87d92be8952a8",
     "lib/manager-brief.ts": "09b98a46315163b0",
     "lib/mega-demo-data.ts": "2f9ddf0ca7873c80",

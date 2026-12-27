@@ -103,6 +103,10 @@ try{
  const invite=await (await post(owner,'/api/accounts/invite',{staffId:id})).json();
  if(id==='jm'){
   await page.goto(origin);await page.locator('.sg-entry').waitFor();await pair('login');
+  for(const width of [320,375,390,414,430]){
+   await page.setViewportSize({width,height:740});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page overflow '+width);
+  }
   console.log('Logo colors',await page.locator('.sg-access img').evaluate(img=>{
    const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
@@ -316,6 +320,7 @@ try{
   }
   file.close();
  }
+ if(id==='jm')await (await import('./mobile-menu.mjs')).checkMenu(ctx,origin);
  await openModules(ctx,id==='jm'?'Campus manager':'Instructor');
  await ctx.close();
  }
@@ -444,6 +449,10 @@ try{
    const uploadedView=await (await studentContext.request.get(origin+'/api/student/portal')).json();
    assert.equal(uploadedView.student.enrollmentDocuments.find(d=>d.category==='Enrollment agreement').status,'Submitted — review pending');
    await studentPage.screenshot({path:join(out,'student-portal-mobile.png')});
+  for(const width of [320,375,390,414,430]){
+   await studentPage.setViewportSize({width,height:740});
+   assert.ok(await studentPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'studentPage overflow '+width);
+  }
    await studentPage.setViewportSize({width:1440,height:960});
    await studentPage.screenshot({path:join(out,'student-portal-desktop.png')});
    console.log('PASS fictional student portal browser: secure documents, NC hours, published windows, study, billing, career, and staff denial');

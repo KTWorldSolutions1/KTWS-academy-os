@@ -125,3 +125,9 @@ Read this with the per-feature implementation and storage evidence above and [TI
 |A08|Partial|Review evidence and scorecards exist. Complete direct survey collection and effectiveness review.|
 |A09|Partial, submission integration blocked|Verify readiness through placement. Direct TPR needs authorized connectivity, evidence and explicit submission approval.|
 |A10|Partial|Finance scenarios and referral conversion use separate forecast and recorded inputs. Verify expansion modeling.|
+
+## Mobile maintenance checkpoint · 2026-12-27
+
+Production baseline 080c646b8e2fc678f6fec14d2cf3106768ade366, workflow run 52057015018. The shared header now reserves safe areas and 44 px controls. On phones tap Navigation, then the department name or adjacent arrow. All tools opens the authorized categories. The bell opens notifications. See the Live User Guide for recovery steps.
+
+The release gate exercises a fictional Campus Manager with touch emulation and safe-area insets at 320, 375, 390, 414 and 430 px. Real iPhone Safari and Home Screen verification remain a field check. No migration or change to student evidence. Preserve the prior deployment and D1 checkpoint. See the mobile stabilization pull request for deployment evidence and outstanding limitations.

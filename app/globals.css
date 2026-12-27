@@ -1313,3 +1313,20 @@ button:focus-visible,a:focus-visible{outline:2px solid #68ccff}
 .funding-invoice-center [aria-label="Sponsor allocation review"] form{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin:12px 0}
 .funding-invoice-center .vault-doc-row :is(input,select,button){max-width:100%;min-width:0;white-space:normal}
 @media(max-width:680px){.funding-invoice-center .vault-doc-row{align-items:stretch;flex-direction:column}}
+
+@media(max-width:760px){
+ .student-self-app{padding-top:env(safe-area-inset-top,0px)}
+ .student-self-header{flex-wrap:wrap;gap:8px;padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
+ .student-self-header .brand{flex-basis:100%}
+ .student-self-header button{flex:1 1 auto;min-height:44px;white-space:normal;padding-inline:8px}
+}
+@media(max-width:600px){
+ .student-self-body .journey-stage-list{grid-template-columns:minmax(0,1fr)}
+ .student-self-body .journey-stage-list article{flex-wrap:wrap}
+ .student-self-body .journey-stage-list article>div{flex:1 1 150px;overflow-wrap:anywhere}
+ .student-self-body .journey-stage-list .badge{max-width:100%;white-space:normal}
+}
+@media(max-width:600px){
+ .student-self-body .sectionhead{flex-wrap:wrap}
+ .student-self-body .sectionhead .badge{max-width:100%;white-space:normal}
+}

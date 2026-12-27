@@ -191,3 +191,9 @@ The portal query omitted cohort history and ceremony records even though its dis
 The application still requires original evidence for missing training categories, proficiency evaluations, examination results, license issuance and TPR receipts. Outstanding items are reviewed per student. No roster names, identifiers, attachment contents or scores are included in this project log. See the release PR for test and deployment evidence.
 
 Historical review deployed via PR #153 at 86e4ddeab2aeb6db2f6688d6d68cf1b8e513f4d0 in Actions 52051376595. Two production checks confirmed the release identity, six matched assets, 17 public entries, five anonymous denials and eight unchanged database indicators. Follow-up adds a guided manager shortcut to this same evidence review. Authenticated mutations tested only with fictional local records.
+
+## Mobile maintenance checkpoint · 2026-12-27
+
+Production baseline 080c646b8e2fc678f6fec14d2cf3106768ade366, workflow run 52057015018. The shared header now reserves safe areas and 44 px controls. On phones tap Navigation, then the department name or adjacent arrow. All tools opens the authorized categories. The bell opens notifications. See the Live User Guide for recovery steps.
+
+The release gate exercises a fictional Campus Manager with touch emulation and safe-area insets at 320, 375, 390, 414 and 430 px. Real iPhone Safari and Home Screen verification remain a field check. No migration or change to student evidence. Preserve the prior deployment and D1 checkpoint. See the mobile stabilization pull request for deployment evidence and outstanding limitations.
