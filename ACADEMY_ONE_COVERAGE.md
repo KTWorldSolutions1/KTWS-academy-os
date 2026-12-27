@@ -285,7 +285,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/learning-diagnostics.ts` · summarizeKnowledgeAssessments, cohortKnowledgeSignals
 - `lib/learning-history.ts` · responseSummary
 - `lib/lesson-checkoffs.ts` · validateLessonRecord, activeLessonCheckoffs, lessonProgress, schoolLessonGraduationGaps, validateLessonLinks
-- `lib/live-guide.ts` · articles, helpIntent, findArticles
+- `lib/live-guide.ts` · articles, helpIntent, findArticles, frequency
 - `lib/login-name.ts` · loginStem, loginName, aliasStatement, manageStaffLogin
 - `lib/lone-star-program.ts` · classAWeek
 - `lib/management.ts` · decisionId, decisionFor, fieldValue, decide

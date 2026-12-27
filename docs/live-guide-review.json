@@ -1,7 +1,7 @@
 {
   "revision": [
     "2026-12-27",
-    "Classes, booked seats and posted tuition reconciliation."
+    "Added task shortcuts, usage filters and help for capacity, log printing and class tuition."
   ],
   "inventory": {
     "Owner": [
@@ -457,7 +457,7 @@
     "app/launch-acceptance.tsx": "bf5218ff9ea3e9f7",
     "app/learning-diagnostics.tsx": "0f5e751d006a9c7b",
     "app/lesson-checkoffs.tsx": "85693c38eff5bf26",
-    "app/live-guide.tsx": "adfd078960507918",
+    "app/live-guide.tsx": "87196644597db1c4",
     "app/manager-brief.tsx": "b5b5976ce6654ed1",
     "app/mobile-app.tsx": "0c2adee947698dc2",
     "app/notification-center.tsx": "5f395c821d458611",
@@ -612,7 +612,7 @@
     "lib/learning-diagnostics.ts": "b32f06348f02a0f7",
     "lib/learning-history.ts": "60df459226c2631b",
     "lib/lesson-checkoffs.ts": "359b2c70cc35be9d",
-    "lib/live-guide.ts": "fd7bd34d50638301",
+    "lib/live-guide.ts": "cce522ccad2f12f6",
     "lib/login-name.ts": "f9e06e8077349de3",
     "lib/lone-star-program.ts": "87f87d92be8952a8",
     "lib/management.ts": "d687b347d431b9f0",

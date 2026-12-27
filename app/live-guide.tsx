@@ -1,12 +1,12 @@
 import {useEffect,useState} from 'react';
-import {articles,findArticles,paths,revisions,type Article} from '../lib/live-guide';
+import {articles,everydayTasks,frequency,findArticles,paths,revisions,type Article} from '../lib/live-guide';
 import type {SchoolSection} from '../lib/simple-navigation';
 
 export function Version(){
  const [version,set]=useState('');
  useEffect(()=>{let live=true;fetch('/api/health',{cache:'no-store'}).then(r=>r.json()).then(x=>{if(live&&/^[a-f0-9]{40}$/.test(x.release))set(x.release)}).catch(()=>{});return()=>{live=false}},[]);
  return <details><summary>Guide revisions · {version?'live '+version.slice(0,8):'release unconfirmed'}</summary>
- {version&&<p>Server release {version}</p>}{[...revisions].reverse().map(([when,what])=><p key={when}>{when} · {what}</p>)}
+ {version&&<p>Server release {version}</p>}{[...revisions].reverse().map(([when,what])=><p key={when+what}>{when} · {what}</p>)}
  <p>Instructions ship with the application. Reload after deployment if the controls look different.</p></details>
 }
 function preference(key:string){
@@ -20,7 +20,8 @@ export function LiveGuide({role,scope,nav,current,shell,question,ask,selected,se
  const [marks,bookmark]=useState<string[]>(()=>preference(key+'-saved')),[recent,remember]=useState<string[]>(()=>preference(key+'-recent'));
  const [group,category]=useState(''),[step,move]=useState(-1),[notice,say]=useState(''),[practice,answer]=useState('');
  const target=get(selected),context=get(current);
- const matches=findArticles(list,question).filter(a=>!group||a.group===group);
+ const [when,filterWhen]=useState('');
+ const matches=findArticles(list,question).filter(a=>(!group||a.group===group)&&(!when||frequency(a.id)===when));
  function save(ids:string[],which:string){
   try{localStorage.setItem(key+which,JSON.stringify(ids))}catch{say('Browser storage is unavailable. Choices will last only in this view.')}
  }
@@ -80,9 +81,13 @@ export function LiveGuide({role,scope,nav,current,shell,question,ask,selected,se
  <p><b>Did my save work?</b> Reopen the record and check the updated status. After a connection error, check history before retrying.</p>
  <p><b>Can I send or certify from the guide?</b> No. Messages, AI, payments and regulatory connections depend on separate service access. Check actual provider results. PoliSchool imports require review. Do not assume automatic synchronization.</p></details>
  </>}
+ <h3>Master System Directory</h3>
+ <details><summary>What are you trying to do?</summary>
+ <div className="guide-controls">{list.filter(a=>everydayTasks[a.id]).map(a=><button type="button" key={a.id} onClick={()=>request(a)}>{everydayTasks[a.id]}</button>)}</div></details>
+ <label>Task type<select value={when} onChange={e=>filterWhen(e.target.value)}><option value="">All tasks</option>{['Daily','Occasional','Advanced','Configuration'].map(k=><option key={k}>{k}</option>)}</select></label>
  <label>Department<select value={group} onChange={e=>category(e.target.value)}><option value="">All available procedures</option>{[...new Set(list.map(a=>a.group))].map(g=><option key={g}>{g}</option>)}</select></label>
  <div className="guide-list">{matches.map(a=><button type="button" key={a.id} data-guide-id={a.id} onClick={()=>request(a)}><strong>{a.title}</strong><small>{a.path}</small></button>)}</div>
- {!matches.length&&<p>No matching procedure for this role. Clear the department filter or try a shorter search.</p>}
+ {!matches.length&&<p>No matching procedure for this role. Clear the task and department filters or try a shorter search.</p>}
  </>}
  {notice&&<p role="status">{notice}</p>}
  <Version/>

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {articles} from '../lib/live-guide.ts';
+import {articles,frequency} from '../lib/live-guide.ts';
 export async function guideCheck(ctx,origin,role){
  const tab=await ctx.newPage();
  tab.setDefaultTimeout(10000);
@@ -12,6 +12,15 @@ export async function guideCheck(ctx,origin,role){
  await guide.getByText('Start here · '+role,{exact:true}).waitFor();
  const list=articles(role);
  assert.deepEqual((await guide.locator('[data-guide-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.guideId))).sort(),list.map(x=>x.id).sort(),role);
+ await guide.getByText('Master System Directory',{exact:true}).waitFor();
+ await guide.getByRole('combobox',{name:'Task type'}).selectOption('Daily');
+ assert.equal(await guide.locator('[data-guide-id]').count(),list.filter(x=>frequency(x.id)==='Daily').length);
+ await guide.getByRole('combobox',{name:'Task type'}).selectOption('');
+ await guide.getByText('What are you trying to do?',{exact:true}).click();
+ if(role==='Campus manager'&&process.env.GUIDE_SAMPLE){
+  await guide.getByText('Record attendance or print daily logs',{exact:true}).scrollIntoViewIfNeeded();
+  await guide.screenshot({path:process.env.GUIDE_SAMPLE});
+ }
  await guide.getByText('What does this page do?',{exact:true}).click();
  await guide.getByRole('heading',{name:'Academy One',exact:true}).waitFor();
  await guide.getByText('Walk me through it').click();
@@ -22,7 +31,7 @@ export async function guideCheck(ctx,origin,role){
  await guide.getByText('Clear recent instructions').click();
  await tab.keyboard.press('Escape');
  if(role==='Owner'){
-  const examples=[['How do I enroll a student?','dept.enrollment'],['How do I record training hours?','courses'],['How do I graduate a student?','students'],['How do I prepare a WIOA invoice?','funding-invoices'],['How do I generate my weekly report?','weekly-staff-reports'],['What does this page do?','one']];
+  const examples=[['How do I check training capacity?','dept.enrollment'],['How do I print a daily log?','courses'],['How do I check class tuition?','classes'],['How do I enroll a student?','dept.enrollment'],['How do I record training hours?','courses'],['How do I graduate a student?','students'],['How do I prepare a WIOA invoice?','funding-invoices'],['How do I generate my weekly report?','weekly-staff-reports'],['What does this page do?','one']];
   for(const [question,id] of examples){
    await tab.keyboard.press('Alt+j');
    const panel=tab.getByRole('dialog',{name:'Academy One commands'});
