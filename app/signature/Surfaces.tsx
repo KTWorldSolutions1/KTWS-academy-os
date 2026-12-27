@@ -1,3 +1,5 @@
+import {recommendations} from '../../lib/one-insights';
+import ManagementOverride,{ManagementPicker} from '../ManagementOverride';
 import {alternativeTimes} from '../../lib/capacity-window';
 import {PAYMENT_ROLES} from '../../lib/student-payments';
 import {myDay,journey} from '../../lib/nexus';
@@ -50,6 +52,9 @@ export function Day(p:Context&{teaching:boolean}){
  const live=blocks.find(x=>x.status==='Confirmed'&&x.start<=time&&x.end>time);
  const next=blocks.find(x=>x.status==='Confirmed'&&x.start>time);
  const turns=r.filter(x=>x.kind==='yard-turns'&&x.date===date&&(!teaching||x.employeeId===p.employeeId));
+ const groups:{title:string;items:R[];href:string}[]=[];
+ if(!teaching&&p.campus)recommendations(r,p.role,p.campus.id,p.employeeId,date,(title,items,target)=>groups.push({title,items,href:'/?campus='+encodeURIComponent(p.campus!.id)+'&'+target}));
+ const deferred=r.filter(x=>x.kind==='management-decisions'&&x.status==='Deferred'&&x.campusId===p.campus?.id);
  const flags=deriveAttentionAlerts(r,date).filter(x=>p.can(x.page));
  const track=learners.filter(s=>!focus||s.status===focus);
  const approvals=r.filter(x=>x.kind==='instructional-outbox'&&['Validated','Pending','Failed'].includes(x.status));
@@ -67,6 +72,13 @@ export function Day(p:Context&{teaching:boolean}){
  }
  return <>
  {band(p,teaching?'My instruction':title,teaching?'02   /   Instruction     •     '+title:'01   /   Campus command',teaching?label(r,p.employeeId)+'   /   '+blocks.length+' assigned blocks':fieldCount+' in field training   /   '+learners.filter(s=>s.status==='Classroom').length+' in classroom')}
+ {!teaching&&p.campus&&<ManagementPicker records={r} role={p.role} save={p.save} busy={p.busy} campus={p.campus.id}/>}
+ {!teaching&&deferred.length>0&&<details><summary>Deferred management work · {deferred.length}</summary>
+ {deferred.map(d=>{const target=r.find(x=>x.id===d.target);return target?<div key={d.id}><p>{target.name} · {d.field} · {d.followUp}</p>
+ <ManagementOverride record={target} initial={d.field} role={p.role} records={r} save={p.save} busy={p.busy}/></div>:null})}</details>}
+ {!teaching&&groups.length>0&&<section aria-label="Campus priorities"><h2>Action needed today</h2>
+ {groups.map(g=><details key={g.title}><summary>{g.title} · {g.items.length}</summary>
+ {g.items.map(x=><p key={x.id}>{x.name} · {x.status} {x.due||x.dueDate||x.followUp||''} <a href={g.href+(x.kind==='enrollments'?'&application='+encodeURIComponent(x.id):'&record='+encodeURIComponent(x.id))}>Review record</a></p>)}</details>)}</section>}
  {p.employeeId&&<details open={!teaching&&queue.length>0}><summary>My Day · {queue.length} pending through today</summary>
  {queue.length===0&&<p>No assigned tasks, appointments or department items due.</p>}
  {queue.map(x=><div className="sg-line" key={x.id}><button className="sg-link" onClick={()=>route(x.page,x.key)}>{x.title}</button>
@@ -101,7 +113,7 @@ export function Day(p:Context&{teaching:boolean}){
  {fleet.filter(x=>!teaching||blocks.some(b=>b.unitId===x.id)).map(x=><div className="sg-line" key={x.id}><Truck size={19}/><b>{x.name}</b><span className={ready(x)?'ok':'hold'}>{ready(x)?'Ready':x.status==='Ready'?'Check defect':x.status}</span></div>)}
  {!teaching&&<><h2>Needs review</h2>{flags.slice(0,3).map(x=><button key={x.id} className="sg-line" onClick={()=>route(x.page,x.recordId)}><b>{x.recordName}<small>{x.title}</small></b><ChevronRight size={16}/></button>)}
  {!flags.length&&<p>No open flags in this view.</p>}
- {p.can('intelligence')&&<button className="sg-link" onClick={()=>route('intelligence')}>Campus intelligence <ArrowRight size={16}/></button>}
+ {p.can('intelligence')&&<button className="sg-link" onClick={()=>route('intelligence')}>Research and saved briefings <ArrowRight size={16}/></button>}
  {p.can('closeout')&&<button className="sg-line" onClick={()=>route('closeout')}><b>Lesson reviews</b>{approvals.length} pending <ChevronRight size={15}/></button>}
  <h2>Upcoming appointments</h2>
  {appointments.slice(0,3).map(x=><button className="sg-line" key={x.id} onClick={()=>route(x.kind==='test-bookings'?'testing-scheduler':'calendar')}><b>{x.name}</b>{x.date}</button>)}
@@ -171,7 +183,8 @@ export function Dossier(p:Context&{student:R}){
  const gaps=graduationReadiness(s,records).gaps;
 
  const confirmed=field(s).filter((x:any)=>records.some(y=>y.kind==='instructional-outbox'&&y.studentId===s.id&&y.sessionId===x.id&&y.status==='Approved'&&x.hours===y.hours&&x.attendance===y.attendance));
- return <><div className="sg-identity"><span className="sg-label">{p.campus?.name} / {s.status}</span><h1>{s.name}</h1><p>{s.program||'Training program'} · {s.cohort||'Cohort unassigned'}</p></div>
+ return <><div className="sg-identity"><span className="sg-label">{p.campus?.name} / {studentDisplayStatus(s,records)}</span><h1>{s.name}</h1><p>{s.program||'Training program'} · {s.cohort||'Cohort unassigned'}</p></div>
+ <ManagementOverride key={s.id} record={s} records={records} role={p.role} busy={p.busy} save={p.save}/>
  <div className="sg-tabs">{['Training','Evidence','Journey'].map(x=><button key={x} aria-pressed={tab===x} onClick={()=>change(x)}>{x}</button>)}</div>
  {tab==='Training'?<>
  <StudentGroupSchedule windows={studentGroupWindows(s,records,p.date)}/>

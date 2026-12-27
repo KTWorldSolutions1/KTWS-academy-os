@@ -5,11 +5,12 @@ import {unresolvedVehicleDefects} from './training-dispatch.ts';
 import {validCalendarDay} from './group-plan.ts';
 import type {RecordData as R} from './training.ts';
 
-export function recommendations(rows:R[],role:string,campus:string,employee:string,day:string){
+export function recommendations(rows:R[],role:string,campus:string,employee:string,day:string,explain?:(label:string,items:R[],target:string)=>void){
  if(!campus||!validCalendarDay(day))return [];
  const local=rows.filter(x=>x.campusId===campus);
  const alerts:{id:string;label:string;count:number;href:string}[]=[];
  function add(id:string,label:string,items:R[],target:string){
+  if(items.length)explain?.(label,items,target);
   if(items.length)alerts.push({id,label,count:items.length,href:'/?campus='+encodeURIComponent(campus)+'&'+target});
  }
  const due=(x:R)=>validCalendarDay(x.due)&&x.due<=day;

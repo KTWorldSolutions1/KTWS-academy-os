@@ -1,3 +1,4 @@
+import {decisionFor} from './management.ts';
 import {type RecordData as R,theoryState,activeSessions} from './training.ts';
 import {historicalFacts} from './historical-theory.ts';
 import {graduationReadiness} from './enterprise.ts';
@@ -34,9 +35,12 @@ export function lifecycleSummary(student:R,records:R[]){
 }
 /** Display recognition everywhere without replacing the operational training status. */
 export function studentDisplayStatus(student:R,records:R[]){
+ const graduation=student.kind==='students'&&decisionFor(records,student,'School graduation');
+ if(graduation)return graduation.next==='Graduated'?'Graduated — administrative':'Graduation reopened for correction';
  if(student.kind==='students'&&historicalFacts(student,records).some(x=>x.category==='School graduation certificate'))return 'Graduated — certificate verified';
  return student.kind==='students'&&ceremonyFor(student,records)?'Graduated — ceremony recognized':student.status;
 }
 export function matchesStudentStatus(student:R,status:string,records:R[]){
+ if(status==='Graduated'&&decisionFor(records,student,'School graduation'))return decisionFor(records,student,'School graduation')?.next==='Graduated';
  return status==='All'||student.status===status||(student.kind==='students'&&status==='Graduated'&&(!!ceremonyFor(student,records)||historicalFacts(student,records).some(x=>x.category==='School graduation certificate')));
 }

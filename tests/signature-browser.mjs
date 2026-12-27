@@ -307,11 +307,17 @@ try{
    await page.setViewportSize({width:390,height:844});
    await page.goto(origin+'/?surface=one&accountability=1&campus='+campusId);
    const watch=page.getByRole('region',{name:'Training accountability'});
+   await watch.getByLabel('Choose student').selectOption(lesson.studentId);
    await watch.getByLabel('Training block').selectOption(lesson.id);
    await watch.getByText('Start selected activity').click();
+   await watch.getByRole('button',{name:'Pause',exact:true}).waitFor();
+   await page.reload();
    await watch.getByRole('button',{name:'Pause',exact:true}).click();
    await watch.getByRole('button',{name:'Resume'}).click();
    await watch.getByRole('button',{name:'Pause',exact:true}).waitFor();
+   await watch.getByLabel('Activity for start or switch').selectOption('Break');
+   await watch.getByRole('button',{name:'Switch to Break'}).click();
+   await watch.getByText(/Running · Break/).first().waitFor();
    await watch.getByLabel('Student-visible notes').fill('Observed demonstration');
    await watch.getByText('Finish with assessment').click();
    await watch.getByText('Verify with progress notes').waitFor();
@@ -563,10 +569,11 @@ try{
   await page.goto(origin+'/?surface=one&campus='+campusId);
   const one=page.getByRole('region',{name:'Academy One workspace'});
   await one.getByRole('heading',{name:'Academy One',exact:true}).waitFor();
-  await one.getByRole('button',{name:'Intelligence',exact:true}).click();
+  assert.equal(await one.getByRole('textbox').count(),1);
   await one.getByRole('button',{name:['Owner','Regional admin'].includes(role)?'Who is falling behind?':'Who sent a message?'}).click();
   await one.getByRole('heading',{name:'From current school records'}).waitFor();
   if(['Owner','Regional admin','Admin assistant'].includes(role)){
+   await one.getByText('More tools',{exact:true}).click();
    await one.getByRole('button',{name:'Fleet',exact:true}).click();
    await one.getByRole('heading',{name:'Smart Fleet & Equipment'}).waitFor();
    await one.getByRole('img',{name:/Scan to open/}).waitFor();
@@ -597,6 +604,24 @@ try{
    await weekly.getByText('Add evidence summary to draft').click();
    await page.getByText(/Campus performance, staffing/).first().waitFor();
    console.log('PASS weekly evidence handoff to manager draft');
+   await page.setViewportSize({width:390,height:844});
+   await page.goto(origin+'/?surface=command&campus='+campusId);
+   await page.getByText('Management Override',{exact:true}).first().click();
+   const picker=page.locator('.sg-management').filter({has:page.getByLabel('Find a record')}).first();
+   await picker.getByLabel('Record',{exact:true}).selectOption('s1');
+   await picker.getByLabel('Proposed change').selectOption('Graduated');
+   await picker.getByLabel('Reason',{exact:true}).fill('Prior school decision');
+   await picker.getByLabel('Management notes').fill('Synthetic review example');
+   await picker.getByLabel('Deferred work',{exact:false}).fill('Check registrar ledger');
+   await picker.getByLabel(/I confirm this change/).check();
+   await picker.getByRole('button',{name:'Save decision'}).click();
+   await page.getByText(/Deferred management work/).first().waitFor();
+   await page.reload();
+   await page.getByText(/Deferred management work/).first().click();
+   await page.getByText(/Avery Brooks · School graduation · Check registrar ledger/).first().waitFor();
+   assert.equal((await (await ctx.request.get(origin+'/api/records')).json()).records.find(r=>r.id==='s1').status,'Yard');
+   console.log('PASS mobile management graduation and deferred queue after reload');
+
   }
   await ctx.close();
  }

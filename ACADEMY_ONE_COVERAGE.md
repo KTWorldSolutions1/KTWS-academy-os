@@ -41,7 +41,7 @@ Generative planning is blocked pending a validated provider. The existing OpenAI
 |Dashboard & Reports|weekly-staff-reports|Friday Staff Reports|Role-filtered navigation|
 |Dashboard & Reports|manager-brief|Weekly Report|Role-filtered navigation|
 |Dashboard & Reports|insights|School Numbers|Role-filtered navigation|
-|Dashboard & Reports|intelligence|Campus Intelligence|Role-filtered navigation|
+|Dashboard & Reports|intelligence|Research and briefings|Role-filtered navigation|
 |Student Records|students|Student List|Role-filtered navigation|
 |Student Records|document-center|Bulk Agreement Upload & Student Files|Role-filtered navigation|
 |Student Records|student-id-studio|Student Photos & Badges|Role-filtered navigation|
@@ -286,6 +286,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/live-guide.ts` · articles, helpIntent, findArticles
 - `lib/login-name.ts` · loginStem, loginName, aliasStatement, manageStaffLogin
 - `lib/lone-star-program.ts` · classAWeek
+- `lib/management.ts` · decisionId, decisionFor, fieldValue, decide
 - `lib/manager-brief.ts` · weeklyManagerBrief
 - `lib/mega-demo-data.ts` · megaCampusDemoRecords
 - `lib/nexus.ts` · myDay, journey, recoveryQueue
@@ -341,6 +342,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/training-dispatch.ts` · validateTrainingDispatch, unresolvedVehicleDefects, dispatchOverlap, completedLessonEvidence, sameDayVehicleCheck, dispatchRecordProblem, scheduleForStudent
 - `lib/training.ts` · activeSessions, instructionHours, recordedTrainingHours, categoryHourProgress, categoryPlan, latestDaily, latestSkill, latestFinal, needsTheoryTarget, theoryState, gradeSummary, duration, overlappingTrainingSession, preservedGraduate, validateRecord, preserveHistory
 - `lib/utils.ts` · cn
+- `lib/verified-time.ts` · verifiedEntries
 - `lib/view-preference.ts` · viewKey, readOptions
 - `lib/weight-practice.ts` · supportLoads
 - `lib/wioa-portal-access.ts` · authorizedPartnerView
