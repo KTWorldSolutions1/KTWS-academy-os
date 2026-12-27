@@ -13,6 +13,7 @@ import {recordedTrainingHours,categoryHourProgress,activeSessions,skills,theoryS
 import {drivingTimeSummary} from '../lib/attendance';
 import {studentPlan} from '../lib/operations';
 import {scheduleForStudent,unresolvedVehicleDefects} from '../lib/training-dispatch';
+import {historicalFacts,historicalTheoryFor} from '../lib/historical-theory';
 import {graduationReadiness} from '../lib/enterprise';
 import {lessonProgress} from '../lib/lesson-checkoffs';
 import {reviewProgress,FEDERAL_THEORY_CODES,FEDERAL_RANGE_CODES,FEDERAL_ROAD_CODES} from '../lib/driver-training-plan';
@@ -36,9 +37,10 @@ export default function Student360({student:s,records,role,onPage,demo=false}:Pr
  const skillList=[...skills.Yard,...skills.Road],proficient=skillList.filter(name=>latestSkill(s,name)?.level==='Proficient').length;
  const currentStep=stepLabels.indexOf(s.status);
  const nextSteps:string[]=[];
+ const facts=historicalFacts(s,records);
  if(!plan.cls)nextSteps.push('Assign a class and confirm its dates.');
  if(!checklist.some((d:any)=>d.verified===true))nextSteps.push('Have the office check the documents it is authorized to review.');
- if(s.status==='Classroom'&&!theory.signed)nextSteps.push('Complete the theory final, planned hours and instructor sign-off.');
+ if(s.status==='Classroom'&&!theory.signed)nextSteps.push(historicalTheoryFor(s,records)?'Review the archived final and instructor sign-off in Grades before requesting a retake.':'Complete the theory final, planned hours and instructor sign-off.');
  if(s.status==='Yard'&&proficient<skills.Yard.length)nextSteps.push('Practice and have the instructor check the remaining yard skills.');
  if(s.status==='Road'&&proficient<skillList.length)nextSteps.push('Continue the recorded road skill evaluations.');
  if(s.status==='Test preparation'&&!ready.ready)nextSteps.push('Review training and testing requirements before graduation.');
@@ -48,7 +50,7 @@ export default function Student360({student:s,records,role,onPage,demo=false}:Pr
  const viewPayments=moduleAllowed(role,'finance');
  return <div className="student-360">
   <div className="s360-hero"><div className="s360-mark"><StudentAvatar demo={demo} studentId={s.id} name={s.name}/></div><div><p className="eyebrow">ONE STUDENT · COMPLETE JOURNEY</p><h3>Student 360</h3><p>{className} · {s.program||'Program not specified'} · {s.status}</p><small>Enrollment: {s.registrationStatus||'Not confirmed'} · Funding: {s.fundingType||'Not assigned'} · Student ID: {s.studentNumber||'Not recorded'}</small></div></div>
-  <section className="s360-block"><h3>Current training stage</h3><div className="s360-timeline">{stepLabels.map((step,index)=><span key={step} className={index===currentStep?'current':currentStep>index?'past':''}>{index<currentStep?<CheckCircle2 size={13}/>:index===currentStep?<span aria-hidden="true">●</span>:null}{step.replace('Enrolled','Enrolled').replace('Test preparation','Testing')}</span>)}</div><small>The stage shows the saved class location. Earlier steps are not proof of completion.</small></section>
+  <section className="s360-block"><h3>Current training stage</h3>{facts.map(f=><p key={f.id}>{f.category} · {f.date} · verified original</p>)}<div className="s360-timeline">{stepLabels.map((step,index)=><span key={step} className={index===currentStep?'current':currentStep>index?'past':''}>{index<currentStep?<CheckCircle2 size={13}/>:index===currentStep?<span aria-hidden="true">●</span>:null}{step.replace('Enrolled','Enrolled').replace('Test preparation','Testing')}</span>)}</div><small>The stage shows the saved class location. Earlier steps are not proof of completion.</small></section>
   <CampusProgramPolicy records={records} student={s} compact/><section className="s360-block"><h3>Training hours recorded</h3><CategoryPlan student={s} records={records} campus={s.campusId}/><AttendanceComparison student={s} records={records}/><p className="notice"><b>Recorded classroom instruction · {instructionHours(s,'Classroom')} h</b>{training[0].target>0?' of '+training[0].target+' planned hours':' · Plan target pending'}{Number(s.reportedClassroomHours)>0&&<> · Separately reported classroom time · {Number(s.reportedClassroomHours)} h pending verification. Excluded from the recorded total.</>} Review dated attendance and sign-off before confirming completion.</p><div className="s360-hours">{training.map(row=><div key={row.key} className="s360-hour"><div><strong>{row.label}</strong><span>{row.value} hrs {row.target>0?' / '+row.target+' planned':' recorded'}</span></div><div className="s360-progress"><span style={{width:percent(row.value,row.target)+'%'}}/></div></div>)}</div><div className="s360-mini-stats"><span><BookOpen size={15}/> Theory: {theory.label}</span><span><Truck size={15}/> Student driving: {road.studentDrivingHours} hrs</span><span><UserRound size={15}/> Riding along: {road.observationHours} hrs</span><span><ClipboardCheck size={15}/> Skills checked: {proficient} of {skillList.length}</span></div><p>{recordedTrainingHours(s)} total recorded hours · {categoryHourProgress(s,records).remaining} hours remaining across category goals. Excess hours in one category do not replace another. Night driving and proficiency require separate verification.</p><small>Yard and road totals include observation. Road observation and instruction are tracked separately. Hours are not regulatory certification.</small></section>
   <section className="s360-block"><h3><ClipboardCheck size={18}/> 25-day driver readiness & missing skills</h3>
   <p><b>{driverReview.daysReviewed}/25</b> training days with recorded instructor reviews. {driverReview.federalTopicsNotYetReviewed.length} / 49 federal theory, range or road topics await documented instructional review.</p>

@@ -60,7 +60,11 @@ export function overlappingTrainingSession(student:RecordData){
  }
  return null;
 }
-export function validateRecord(r:RecordData){
+export function preservedGraduate(r:RecordData,old?:RecordData){
+ return !!old&&old.kind==='students'&&r.kind==='students'&&old.status==='Graduated'&&r.status==='Graduated'&&r.id===old.id&&
+ ['campusId','classId','program','startDate','finishDate','targetTheory','sessions','evaluations','assessments','theorySignoff','graduationReview','testDate','testResult','examiner'].every(k=>JSON.stringify(old[k])===JSON.stringify(r[k]));
+}
+export function validateRecord(r:RecordData,old?:RecordData){
  if(typeof r.id!=='string'||r.id.length>100||typeof r.name!=='string'||!r.name.trim()||r.name.length>200)return 'A valid name and record ID are required.';
  if(r.kind==='students')for(const field of ['targetRoadDriving','targetRoadObservation','targetNightDriving'])if(r[field]!==undefined&&r[field]!==null&&r[field]!==''&&(!Number.isFinite(Number(r[field]))||Number(r[field])<0||Number(r[field])>200))return 'Road driving and observation targets must be valid, nonnegative school-approved planning hours.';
  for(const key of ['sessions','evaluations','assessments','documents'])if(r[key]!=null&&!Array.isArray(r[key]))return 'Invalid '+key;
@@ -79,6 +83,7 @@ export function validateRecord(r:RecordData){
  const overlap=overlappingTrainingSession(r);if(overlap)return 'Overlapping training sessions on '+overlap.date+' would double-count student hours. Correct one entry with an auditable new log.';
  for(const a of r.assessments||[]){if(!a.id||!a.instructor?.trim()||!Number.isFinite(Number(a.score))||Number(a.score)<0||Number(a.score)>100||!['Quiz','Theory final','Practical assessment'].includes(a.type))return 'Invalid assessment.';if(a.total!=null&&(!Number.isInteger(Number(a.total))||Number(a.total)<1||!Number.isInteger(Number(a.correct))||Number(a.correct)<0||Number(a.correct)>Number(a.total)||Math.abs(Number(a.score)-Math.round(Number(a.correct)/Number(a.total)*10000)/100)>.01))return 'Grade must match the number of correct answers.';if(Number(a.score)<80&&!a.remediation?.trim())return 'Scores below 80% require a remediation plan.';}
  for(const e of r.evaluations||[]){if(!e.id||!e.instructor?.trim()||!phases.includes(e.phase)||!skills[e.phase as keyof typeof skills].includes(e.skill))return 'Invalid skill evaluation.';if(e.level==='Proficient'&&(!e.signed||e.criticalError||criteria[e.phase as keyof typeof criteria].some(c=>e.rubric?.[c]!=='Independent')))return 'Proficiency requires independent performance in each criterion, no critical errors and instructor sign-off.';if(e.criticalError&&!e.notes?.trim())return 'Critical errors require a note.';}
+ if(preservedGraduate(r,old))return null;
  if(r.theorySignoff&&!theoryState(r).signed)return 'Theory sign-off requires the latest theory final score to be at least 80% and the school’s planned classroom hours to be recorded.';
  if(['Test preparation','Graduated'].includes(r.status)&&r.kind==='students'&&!theoryState(r).signed)return 'Complete the theory review and 80% final requirement before marking test preparation or graduation.';
  return null;

@@ -1,4 +1,5 @@
 import {type RecordData as R,theoryState,activeSessions} from './training.ts';
+import {historicalFacts} from './historical-theory.ts';
 import {graduationReadiness} from './enterprise.ts';
 /** Recognition never changes enrollment, instructional status, hours or certification. */
 export const ceremonyKind='ceremony-recognition';
@@ -20,21 +21,22 @@ export function lifecycleSummary(student:R,records:R[]){
   ceremony:recognition?'Graduated — cohort recognition':'Not recorded',
   ceremonyDate:recognition?.ceremonyDate,
   ceremonyAttendance:'Not recorded',
-  course:student.status==='Graduated'?'Recorded complete — review evidence':'Completion not recorded',
+  course:historicalFacts(student,records).some(r=>r.category==='School graduation certificate')?'School graduation certificate verified':student.status==='Graduated'?'Recorded complete — review evidence':'Completion not recorded',
   remaining:gaps,
   theory:theoryState(student).signed?'Completion review recorded':'Completion review pending',
   btw:'Review range and road proficiency and certification evidence',
   tpr:tpr.length?tpr.map(r=>r.status).join(', '):'Submission not recorded',
-  testing:student.testResult||'Not recorded',
-  cdl:'Issuance not verified',
+  testing:student.testResult||(historicalFacts(student,records).some(r=>r.category==='DMV exam passed')?'Pass evidence verified':'Not recorded'),
+  cdl:historicalFacts(student,records).some(r=>r.category==='CDL issued')?'Issuance evidence verified':'Issuance not verified',
   postTraining:post.length?post.length+' additional training entries':'Available for additional training scheduling',
   flags:recognition?.reviews?.[student.id]||[]
  };
 }
 /** Display recognition everywhere without replacing the operational training status. */
 export function studentDisplayStatus(student:R,records:R[]){
+ if(student.kind==='students'&&historicalFacts(student,records).some(x=>x.category==='School graduation certificate'))return 'Graduated — certificate verified';
  return student.kind==='students'&&ceremonyFor(student,records)?'Graduated — ceremony recognized':student.status;
 }
 export function matchesStudentStatus(student:R,status:string,records:R[]){
- return status==='All'||student.status===status||(student.kind==='students'&&status==='Graduated'&&!!ceremonyFor(student,records));
+ return status==='All'||student.status===status||(student.kind==='students'&&status==='Graduated'&&(!!ceremonyFor(student,records)||historicalFacts(student,records).some(x=>x.category==='School graduation certificate')));
 }

@@ -137,3 +137,9 @@ Literal paths from the unchanged production Worker router. Dynamic subroutes are
 ## Additional classroom finding
 
 Student 360 and Take Attendance displayed a negative message for missing self-reported prior hours even where instructor sessions existed. Both shared panels now show the instruction-hour total first. Optional reported time remains excluded. The browser gate verifies both panels with a Yard student with historical classroom sessions and a current classroom roster.
+
+## Historical records · targeted correction
+
+Preserve the existing sidebar and department routes. In student records use Graduation for reviewed historical documents and current graduation blockers. In Grades use assessment history for prior course results and source-backed external assessments. Keep the current enrollment phase distinct from a reviewed certificate. The portal and Student 360 should report only the current student's evidence.
+
+Acceptance uses a fictional administrator file upload, authenticated source review, duplicate rejection and student portal readback. A historical average must not generate an exam score. Check source access, independent sign-off, current student requirements and post-graduation scheduling separately. Production acceptance with authenticated employee and student sessions remains outstanding.

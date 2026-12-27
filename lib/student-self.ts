@@ -1,3 +1,5 @@
+import {historicalTheoryFor,historicalFacts,practiceCount} from './historical-theory.ts';
+import {studentDisplayStatus} from './ceremony-recognition.ts';
 import {sourceAttendanceSummary} from './polischool-audit.ts';
 import {studentGroupWindows,publishedRotationDays} from './group-plan.ts';
 import {studentJourney} from './student-journey.ts';
@@ -22,14 +24,21 @@ export function studentSelfView(s:R,records:R[]){
  const driving=drivingTimeSummary(s),policy=classAPolicy(s,records);
  const targets=policy?.state==='NC'?{classroom:50,yard:50,road:60}:policy?.state==='TX'?{classroom:54,yard:61,road:58}:{classroom:Number(s.targetTheory||0),yard:Number(s.targetYard||0),road:Number(s.targetRoad||0)};
  const theory=theoryState({...s,targetTheory:targets.classroom});
+  const historical=historicalTheoryFor(s,records);
  const programProgress=policy?{state:policy.state,...categoryHourProgress(s,records),...(policy.state==='NC'?{actualDrivingTarget:policy.highwayDriving,observationTarget:policy.highwayObservation,nightTarget:policy.nightDriving,night:driving.nightDrivingHours}:{testingTarget:policy.testing,placementTarget:policy.placement,...programContactTotals(s,records)})}:null;
  return {
-  id:s.id,name:s.name,program:s.program||null,status:s.status,campus:campus?.name||'Assigned campus',
+  id:s.id,name:s.name,program:s.program||null,status:studentDisplayStatus(s,records),campus:campus?.name||'Assigned campus',
   portalNotices:studentFacingNotices(records,s.campusId,new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'})),
   trainingClass:klass?{name:klass.name,startDate:klass.startDate||null,endDate:klass.endDate||null}:null,
   hours:{classroom:instructionHours(s,'Classroom'),yard:policy?.state==='TX'?recordedTrainingHours(s,'Yard'):instructionHours(s,'Yard'),roadInstruction:instructionHours(s,'Road'),roadRecorded:recordedTrainingHours(s,'Road'),actualDriving:driving.studentDrivingHours,observation:driving.observationHours,unclassified:driving.unclassifiedRoadHours},
   targets,programProgress,sourceAttendance:sourceAttendanceSummary(s,records),
-  theory:{label:s.theorySignoff&&!theory.hoursMet?'Earlier sign-off recorded · hours need campus review':theory.label,finalScore:theory.final?Number(theory.final.score):null},
+  theory:{
+    historicalAverage:historical?.averagePercent??null,
+    historicalResult:historical?.result??null,
+    historicalPracticeTests:practiceCount(historical),
+    attested:theory.signed,assessmentPassed:theory.passed,instructionComplete:theory.hoursMet,
+    reviewedRecords:historicalFacts(s,records).map(x=>({category:x.category,date:x.date})),
+    label:historical&&!theory.signed?'Historical theory grade: '+historical.averagePercent+'% — '+historical.result+'; completion evidence review pending':s.theorySignoff&&!theory.hoursMet?'Earlier sign-off recorded · hours need campus review':theory.label,finalScore:theory.final?Number(theory.final.score):null},
   lessonProgress:lessonProgress(records,s).map(x=>({name:x.name,phase:x.phase,status:x.status,completedOn:x.completedOn})),
   studyLibrary:studentStudyLibrary(s,records),
   driverDevelopment:(()=>{const p=reviewProgress(records,s);return {daysReviewed:p.daysReviewed,topicsReviewed:49-p.federalTopicsNotYetReviewed.length,totalTopics:49,needsAttention:p.openGaps};})(),
