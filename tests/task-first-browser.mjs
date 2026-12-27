@@ -10,7 +10,7 @@ export async function taskFirst(ctx,origin){
  const search=page.getByLabel('Student search',{exact:true});
  const save=page.getByRole('button',{name:'Save Attendance',exact:true});
  await roster.waitFor();
- for(const width of [320,375,390,414,430,1440]){
+ for(const width of [320,375,390,414,430,768,1024,1440]){
   const height=width===320?640:840;
   await page.setViewportSize({width,height});
   await page.evaluate(()=>document.fonts.ready);
@@ -49,6 +49,67 @@ export async function taskFirst(ctx,origin){
  const records=(await (await ctx.request.get(origin+'/api/records')).json()).records;
  const actual=records.find(s=>s.id==='s9').sessions.filter(s=>s.date==='2026-12-28');
  assert.equal(actual.length,1);assert.equal(actual[0].hours,1.75);
+ await page.getByLabel('Instructor name',{exact:true}).fill('Fictional Instructor');
+ await roster.getByRole('button',{name:'Edit saved attendance'}).tap();
+ await roster.getByLabel('End',{exact:true}).fill('10:15');
+ await roster.getByLabel('Correction reason').fill('Fictional original reflects a later departure');
+ await page.getByLabel(/Reviewed times/).check();
+ page.once('dialog',d=>d.accept());
+ const write=async()=>{
+  const result=page.waitForResponse(r=>r.url()===origin+'/api/records'&&r.request().method()==='POST',{timeout:7500});
+  await save.tap();
+  const response=await result;
+  assert.equal(response.status(),200,await response.text());
+ };
+ await write();
+ await roster.getByText('Present · 2 h',{exact:true}).waitFor();
+ await page.locator('.trainingcontrols input[type=date]').fill('2026-12-23');
+ await search.fill('');
+ await page.locator('.trainingcontrols').getByRole('combobox',{name:'Training location'}).selectOption('Classroom');
+ await page.getByText('Bulk attendance',{exact:true}).tap();
+ await page.locator('.trainingcontrols').getByLabel('Training group').selectOption('Winter session');
+ await page.getByLabel('Apply performance').selectOption('green');
+ await page.getByLabel('Confirmed hours per student (optional)').fill('2.25');
+ await page.getByLabel('Shared source reference').fill('Fictional classroom sign-in records for testing');
+ await page.getByRole('button',{name:/Prepare 3 student records/}).tap();
+ await page.getByText('Bulk attendance',{exact:true}).tap();
+ await page.getByLabel(/Reviewed times/).check();
+ await write();
+ await page.reload();
+ await page.getByLabel('Training workspace').selectOption('Weekly attendance');
+ const weekly=page.getByRole('region',{name:'Weekly attendance'});
+ await weekly.getByRole('button',{name:'Previous week'}).tap();
+ const slot=weekly.getByRole('button',{name:'Cameron Lane 2026-12-23'});
+ await slot.waitFor();
+ if(ctx.browser().browserType().name()==='chromium'){
+  const [download]=await Promise.all([page.waitForEvent('download'),weekly.getByText('Export week CSV').tap()]);
+  const csv=await (await import('node:fs/promises')).readFile(await download.path(),'utf8');
+  assert.match(csv,/Cameron Lane.*2026-12-23.*2\.25/);
+  await download.delete();
+ }
+ await page.emulateMedia({media:'print'});assert.ok(await slot.isVisible());await page.emulateMedia({media:'screen'});
+ assert.match(await slot.innerText(),/2.25 h/);
+ for(const width of [320,375,390,414,430,768,1024,1440]){
+  await page.setViewportSize({width,height:800});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'weekly overflow at '+width);
+ }
+ await weekly.getByText(/Attendance record · Cameron Lane/).tap();
+ const file=weekly.locator('article').filter({hasText:'Cameron Lane'});
+ await file.getByText('All daily records and corrections').tap();
+ await file.getByText(/Fictional original reflects/).waitFor();
+ const data=(await (await ctx.request.get(origin+'/api/records')).json()).records;
+ const batch=data.flatMap(r=>r.sessions||[]).filter(s=>s.date==='2026-12-23'&&s.hours===2.25);
+ assert.equal(batch.length,3);
+ assert.ok(batch.every(s=>!s.start&&!s.end&&!s.studentOperatedVehicle));
+ const learner=data.find(r=>r.id==='s9');
+ const chain=learner.sessions.filter(s=>s.date==='2026-12-28');
+ assert.equal(chain.length,2);assert.equal(chain[1].correctionOf,chain[0].id);
+ const extra={...chain[1],id:'synthetic-duplicate',correctionOf:undefined};
+ const repeated=await ctx.request.post(origin+'/api/records',{headers:{Origin:origin},data:{records:[{...learner,sessions:[...learner.sessions,extra]}]}});
+ assert.ok([400,409].includes(repeated.status()));
+ await slot.tap();
+ await page.locator('.dailyroster').getByText('Present · 2.25 h',{exact:true}).waitFor();
+ console.log('PASS attendance bulk net hours, targeted correction chain, weekly navigation, history and overlap rejection');
  await visit('view=students');
  await page.getByLabel('Search records',{exact:true}).fill('Cameron');
  await page.getByText('Cameron Lane',{exact:true}).first().waitFor();
@@ -61,6 +122,7 @@ export async function taskFirst(ctx,origin){
  await page.getByLabel('Ask Academy One',{exact:true}).fill('How do I record training hours?');
  await page.locator('.one-ask button').tap();
  await page.getByRole('dialog',{name:'Live User Guide'}).waitFor();
+ await page.getByRole('dialog',{name:'Live User Guide'}).getByText(/Select Weekly attendance/).first().waitFor();
  console.log('PASS task-first attendance review, hidden draft guard, persisted 1.75 h, directory search and guided command');
  await session.close();
 }

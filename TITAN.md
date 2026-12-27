@@ -350,3 +350,7 @@ Restore safe-area mobile navigation and fit student portal controls. Recovered p
 ### RUsability increment
 
 Put attendance and daily records before secondary tools. Maintenance against 1af6be7. Existing attendance validation and persistence retained. Added confirmation for revisions, visible roster safeguards, five phone sizes and desktop checks, real fictional record readback, enrollment entry and Academy One help checks. Local suite 122 pass lines, production builds and dry run passed. See docs/task-first for the 73-screen inventory and before and after images. Full browser and Actions gates required before release. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### Attendance workflow
+
+Add evidence-based attendance entry and weekly record review. 123 local checks, production builds, Wrangler dry run, extended Chrome suite and focused Chrome and WebKit workflows passed using fictional records. Includes 320–1440 px, corrections, duplicate prevention, weekly history, print layout and Chrome CSV. PoliSchool sign-in, physical iPhone, installed PWA and authenticated production testing remain unverified. See docs/ATTENDANCE-MAPPING.md. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.

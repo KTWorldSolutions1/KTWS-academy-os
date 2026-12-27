@@ -159,3 +159,7 @@ The release gate exercises a fictional Campus Manager with touch emulation and s
 Take Attendance now starts with the daily roster in the authorized campus scope. Choose the date, group and location, mark actual attendance, review the instructor and times, then save. Scheduled windows are informational only. Use History & reports for the original records and corrections. Other training tools remain in the workspace selector. Phone users can open Academy One from the header.
 
 [Audit and fictional before/after captures](docs/task-first/README.md) cover the staff inventory. The release gate checks search, review, actual persisted duration and navigation to enrollment. Production rollback baseline is 1af6be7ecf8093c80e0f5cd60abcc4e9b53cb919. No new migration. Production evidence belongs to the associated pull request.
+
+### Attendance review · 2026-12-27
+
+Daily net entry, weekly review and individual history reuse student sessions. See [attendance field comparison](docs/ATTENDANCE-MAPPING.md) for evidence rules and pending authenticated PoliSchool review. No external write or migration. Release evidence belongs with the attendance-workflow PR.

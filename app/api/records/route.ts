@@ -1,3 +1,6 @@
+import {attendanceChangeProblem} from '../../../lib/attendance';
+import {trainingWriter} from '../../../lib/roles';
+import {campusTimeZone} from '../../../lib/communication-policy';
 import {formIssue,formData} from '../../../lib/process-form';
 import {attributionIssue} from '../../../lib/catalyst';
 import {inventoryFields} from '../../../lib/resources';
@@ -406,6 +409,12 @@ if(r.kind==='employment-offers'){
   }else{r={...r,reviewedBy:old?.reviewedBy,reviewedAt:old?.reviewedAt};}
  }
 if(r.kind==='students'){
+  if((r.sessions?.length||0)>(old?.sessions?.length||0)){
+   if(!trainingWriter(access.role))return Response.json({error:'Attendance requires instructional write access.'},{status:403});
+   const zone=campusTimeZone(current.find(c=>c.kind==='campuses'&&c.id===r.campusId));
+   const issue=attendanceChangeProblem(r,old,zone?new Date().toLocaleDateString('en-CA',{timeZone:zone}):today());
+   if(issue)return Response.json({error:issue},{status:409});
+  }
   for(const session of (r.sessions||[]).slice(old?.sessions?.length||0)){if(['Present','Late','Left early'].includes(session.attendance)&&Number(session.hours)>0){const hold=transferHold(proposed,r.id,session.phase,session.date);if(hold)return Response.json({error:hold},{status:409});}}
   // Portal missing-file requests are created exclusively by the audited
   // /api/student/requests management workflow, never by a generic record edit.

@@ -22,7 +22,7 @@ try {
  const ca={id:crypto.randomUUID(),kind:'campuses',name:'Greensboro',status:'Active'};
  const cb={id:crypto.randomUUID(),kind:'campuses',name:'Mansfield',status:'Active'};
  const cc={id:crypto.randomUUID(),kind:'campuses',name:'Dallas',status:'Active'};
- const session={id:crypto.randomUUID(),date,phase:'Classroom',attendance:'Present',hours:1,mode:'Instruction',instructor:'Sample trainer'};
+ const session={id:crypto.randomUUID(),date,phase:'Classroom',attendance:'Present',hours:1,start:'09:00',end:'10:00',mode:'Instruction',instructor:'Sample trainer'};
  const student={id:crypto.randomUUID(),kind:'students',name:'Fictional CDL Trainee',status:'Classroom',campusId:ca.id,program:'Class A',sessions:[session],assessments:[],evaluations:[]};
  const foreign={...student,id:crypto.randomUUID(),name:'Texas Fictional Student',campusId:cb.id};
  const trainer={id:crypto.randomUUID(),kind:'staff',name:'Greensboro Instructor',status:'Active',email:'instructor@school.test',accessRole:'Instructor',campusIds:[ca.id]};
