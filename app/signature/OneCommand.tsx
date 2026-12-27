@@ -5,7 +5,7 @@ import './one-command.css';
 
 type Alert={id:string;label:string;count:number;href:string};
 type Result={timeline?:{state:string;at:string;revision:number}[];id:string;prompt:string;action:string;state:string;revision:number;summary:string;href?:string;inputs:Record<string,string>;choices?:{id:string;label:string}[];categories?:string[];staff?:{id:string;label:string}[];day?:string;triggers?:string[];conditions?:string[];alerts?:Alert[]};
-const templates:Record<string,string>={'draft-rule':'Draft a review automation',approval:'Request approval for ',wheel:"Student name's driving time this week",disputes:'Show students with disputed training records',accountability:'Identify missing instructor verifications',performance:'Show campus performance',exceptions:'What needs attention?',visit:'Schedule a visit for ',sequence:'Plan a recruitment sequence for ',enroll:'Create an enrollment for ',follow:'Follow up with ',request:'Request documents for ',due:'Show tasks due today',flow:'Open Academy Flow',open:'Open '};
+const templates:Record<string,string>={academic:'Review graduation for ','draft-rule':'Draft a review automation',approval:'Request approval for ',wheel:"Student name's driving time this week",disputes:'Show students with disputed training records',accountability:'Identify missing instructor verifications',performance:'Show campus performance',exceptions:'What needs attention?',visit:'Schedule a visit for ',sequence:'Plan a recruitment sequence for ',enroll:'Create an enrollment for ',follow:'Follow up with ',request:'Request documents for ',due:'Show tasks due today',flow:'Open Academy Flow',open:'Open '};
 export default function OneCommand({campus,context}:{campus:R;context?:R}){
  const ref=useRef<HTMLDialogElement>(null),entry=useRef<HTMLInputElement>(null);
  const [prompt,type]=useState(''),[task,set]=useState<Result>(),[history,list]=useState<Result[]>([]),[allowed,allow]=useState<any[]>([]),[error,warn]=useState(''),[busy,wait]=useState(false),[wide,expand]=useState(false);
@@ -39,13 +39,20 @@ export default function OneCommand({campus,context}:{campus:R;context?:R}){
   rec.onerror=()=>warn('Voice input unavailable. Type a command instead.');rec.start();
  }
  function change(key:string,value:string){if(task)set({...task,state:'Draft',inputs:{...task.inputs,[key]:value}})}
+ const [search,filter]=useState('');
+ const suggestions=allowed.filter(x=>[x.label,templates[x.id]].join(' ').toLowerCase().includes(search.trim().toLowerCase()));
+ function chooseAction(a:any){
+  const name=context?.name||'';
+  type(a.id==='wheel'&&name?name+"'s driving time this week":templates[a.id]+(['academic','enroll','follow','approval','request','visit','sequence'].includes(a.id)?name:''));
+  set(undefined);warn('');entry.current?.focus();
+ }
  const active=task&&['Draft','Ready','Failed','Running'].includes(task.state);
  return <>
  <button type="button" className="one-launch" aria-label="Academy One commands" title="Academy One · Alt + J" onClick={launch}><Command size={18}/></button>
  <dialog className={'one-palette'+(wide?' wide':'')} ref={ref} onClose={()=>recording.current?.abort()} aria-label="Academy One commands">
  <div className="one-heading"><strong>Academy One · {campus.name}</strong><button onClick={()=>expand(!wide)}>{wide?'Compact':'Expand'}</button><button onClick={()=>ref.current?.close()}>Close</button></div>
- <p>Command templates · Alt + J · Private staff history. Keep sensitive details out of commands.</p>
- <div className="one-tools">{allowed.map(a=><button disabled={busy} key={a.id} onClick={()=>{type(templates[a.id]+(context&&['enroll','follow','approval','request','visit','sequence'].includes(a.id)?context.name:''));set(undefined);entry.current?.focus()}}>{a.mode} · {a.label}</button>)}</div>
+ <p>Ask about your work or choose a task. Keep sensitive details out of the conversation.</p>
+ <div className="one-tools">{['due','exceptions',context?.kind==='students'?'academic':'enroll','follow','request'].map(id=>allowed.find(x=>x.id===id)).filter(Boolean).slice(0,3).map(a=><button disabled={busy} key={a.id} onClick={()=>chooseAction(a)}>{a.label}</button>)}</div>
  <form onSubmit={e=>{e.preventDefault();void send('plan')}}><label>Command<input ref={entry} required maxLength={180} placeholder="Open School Calendar" value={prompt} disabled={busy} onChange={e=>{type(e.target.value);set(undefined)}}/></label>
  <button disabled={busy||!prompt.trim()}>Run command</button>{Speech&&<button type="button" aria-label="Dictate command" onClick={dictate}><Mic size={16}/></button>}</form>
  {error&&<p role="alert">{error}</p>}
@@ -71,6 +78,11 @@ export default function OneCommand({campus,context}:{campus:R;context?:R}){
  {!!task.timeline?.length&&<details><summary>Execution history · {task.timeline.length}</summary><ol>{task.timeline.map(event=><li key={event.revision}>{new Date(event.at).toLocaleString()} · {event.state}</li>)}</ol></details>}
  {task.href&&<a href={task.href}>Open workflow</a>}</article>}
  {!!alerts.length&&<details><summary>Needs attention · {alerts.length} checks</summary>{alerts.map(x=><p key={x.id}><a href={x.href}>{x.label} · {x.count}</a></p>)}</details>}
+ <details><summary>Find a task or get help</summary>
+ <label>Search available tasks<input type="search" value={search} onChange={e=>filter(e.target.value)} placeholder="Try graduation or appointments"/></label>
+ {suggestions.length===0&&<p>No available task matches. Try a shorter word.</p>}
+ {suggestions.map(a=><p key={a.id}><button disabled={busy} onClick={()=>chooseAction(a)}>{a.label}</button> {a.id==='academic'?'Enter a student number or name to review evidence.':a.inputs.length?'You will need '+a.inputs.join(', ')+'.':'Choose this task and run it.'}</p>)}
+ </details>
  <h3>Recent commands</h3><button disabled={busy} onClick={()=>send('history')}>Refresh history</button>
  {history.map(x=><button className="one-history" key={x.id} disabled={busy} onClick={()=>{type(x.prompt);if(['Ready','Draft','Running','Failed'].includes(x.state))void send('plan',x);else set(x)}}>{x.state} · {x.prompt}</button>)}
  </dialog></>

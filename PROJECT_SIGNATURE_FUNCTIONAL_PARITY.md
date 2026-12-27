@@ -143,3 +143,7 @@ Student 360 and Take Attendance displayed a negative message for missing self-re
 Preserve the existing sidebar and department routes. In student records use Graduation for reviewed historical documents and current graduation blockers. In Grades use assessment history for prior course results and source-backed external assessments. Keep the current enrollment phase distinct from a reviewed certificate. The portal and Student 360 should report only the current student's evidence.
 
 Acceptance uses a fictional administrator file upload, authenticated source review, duplicate rejection and student portal readback. A historical average must not generate an exam score. Check source access, independent sign-off, current student requirements and post-graduation scheduling separately. Production acceptance with authenticated employee and student sessions remains outstanding.
+
+Academy One historical review shortcut
+
+Managers can enter “Review graduation for” followed by a student number or name. The assistant shows the campus-scoped result, offers a choice for multiple matches and opens the existing Graduation tab. The shortcut records no grades or decisions. Search for graduation in Find a task or get help. The assistant now shows up to three common actions before the full searchable list and omits technical mode labels. Fictional Chrome exercised the search, student lookup, record link and original document form. Further human usability acceptance remains open.
