@@ -1,3 +1,4 @@
+import {historicalFacts} from './historical-theory.ts';
 import type {RecordData as R} from './training.ts';
 import {activeSessions,instructionHours,recordedTrainingHours,latestFinal,skills,latestSkill} from './training.ts';
 import {classAPolicy} from './campus-training-policy.ts';
@@ -24,12 +25,13 @@ export function currentJourneyStage(s:R){
  return 0;
 }
 export function studentJourney(s:R,records:R[]){
- const now=currentJourneyStage(s),klass=records.find(r=>r.kind==='classes'&&r.id===s.classId),theoryFinal=latestFinal(s),drive=drivingTimeSummary(s);
+ const certificate=historicalFacts(s,records).some(x=>x.category==='School graduation certificate');
+ const now=certificate?6:currentJourneyStage(s),klass=records.find(r=>r.kind==='classes'&&r.id===s.classId),theoryFinal=latestFinal(s),drive=drivingTimeSummary(s);
  const docFlags=['Enrollment agreement','Driver license','Commercial learner permit'].filter(x=>!latestEvidence(s,x)?.verified);
  const policy=classAPolicy(s,records),theoryTarget=policy?.theory??Number(s.targetTheory||50),rangeTarget=policy?.field??Number(s.targetYard||50);
  const theoryHours=instructionHours(s,'Classroom'),rangeHours=policy?.state==='TX'?recordedTrainingHours(s,'Yard'):instructionHours(s,'Yard'),roadHours=drive.studentDrivingHours,roadRecorded=recordedTrainingHours(s,'Road');
  const rangeCount=skills.Yard.filter(x=>latestSkill(s,x)?.level==='Proficient').length,roadCount=skills.Road.filter(x=>latestSkill(s,x)?.level==='Proficient').length;
- const graduated=s.status==='Graduated',ready=graduationReadiness(s,records);
+ const graduated=certificate||s.status==='Graduated',ready=graduationReadiness(s,records);
  const stages=STUDENT_JOURNEY_STAGES.map((p,i)=>{
   let verified=false,evidence='';
   if(i===0){verified=!!s.classId&&!!latestEvidence(s,'Enrollment agreement')?.verified;evidence=verified?'Class assignment and signed agreement reviewed':'Class assignment and verified agreement required';}

@@ -1,4 +1,4 @@
-import {historicalTheoryFor} from './historical-theory.ts';
+import {historicalTheoryFor,historicalFacts,practiceCount} from './historical-theory.ts';
 import {studentDisplayStatus} from './ceremony-recognition.ts';
 import {sourceAttendanceSummary} from './polischool-audit.ts';
 import {studentGroupWindows,publishedRotationDays} from './group-plan.ts';
@@ -35,7 +35,9 @@ export function studentSelfView(s:R,records:R[]){
   theory:{
     historicalAverage:historical?.averagePercent??null,
     historicalResult:historical?.result??null,
-    historicalPracticeTests:historical?18:null,
+    historicalPracticeTests:practiceCount(historical),
+    attested:theory.signed,assessmentPassed:theory.passed,instructionComplete:theory.hoursMet,
+    reviewedRecords:historicalFacts(s,records).map(x=>({category:x.category,date:x.date})),
     label:historical&&!theory.signed?'Historical theory grade: '+historical.averagePercent+'% — '+historical.result+'; completion evidence review pending':s.theorySignoff&&!theory.hoursMet?'Earlier sign-off recorded · hours need campus review':theory.label,finalScore:theory.final?Number(theory.final.score):null},
   lessonProgress:lessonProgress(records,s).map(x=>({name:x.name,phase:x.phase,status:x.status,completedOn:x.completedOn})),
   studyLibrary:studentStudyLibrary(s,records),

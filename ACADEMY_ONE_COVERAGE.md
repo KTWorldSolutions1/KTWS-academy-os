@@ -270,7 +270,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/greensboro-class-a-cadence.ts` · greensboroClassroomTeachingDays, qualifyingClassroomMinutes, classroomBridgeStatus
 - `lib/group-plan.ts` · publishedRotationDays, closureConflict, blockCalendar, studentGroupWindows
 - `lib/growth.ts` · validGrowthDate, contactAvailability, partnershipQueue, validateGrowth, preserveGrowth, possibleDuplicate, referralBundle, linkReferralBundle, growthLinkProblem, sourcePerformance, dueGrowth
-- `lib/historical-theory.ts` · historicalTheoryFor
+- `lib/historical-theory.ts` · historicalTheoryFor, historicalFacts, practiceCount, validHistoricalDate, academicReviewIssue, historicalExamIssue
 - `lib/innovation-analytics.ts` · innovationCounts, phaseOf
 - `lib/instructional-outbox.ts` · reviewInstruction, manualDay, comparisonCSV
 - `lib/instructor-closeout.ts` · instructorDailyCloseout
@@ -336,7 +336,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/tpr-identity-match.ts` · tprIdentityIssues
 - `lib/tpr-preflight.ts` · tprEvidenceReview, validateTprTracking
 - `lib/training-dispatch.ts` · validateTrainingDispatch, unresolvedVehicleDefects, dispatchOverlap, completedLessonEvidence, sameDayVehicleCheck, dispatchRecordProblem, scheduleForStudent
-- `lib/training.ts` · activeSessions, instructionHours, recordedTrainingHours, categoryHourProgress, categoryPlan, latestDaily, latestSkill, latestFinal, needsTheoryTarget, theoryState, gradeSummary, duration, overlappingTrainingSession, validateRecord, preserveHistory
+- `lib/training.ts` · activeSessions, instructionHours, recordedTrainingHours, categoryHourProgress, categoryPlan, latestDaily, latestSkill, latestFinal, needsTheoryTarget, theoryState, gradeSummary, duration, overlappingTrainingSession, preservedGraduate, validateRecord, preserveHistory
 - `lib/utils.ts` · cn
 - `lib/view-preference.ts` · viewKey, readOptions
 - `lib/weight-practice.ts` · supportLoads

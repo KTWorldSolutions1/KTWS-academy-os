@@ -1,5 +1,5 @@
 import {classAPolicy,programContactTotals} from './campus-training-policy.ts';
-import {type RecordData as R,recordedTrainingHours,instructionHours,latestSkill,skills,theoryState} from './training.ts';
+import {preservedGraduate,type RecordData as R,recordedTrainingHours,instructionHours,latestSkill,skills,theoryState} from './training.ts';
 import {drivingTimeSummary} from './attendance.ts';
 import {schoolLessonGraduationGaps} from './lesson-checkoffs.ts';
 export const docCategories=['Enrollment agreement','Drug screen authorization','Drug screen result','Commercial learner permit','Driver license','Driver record','SSN evidence','Medical qualification evidence','Funding authorization','Signed contract','Information release authorization','Student portal authorization','Conditional employment offer','MOU','Student profile photo','Public school resource','Daily training log','Other'];
@@ -41,7 +41,7 @@ export function graduationReadiness(s:R,records:R[]=[]){
  if(s.testResult!=='Passed')gaps.push('Documented skills test pass');
  gaps.push(...schoolLessonGraduationGaps(s,records));return {gaps,ready:gaps.length===0};
 }
-export function validateEnterprise(r:R,records:R[]=[]){
+export function validateEnterprise(r:R,records:R[]=[],old?:R){
  const validDate=(v:any)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+'T12:00:00Z'))&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
  if(r.kind==='tasks'&&r.operationsCase){
   if(!['Open','In progress','Complete'].includes(r.status)||!['Training support','Attendance support','Enrollment review','Funding follow-up','Vehicle service','Career support','General follow-up'].includes(r.category))return 'Choose a valid support category and status.';
@@ -58,5 +58,5 @@ export function validateEnterprise(r:R,records:R[]=[]){
   if(typeof c.notes!=='string'||!c.notes.trim()||c.notes.length>4000)return 'Record a source or verification note for the career update.';
   if(c.stage==='Placed'&&(!c.employer?.trim()||!c.startDate))return 'Placement needs an employer and a job start date.';
  }
-if(r.kind==='students'){if(r.ssn&&String(r.ssn).length>4)return 'Store only SSN last four digits in profile fields; use restricted encrypted evidence for the full document.';if(r.ssnLast4&&!/^\d{4}$/.test(r.ssnLast4))return 'SSN last four must be four digits.';if(r.status==='Graduated'&&(!r.graduationReview?.instructor||!r.graduationReview?.date||graduationReadiness(r,records).gaps.some(x=>!x.startsWith('School lesson checkoff:')&&!x.startsWith('NC minimum:')&&!x.startsWith('Texas program:'))))return 'Complete the graduation evidence review before marking the student graduated.';}if(r.kind==='contracts'&&r.status==='Completed'&&!r.completedFile?.key)return 'Attach the completed signed contract before recording completion.';if(r.kind==='tpr'&&r.status==='Confirmed'&&!r.confirmationReference)return 'Record the FMCSA confirmation reference.';return null;}
+if(r.kind==='students'){if(r.ssn&&String(r.ssn).length>4)return 'Store only SSN last four digits in profile fields; use restricted encrypted evidence for the full document.';if(r.ssnLast4&&!/^\d{4}$/.test(r.ssnLast4))return 'SSN last four must be four digits.';if(r.status==='Graduated'&&!preservedGraduate(r,old)&&(!r.graduationReview?.instructor||!r.graduationReview?.date||graduationReadiness(r,records).gaps.some(x=>!x.startsWith('School lesson checkoff:')&&!x.startsWith('NC minimum:')&&!x.startsWith('Texas program:'))))return 'Complete the graduation evidence review before marking the student graduated.';}if(r.kind==='contracts'&&r.status==='Completed'&&!r.completedFile?.key)return 'Attach the completed signed contract before recording completion.';if(r.kind==='tpr'&&r.status==='Confirmed'&&!r.confirmationReference)return 'Record the FMCSA confirmation reference.';return null;}
 export function renderTemplate(text:string,s:R,c?:R){const vars:any={student_name:s.name,first_name:s.name.split(' ')[0],class_name:c?.name||s.cohort||'',start_date:c?.startDate||s.startDate||'',campus_name:s.campusName||'',school_name:'Lone Star Truck Driving Academy'};return text.replace(/\{\{(\w+)\}\}/g,(all,k)=>vars[k]??all);}
