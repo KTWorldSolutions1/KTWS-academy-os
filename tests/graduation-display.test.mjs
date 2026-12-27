@@ -3,14 +3,14 @@ import {studentDisplayStatus,matchesStudentStatus} from '../lib/ceremony-recogni
 const student={id:'s',kind:'students',name:'Fictional learner',campusId:'g',status:'Road',sessions:[]};
 const recognition={id:'ceremony',kind:'ceremony-recognition',status:'Recognized',campusId:'g',studentIds:['s'],ceremonyDate:'2026-12-18'};
 const before=JSON.stringify(student);
-assert.equal(studentDisplayStatus(student,[recognition]),'Graduated — ceremony recognized');
-assert(matchesStudentStatus(student,'Graduated',[recognition]));
+assert.equal(studentDisplayStatus(student,[recognition]),'Road training · ceremony recognized');
+assert(!matchesStudentStatus(student,'Graduated',[recognition]));
 assert(matchesStudentStatus(student,'Road',[recognition]),'Recognized students remain in training filters');
 assert.equal(studentDisplayStatus(student,[]),'Road');
 assert(!matchesStudentStatus(student,'Graduated',[{...recognition,campusId:'d'}]));
 assert(!matchesStudentStatus({...student,id:'another'},'Graduated',[recognition]));
 assert.equal(JSON.stringify(student),before,'Display change never modifies instructional evidence');
-console.log('PASS: recognized graduates display and filter correctly while preserving training status and campus isolation.');
+console.log('PASS ceremony recognition preserves training status without granting graduation.');
 
 const {regularFieldStudent,returningStudent}=await import('../lib/returning-training.ts');
 const day='2026-12-28';
@@ -27,7 +27,7 @@ const log={...student,sessions:[session,second]};
 const result=manualDay([log,review,{...log,campusId:'elsewhere'}],'g',day);
 assert.deepEqual(result.rows.map(x=>[x.hours,x.driving,x.observation,x.status]),[[1,0,1,'Approved'],[0.5,0.5,0,'Needs comparison']]);
 assert.equal(manualDay([{...log,sessions:[session,{...second,correctionOf:'one'}]},review],'g',day).stale.length,1);
-assert.equal(studentDisplayStatus(log,[recognition]),'Graduated — ceremony recognized');
+assert.equal(studentDisplayStatus(log,[recognition]),'Road training · ceremony recognized');
 
 const {studentLifecycle}=await import('../lib/student-lifecycle.ts');
 const {studentSelfView}=await import('../lib/student-self.ts');
@@ -59,3 +59,10 @@ assert.equal(historicalLedger(example,[snapshot]).comparisonTotal,14);
 assert.equal(studentSelfView(example,[campus,snapshot]).attendanceCarry,14);
 assert.equal(studentSelfView(example,[campus,snapshot]).hours.actualDriving,2);
 console.log('PASS lifecycle persistence, administrative graduation, cutoff carry and verified driving');
+
+const {lifecycleSummary}=await import('../lib/ceremony-recognition.ts');
+assert(matchesStudentStatus(road,'Graduated',[recognition,decision]));
+assert.equal(studentDisplayStatus(road,[recognition,decision]),studentSelfView(road,saved).journey.stageLabel);
+assert.equal(lifecycleSummary(road,[recognition,decision]).course,'Completion not recorded');
+assert.equal(lifecycleSummary(road,[recognition,decision]).school,'Graduated');
+assert(!matchesStudentStatus({...road,status:'Graduated'},'Graduated',[recognition,{...decision,next:'Reopened for correction'}]));

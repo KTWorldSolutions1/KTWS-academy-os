@@ -1,7 +1,7 @@
 {
   "revision": [
     "2026-12-27",
-    "Current stage, graduate assignments, historical carry and night driving evidence."
+    "Separated ceremony recognition from the Graduated filter and course completion."
   ],
   "inventory": {
     "Owner": [
@@ -419,7 +419,7 @@
     "app/campus-readiness.tsx": "3c153a3cc8a97145",
     "app/career-one.tsx": "a430406298699087",
     "app/category-plan.tsx": "0eef0b8c2fc7bf36",
-    "app/ceremony-center.tsx": "1a377e10eee1bf0d",
+    "app/ceremony-center.tsx": "acbbfbe53185d46f",
     "app/change-password.tsx": "528ac69fef31ee97",
     "app/classroom-curriculum.tsx": "7682c7a6090460c5",
     "app/classroom-schedule-budget.tsx": "b8e510ed347063cb",
@@ -569,7 +569,7 @@
     "lib/campus-workflows.ts": "b1397c9fea4c6ebd",
     "lib/capacity-window.ts": "acdd91db1a3148da",
     "lib/catalyst.ts": "032bab03481e79f5",
-    "lib/ceremony-recognition.ts": "0ee4c7b8fd13a7d2",
+    "lib/ceremony-recognition.ts": "a626c48624b08027",
     "lib/classroom-curriculum.ts": "1144660f8e17cb12",
     "lib/cohort-reconciliation.ts": "5c948bd640be097a",
     "lib/communication-policy.ts": "8b079c75a7f33997",
@@ -608,7 +608,7 @@
     "lib/learning-diagnostics.ts": "b32f06348f02a0f7",
     "lib/learning-history.ts": "60df459226c2631b",
     "lib/lesson-checkoffs.ts": "359b2c70cc35be9d",
-    "lib/live-guide.ts": "078c571ead4f7972",
+    "lib/live-guide.ts": "2c4e68e74c47232a",
     "lib/login-name.ts": "f9e06e8077349de3",
     "lib/lone-star-program.ts": "87f87d92be8952a8",
     "lib/management.ts": "8e364573272fb97b",
