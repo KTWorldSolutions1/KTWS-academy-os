@@ -211,7 +211,7 @@ Methods and literal action names are discovery evidence. Each remains unregister
 - `/api/student/exams` · GET, POST · inspect handler
 - `/api/student/photo` · GET · inspect handler
 - `/api/student/requests` · POST · request, verify
-- `/api/student` · GET, POST · deactivate
+- `/api/student` · GET, POST · deactivate, reset
 - `/api/team-chat` · GET, POST · create, read, send
 - `/api/timeclock` · GET, POST · clock_in, break_start, break_end, clock_out, approve
 - `/api/tpr/connection` · GET · inspect handler
@@ -301,7 +301,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/payroll-csv.ts` · payrollCsvCell
 - `lib/payroll-intervals.ts` · workIntervals, weeklyCampusMinutes
 - `lib/payroll-overtime.ts` · overtimeEstimate
-- `lib/polischool-audit.ts` · parseAttendanceAudit, attendanceAuditProblem, sourceAttendanceSummary
+- `lib/polischool-audit.ts` · parseAttendanceAudit, attendanceAuditProblem, sourceAttendanceSummary, historicalCeilingIssue, historicalLedger
 - `lib/presentation-demo.ts` · sceneDurationMs, demoTimeToScene
 - `lib/process-form.ts` · formIssue, reviewFields, formData, applicationTemplate, applicationFields
 - `lib/provider-health.ts` · connectionState, probe

@@ -36,3 +36,21 @@ export function sourceAttendanceSummary(student:R,records:R[]){
  const recorded=round(dated.reduce((n,s)=>n+Number(s.hours||0),0));
  return {asOf:snapshot.asOf,credited:round(snapshot.sourceAttended),offered:round(snapshot.sourceOffered),recordedThroughDate:recorded,difference:round(snapshot.sourceAttended-recorded)};
 }
+
+// A cumulative source is a comparison ceiling through its cutoff, never a new session.
+export function historicalCeilingIssue(student:R,previous:R|undefined,records:R[]){
+ if(!previous)return null;
+ const original=sourceAttendanceSummary(previous,records);
+ if(!original||!(student.sessions||[]).slice(previous.sessions?.length||0).some((r:any)=>r.date<=original.asOf))return null;
+ const after=sourceAttendanceSummary({...student,campusId:previous.campusId},records);
+ if(!after||after.recordedThroughDate>Math.max(original.credited,original.recordedThroughDate))
+  return 'Hours through '+original.asOf+' exceed the documented PoliSchool total. Review the source and dated logs before adding credit.';
+ return null;
+}
+export function historicalLedger(student:R,records:R[]){
+ const source=sourceAttendanceSummary(student,records);
+ if(!source)return null;
+ const later=activeSessions(student).filter((x:any)=>x.date>source.asOf&&['Present','Late','Left early'].includes(x.attendance));
+ const subsequent=Math.round(later.reduce((n:number,x:any)=>n+Number(x.hours),0)*100)/100;
+ return {...source,subsequent,comparisonTotal:source.difference<0?null:Math.round((source.credited+subsequent)*100)/100};
+}

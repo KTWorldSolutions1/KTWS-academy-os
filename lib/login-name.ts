@@ -24,7 +24,7 @@ export async function manageStaffLogin(req:Request,access:any,db:any){
  const rows=(await db.prepare(`SELECT r.id staffId,a.id account,a.active,a.password IS NOT NULL activated,n.username,
   json_extract(r.payload,'$.accessRole') role,
   (SELECT MAX(expires) FROM activations WHERE account=a.id) expires
-  FROM records r JOIN accounts a ON lower(a.email)=lower(json_extract(r.payload,'$.email'))
+  FROM records r JOIN accounts a ON (a.email='staff:'||r.id OR (instr(a.email,'@')>0 AND lower(a.email)=lower(json_extract(r.payload,'$.email'))))
   LEFT JOIN login_names n ON n.account=a.id
   WHERE r.kind='staff' AND r.owner='academy-owner' AND json_extract(r.payload,'$.status')='Active'`).all()).results;
  if(req.method==='GET')return reply(Object.fromEntries(rows.map((r:any)=>[r.staffId,{
