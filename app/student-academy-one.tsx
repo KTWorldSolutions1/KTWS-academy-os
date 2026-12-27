@@ -1,3 +1,4 @@
+import {Version} from './live-guide';
 import Accountability from './Accountability';
 import {useState,useEffect,useCallback,useRef} from 'react';
 import {Clock3,MessageSquare,CalendarCheck,BriefcaseBusiness,Target,Award,RefreshCw} from 'lucide-react';
@@ -21,6 +22,18 @@ export default function StudentAcademyOne({rotations,journey,onCreditRefresh}:{r
  const log=events.filter(e=>e.kind==='log'&&e.status!=='Running');
  return <section className="panel academy-one student-one" aria-label="Academy One student workspace">
   <div className="one-heading"><div><p className="eyebrow">MY ACADEMY ONE</p><h2>Your daily training workspace</h2></div><button type="button" onClick={()=>{void load();onCreditRefresh()}} aria-label="Refresh Academy One and official progress"><RefreshCw size={17}/> Refresh</button></div>
+  <details className="student-guide"><summary>Live User Guide · Students</summary>
+  <h3>Start here · My Training</h3><p>Use your own school invitation. Check the name and campus. Sign out and contact the office if the profile is wrong.</p>
+  {tabs.map(([name],i)=><section key={name}><button onClick={()=>setTab(name)}>{name}</button><p>{[
+   'Review signed daily statements and individual driving separately from waiting and observation. Acknowledge receipt or question a session. You can dispute it later. A personal timer requires instructor review before credit.',
+   'Review confirmed achievements and set your next training goal. Ask an instructor about missing evidence.',
+   'Read school messages and reply through your private inbox. Do not share passwords or payment details.',
+   'Compare published training windows with your availability. Acknowledge only the schedule you reviewed. Contact the office if the time is wrong.',
+   'Check employer and application information. Record actual progress and ask student services about placement support.'
+  ][i]}</p></section>)}
+  <p>In My Training, compare the theory grade with your final and check the recorded hours. Use the requested document category to upload a readable original. A submission still requires review. Practice questions are for study.</p>
+  <p>For tuition, check the posted balance first. Use secure checkout only when available. Verify the receipt before trying again. Contact the office if the balance differs.</p>
+  <Version/></details>
   <div className="one-tabs" aria-label="Student features">{tabs.map(([name,Icon])=><button key={name} aria-pressed={tab===name} onClick={()=>setTab(name)}><Icon size={17}/>{name}{name==='My inbox'&&unread>0?' ('+unread+')':''}</button>)}</div>
   {!loaded&&!error&&<p>Loading your private activities…</p>}{error&&<p role="alert" className="error">{error}</p>}{notice&&<p role="status" className="notice">{notice}</p>}
   {tab==='Training log'&&<><Accountability/><div className="one-clock"><div><span className="eyebrow">{running?'ACTIVE STUDENT TIMER':'READY TO RECORD'}</span><strong aria-live="off">{timer}</strong><p>{running?running.payload.mode:'Start only when stationary and ready to train.'}</p>{running&&<small>Started {fmt(running.payload.startedAt)} · server timestamp</small>}</div><div>{running?<button className="primary" disabled={busy} onClick={()=>act({action:'stop',id:running.id},'Activity ended and saved. Instructional time awaits campus review.')}>End activity</button>:<><label>Training activity<select value={mode} onChange={e=>setMode(e.target.value)}>{logModes.map(m=><option key={m}>{m}</option>)}</select></label><button className="primary" disabled={busy||!loaded} onClick={()=>act({action:'start',mode},'Activity started. Do not use the device while driving.')}>Start activity</button></>}</div></div>

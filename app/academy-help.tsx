@@ -1,15 +1,30 @@
 import {useEffect,useRef,useState} from 'react';
+import {LiveGuide} from './live-guide';
+import {articles,findArticles,helpIntent} from '../lib/live-guide';
 import {MessageCircle,X} from 'lucide-react';
 import type {SchoolSection} from '../lib/simple-navigation';
 import type {RecordData} from '../lib/training';
 import {helpMatches,studentHelpSummary} from '../lib/academy-help';
 import './academy-help.css';
 
-export default function AcademyHelp({records,navigation,onNavigate,demo}:{records:RecordData[];navigation:SchoolSection[];onNavigate:(page:string,id?:string)=>void;demo:boolean}){
+export default function AcademyHelp({records,navigation,onNavigate,demo,role,scope,current,shell=false}:{role:string;scope:string;current:string;shell?:boolean;records:RecordData[];navigation:SchoolSection[];onNavigate:(page:string,id?:string)=>void;demo:boolean}){
+ const [selected,select]=useState('');
  const [open,setOpen]=useState(false),[question,setQuestion]=useState(''),[answer,setAnswer]=useState(''),[busy,setBusy]=useState(false),[consent,setConsent]=useState(false),[campus,setCampus]=useState('');
  const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),generation=useRef(0);
  useEffect(()=>{if(open)dialog.current?.showModal();else if(dialog.current?.open)dialog.current.close();},[open]);
  useEffect(()=>{generation.current++;setAnswer('');setConsent(false);},[question,campus,demo]);
+ useEffect(()=>{
+  function guide(e:Event){
+   const q=String((e as CustomEvent).detail||'').slice(0,180);
+   const id=helpIntent(q,current);
+   const options=articles(role,navigation,shell);
+   const target=options.find(x=>x.id===id)||(id==='search'?findArticles(options,q)[0]:undefined);
+   select(target?.id||'');setQuestion(target?'':id==='start'?'':q);setOpen(true);
+  }
+  window.addEventListener('academy:guide',guide);
+  return ()=>window.removeEventListener('academy:guide',guide);
+ },[current,navigation,role,shell]);
+ useEffect(()=>{if(open&&dialog.current)dialog.current.scrollTop=0},[selected,open]);
  const found=helpMatches(question,navigation,records),campuses=records.filter(r=>r.kind==='campuses'&&r.status!=='Inactive');
  function close(){setOpen(false);trigger.current?.focus();}
  function navigate(page:string,id?:string){onNavigate(page,id);close();}
@@ -19,16 +34,15 @@ export default function AcademyHelp({records,navigation,onNavigate,demo}:{record
   catch{if(generation.current===requestGeneration)setAnswer('AI could not connect. Page and student shortcuts still work.');}finally{setBusy(false);}
  }
  async function signOut(){setBusy(true);try{const response=await fetch('/api/auth/logout',{method:'POST'});if(!response.ok)throw Error();location.assign('/login');}catch{setAnswer('Sign-out failed. Try the Sign out button in the account bar.');setBusy(false);}}
- return <><button ref={trigger} className="academy-help-launch" type="button" onClick={()=>setOpen(true)}><MessageCircle size={18}/>Ask Academy</button><dialog ref={dialog} className="academy-help-dialog" aria-labelledby="academy-help-title" onCancel={()=>setOpen(false)} onClose={()=>setOpen(false)}>
- <header><h2 id="academy-help-title">Ask Academy</h2><button type="button" aria-label="Close Academy help" onClick={close}><X/></button></header>
- <p>Find a student, open a page, or ask how to use Academy OS.</p>
- <label>What do you need?<textarea autoFocus maxLength={1500} value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Where do I take attendance? How do I sign out?"/></label>
- <div className="academy-help-examples">{['Take attendance','Find a student','Sign out'].map(q=><button type="button" key={q} onClick={()=>setQuestion(q)}>{q}</button>)}</div>
+ return <><button ref={trigger} className="academy-help-launch" type="button" onClick={()=>setOpen(true)}><MessageCircle size={18}/>Live User Guide</button><dialog ref={dialog} className="academy-help-dialog" aria-labelledby="academy-help-title" onCancel={()=>setOpen(false)} onClose={()=>setOpen(false)}>
+ <header><h2 id="academy-help-title">Live User Guide</h2><button type="button" aria-label="Close Academy help" onClick={close}><X/></button></header>
+
+ <label>What do you need?<textarea autoFocus maxLength={1500} value={question} onChange={e=>{select('');setQuestion(e.target.value)}} placeholder="Where do I take attendance? How do I sign out?"/></label>
+ {open&&<LiveGuide {...{role,scope,nav:navigation,current,shell,question,ask:setQuestion,selected,select,go:navigate,close}}/>}
+ <div className="academy-help-examples">{['Take attendance','Find a student','Sign out'].map(q=><button type="button" key={q} onClick={()=>{select('');setQuestion(q)}}>{q}</button>)}</div>
  {found.signOut&&<section><p>Sign out is in the account bar at the top of the workspace. You can also use this button.</p><button type="button" disabled={busy||demo} onClick={signOut}>Sign out now</button>{demo&&<p>Return to your saved workspace to sign out.</p>}</section>}
- {found.students.map(s=><section key={s.id}><h3>{s.name}</h3><p>{studentHelpSummary(s)}</p><button type="button" onClick={()=>navigate('students',s.id)}>Open {s.name}</button></section>)}
- {found.pages.map(p=><button className="academy-help-result" type="button" key={p.id} onClick={()=>navigate(p.id)}><strong>Open {p.label}</strong><span>{p.help}</span></button>)}
- {question&&!found.pages.length&&!found.students.length&&!found.signOut&&<p>No matching page or student in your current campus and role. Try a name, student ID, or tool name.</p>}
- <details><summary>Ask AI for step-by-step guidance</summary><p>Only the question you type and the authorized page guide are sent to OpenAI. Student lookup above stays inside this workspace. Do not include private student, medical, financial or personnel information. AI provides guidance and cannot change records.</p>
+ {!selected&&found.students.map(s=><section key={s.id}><h3>{s.name}</h3><p>{studentHelpSummary(s)}</p><button type="button" onClick={()=>navigate('students',s.id)}>Open {s.name}</button></section>)}
+ <details><summary>Optional AI writing help</summary><p>Only the question you type and the authorized page guide are sent to OpenAI. Student lookup above stays inside this workspace. Do not include private student, medical, financial or personnel information. AI provides guidance and cannot change records.</p>
  <label>Campus<select value={campus||campuses[0]?.id||''} onChange={e=>setCampus(e.target.value)}>{campuses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
  <label className="checkboxlabel"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>I approve sending this question to OpenAI and confirm it contains no private information.</label>
  <button type="button" disabled={busy||demo||!consent||!question.trim()||!campuses.length||!!found.students.length} onClick={askAI}>{busy?'Asking…':'Ask AI'}</button>{found.students.length>0&&<p>Use the local student result above. Remove the student name or ID to ask a general question.</p>}{demo&&<p>AI is disabled in sample mode.</p>}</details>

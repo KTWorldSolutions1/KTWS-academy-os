@@ -17,13 +17,15 @@ export async function campusReport(ctx:any,rows:R[],day:string){
  const receipts=payments.results.filter((p:any)=>students.has(p.student)&&owners.get(p.charge_id)===p.student);
  const ledger=calculateStudentLedger(charges.results.filter((c:any)=>students.has(c.student)),receipts);
  const total=(key:'receipt_paid_cents'|'historical_credit_cents')=>dollar(ledger.charges.reduce((n:number,c:any)=>n+c[key],0));
+ const excess=ledger.charges.reduce((n:number,x:any)=>n+Math.max(0,x.paid_cents-x.amount_cents),0);
  const tasks=scoped.filter(x=>x.kind==='tasks'&&x.status!=='Cancelled');
  const invoiced=scoped.filter(x=>x.kind==='funding-invoices'&&x.status==='Issued — manually confirmed');
  const funding=invoiced.reduce((n,x)=>n+Math.round(Number(x.amount)*100),0);
  return [
   'Campus records through '+day+'. '+converted+' of '+leads+' inquiries converted'+(leads?' ('+Math.round(converted*100/leads)+'%)':'')+'. '+due+' growth items due.',
   'Ledger for current campus profiles · Net confirmed receipts '+total('receipt_paid_cents')+' · historical credit '+total('historical_credit_cents')+' · outstanding '+dollar(ledger.outstanding_cents)+'.',
+  ...(excess?[dollar(excess)+' above charge amounts requires reconciliation. Check linked receipts before any adjustment.']:[]),
   'Issued sponsor invoice face value '+dollar(funding)+'. Verify payer attribution separately. Receipts and invoices do not establish recognized revenue.',
-  tasks.filter(t=>t.status==='Complete').length+' of '+tasks.length+' noncancelled tasks completed. '+tasks.filter(t=>t.status!=='Complete'&&t.due&&t.due<day).length+' overdue.'
+  tasks.filter(t=>['Complete','Completed'].includes(t.status)).length+' of '+tasks.length+' noncancelled tasks completed. '+tasks.filter(t=>!['Complete','Completed'].includes(t.status)&&t.due&&t.due<day).length+' overdue.'
  ].join(' ');
 }

@@ -283,12 +283,13 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/learning-diagnostics.ts` · summarizeKnowledgeAssessments, cohortKnowledgeSignals
 - `lib/learning-history.ts` · responseSummary
 - `lib/lesson-checkoffs.ts` · validateLessonRecord, activeLessonCheckoffs, lessonProgress, schoolLessonGraduationGaps, validateLessonLinks
+- `lib/live-guide.ts` · articles, helpIntent, findArticles
 - `lib/lone-star-program.ts` · classAWeek
 - `lib/manager-brief.ts` · weeklyManagerBrief
 - `lib/mega-demo-data.ts` · megaCampusDemoRecords
 - `lib/nexus.ts` · myDay, journey, recoveryQueue
 - `lib/notifications.ts` · preferenceProblem, inQuietHours, notificationCandidates
-- `lib/office-mail.ts` · mailIssue, mailSnapshot
+- `lib/office-mail.ts` · pendingFiling, mailIssue, mailSnapshot
 - `lib/one-insights.ts` · recommendations
 - `lib/one-recruitment.ts` · sequenceSteps, planRecruitment
 - `lib/one-registry.ts` · destinations, intent, candidates

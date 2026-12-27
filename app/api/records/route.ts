@@ -77,7 +77,7 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
   let confirmation;
   if(r.workType==='Correspondence'){
    if(!permittedWork(access.role,r,access.employeeId))return Response.json({error:'Correspondence is restricted.'},{status:403});
-   const problem=mailIssue(r,old,current,access.role,access.employeeId||'');
+   const problem=mailIssue(r,old,[...current,...list.filter(x=>!current.some(y=>y.id===x.id))],access.role,access.employeeId||'');
    if(problem)return Response.json({error:problem},{status:400});
    if(r.fileKey&&!await db.prepare('SELECT key FROM school_files WHERE owner=? AND student=? AND campus=? AND category=? AND key=?').bind(access.scope,r.linkedId,r.campusId,r.requestedFile,r.fileKey).first())return Response.json({error:'Verified campus file unavailable.'},{status:400});
    if(list.some(x=>x.id!==r.id&&(x.id===r.linkedId||x.workType==='Correspondence'&&x.linkedId===r.linkedId&&x.category===r.category&&x.name?.trim().toLowerCase()===r.name?.trim().toLowerCase())))return Response.json({error:'Save linked changes separately and remove duplicates.'},{status:409});
