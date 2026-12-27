@@ -1,3 +1,4 @@
+import {verifiedEntries} from '../../../lib/verified-time.ts';
 import {reportFriday} from '../../../lib/campus-workflows.ts';
 import {accountTime,activityIssue,concerns,driving} from '../../../lib/accountability.ts';
 import {campusZone,localTime,oneManagers,oneReviewers} from '../../../lib/academy-one.ts';
@@ -62,11 +63,16 @@ export async function watch(ctx:any,b:any,rows:any[]){
   const cases=manager||student?await list('SELECT * FROM training_reviews WHERE campus=?'+(student?' AND student=?':'')+' ORDER BY rowid DESC',...(student?[student.id]:[])):[];
   if(student)for(const r of cases)r.events=r.events.filter((e:any)=>e.public).map(({at,note,state}:any)=>({at,note,state}));
   return reply({enabled,manager,owner:role==='Owner',employee,day,now,zone,cases,
-   lessons:assigned.map(r=>({id:r.id,employee:r.employeeId,label:[r.start,r.end,name(r.studentId),r.phase,name(r.unitId),name(r.employeeId)].join(' · ')})),
+   lessons:assigned.map(r=>({id:r.id,student:r.studentId,studentName:name(r.studentId),instructor:name(r.employeeId),equipment:r.unitId?name(r.unitId):"",phase:r.phase,employee:r.employeeId,label:[r.start,r.end,name(r.studentId),r.phase,name(r.unitId),name(r.employeeId)].join(' · ')})),
    sessions:sessions.map((r:any)=>{
     const s=student||rows.find(x=>x.kind==='students'&&x.id===r.student);
     if(student)r.events=r.events.map(({actor,...e}:any)=>e);
-    return {...r,name:s?.name||r.student,attendance:[...new Set((s?activeSessions(s):[]).filter((a:any)=>a.date===r.day).map((a:any)=>a.attendance))].join(', ')||'No attendance entry',time:accountTime(r.events,now)};
+    let transfer:any={};
+    if(!student&&s&&r.state==='Verified'&&r.employee===employee){
+     if(s.sessions?.some((x:any)=>x.watchId===r.id))transfer={posted:true};
+     else try{transfer={preview:verifiedEntries({...r,events:JSON.stringify(r.events)},s,zone).map(x=>({start:x.start,end:x.end,hours:x.hours,mode:x.mode,skill:x.skill}))}}catch(e:any){transfer={hold:e.message}}
+    }
+    return {...r,...transfer,name:s?.name||r.student,attendance:[...new Set((s?activeSessions(s):[]).filter((a:any)=>a.date===r.day).map((a:any)=>a.attendance))].join(', ')||'No attendance entry',time:accountTime(r.events,now)};
    })});
  }
  const updated=(r:any)=>r.meta.changes?reply({saved:true}):fail('Record changed. Refresh before retrying.');
@@ -95,6 +101,7 @@ export async function watch(ctx:any,b:any,rows:any[]){
  const old=start?null:await db.prepare('SELECT * FROM training_watch WHERE campus=? AND id=?').bind(c,b.id||'').first();
  if(!start&&(!old||old.revision!==b.revision))return fail('Refresh the session.');
  if(['propose','approveCorrection','rejectCorrection'].includes(op)){
+  if(old&&rows.find(s=>s.kind==='students'&&s.id===old.student)?.sessions?.some((x:any)=>x.watchId===old.id))return fail('Already posted. Use Attendance corrections with a reason.');
   if(!old||old.state!=='Verified'||!note)return fail('Select a signed record and give the reason and evidence.');
   const events=parse(old).events,last=events.at(-1);
   if(events.length>=450)return fail('Archive review required.');

@@ -59,6 +59,51 @@ try{
  assert.equal((await json(await send('/api/accounts/manage',null,cookie))).body[employee.id].state,'Activated');
  assert.equal((await send('/api/accounts/manage',{staffId:employee.id,action:'Unlock'},cookie)).status,200);
  assert.equal((await send('/api/accounts/invite',{staffId:employee.id,createOnly:true},cookie)).status,409);
+ {
+ const manager={...employee,id:crypto.randomUUID(),name:'Test Manager',email:'manager-a@test.example',accessRole:'Campus manager'};
+ assert.equal((await send('/api/records',{records:[manager]},cookie)).status,200);
+ const invitation=await json(await send('/api/accounts/invite',{staffId:manager.id},cookie));
+ const account=await json(await send('/api/auth/activate',{token:invitation.body.link.split('#token=')[1],password:'fictional campus management password'}));
+ const perform=(r,c)=>send('/api/records',{records:[r]},c);
+ const make=s=>({kind:'management-decisions',name:'School graduation',field:'School graduation',id:'decision:'+s.id+':School graduation',campusId:s.campusId,target:s.id,targetRevision:1,reason:'Historical correction',notes:'Fictional school register',followUp:'Obtain original file',next:'Graduated',confirmed:true});
+ assert.equal((await perform(make(sa),emp.cookie)).status,403);
+ assert.equal((await perform(make(sb),account.cookie)).status,409);
+ assert.equal((await perform({...make(sa),confirmed:false},account.cookie)).status,409);
+ const saved=await json(await perform({...make(sa),actor:'forged',history:[{next:'forged'}]},account.cookie));
+ assert.equal(saved.status,200,JSON.stringify(saved.body).slice(0,180));
+ const rows=async c=>(await json(await send('/api/records',null,c))).body.records;
+ const original=(await rows(account.cookie)).find(x=>x.id===make(sa).id);
+ assert.equal(original.history.length,1);assert.equal(original.actor,manager.id);
+ assert.equal(original.status,'Deferred');
+ assert.equal((await rows(emp.cookie)).find(x=>x.id===original.id).notes,undefined);
+ assert.equal((await rows(account.cookie)).find(x=>x.id===sa.id).status,'Classroom');
+ assert.equal((await perform(make(sa),cookie)).status,409);
+ assert.equal((await perform({...make(sa),revision:1,followUp:'',reference:'Fictional registrar ledger'},cookie)).status,200);
+ assert.equal((await rows(account.cookie)).find(x=>x.id===original.id).history.length,2);
+ assert.equal((await perform({...make(sa),revision:2,next:'Reopened for correction'},cookie)).status,200);
+ assert.equal((await perform(make(sb),cookie)).status,200);
+ assert.equal((await rows(account.cookie)).some(x=>x.id===make(sb).id),false);
+ console.log('PASS management graduation, deferred follow-up, reopening, immutable history and campus isolation');
+ }
+ {
+ const learner={...sa,id:crypto.randomUUID(),name:'Timer Example'};
+ assert.equal((await send('/api/records',{records:[learner]},cookie)).status,200);
+ const clockDb=new DatabaseSync(join(process.env.ACADEMY_DATA_DIR,'academy.sqlite'));
+ const seed=(id,student)=>{
+ const events=[['13:00','Running','start','Classroom instruction'],['13:30','Paused','pause','Classroom instruction'],['13:35','Running','resume','Classroom instruction'],['13:50','Running','switch','Observation'],['14:05','Completed','finish','Observation'],['14:07','Verified','verify','Observation']].map(([time,state,op,activity])=>({at:'2026-01-10T'+time+':00Z',state,op,activity,phase:'Classroom',start:'07:00',end:'10:00',instructor:'Fictional instructor',note:'Fictional progress verification'}));
+ clockDb.prepare("INSERT INTO training_watch VALUES(?,?,?,?,?,?,?,?,?,?,?)").run(id,student.campusId,student.id,employee.id,'block','2026-01-10','','Verified',0,JSON.stringify(events),6);
+ };
+ seed('first',learner);seed('overlap',learner);seed('foreign',sb);clockDb.close();
+ const postTime=(id,revision=6,student=learner,session=emp.cookie)=>send('/api/records',{records:[{id:student.id}],verifiedTimer:{id,revision,confirmed:true}},session);
+ assert.equal((await postTime('foreign',6,sb)).status,403);
+ assert.equal((await postTime('first',6,learner,cookie)).status,403);
+ const result=await json(await postTime('first'));assert.equal(result.status,200,JSON.stringify(result.body).slice(0,170));
+ assert.equal((await postTime('first',7)).status,409);
+ assert.ok([400,409].includes((await postTime('overlap')).status));
+ const verified=(await json(await send('/api/records',null,cookie))).body.records.find(x=>x.id===learner.id);
+ assert.deepEqual(verified.sessions.map(x=>[x.hours,x.mode]),[[0.5,'Instruction'],[0.25,'Instruction'],[0.25,'Observation']]);
+ console.log('PASS signed timer to attendance, pause exclusion, overlap, duplicate and scope');
+ }
  const ownerReadiness=await json(await send('/api/readiness',null,cookie));
  assert.equal(ownerReadiness.status,200);
  assert.equal(ownerReadiness.body.readyForStudentPII,false);

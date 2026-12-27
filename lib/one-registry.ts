@@ -29,7 +29,7 @@ export function destinations(role:string){
 export function intent(text:string):{id:ActionId;query:string}|null{
  const t=text.trim().replace(/[?.!]$/,'');
  const rules:[ActionId,RegExp][]=[
- ['academic',/^(?:review graduation|show graduation blockers|review historical grades|review historical theory) for (.+)$/i],
+ ['academic',/^(?:management override|open management override|correct graduation|reopen graduation|review graduation|show graduation blockers|review historical grades|review historical theory) for (.+)$/i],
  ['academic',/^(?:how do i |how to )?(?:review graduation|record historical theory|review historical grades|reconcile historical theory)$/i],
  ['enroll',/^(?:create (?:an? )?enrollment for|start (?:an? )?application for|enroll|resume enrollment for)\s+(.+)$/i],
  ['visit',/^(?:schedule|book) (?:an? )?(?:admissions )?(?:visit|appointment|tour) for\s+(.+)$/i],

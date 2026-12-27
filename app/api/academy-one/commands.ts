@@ -81,10 +81,11 @@ export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
   if(!match||matches.length>25)return finish('Draft',!matches.length||matches.length>25?'Search again using the student number or full name.':'Choose the intended student.', '',{choices:matches.length>25?[]:matches.map(x=>({id:x.id,label:x.name+' · '+(x.studentNumber||x.id.slice(-6))}))});
   const h=historicalTheoryFor(match,local),t=theoryState(match),gaps=graduationReadiness(match,local).gaps;
   const certificate=historicalFacts(match,local).some(x=>x.category==='School graduation certificate');
-  const summary=[match.name,certificate?'School certificate verified.':match.status==='Graduated'?'School graduation recorded.':'Check school certificate separately.',
+  const decision=local.find(x=>x.kind==='management-decisions'&&x.field==='School graduation'&&x.target===match.id);
+  const summary=[match.name,decision?'Administrative status: '+decision.next+'.':'',certificate?'School certificate verified.':match.status==='Graduated'?'School graduation recorded.':'Check school certificate separately.',
    h?'Historical course average '+h.averagePercent+'%.':'',t.signed?'Theory sign-off recorded.':h&&!t.final?'Review the original scored final before requesting any retake.':t.label,
    gaps.length?gaps.length+' checklist items remain. '+gaps.slice(0,3).join(' · '):'Checklist ready for management review.',
-   'Open Graduation for the complete list. This review makes no changes.'].filter(Boolean).join(' ');
+   'Open Graduation for evidence. Owners and campus managers can use Management Override in the student record. This review makes no changes.'].filter(Boolean).join(' ');
   return finish('Guided',summary,go('view=students&academic=1&record='+encodeURIComponent(match.id)));
  }
  if(action.id==='flow')return finish('Guided','Preview triggers and review assignment before enabling a rule in Academy Flow.',go('surface=enterprise&section=automation'));

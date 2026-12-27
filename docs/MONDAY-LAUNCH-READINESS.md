@@ -33,3 +33,11 @@ In Attendance, open Training Hours and the Greensboro November 2 review. Compare
 For the December 28 intake, match official enrollment and campus IDs before creating missing records. Confirm orientation, instructor, program and eligibility before recording attendance. A published rotation is not a confirmed intake. Review source discrepancies, unresolved payments and approvals at closeout. Keep individual names and source documents out of Git and public reports.
 
 For rollback use the production workflow recovery artifact and the preceding release a9efddb4e64503b221080ec64d44c0d6a28427a6. No schema changes in this increment. Username-only users require this release for access. Preserve their accounts during rollback, revoke outstanding invitations if required and recheck identity before issuing new credentials.
+
+## December 27 management and instruction checkpoint
+
+The release branch simplify-operations starts from a0a81a410d5542c9829c62579850b2a05513511e. No schema migration. Retain the records, audit history and signed statements if rolling the Worker back. Older releases cannot display the new administrative decisions. Consult the production release artifact for the pre-deploy D1 bookmark and the pull request for verification.
+
+- Campus command → Management Override. Select the affected record, check its current state and submit one confirmed decision. Individual administrative graduation remains independent of training phase and the evidence checklist. Reopen Deferred management work to record the resolution reference. An administrative exception does not itself waive safety, financing, admission or regulatory controls.
+- Academy One → Digital log. The assigned employee selects the confirmed block with its instructor and vehicle. Verify elapsed training and post reviewed intervals once. Only complete minutes wholly inside eligible intervals are posted. Keep partial minutes on the original statement. Reconcile pre-existing attendance before posting. After posting use auditable Attendance corrections.
+- Launch gate remains open pending a current authenticated source roster, verified student access authorizations, activation by employees, reconciliation of dated evidence against source hours and signed-in acceptance on campus devices. Do not infer an individual graduation or CDL from a ceremony or a test pass.

@@ -4,6 +4,7 @@ import {activities,concerns,minutes} from '../lib/accountability';
 export default function Accountability({campusId}:{campusId?:string}){
  const [caseNote,caseWrite]=useState('');
  const [correction,edit]=useState({id:'',index:-1,seconds:'',reason:''});
+ const [learner,setLearner]=useState(''),[notice,say]=useState('');
  const portal=!campusId;
  const [data,set]=useState<any>(),[error,warn]=useState(''),[busy,lock]=useState(false),[lesson,pick]=useState(''),[activity,choose]=useState('Observation'),[note,write]=useState(''),[confirm,attest]=useState(false),[target,select]=useState(''),[category,classify]=useState('Correction'),[date,day]=useState(''),[who,person]=useState(''),[status,change]=useState('Investigating');
  async function act(op='list',r?:any){
@@ -15,7 +16,12 @@ export default function Accountability({campusId}:{campusId?:string}){
   }
   try{
    if(op!=='list'){
-    await call({op,id:r?.id||target,revision:r?.revision,lesson,activity,confirm:!!r?.sign,authorized:confirm,index:correction.index,seconds:correction.seconds.trim()?Number(correction.seconds):null,note:['propose','approveCorrection','rejectCorrection'].includes(op)?correction.reason:op==='case'?caseNote:note,category:r?.ack?'Acknowledged':category,state:status,enabled:!data.enabled});
+    say('');
+    if(op==='post'){
+     const res=await fetch('/api/records',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records:[{id:r.student}],verifiedTimer:{id:r.id,revision:r.revision,confirmed:true}})});
+     if(!res.ok)throw Error((await res.json()).error||'Unable to post attendance.');
+     say('Saved to the student training record. Reopen Attendance to review.');
+    }else await call({op,id:r?.id||target,revision:r?.revision,lesson,activity,confirm:!!r?.sign,authorized:confirm,index:correction.index,seconds:correction.seconds.trim()?Number(correction.seconds):null,note:['propose','approveCorrection','rejectCorrection'].includes(op)?correction.reason:op==='case'?caseNote:note,category:r?.ack?'Acknowledged':category,state:status,enabled:!data.enabled});
     write('');attest(false);select('');edit({id:'',index:-1,seconds:'',reason:''});
    }
    set(await call({op:'list'}));
@@ -25,7 +31,10 @@ export default function Accountability({campusId}:{campusId?:string}){
  const [tick,tock]=useState(0);
  useEffect(()=>{tock(0);const start=Date.now();const id=setInterval(()=>tock(Date.now()-start),1000);return ()=>clearInterval(id)},[data]);
  const sessions:any[]=data?.sessions||[],cases:any[]=data?.cases||[];
- const shown=sessions.filter(x=>(!date||x.day===date)&&(!who||x.student===who));
+ const blocks=(data?.lessons||[]).filter((l:any)=>l.employee===data?.employee);
+ const block=blocks.find((l:any)=>l.id===lesson);
+ const active=sessions.find(r=>r.employee===data?.employee&&['Running','Paused'].includes(r.state));
+ const shown=sessions.filter(x=>x===active||(!date||x.day===date)&&(!who||x.student===who)).sort((a,b)=>Number(b===active)-Number(a===active));
  const verified=shown.filter(x=>x.state==='Verified');
  const totals=(key:string)=>minutes(verified.reduce((n,x)=>n+x.time[key],0));
  const students=new Map<string,string>(sessions.map(r=>[r.student,r.name]));
@@ -46,7 +55,8 @@ export default function Accountability({campusId}:{campusId?:string}){
  }
  return <section aria-label="Training accountability" style={{minWidth:0,overflowWrap:'anywhere'}}>
  <h2>{portal?'Daily training statements':'Training accountability & verification'}</h2>
- <p>Instructor observations only. Attendance and training credit are reviewed separately.</p>
+ <p>{portal?'Review your signed sessions and report corrections below.':'Choose your assigned block and activity. Finish with notes, verify, then review and post eligible minutes once.'}</p>
+ {notice&&<p role="status">{notice}</p>}
  <button disabled={busy} onClick={()=>act()}>Refresh records</button>
  {error&&<p role="alert">{error}</p>}
  {data&&<fieldset disabled={busy} style={{border:0,padding:0,minWidth:0,display:'grid',gap:12,gridTemplateColumns:'minmax(0,1fr)'}}>
@@ -54,11 +64,14 @@ export default function Accountability({campusId}:{campusId?:string}){
  {!data.enabled&&<p>Live capture is inactive at this campus.</p>}
  {!portal&&data.enabled&&<>
  <p>Campus clock at refresh · {stamp(data.now)}. Use confirmed assignments from the training calendar.</p>
- <label>Training block<select style={{width:'100%'}} value={lesson} onChange={e=>pick(e.target.value)}><option value="">Select today’s block</option>{data.lessons.map((l:any)=><option key={l.id} value={l.id} disabled={l.employee!==data.employee}>{l.label}</option>)}</select></label>
- <label>Activity for start or switch<select value={activity} onChange={e=>{choose(e.target.value);attest(false)}}>{activities.map(x=><option key={x}>{x}</option>)}</select></label>
+  {!blocks.length&&!active&&<p>No confirmed blocks assigned to you today. Check the training calendar with dispatch.</p>}
+ {blocks.length>0&&<label>Choose student<select value={learner} onChange={e=>{setLearner(e.target.value);pick('')}}><option value="">All assigned students</option>{[...new Map<string,string>(blocks.map((l:any)=>[l.student,l.studentName])).entries()].map(([id,n])=><option key={id} value={id}>{n}</option>)}</select></label>}
+ <label>Training block<select style={{width:'100%'}} value={lesson} onChange={e=>pick(e.target.value)}><option value="">Select today’s block</option>{blocks.filter((l:any)=>!learner||l.student===learner).map((l:any)=><option key={l.id} value={l.id} disabled={l.employee!==data.employee}>{l.label}</option>)}</select></label>
+  {block&&<p>{block.instructor} · {block.equipment||'No vehicle assigned'} · {block.phase}. Change assignments in Dispatch.</p>}
+ <label>Activity for start or switch<select value={activity} onChange={e=>{choose(e.target.value);attest(false)}}>{activities.map(x=><option key={x} value={x}>{x==='Break'?'Break / off duty':x}</option>)}</select></label>
  <label>Student-visible notes for next action<textarea maxLength={1000} placeholder="Skills and assessment, interruptions, location and authorization, or progress and next steps" value={note} onChange={e=>{write(e.target.value);attest(false)}}/></label>
  <label><input type="checkbox" checked={confirm} onChange={e=>attest(e.target.checked)}/> I confirm supplemental site authorization if applicable. Site access is not guaranteed.</label>
- <button disabled={!lesson} onClick={()=>act('start')}>Start selected activity</button>
+ <button disabled={!block||!!active} onClick={()=>act('start')}>Start selected activity</button>
  </>}
  <div className="one-inline"><label>Statement date<input type="date" value={date} onChange={e=>day(e.target.value)}/></label>
  {!portal&&<label>Student<select value={who} onChange={e=>person(e.target.value)}><option value="">All visible students</option>{[...students].map(([id,n])=><option key={id} value={id}>{n}</option>)}</select></label>}
@@ -74,9 +87,14 @@ export default function Accountability({campusId}:{campusId?:string}){
  <strong>{r.day} · {r.name} · {r.state} · {last.activity||last.state}</strong>
  <p>{e.start}–{e.end} · {e.phase} · {e.instructor} {e.vehicle} · attendance {r.attendance}</p>
  {r.state==='Running'&&<strong>Current activity · {minutes(Date.parse(data.now)-Date.parse(last.at)+tick)} min since start or resume. Refresh to check changes.</strong>}
+ {mine&&r.posted&&<p>Posted to Attendance. Use Corrections for any changes.</p>}
+ {mine&&r.hold&&<p>{r.hold}</p>}
+ {mine&&r.preview&&<><p>Complete minutes only. Pauses, off-duty time and waiting are excluded. Check other activities separately.</p>
+ {r.preview.map((x:any,i:number)=><p key={i}>{x.start}–{x.end} · {x.skill} · {x.mode} · {x.hours} h</p>)}
+ <button onClick={()=>{if(window.confirm('Confirm these supervised intervals for '+r.name+' without duplicating other attendance?'))void act('post',r)}}>Post verified hours</button></>}
  <p>Minutes at refresh · driving {minutes(r.time.driving)} · observation {minutes(r.time.observation)} · waiting {minutes(r.time.waiting)} · paused {minutes(r.time.paused)}</p>
  {r.events.map((x:any,i:number)=><p key={i}>{stamp(x.at)} · {x.op} · {x.activity} {x.note} {x.duration!=null&&' · interval '+(x.index+1)+' · '+x.duration/1000+' seconds'}
- {mine&&r.state==='Verified'&&last.op!=='propose'&&x.state==='Running'&&<button onClick={()=>edit({id:r.id,index:i,reason:'',seconds:''})}>Correct interval {i+1}</button>}</p>)}
+ {mine&&!r.posted&&r.state==='Verified'&&last.op!=='propose'&&x.state==='Running'&&<button onClick={()=>edit({id:r.id,index:i,reason:'',seconds:''})}>Correct interval {i+1}</button>}</p>)}
  {data.manager&&!mine&&last.op==='propose'&&<button onClick={()=>edit({id:r.id,index:last.index,reason:'',seconds:''})}>Review correction</button>}
  {!portal&&correction.id===r.id&&<div>
  {mine&&<label>Corrected active seconds for interval {correction.index+1}<input type="number" min="0" step="1" value={correction.seconds} onChange={e=>edit({...correction,seconds:e.target.value})}/></label>}

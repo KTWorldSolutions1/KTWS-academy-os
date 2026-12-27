@@ -70,12 +70,12 @@ export default function OneCommand({campus,context}:{campus:R;context?:R}){
  <button type="button" className="one-launch" aria-label="Academy One commands" title="Academy One · Alt + J" onClick={launch}><Command size={18}/></button>
  <dialog className={'one-palette'+(wide?' wide':'')} ref={ref} onClose={()=>recording.current?.abort()} aria-label="Academy One commands">
  <div className="one-heading"><strong>Academy One · {campus.name}</strong><button onClick={()=>expand(!wide)}>{wide?'Compact':'Expand'}</button><button onClick={()=>ref.current?.close()}>Close</button></div>
- <p>Ask about your work or choose a task. Keep sensitive details out of the conversation.</p>
+ <p>Ask for help or choose a supported task. This assistant uses school records and guided actions. Open-ended AI chat is unavailable.</p>
  <div className="one-tools">{['due','exceptions',context?.kind==='students'?'academic':'enroll','follow','request'].map(id=>allowed.find(x=>x.id===id)).filter(Boolean).slice(0,3).map(a=><button disabled={busy} key={a.id} onClick={()=>chooseAction(a)}>{a.label}</button>)}</div>
  <form onSubmit={e=>{e.preventDefault();void send('plan')}}><label>Command<input ref={entry} required maxLength={180} placeholder="Open School Calendar" value={prompt} disabled={busy} onChange={e=>{type(e.target.value);set(undefined)}}/></label>
  <button disabled={busy||!prompt.trim()}>Run command</button>{Speech&&<button type="button" aria-label="Dictate command" onClick={dictate}><Mic size={16}/></button>}</form>
  {error&&<p role="alert">{error}</p>}
- {task&&<article><strong>{task.prompt}</strong><p role="status">{task.state} · {task.summary}</p>
+ {task&&<article><strong>{task.prompt}</strong><p role="status">{task.state} · {task.summary}</p><small>{task.state==='Draft'?'Complete the requested details below.':task.state==='Ready'?'Review before saving.':task.state==='Guided'?'Open the linked workflow to continue.':null}</small>
  {active&&<fieldset disabled={busy}>
  {!!task.choices?.length&&<label>Confirm record<select value={task.inputs.target||''} onChange={e=>change('target',e.target.value)}><option value="">Select match</option>{task.choices.map(x=><option key={x.id} value={x.id}>{x.label}</option>)}</select></label>}
  {task.staff&&['follow','approval','request','draft-rule','visit','sequence'].includes(task.action)&&<>

@@ -467,3 +467,8 @@ body:has(.sg-shell) .accountbar{display:none}
  .sg .sg-tool .task-content .panel .sectionhead h2{font-size:18px;margin:0}
  .sg .sg-tool .task-content .panel .sectionhead p{margin-block:4px}
 }
+.sg-management{margin-block:10px;max-width:100%;overflow-wrap:anywhere}
+.sg-management summary{cursor:pointer;font-weight:700;padding-block:12px}
+.sg-management form,.sg-management label{display:grid;gap:6px;min-width:0}
+.sg-management label:has(input[type=checkbox]){display:flex;align-items:center}
+.sg-management :is(textarea,select,input:not([type=checkbox]),button){min-width:0;max-width:100%;min-height:44px;font-size:16px}
