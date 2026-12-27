@@ -17,7 +17,8 @@ export function yardEntryReadiness(student:R){
  if(!cleared)reasons.push('Administrative drug-screen clearance must be marked Cleared');
  return {ready:reasons.length===0,reasons,verifiedHours,permitVerified,drugResultVerified,cleared};
 }
-export function promoteEligibleStudent(student:R,at:string,actor:string):R{
+export function promoteEligibleStudent(student:R,at:string,actor:string,controlledPhase?:string):R{
+ if(controlledPhase&&controlledPhase===student.status)return student;
  if(student.kind!=='students'||!['Enrolled','Classroom','Waiting for permit','Enrollment pending'].includes(student.status)||!yardEntryReadiness(student).ready)return student;
  return {...student,status:'Yard',yardAdvancedAt:at,yardAdvancedBy:actor,yardAdvancedAutomatically:true,yardEntryBasis:'50 verified classroom hours, verified CLP, verified drug screen result, and recorded clearance'};
 }

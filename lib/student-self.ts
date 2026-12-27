@@ -1,6 +1,6 @@
 import {historicalTheoryFor,historicalFacts,practiceCount} from './historical-theory.ts';
 import {studentDisplayStatus} from './ceremony-recognition.ts';
-import {sourceAttendanceSummary} from './polischool-audit.ts';
+import {historicalLedger,sourceAttendanceSummary} from './polischool-audit.ts';
 import {studentGroupWindows,publishedRotationDays} from './group-plan.ts';
 import {studentJourney} from './student-journey.ts';
 import {studentFacingNotices} from './school-calendar.ts';
@@ -31,7 +31,7 @@ export function studentSelfView(s:R,records:R[]){
   portalNotices:studentFacingNotices(records,s.campusId,new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'})),
   trainingClass:klass?{name:klass.name,startDate:klass.startDate||null,endDate:klass.endDate||null}:null,
   hours:{classroom:instructionHours(s,'Classroom'),yard:policy?.state==='TX'?recordedTrainingHours(s,'Yard'):instructionHours(s,'Yard'),roadInstruction:instructionHours(s,'Road'),roadRecorded:recordedTrainingHours(s,'Road'),actualDriving:driving.studentDrivingHours,observation:driving.observationHours,unclassified:driving.unclassifiedRoadHours},
-  targets,programProgress,sourceAttendance:sourceAttendanceSummary(s,records),
+  targets,programProgress,attendanceCarry:historicalLedger(s,records)?.comparisonTotal,sourceAttendance:sourceAttendanceSummary(s,records),
   theory:{
     historicalAverage:historical?.averagePercent??null,
     historicalResult:historical?.result??null,

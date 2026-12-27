@@ -1,4 +1,4 @@
-import {historicalFacts} from './historical-theory.ts';
+import {studentLifecycle} from './student-lifecycle.ts';
 import type {RecordData as R} from './training.ts';
 import {activeSessions,instructionHours,recordedTrainingHours,latestFinal,skills,latestSkill} from './training.ts';
 import {classAPolicy} from './campus-training-policy.ts';
@@ -15,23 +15,15 @@ export const STUDENT_JOURNEY_STAGES=[
  {id:'Graduated',title:'Lone Star graduate',short:'Graduate',emoji:'🏅',description:'Your school has recorded graduation; licensing and employer eligibility are separately verified.'},
 ] as const;
 export type JourneyStage=typeof STUDENT_JOURNEY_STAGES[number];
-export function currentJourneyStage(s:R){
- if(s.status==='Graduated')return 6;
- if(s.status==='Test preparation'||s.status==='Testing')return 5;
- if(s.status==='Road')return 4;
- if(s.status==='Yard')return 3;
- if(s.status==='Waiting for permit'||s.status==='Permit pending'||s.permitStatus==='Waiting for permit')return 2;
- if(['Classroom','Theory'].includes(s.status))return 1;
- return 0;
-}
+export function currentJourneyStage(s:R,records:R[]=[]){return studentLifecycle(s,records).index}
 export function studentJourney(s:R,records:R[]){
- const certificate=historicalFacts(s,records).some(x=>x.category==='School graduation certificate');
- const now=certificate?6:currentJourneyStage(s),klass=records.find(r=>r.kind==='classes'&&r.id===s.classId),theoryFinal=latestFinal(s),drive=drivingTimeSummary(s);
+ const life=studentLifecycle(s,records);
+ const now=life.index,klass=records.find(r=>r.kind==='classes'&&r.id===s.classId),theoryFinal=latestFinal(s),drive=drivingTimeSummary(s);
  const docFlags=['Enrollment agreement','Driver license','Commercial learner permit'].filter(x=>!latestEvidence(s,x)?.verified);
  const policy=classAPolicy(s,records),theoryTarget=policy?.theory??Number(s.targetTheory||50),rangeTarget=policy?.field??Number(s.targetYard||50);
  const theoryHours=instructionHours(s,'Classroom'),rangeHours=policy?.state==='TX'?recordedTrainingHours(s,'Yard'):instructionHours(s,'Yard'),roadHours=drive.studentDrivingHours,roadRecorded=recordedTrainingHours(s,'Road');
  const rangeCount=skills.Yard.filter(x=>latestSkill(s,x)?.level==='Proficient').length,roadCount=skills.Road.filter(x=>latestSkill(s,x)?.level==='Proficient').length;
- const graduated=certificate||s.status==='Graduated',ready=graduationReadiness(s,records);
+ const graduated=life.graduated,ready=graduationReadiness(s,records);
  const stages=STUDENT_JOURNEY_STAGES.map((p,i)=>{
   let verified=false,evidence='';
   if(i===0){verified=!!s.classId&&!!latestEvidence(s,'Enrollment agreement')?.verified;evidence=verified?'Class assignment and signed agreement reviewed':'Class assignment and verified agreement required';}
@@ -41,7 +33,7 @@ export function studentJourney(s:R,records:R[]){
   if(i===4){const hoursMet=policy?.state==='NC'?roadHours>=policy.highwayDriving&&drive.observationHours>=policy.highwayObservation&&drive.nightDrivingHours>=policy.nightDriving:policy?.state==='TX'?roadRecorded>=policy.roadAndTrack&&roadHours>0:roadHours>=Number(s.targetRoadDriving||20);verified=roadCount===skills.Road.length&&hoursMet;evidence=(policy?.state==='NC'?roadHours+'/20 actual driving · '+drive.observationHours+'/40 highway observation · '+drive.nightDrivingHours+'/3 dusk-to-dawn (within driving)':policy?.state==='TX'?roadRecorded+'/58 road and track · '+roadHours+' actual driving':roadHours+' student-driving hours')+' • '+roadCount+'/'+skills.Road.length+' road skills rated proficient';}
   if(i===5){verified=graduated&&ready.ready;evidence=ready.ready?'School readiness checklist shows no missing items':'Outstanding training checklist: '+ready.gaps.length+' item(s)';}
   if(i===6){verified=graduated;evidence=graduated?'Graduation status recorded by school':'Graduation not yet recorded';}
-  return {...p,index:i,selected:i===now,completed:verified,evidence};
+  return {...p,index:i,selected:!life.paused&&i===now,completed:verified,evidence};
  });
  const pace=stages.filter(x=>x.completed).length;
  let callout='Your school has not assigned a class yet. Contact admissions about the next start date.';
@@ -52,7 +44,8 @@ export function studentJourney(s:R,records:R[]){
  if(now===4)callout='Review your instructor notes, road lesson times and your hours toward completion.';
  if(now===5)callout='Review your school completion checklist, upcoming tests and any missing items before graduation.';
  if(now===6)callout='Congratulations on your graduation! Build your Driver Pulse profile and explore CDL employment opportunities.';
- return {stageIndex:now,stageName:stages[now].title,stageLabel:stages[now].short,stages,verifiedMilestones:pace,totalMilestones:stages.length,callout,
+ if(life.paused)callout="Contact the campus office about your enrollment status.";
+ return {stageIndex:now,stageName:stages[now].title,stageLabel:life.label,stages,verifiedMilestones:pace,totalMilestones:stages.length,callout,
   className:klass?.name||s.cohort||null,classStart:klass?.startDate||s.startDate||null,classEnd:klass?.endDate||null,permitStatus:s.permitStatus||'Not verified',
   enrollmentGaps:docFlags,theoryHours,rangeHours,roadDrivingHours:roadHours,percent:Math.round((now/6)*100),
   note:'Stage placement comes from the campus record. A stage label does not prove hours, permit eligibility, instructor proficiency or FMCSA TPR certification.'};

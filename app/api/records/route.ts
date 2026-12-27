@@ -1,6 +1,6 @@
 import {verifiedEntries} from '../../../lib/verified-time';
 import {campusZone as watchZone} from '../../../lib/academy-one';
-import {decide,authority} from '../../../lib/management';
+import {decide,authority,decisionFor} from '../../../lib/management';
 import {historicalCeilingIssue} from '../../../lib/polischool-audit';
 import {attendanceChangeProblem} from '../../../lib/attendance';
 import {trainingWriter} from '../../../lib/roles';
@@ -304,7 +304,13 @@ if(r.kind==='staff-unavailability'&&['recordedBy','recordedAt'].some(k=>r[k]!=nu
  if(r.kind==='students'&&r.theorySignoff&&needsTheoryTarget(r)&&
     JSON.stringify(old?.theorySignoff)!==JSON.stringify(r.theorySignoff))
   return Response.json({error:'Confirm the classroom hours goal before signing theory completion.'},{status:409});
+ if(r.kind==='students'&&!old&&['Suspended','On hold','Training complete'].includes(r.status))return Response.json({error:'Create the enrollment before recording a management correction.'},{status:409});
  if(r.kind==='students'&&old){
+  if(r.status!==old.status&&(['Suspended','On hold','On Hold','Training complete'].some(status=>[old.status,r.status].includes(status))||
+   decisionFor(current,old,'Training phase')?.next===old.status)&&!authority(access.role))
+   return Response.json({error:'Management must review this status change.'},{status:403});
+  if(['Suspended','On hold','Training complete'].includes(r.status)&&r.status!==old.status&&!list.some(x=>x.kind==='management-decisions'&&x.target===r.id&&x.field==='Training phase'))
+   return Response.json({error:'Use Management Override → Training phase and record the reason.'},{status:409});
   if(access.role==='Instructor'&&['Withdrawn','Graduated'].includes(old.status)&&r.status!==old.status)
    return Response.json({error:'Instruction cannot reactivate a withdrawn or graduated enrollment.'},{status:403});
   if(old.classId&&r.classId&&old.classId!==r.classId){
@@ -471,7 +477,7 @@ if(r.kind==='students'){
     if(r.status==='Retired'&&old?.status==='Approved')r={...r,approvedBy:old.approvedBy,approvedAt:old.approvedAt,retiredBy:access.user.email,retiredAt:now};
    }
   }
- let next= r.kind==='students'?promoteEligibleStudent({...r},now,access.user.email):{...r};if(next.kind==='school-knowledge'){const oldPolicy=current.find(x=>x.id===next.id);const hasRevision=oldPolicy&&['name','body','externalUrl','status','documentVersion','audience','category','effectiveDate','reviewDate','ackRequired'].some(k=>JSON.stringify(oldPolicy[k]??null)!==JSON.stringify(next[k]??null));next={...next,history:hasRevision?[...(oldPolicy.history||[]),{version:oldPolicy.documentVersion,status:oldPolicy.status,body:oldPolicy.body,updatedAt:oldPolicy.updatedAt||now,updatedBy:oldPolicy.updatedBy||'School management'}].slice(-60):oldPolicy?.history||[],updatedAt:now,updatedBy:access.user.email,approvedBy:next.status==='Published'?access.user.email:next.approvedBy,approvedAt:next.status==='Published'?now:next.approvedAt};}if(next.kind==='shifts'&&next.status==='Cancelled'){next.cancelledBy=access.user.email;next.cancelledAt=now;}if(next.kind==='staff-unavailability'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='unit-evidence'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='daily-lesson-reviews'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='safety-incidents'){next.reportedBy=access.user.email;next.reportedAt=now;}if(next.kind==='safety-reviews'){next.reviewedBy=access.user.email;next.reviewedAt=now;}if(next.kind==='training-assignments'&&next.status==='Completed'){next.completedBy=access.user.email;next.completedAt=now;}if(['students','leads'].includes(next.kind)&&['smsConsent','emailConsent','smsOptOut','emailOptOut'].some(field=>next[field]!==old?.[field])){
+ let next= r.kind==='students'?promoteEligibleStudent({...r},now,access.user.email,decisionFor(proposed,r,'Training phase')?.next):{...r};if(next.kind==='school-knowledge'){const oldPolicy=current.find(x=>x.id===next.id);const hasRevision=oldPolicy&&['name','body','externalUrl','status','documentVersion','audience','category','effectiveDate','reviewDate','ackRequired'].some(k=>JSON.stringify(oldPolicy[k]??null)!==JSON.stringify(next[k]??null));next={...next,history:hasRevision?[...(oldPolicy.history||[]),{version:oldPolicy.documentVersion,status:oldPolicy.status,body:oldPolicy.body,updatedAt:oldPolicy.updatedAt||now,updatedBy:oldPolicy.updatedBy||'School management'}].slice(-60):oldPolicy?.history||[],updatedAt:now,updatedBy:access.user.email,approvedBy:next.status==='Published'?access.user.email:next.approvedBy,approvedAt:next.status==='Published'?now:next.approvedAt};}if(next.kind==='shifts'&&next.status==='Cancelled'){next.cancelledBy=access.user.email;next.cancelledAt=now;}if(next.kind==='staff-unavailability'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='unit-evidence'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='daily-lesson-reviews'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='safety-incidents'){next.reportedBy=access.user.email;next.reportedAt=now;}if(next.kind==='safety-reviews'){next.reviewedBy=access.user.email;next.reviewedAt=now;}if(next.kind==='training-assignments'&&next.status==='Completed'){next.completedBy=access.user.email;next.completedAt=now;}if(['students','leads'].includes(next.kind)&&['smsConsent','emailConsent','smsOptOut','emailOptOut'].some(field=>next[field]!==old?.[field])){
   next.consentRecordedAt=old?.consentRecordedAt||now;
   next.consentRecordedBy=old?.consentRecordedBy||access.user.email;
   if(old){next.contactPreferencesUpdatedAt=now;next.contactPreferencesUpdatedBy=access.user.email;}

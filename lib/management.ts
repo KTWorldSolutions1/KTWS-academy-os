@@ -11,7 +11,7 @@ export const choices:Record<string,string[]>={
 export const values:Record<string,string[]>={
  'School graduation':['Graduated','Reopened for correction'],
  'CDL issuance':['Issued','Reopened for correction'],
- 'Training phase':['Classroom','Yard','Road'],
+ 'Training phase':['Enrolled','Classroom','Waiting for permit','Yard','Road','Test preparation','Training complete','Suspended','On hold'],
  'Attendance correction':['Void incorrect entry'],'Training hours correction':['Correct time interval'],
  'Application hold':['Defer','Resume'],'Approval decision':['In review','Complete','Cancelled'],
  'Task disposition':['Open','Complete'],
@@ -78,6 +78,7 @@ export function decide(input:R,rows:R[],access:any,now:string){
   change={...s,classId:cls.id,cohort:cls.name};
  }
  if(field==='Training phase'){
+  if(next==='Training complete'&&reference.length<5)throw Error('Reference the school training determination. This change does not certify regulatory completion.');
   if(!values[field].includes(s.status))throw Error('Reconcile admission or withdrawal through the original workflow first.');
   change={...s,status:next};
  }

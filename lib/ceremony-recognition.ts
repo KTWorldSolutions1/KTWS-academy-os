@@ -1,3 +1,4 @@
+import {studentLifecycle} from './student-lifecycle.ts';
 import {decisionFor} from './management.ts';
 import {type RecordData as R,theoryState,activeSessions} from './training.ts';
 import {historicalFacts} from './historical-theory.ts';
@@ -22,7 +23,7 @@ export function lifecycleSummary(student:R,records:R[]){
   ceremony:recognition?'Graduated — cohort recognition':'Not recorded',
   ceremonyDate:recognition?.ceremonyDate,
   ceremonyAttendance:'Not recorded',
-  course:historicalFacts(student,records).some(r=>r.category==='School graduation certificate')?'School graduation certificate verified':student.status==='Graduated'?'Recorded complete — review evidence':'Completion not recorded',
+  course:studentLifecycle(student,records).school|| (historicalFacts(student,records).some(r=>r.category==='School graduation certificate')?'School graduation certificate verified':student.status==='Graduated'?'Recorded complete — review evidence':'Completion not recorded'),
   remaining:gaps,
   theory:theoryState(student).signed?'Completion review recorded':'Completion review pending',
   btw:'Review range and road proficiency and certification evidence',
@@ -35,6 +36,8 @@ export function lifecycleSummary(student:R,records:R[]){
 }
 /** Display recognition everywhere without replacing the operational training status. */
 export function studentDisplayStatus(student:R,records:R[]){
+ const life=studentLifecycle(student,records);
+ if(life.paused||life.graduated&&life.issued)return life.label;
  const graduation=student.kind==='students'&&decisionFor(records,student,'School graduation');
  if(graduation)return graduation.next==='Graduated'?'Graduated — administrative':'Graduation reopened for correction';
  if(student.kind==='students'&&historicalFacts(student,records).some(x=>x.category==='School graduation certificate'))return 'Graduated — certificate verified';
