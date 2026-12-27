@@ -67,7 +67,7 @@ export function Day(p:Context&{teaching:boolean}){
  }
  return <>
  {band(p,teaching?'My instruction':title,teaching?'02   /   Instruction     •     '+title:'01   /   Campus command',teaching?label(r,p.employeeId)+'   /   '+blocks.length+' assigned blocks':fieldCount+' in field training   /   '+learners.filter(s=>s.status==='Classroom').length+' in classroom')}
- {p.employeeId&&<details open={queue.length>0}><summary>My Day · {queue.length} pending through today</summary>
+ {p.employeeId&&<details open={!teaching&&queue.length>0}><summary>My Day · {queue.length} pending through today</summary>
  {queue.length===0&&<p>No assigned tasks, appointments or department items due.</p>}
  {queue.map(x=><div className="sg-line" key={x.id}><button className="sg-link" onClick={()=>route(x.page,x.key)}>{x.title}</button>
  <span>{[x.day&&x.day<date?'Carried forward':'',x.day||'Undated',x.priority,x.status].filter(Boolean).join(' · ')}</span></div>)}

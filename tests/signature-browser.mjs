@@ -75,6 +75,7 @@ try{
   }
   await tab.close();
  }
+ let managerState;
  const errors=[];
  for(const [id,role] of [['jm','command'],['ar','instruction']]){
  const ctx=await browser.newContext({colorScheme:'light',reducedMotion:'reduce',timezoneId:'America/New_York'});
@@ -283,7 +284,8 @@ try{
   await group.getByText('2026-12-28 · 07:00–11:00').waitFor();
   assert.equal(await group.locator('.reportrow').count(),2);
   await page.goto(origin+'/?'+mode+'=1&view=courses');
-  await page.getByText(/32 h classroom instruction recorded/).first().waitFor();
+  await page.locator('.dailycard .entry-times>summary').first().click();
+  await page.locator('.dailycard .entry-times[open]').getByText(/32 h classroom instruction recorded/).waitFor();
   assert.equal(await page.getByText(/No reported classroom hours saved/).count(),0);
  }
  assert.deepEqual(await saved(),before);
@@ -321,6 +323,7 @@ try{
   file.close();
  }
  if(id==='jm')await (await import('./mobile-menu.mjs')).checkMenu(ctx,origin);
+ if(id==='jm')managerState=await ctx.storageState();
  await openModules(ctx,id==='jm'?'Campus manager':'Instructor');
  await ctx.close();
  }
@@ -352,6 +355,7 @@ try{
   assert.equal(await page.locator('.classroom-history').count(),Number(expected.includes('Take Attendance')));
   await Promise.all([page.waitForResponse(r=>r.url()===origin+'/api/records'&&r.status()===200),page.goto(origin+'/?classic=1&view=courses')]);
   await page.locator('.sg-shell').waitFor();
+  await page.locator('.task-extras>summary').click();
   await page.locator('.modebar').waitFor();
   assert.equal(await page.locator('.app-sidebar').count(),0);
   assert.equal(await page.getByText('Signature Workspace',{exact:true}).count(),0);
@@ -512,6 +516,7 @@ try{
    await page.getByRole('heading',{name:'Partner List',exact:true,level:1}).waitFor();
    assert.equal(new URL(page.url()).searchParams.get('view'),'partners');
    // Original in-page module shortcuts also update the canonical URL and history.
+   await page.locator('.task-extras>summary').click();
    await page.getByRole('navigation',{name:'Funding & Employers tasks'}).getByRole('button',{name:/Outreach Calls/}).click();
    await page.locator('.growthcenter').waitFor();
    assert.equal(new URL(page.url()).searchParams.get('view'),'growth');
@@ -523,6 +528,7 @@ try{
    await page.goto(origin+'/?surface=enterprise&section=enrollment&campus='+campusId);
    await page.getByRole('heading',{name:'Start or link an application'}).waitFor();
    await page.setViewportSize({width:390,height:844});
+   await page.getByText('Check training capacity',{exact:true}).click();
    const forecast=page.locator('.capacity-series');
    await forecast.locator('summary').click();
    await forecast.getByLabel('Calendar days').fill('7');
@@ -587,6 +593,9 @@ try{
   }
   await ctx.close();
  }
+ const managerCtx=await browser.newContext({storageState:managerState});
+ await (await import('./task-first-browser.mjs')).taskFirst(managerCtx,origin);
+ await managerCtx.close();
  assert.deepEqual(errors,[]);
  console.log('PASS single Signature workspace, legacy links and staff parity');
 }finally{await browser?.close();server.kill('SIGTERM');rmSync(dir,{recursive:true,force:true});}

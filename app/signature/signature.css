@@ -351,3 +351,119 @@ body:has(.sg-shell) .accountbar{display:none}
  .sg .sg-notify .modal,.sg .academy-help-dialog{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);overflow:auto}
  .sg .academy-help-dialog{inset-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}
 }
+
+/* Keep the active record and its actions ahead of secondary tools. */
+.sg .sg-tool .task-content{padding-top:10px}
+.sg .sg-tool .task-content .titlebar{margin:0 0 6px;gap:6px;align-items:center}
+.sg .sg-tool .task-content .titlebar h1,.sg .sg-main .ent .ent-header h1,.sg .sg-main .academy-one .one-heading h1{font-size:clamp(23px,3vw,32px);line-height:1.1;margin:0}
+.sg .sg-tool .task-content .campusbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0;margin:0 0 6px;border:none;background:transparent}
+.sg .sg-tool .task-content .campusbar label{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+.sg .sg-tool .task-content .campusbar select{min-width:0;width:auto;max-width:100%;margin:0;padding:6px}
+.sg .sg-tool .task-content .campusbar span{font-size:12px}
+.sg .task-extras,.sg #attendance-review{margin-block:18px;scroll-margin-top:130px}
+.sg .task-extras>summary,.sg .trainingcenter summary,.sg .ent>details>summary{cursor:pointer;color:var(--blue);font-weight:600;padding:10px 0}
+.sg .task-extras .academy-showcase-button{position:static}
+.sg .sg-main .ent .ent-header,.sg .sg-main .academy-one .one-heading{margin:0 0 8px;padding-block:4px}
+.sg .sg-main .ent .ent-header p{margin:4px 0}
+.sg .sg-tool .trainingcenter .trainingcontrols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:5px 0;padding:0;background:none;border:0}
+.sg .sg-tool .trainingcenter .trainingcontrols label{display:grid;min-width:0;gap:2px;font-size:12px;margin:0}
+.sg .sg-tool .trainingcenter :is(input:not([type=checkbox]),select){box-sizing:border-box;min-width:0;max-width:100%;width:100%;margin:0;padding:6px 8px;min-height:38px}
+.sg .sg-tool .trainingcenter .attendance-switch select{width:auto;max-width:60%}
+.sg .attendance-switch,.sg .attendance-actions,.sg .attendance-save{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px;flex-wrap:wrap}
+.sg .attendance-switch a{color:var(--blue)}
+.sg .attendance-actions details[open]{flex-basis:100%}
+.sg .attendance-actions label,.sg .attendance-save .checkboxlabel{display:flex;gap:6px;align-items:center;margin:0;font-size:13px}
+.sg .trainingcenter input[type=checkbox]{flex:0 0 20px;width:20px;height:20px;margin:0}
+.sg .attendance-save{background:var(--sheet);border-block:1px solid var(--rule);padding:6px;position:sticky;top:72px;z-index:2}
+.sg .attendance-save label{flex:1}
+.sg .sg-tool .trainingcenter .dailyroster{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:6px 0}
+.sg .sg-tool .trainingcenter .dailycard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px 16px;padding:10px;margin:0;scroll-margin-top:185px}
+.sg .dailycard .dailyname,.sg .dailycard details[open]{grid-column:1/-1}
+.sg .sg-tool .dailycard .dailyname{margin:0;padding:0;min-width:0;overflow-wrap:anywhere}
+.sg .dailycard .dailyname small{display:block}
+.sg .sg-tool .dailycard .attendancebuttons{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+.sg .sg-tool .dailycard .attendancebuttons button{flex:1 0 auto;padding:6px;font-size:13px}
+.sg .sg-tool .dailycard .attendancebuttons button[aria-pressed=true]{background:var(--blue);color:var(--sheet)}
+.sg .trainingcenter .dailycard summary{font-size:13px;padding:6px 0}
+.sg .trainingcenter .dailycard label{min-width:0;margin:0}
+@media(max-width:950px){
+ .sg .attendance-save{top:calc(60px + env(safe-area-inset-top,0px))}
+ .sg .sg-tool .trainingcenter .trainingcontrols{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+ .sg .sg-tool .trainingcenter .trainingcontrols label:last-child{grid-column:1/-1;display:flex;align-items:center;gap:6px}
+ .sg .sg-tool .trainingcenter .trainingcontrols label:last-child input{flex:1}
+ .sg .sg-tool .trainingcenter :is(input:not([type=checkbox]),select){font-size:16px;min-height:44px}
+ .sg .sg-tool .trainingcenter :is(button,summary,.checkboxlabel){min-height:44px;display:flex;align-items:center}
+ .sg .sg-tool .trainingcenter .dailycard{grid-template-columns:minmax(0,1fr);gap:3px}
+ .sg .sg-tool .trainingcenter .dailycard .formgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .sg .sg-tool .dailycard .moodbuttons{display:flex;flex-wrap:wrap}
+ .sg .sg-tool .dailycard .dailyname{flex-wrap:wrap;gap:4px}
+ .sg .sg-tool .dailycard .dailyname>div{min-width:110px}
+ .sg .attendance-save .checkboxlabel{font-size:12px;min-width:110px}
+ .sg .attendance-save button{padding-inline:6px;font-size:13px}
+ .sg .sg-tool .task-content .campusbar select{min-height:44px;font-size:16px}
+ .sg .sg-tool .task-content .campusbar span{display:none}
+ .sg .sg-tool .trainingcenter .attendance-switch select{font-size:14px;max-width:54%}
+}
+.sg .mobile-command{display:none}
+.sg .one-ask{display:flex;gap:6px;margin:4px 0 12px}
+.sg .one-ask input{flex:1;min-width:0;margin:0}
+.sg .sg-tool .trainingcenter .dailycard .dailyname{display:flex;flex-direction:row;align-items:center;gap:6px;flex-wrap:wrap}
+.sg .sg-tool .trainingcenter .dailycard .dailyname h3{margin:0;font-size:16px}
+.sg .sg-tool .trainingcenter .dailycard .dailyname>div{flex:1;min-width:110px}
+.sg .sg-tool .trainingcenter .dailycard .dailyname small{font-size:12px}
+.sg .sg-tool .trainingcenter .dailycard .dailyname small:empty{display:none}
+.sg .sg-tool .trainingcenter .dailycard .entry-times>summary{color:var(--blue);justify-content:start}
+.sg .sg-tool .trainingcenter .dailycard .entry-times>summary:before{content:'▸';margin-right:6px}
+.sg .sg-tool .trainingcenter .dailycard .entry-times[open]>summary:before{content:'▾'}
+.sg .sg-tool .task-content .campusbar label,.sg .sg-tool .trainingcenter .trainingcontrols label:last-child{flex-direction:row;align-items:center}
+.sg .sg-tool .task-content .campusbar label{flex:1}
+.sg .sg-tool .task-content .campusbar select{flex:1;max-width:320px}
+.sg .sg-tool .task-content .titlebar{justify-content:space-between}
+@media(max-width:950px){
+ .sg .sg-bar .mobile-command{display:flex;align-items:center;justify-content:center;flex:0 0 44px;min-height:44px;font-size:22px}
+ .sg .one-launch{display:none}
+ .sg .sg-bar .sg-mobile-logo{flex-shrink:1}
+ .sg .sg-tool .trainingcenter .dailycard .attendancebuttons button{padding:3px;font-size:12px}
+ .sg .sg-tool .trainingcenter .dailycard .attendancebuttons{gap:2px}
+ .sg .sg-tool .trainingcenter .dailycard .entry-times>summary{padding:0}
+ .sg .sg-tool .task-content:has(.trainingcenter) .titlebar,.sg .sg-tool .task-content:has(.trainingcenter) .campusbar{display:inline-flex;vertical-align:middle}
+ .sg .sg-tool .task-content:has(.trainingcenter) .titlebar{width:40%}
+ .sg .sg-tool .task-content:has(.trainingcenter) .titlebar h1{font-size:19px}
+ .sg .sg-tool .task-content:has(.trainingcenter) .campusbar{width:60%;font-size:12px}
+ .sg .sg-tool .task-content:has(.trainingcenter) .campusbar label{font-size:12px}
+ .sg .sg-tool .trainingcenter .attendance-actions summary{padding:0}
+}
+.sg .task-secondary>summary,.sg .sg-staff-start>details>summary{cursor:pointer;color:var(--blue);font-weight:600;padding-block:10px}
+.sg .sg-staff-start:has(>details:not([open])){display:block;margin:0;padding:0 var(--workspace-gutter)}
+.sg .sg-main .sg-band{padding:12px 18px;min-height:0}
+.sg .sg-main .sg-band h1{font-size:clamp(25px,3vw,36px);margin:4px 0}
+.sg .sg-main .sg-band p{margin:0;line-height:1.35}
+.sg .sg-tool .task-content .panel{overflow-wrap:anywhere}
+.sg .sg-tool .task-content .trainingtabs,.sg .sg-tool .task-content .calendar-month-switch{display:flex;flex-wrap:wrap;min-width:0;gap:4px}
+.sg .sg-tool .task-content .trainingtabs button{margin:0;min-height:44px;padding:6px 10px}
+.sg .sg-tool .task-content .calendar-month-switch h3{font-size:16px}
+.sg .sg-tool .task-content .calendar-toolbar{grid-template-columns:minmax(0,1fr)}
+.sg .sg-tool .task-content .calendar-toolbar>*{min-width:0}
+.sg .sg-tool .task-content .integrations-center{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.sg .sg-tool .task-content .integrations-center :is(input,select,button){max-width:100%;min-width:0;white-space:normal}
+.sg .sg-tool .task-content .driver-playbook button{min-width:0;max-width:100%;white-space:normal}
+.sg .sg-tool .task-content .panel>select,.sg .sg-tool .task-content .standalone select{min-width:0;max-width:100%}
+.sg .sg-tool .task-content .attendance-toolbar{position:sticky;top:72px;z-index:3;background:var(--sheet);padding-inline:6px}
+.sg .sg-tool .task-content .attendance-toolbar:has(details[open]){position:static}
+.sg .sg-tool .task-content .attendance-save{position:static}
+.sg .trainingcenter[data-unsaved-attendance=false] .attendance-toolbar:not(:has(details[open])){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sg .trainingcenter[data-unsaved-attendance=false] .attendance-actions{flex:1}
+.sg .sg-tool .task-content .attendance-actions>label{min-height:44px}
+@media(max-width:950px){
+ .sg .sg-tool .task-content .attendance-toolbar{top:calc(60px + env(safe-area-inset-top,0px))}
+ .sg .sg-tool .task-content .attendance-prefix{display:none}
+ .sg .sg-tool .task-content .attendance-actions>label,.sg .sg-tool .task-content .attendance-actions summary{font-size:12px}
+ .sg .sg-tool .task-content .attendance-actions{gap:2px}
+ .sg .sg-tool .task-content .attendance-toolbar{padding-inline:0}
+ .sg .sg-tool .task-content .attendance-save{padding:3px}
+ .sg .sg-tool .task-content .attendance-save button{font-size:12px}
+ .sg .sg-tool .task-content .panel{padding:12px}
+ .sg .sg-tool .task-content .panel .sectionhead{gap:6px;flex-wrap:wrap}
+ .sg .sg-tool .task-content .panel .sectionhead h2{font-size:18px;margin:0}
+ .sg .sg-tool .task-content .panel .sectionhead p{margin-block:4px}
+}

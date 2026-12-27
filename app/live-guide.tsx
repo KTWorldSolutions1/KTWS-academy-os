@@ -62,7 +62,7 @@ export function LiveGuide({role,scope,nav,current,shell,question,ask,selected,se
  {related.length>0&&<><h4>Related procedures</h4><div className="guide-controls">{related.map(link)}</div></>}
  </article>:<>
  {!question&&<>
- <details><summary>On a phone or installed app</summary><p>Tap Navigation (☰) at the upper left. Tap a department to open it or its arrow to show tools. Scroll for more departments. Choose All tools to browse by category. Use Close drawer to return without changing screens.</p><p>Tap the bell for notifications or your initials to check your campus. If a tool is missing, confirm your campus and role with a manager. If the header looks outdated, save your work and reopen the app in Safari to check for a newer version.</p></details>
+ <details><summary>On a phone or installed app</summary><p>Tap Navigation (☰) at the upper left. Tap a department to open it or its arrow to show tools. Scroll for more departments. Choose All tools to browse by category. Use Close drawer to return without changing screens.</p><p>Tap the command symbol for Academy One. On record pages, expand Related tools at the bottom for messages, the time clock and practice. Tap the bell for notifications or your initials to check your campus. If a tool is missing, confirm your campus and role with a manager. If the header looks outdated, save your work and reopen the app in Safari to check for a newer version.</p></details>
  <h3>Start here · {role}</h3><p>Check your campus first. Choose a task, review the steps and open the screen. Return to the guide to resume.</p>
  {context&&<button className="guide-open" onClick={()=>request(context)}>What does this page do?</button>}
  {allPaths.map(path=><details key={path.name} open={path===relevant[0]}>

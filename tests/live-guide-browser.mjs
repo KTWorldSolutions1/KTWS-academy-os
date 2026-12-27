@@ -60,6 +60,7 @@ export async function guideCheck(ctx,origin,role){
   const home=tab.getByRole('region',{name:'My work today'});
   await home.waitFor();
   assert.equal(new URL(tab.url()).searchParams.get('view'),role==='Enrollment specialist'?'leads':role==='Front desk'?'calendar':'overview');
+  if(!await home.getByRole('button',{name:'All tasks'}).isVisible())await home.locator(':scope > details > summary').click();
   await home.getByRole('button',{name:'All tasks'}).click();
   await tab.locator('.titlebar h1').first().waitFor();
   assert.equal(new URL(tab.url()).searchParams.get('view'),'tasks');

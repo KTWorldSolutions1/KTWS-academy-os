@@ -28,7 +28,7 @@ export default function CampusReadiness({records,role,saveMany,busy,demo}:Props)
   if(ok){setMessage('School readiness review saved. This does not confirm approval by a licensing agency.');setForm(null);}
   else setError('Unable to save. Check the recorded evidence, date or campus and try again.');
  }
- return <section className="panel campus-review"><div className="sectionhead"><div><p className="eyebrow">MANAGER REVIEW · ALL CAMPUSES</p><h2>Campus Readiness</h2><p className="muted">A simple checklist for Greensboro, Mansfield and Dallas. Track supporting evidence for operational items separately from any actual state or federal agency approval.</p></div><ShieldCheck size={27}/></div>
+ return <section className="panel campus-review"><div className="sectionhead"><div><h2>Campus Readiness</h2><p className="muted">Track operational evidence separately from agency approval.</p></div><ShieldCheck size={27}/></div>
  <div className="readiness-overview">{snapshots.map(summary=><button type="button" key={summary.campusId} className={campus?.id===summary.campusId?'selected':''} onClick={()=>{setCampusId(summary.campusId);setForm(null);}}><b>{summary.name}</b><strong>{summary.reviewed} <small>of {summary.checks.length} reviewed</small></strong><span>{summary.blocked} blocked • {summary.overdue} past review date</span></button>)}</div>
  {!campus&&<p className="muted">Create or activate a campus before recording its operational checks.</p>}
  {current&&<><div className="todayfocus"><h3>{campus?.name} — items to check</h3><p>{current.reviewed} areas have manager review evidence. {current.unrecorded} have never been recorded, and {current.blocked} are flagged as blocked.</p><p className="footnote">{current.notice}</p></div>

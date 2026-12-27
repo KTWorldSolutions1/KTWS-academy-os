@@ -22,7 +22,7 @@ export default function SafetyDesk({records,role,saveMany,busy,demo}:Props){
   else setError('The report could not be saved. Check the campus and entered details; then try again.');
  }
  return <div className="school-safety">
-  <section className="panel"><div className="sectionhead"><div><p className="eyebrow">SCHOOL SAFETY</p><h2>Report a Safety Concern</h2><p className="muted">Anyone on the team can report a hazard, near miss, or vehicle incident. Only authorized campus leaders can see submitted reports and record their review.</p></div><ShieldCheck size={28}/></div>
+  <section className="panel"><div className="sectionhead"><div><p className="muted">Report hazards, near misses or incidents. Only authorized campus leaders can review reports.</p></div><ShieldCheck size={28}/></div>
    <div className="todayfocus safety-emergency"><strong><AlertTriangle size={19}/> Immediate danger?</strong><p>Stop unsafe training, follow the campus emergency plan, and contact emergency services or the on-duty supervisor now. This form does not send emergency alerts or replace required state or employer incident reporting.</p></div>
    <div className="formgrid"><label>School campus<select value={campus?.id||''} onChange={e=>{setCampusId(e.target.value);setForm(null);setReview(null);}}>{campuses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label></div>
    <button type="button" className="primary" disabled={busy||!campus} onClick={newConcern}>Create safety report</button>

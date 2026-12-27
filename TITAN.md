@@ -346,3 +346,7 @@ Stabilize daily operations and synchronize the role-aware Live User Guide. Basel
 ### RMobile increment
 
 Restore safe-area mobile navigation and fit student portal controls. Recovered production 080c646. Reproduced the 32 by 42 menu and 441 px student header. Chrome and WebKit touch checks passed for five widths. The fictional portal upload now fits at each width. Automated suite, builds and dry run passed. Physical iPhone and authenticated production acceptance remain open. Live Guide includes updated mobile procedures. See docs/OPERATIONS-HANDOFF.md. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### RUsability increment
+
+Put attendance and daily records before secondary tools. Maintenance against 1af6be7. Existing attendance validation and persistence retained. Added confirmation for revisions, visible roster safeguards, five phone sizes and desktop checks, real fictional record readback, enrollment entry and Academy One help checks. Local suite 122 pass lines, production builds and dry run passed. See docs/task-first for the 73-screen inventory and before and after images. Full browser and Actions gates required before release. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
