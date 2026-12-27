@@ -324,3 +324,30 @@ body:has(.sg-shell) .accountbar{display:none}
 .sg .sg-staff-start .sg-actions{display:flex;flex-wrap:wrap;gap:8px}
 .sg .sg-staff-start button{max-width:100%;white-space:normal;min-height:41px}
 .sg .sg-staff-start summary{cursor:pointer;padding:10px 0}
+
+/* Reserve system chrome outside the interactive row, including standalone iOS. */
+.notification-bell{display:none}
+@media(max-width:950px){
+ .sg-shell{--safe-top:env(safe-area-inset-top,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px)}
+ .sg .sg-bar{box-sizing:border-box;height:calc(60px + var(--safe-top));padding:var(--safe-top) max(8px,var(--safe-right)) 0 max(8px,var(--safe-left));gap:4px}
+ .sg .sg-bar :is(.sg-mobile,.sg-search,.sg-profile),.sg .sg-bar .sg-notify>button,.sg .sg-sheet>.sg-row button{display:flex;flex:0 0 44px;min-width:44px;min-height:44px;justify-content:center;align-items:center;padding:0}
+ .sg .sg-bar .sg-location{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ .sg .sg-sheet{box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));scroll-padding-top:68px}
+ .sg .sg-sheet>.sg-row:first-child{position:sticky;top:0;z-index:1;background:var(--sheet);padding-bottom:4px}
+ .sg .sg-sheet nav .sg-nav-expand{flex-basis:44px;width:44px}
+ .sg .sg-sheet nav button,.sg .sg-sheet nav .sg-nav-children button{min-height:44px}
+ body:has(dialog.sg-sheet[open]){overflow:hidden}
+}
+@media(max-width:700px){
+ .sg .sg-bar .sg-mobile-logo{flex:0 1 90px;min-width:0;max-height:48px;object-fit:contain}
+ .sg .sg-bar .notification-bell{display:block}
+ .sg .sg-bar .sg-notify>button span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ .sg .sg-bar .sg-notify>button[data-unread=true]{position:relative}
+ .sg .sg-bar .sg-notify>button[data-unread=true]::after{content:"";position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+}
+@media(max-width:950px){
+ .sg-entry{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+ .sg .sg-notify .overlay{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+ .sg .sg-notify .modal,.sg .academy-help-dialog{max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);overflow:auto}
+ .sg .academy-help-dialog{inset-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}
+}

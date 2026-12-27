@@ -145,7 +145,7 @@ export default function Shell(p:Props){
  <aside className="sg-side"><button className="sg-logo" aria-label="Home" onClick={()=>route(home==='tool'?startModule(p.role):home,undefined,cid)}><img src={compact?'/favicon.svg':logo} alt="Lone Star Truck Driving Academy"/></button>
  <nav>{nav}</nav><div className="sg-foot"><button onClick={()=>setCompact(!compact)} aria-label={compact?'Expand sidebar':'Collapse sidebar'}><PanelLeftClose size={18}/><span>{compact?'Expand':'Collapse'}</span></button><small>LOCAL &nbsp; / &nbsp; ACADEMY OS 3.0</small></div></aside>
  <div className="sg-body"><header className="sg-bar">
- <button className="sg-mobile" aria-label="Navigation" onClick={()=>setDrawer('Navigation')}><Menu/></button>
+ <button className="sg-mobile" aria-label="Navigation" aria-haspopup="dialog" aria-expanded={drawer==='Navigation'} onClick={()=>setDrawer('Navigation')}><Menu/></button>
  <img className="sg-mobile-logo" src={logo} alt="Lone Star Truck Driving Academy"/><button className="sg-crumb" onClick={()=>setDrawer('All tools')}>Academy OS <ChevronRight size={15}/><b>{title}</b><ChevronDown size={14}/></button>
  <button aria-label="Find anything ⌘ K · Command search" className="sg-search" onClick={()=>p.setQuick(true)}><Search size={17}/><span>Find anything</span><kbd>⌘ K</kbd></button>
  <button className="sg-location" onClick={()=>setDrawer('Profile')}><MapPin size={16}/>{page==='tool'?campuses.find(c=>c.id===p.campusFilter)?.name||(p.campusFilter==='__legacy__'?'Unassigned campus':'All campuses'):campus?.name||'Campus'}<ChevronDown size={14}/></button>

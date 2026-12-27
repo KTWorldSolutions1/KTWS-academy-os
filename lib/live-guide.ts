@@ -137,4 +137,4 @@ export function findArticles(list:Article[],text:string){
  }).filter(x=>!words.length||x.n>0).sort((a,b)=>b.n-a.n).map(x=>x.a);
 }
 
-export const revisions=[['2026-12-26','Added graduation evidence review and help for historical grades.'],['2026-12-27','Reviewed role paths, source controls, activity corrections and task instructions.']];
+export const revisions=[['2026-12-26','Added graduation evidence review and help for historical grades.'],['2026-12-27','Reviewed role paths, source controls, activity corrections and task instructions.'],['2026-12-27','Updated mobile navigation, notifications and installed app guidance.']];

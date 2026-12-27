@@ -147,3 +147,9 @@ Acceptance uses a fictional administrator file upload, authenticated source revi
 Academy One historical review shortcut
 
 Managers can enter “Review graduation for” followed by a student number or name. The assistant shows the campus-scoped result, offers a choice for multiple matches and opens the existing Graduation tab. The shortcut records no grades or decisions. Search for graduation in Find a task or get help. The assistant now shows up to three common actions before the full searchable list and omits technical mode labels. Fictional Chrome exercised the search, student lookup, record link and original document form. Further human usability acceptance remains open.
+
+## Mobile maintenance checkpoint · 2026-12-27
+
+Production baseline 080c646b8e2fc678f6fec14d2cf3106768ade366, workflow run 52057015018. The shared header now reserves safe areas and 44 px controls. On phones tap Navigation, then the department name or adjacent arrow. All tools opens the authorized categories. The bell opens notifications. See the Live User Guide for recovery steps.
+
+The release gate exercises a fictional Campus Manager with touch emulation and safe-area insets at 320, 375, 390, 414 and 430 px. Real iPhone Safari and Home Screen verification remain a field check. No migration or change to student evidence. Preserve the prior deployment and D1 checkpoint. See the mobile stabilization pull request for deployment evidence and outstanding limitations.
