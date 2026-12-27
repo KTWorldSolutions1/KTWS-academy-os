@@ -13,14 +13,14 @@ export default function OneCommand({campus,context}:{campus:R;context?:R}){
  const [alerts,alertList]=useState<Alert[]>([]);
  const Speech=(window as any).SpeechRecognition||(window as any).webkitSpeechRecognition;
  const recording=useRef<any>(null);
- async function send(operation:string,current?:Result){
+ async function send(operation:string,current?:Result,request=prompt){
   if(busy)return;
-  if(operation==='plan'&&!current&&helpIntent(prompt,'')){
-   ref.current?.close();window.dispatchEvent(new CustomEvent('academy:guide',{detail:prompt}));return;
+  if(operation==='plan'&&!current&&helpIntent(request,'')){
+   ref.current?.close();window.dispatchEvent(new CustomEvent('academy:guide',{detail:request}));return;
   }
   wait(true);warn('');
   try{
-   const response=await fetch('/api/academy-one',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'command',operation,campusId:campus.id,id:current?.id||crypto.randomUUID(),revision:current?.revision,inputs:current?.inputs,prompt:current?.prompt||prompt})});
+   const response=await fetch('/api/academy-one',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'command',operation,campusId:campus.id,id:current?.id||crypto.randomUUID(),revision:current?.revision,inputs:current?.inputs,prompt:current?.prompt||request})});
    const result=await response.json();
    if(!response.ok)throw Error(result.error||'Command unavailable');
    if(operation==='history'){list(result.history);allow(result.allowed);alertList(result.alerts||[])}
@@ -38,9 +38,18 @@ export default function OneCommand({campus,context}:{campus:R;context?:R}){
    if(!Object.hasOwn(templates,key))return;
    type(templates[key]);set(undefined);warn('');launch();
   }
+  function ask(event:Event){
+   const request=(event as CustomEvent).detail;
+   if(typeof request!=='string'||request.length>180||ref.current?.open)return;
+   if(!request){launch();return}
+   type(request);set(undefined);warn('');
+   if(!helpIntent(request,''))ref.current?.showModal();
+   void send('plan',undefined,request);
+  }
+  window.addEventListener('academy:prompt',ask);
   window.addEventListener('academy:assist',assist);
   window.addEventListener('keydown',shortcut);
-  return ()=>{window.removeEventListener('academy:assist',assist);window.removeEventListener('keydown',shortcut);recording.current?.abort()};
+  return ()=>{window.removeEventListener('academy:prompt',ask);window.removeEventListener('academy:assist',assist);window.removeEventListener('keydown',shortcut);recording.current?.abort()};
  },[busy]);
  function dictate(){
   if(!window.confirm('Voice recognition may use a browser service. Use only non-sensitive command words.'))return;

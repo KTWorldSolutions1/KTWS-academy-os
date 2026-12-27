@@ -149,11 +149,12 @@ export default function Shell(p:Props){
  <img className="sg-mobile-logo" src={logo} alt="Lone Star Truck Driving Academy"/><button className="sg-crumb" onClick={()=>setDrawer('All tools')}>Academy OS <ChevronRight size={15}/><b>{title}</b><ChevronDown size={14}/></button>
  <button aria-label="Find anything ⌘ K · Command search" className="sg-search" onClick={()=>p.setQuick(true)}><Search size={17}/><span>Find anything</span><kbd>⌘ K</kbd></button>
  <button className="sg-location" onClick={()=>setDrawer('Profile')}><MapPin size={16}/>{page==='tool'?campuses.find(c=>c.id===p.campusFilter)?.name||(p.campusFilter==='__legacy__'?'Unassigned campus':'All campuses'):campus?.name||'Campus'}<ChevronDown size={14}/></button>
+ {campus&&<button className="mobile-command" aria-label="Academy One commands" onClick={()=>window.dispatchEvent(new CustomEvent('academy:prompt',{detail:''}))}>⌘</button>}
  <div className="sg-notify"><NotificationCenter/></div>
  <button className="sg-profile" aria-label={p.email.slice(0,2).toUpperCase()+' · Profile and appearance'} onClick={()=>setDrawer('Profile')}>{p.email.slice(0,2).toUpperCase()}</button></header>
  {p.error&&<p className="error" role="alert">{p.error}</p>}
  {page==='tool'?<div className="sg-tool">
- {staffHome&&<section className="sg-staff-start" aria-label="My work today">
+ {staffHome&&<section className="sg-staff-start" aria-label="My work today"><details open={!inbound&&!desk}><summary>Today’s work · {assigned.length} due</summary>
  <div><strong>{inbound?'Admissions':desk?'Front desk':'Administration'} · {campus?.name}</strong>
  <p>{inbound?'Check due follow-ups before starting another application.':desk?'Check appointments, record arrivals and notify the host.':'Check correspondence, missing documents and open requests.'}</p></div>
  <div className="sg-actions">
@@ -165,7 +166,7 @@ export default function Shell(p:Props){
  </div>
  {assigned.length>0&&<details><summary>Assigned work due · {assigned.length}</summary>
  <div className="sg-actions">{assigned.map(x=><button key={x.id} onClick={()=>route(x.page,x.key,cid)}>{x.day||'Undated'} · {x.title}</button>)}</div></details>}
- </section>}
+ </details></section>}
  {p.original}</div>:<main className="sg-main">
  <div className="sg-strip"><span>{now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone})}</span>
  <button disabled={sync||p.busy} onClick={async()=>{setSync(true);try{await p.refresh()}finally{setSync(false)}}}><RefreshCw size={14}/>{sync?'Refreshing':online?'Refresh':'Offline'} · {time} {timeZone.endsWith('Chicago')?'CT':'ET'}</button></div>

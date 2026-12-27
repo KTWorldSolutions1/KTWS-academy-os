@@ -197,3 +197,9 @@ Historical review deployed via PR #153 at 86e4ddeab2aeb6db2f6688d6d68cf1b8e513f4
 Production baseline 080c646b8e2fc678f6fec14d2cf3106768ade366, workflow run 52057015018. The shared header now reserves safe areas and 44 px controls. On phones tap Navigation, then the department name or adjacent arrow. All tools opens the authorized categories. The bell opens notifications. See the Live User Guide for recovery steps.
 
 The release gate exercises a fictional Campus Manager with touch emulation and safe-area insets at 320, 375, 390, 414 and 430 px. Real iPhone Safari and Home Screen verification remain a field check. No migration or change to student evidence. Preserve the prior deployment and D1 checkpoint. See the mobile stabilization pull request for deployment evidence and outstanding limitations.
+
+## 2026-12-27 · Task-first maintenance
+
+Take Attendance now starts with the daily roster in the authorized campus scope. Choose the date, group and location, mark actual attendance, review the instructor and times, then save. Scheduled windows are informational only. Use History & reports for the original records and corrections. Other training tools remain in the workspace selector. Phone users can open Academy One from the header.
+
+[Audit and fictional before/after captures](docs/task-first/README.md) cover the staff inventory. The release gate checks search, review, actual persisted duration and navigation to enrollment. Production rollback baseline is 1af6be7ecf8093c80e0f5cd60abcc4e9b53cb919. No new migration. Production evidence belongs to the associated pull request.

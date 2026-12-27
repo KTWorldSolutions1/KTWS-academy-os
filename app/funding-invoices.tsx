@@ -50,7 +50,7 @@ export default function FundingInvoices({records,role,busy,demo,saveMany}:Props)
   const win=window.open('','_blank');if(!win){setFeedback('Allow print pop-ups, then use Print/Save as PDF.');return;}
   win.document.write(html);win.document.close();
  }
- return <section className="panel funding-invoice-center"><div className="sectionhead"><div><p className="eyebrow">FUNDING • AGENCY RECEIVABLES</p><h2>Generate WIOA & external funding invoices</h2><p className="muted">Create an invoice for a specific student, selected campus and verified agency authorization. Save as a school record and print/save a PDF to deliver by the approved secure billing channel.</p></div><FileText size={26}/></div>
+ return <section className="panel funding-invoice-center"><div className="sectionhead"><div><p>Verify the agency authorization. Deliver saved invoices through an approved secure channel.</p></div><FileText size={26}/></div>
  <div className="formgrid"><label>Campus<select value={campus?.id||''} onChange={e=>{setCampusId(e.target.value);setSelected('');setDraft(null);setFeedback('');find('');filterBy('All');}}>{campuses.map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</select></label><label>Student<select value={student?.id||''} disabled={!!draft} onChange={e=>setSelected(e.target.value)}>{!students.length&&<option value="">No enrolled students</option>}{students.map(s=><option value={s.id} key={s.id}>{s.name} · {s.fundingType||'Funding unknown'}</option>)}</select></label></div>
  <details><summary>Campus funding deadline report</summary>
  <p>Invoice face values by sponsor program. These figures do not represent paid balances or collections.</p>

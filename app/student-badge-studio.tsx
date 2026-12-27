@@ -95,7 +95,7 @@ export default function StudentBadgeStudio({records,role,demo,busy,saveMany,init
   }catch{windowRef.close();setError('The approved photo could not be prepared for printing.');}
  }
  return <div className="student-badge-studio">
-  <section className="panel"><div className="sectionhead"><div><p className="eyebrow">STUDENTS → PROFILE PHOTOS & ID BADGES</p><h2><IdCard size={28}/> Student Photo & Badge Studio</h2><p className="muted">This is the dedicated location for adding a student's portrait to their school profile, reviewing it, assigning a badge number and printing the card. Real portraits are stored in the private R2 document vault.</p></div><ShieldCheck size={27}/></div>
+  <section className="panel"><div className="sectionhead"><div><p>Store portraits only in the private student file.</p></div><ShieldCheck size={27}/></div>
    <div className="badge-studio-steps"><span>① Select student</span><span>② Upload photo</span><span>③ Review / approve</span><span>④ Save ID</span><span>⑤ Print badge</span></div>
    <div className="formgrid"><label>Find a student by name or school ID<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search a student…"/></label><label>Student profile<select value={student?.id||''} onChange={e=>setStudentId(e.target.value)}>{choices.map(s=><option key={s.id} value={s.id}>{s.name} · {records.find(c=>c.id===s.campusId)?.name||'Campus'}</option>)}</select></label></div>
    {!student&&<p className="notice">Add students and assign them to an authorized campus before issuing school ID cards.</p>}
