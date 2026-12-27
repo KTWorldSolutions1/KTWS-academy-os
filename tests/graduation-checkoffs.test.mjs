@@ -22,7 +22,7 @@ try{
  assert.equal(owner.status,200);
  const ca={id:crypto.randomUUID(),kind:'campuses',name:'Greensboro',status:'Active'};
  const cb={id:crypto.randomUUID(),kind:'campuses',name:'Dallas',status:'Active'};
- const session={id:'training-session',date,phase:'Classroom',attendance:'Present',hours:1,mode:'Instruction',instructor:'School instructor'};
+ const session={id:'training-session',date,phase:'Classroom',attendance:'Present',hours:1,start:'09:00',end:'10:00',mode:'Instruction',instructor:'School instructor'};
  // Use a complete synthetic NC hour record: the lesson gate must still block
  // graduation independently of the state minimums.
  let dayOffset=2;
@@ -34,7 +34,7 @@ try{
  ];
  const trainingSessions=[session,...groups.flatMap(([phase,mode,hours])=>hours.map((h,i)=>{
   const sessionDate=new Date(Date.now()-(dayOffset++)*86400000).toISOString().slice(0,10);
-  return {id:phase+'-'+mode+'-'+i,date:sessionDate,phase,mode,hours:h,attendance:'Present',instructor:'School instructor',...(mode==='Student driving'?{studentOperatedVehicle:true,...(i===2?{nightDrivingHours:3,nightDrivingEvidence:'Synthetic test dusk-to-dawn highway conditions and route'}:{})}:{})};
+  return {id:phase+'-'+mode+'-'+i,date:sessionDate,phase,mode,hours:h,start:'14:00',end:(14+h)+':00',attendance:'Present',instructor:'School instructor',...(mode==='Student driving'?{studentOperatedVehicle:true,...(i===2?{nightDrivingHours:3,nightDrivingEvidence:'Synthetic test dusk-to-dawn highway conditions and route'}:{})}:{})};
  }))];
  const proficiency=['Yard','Road'].flatMap(phase=>skills[phase].map((skill,i)=>({id:phase+'-'+i,phase,skill,level:'Proficient',signed:true,criticalError:false,rubric:Object.fromEntries(criteria[phase].map(k=>[k,'Independent'])),instructor:'School instructor',date})));
  const original={id:crypto.randomUUID(),kind:'students',name:'Fictional test graduate',status:'Road',campusId:ca.id,program:'Class A',sessions:trainingSessions,evaluations:proficiency,

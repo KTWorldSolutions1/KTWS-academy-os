@@ -1,0 +1,25 @@
+.att-week-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.att-week-line{display:grid;grid-template-columns:minmax(110px,2fr) repeat(7,minmax(0,1fr)) minmax(80px,1.4fr);gap:4px;align-items:center}
+.att-week-line>*{min-width:0;overflow-wrap:anywhere}
+.att-week-line small{display:block;font-size:12px}
+.sg .sg-tool .att-week-line button{display:grid;gap:4px;min-height:54px;justify-content:center;text-align:center;white-space:normal;padding:4px;background:var(--tint);color:var(--ink);border:1px solid var(--rule)}
+.sg .sg-tool .att-week-line button:hover{border-color:var(--blue)}
+.att-week article,.att-record[open]{padding:10px;border:1px solid var(--rule);background:var(--sheet);margin-block:6px;break-inside:avoid}
+.att-record,.att-log{min-width:0;overflow-wrap:anywhere}
+.att-record{grid-column:1/-1}
+.att-record summary{cursor:pointer;font-weight:600}
+.att-log{padding:6px 0;border-bottom:1px solid var(--rule)}
+.att-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px}
+.att-totals div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid var(--rule)}
+.att-totals dd{margin:0;font-weight:600}
+@media(max-width:1100px){
+ .att-week-line{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .att-week-line>strong:first-child{grid-column:1/-1}
+ .att-week-line>strong:last-child{font-size:13px}
+}
+@media print{
+ body:has(.att-week) :is(.sg-bar,.sg-side,.sg-dock,.one-launch,.task-extras,.workspacefoot,.attendance-switch,.trainingcontrols,.att-week-controls button,.att-record){display:none!important}
+ .att-week-line{display:grid!important;grid-template-columns:2fr repeat(7,1fr) 1.5fr}
+ .att-week-line>strong:first-child{grid-column:auto}
+ .att-week-line button{display:block!important;color:black!important}
+}

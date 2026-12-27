@@ -233,8 +233,8 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/ai-evidence.ts` · anonymousEvidence
 - `lib/application-hold.ts` · holdDecision, pendingDeferrals
 - `lib/assignment-workflow.ts` · assignmentIssue, dueWorkForStaff
-- `lib/attendance-reconciliation.ts` · reconcileAttendance
-- `lib/attendance.ts` · attendanceRoster, attendancePhase, attendanceForDay, drivingTimeSummary
+- `lib/attendance-reconciliation.ts` · reconcileAttendance, confirmedRosterEntry
+- `lib/attendance.ts` · attendanceRoster, attendancePhase, attendanceForDay, drivingTimeSummary, attendanceWeek, attendanceTotals, attendanceCSV, attendanceChangeProblem
 - `lib/attention-alerts.ts` · deriveAttentionAlerts
 - `lib/calendar-ics.ts` · publicCampusEvents, createPublicCalendarIcs
 - `lib/campus-insights.ts` · campusInsights, combinedSchoolInsights
