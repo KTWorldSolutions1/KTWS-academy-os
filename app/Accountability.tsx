@@ -3,6 +3,7 @@ import {activities,concerns,minutes} from '../lib/accountability';
 
 export default function Accountability({campusId}:{campusId?:string}){
  const [caseNote,caseWrite]=useState('');
+ const [correction,edit]=useState({id:'',index:-1,seconds:'',reason:''});
  const portal=!campusId;
  const [data,set]=useState<any>(),[error,warn]=useState(''),[busy,lock]=useState(false),[lesson,pick]=useState(''),[activity,choose]=useState('Observation'),[note,write]=useState(''),[confirm,attest]=useState(false),[target,select]=useState(''),[category,classify]=useState('Correction'),[date,day]=useState(''),[who,person]=useState(''),[status,change]=useState('Investigating');
  async function act(op='list',r?:any){
@@ -14,8 +15,8 @@ export default function Accountability({campusId}:{campusId?:string}){
   }
   try{
    if(op!=='list'){
-    await call({op,id:r?.id||target,revision:r?.revision,lesson,activity,confirm:!!r?.sign,authorized:confirm,note:op==="case"?caseNote:note,category:r?.ack?'Acknowledged':category,state:status,enabled:!data.enabled});
-    write('');attest(false);select('');
+    await call({op,id:r?.id||target,revision:r?.revision,lesson,activity,confirm:!!r?.sign,authorized:confirm,index:correction.index,seconds:correction.seconds.trim()?Number(correction.seconds):null,note:['propose','approveCorrection','rejectCorrection'].includes(op)?correction.reason:op==='case'?caseNote:note,category:r?.ack?'Acknowledged':category,state:status,enabled:!data.enabled});
+    write('');attest(false);select('');edit({id:'',index:-1,seconds:'',reason:''});
    }
    set(await call({op:'list'}));
   }catch(e:any){warn(e.message+' Refresh before retrying.')}finally{lock(false)}
@@ -35,7 +36,7 @@ export default function Accountability({campusId}:{campusId?:string}){
   const response=await fetch('/api/academy-one',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'accountability',op:'export',campusId,date,student:who})});
   const data=await response.json();
   if(!response.ok)throw Error(data.error||'Unable to prepare export.');
-  const keys=['day','student','employee','lesson','unit','id'];
+  const keys=['day','student','employee','lesson','unit','id','revision'];
   const measures=['driving','road','range','observation','waiting','other','paused','breaks'];
   const escape=(v:any)=>'"'+String(v).replace(/^([\s=+@-])/,"'$1").replaceAll('"','""')+'"';
   const rows=[[...keys,...measures.map(k=>k+'_ms'),'verified_at'],...data.rows.map((x:any)=>[...keys.map(k=>x[k]),...measures.map(k=>x.time[k]),x.verified])];
@@ -68,13 +69,23 @@ export default function Accountability({campusId}:{campusId?:string}){
  {!shown.length&&<p>No matching sessions.</p>}
  {shown.map(r=>{
  const e=r.events[0],last=r.events.at(-1),mine=!portal&&r.employee===data.employee;
- const ack=cases.some(x=>x.session===r.id&&x.category==='Acknowledged');
+ const ack=cases.some(x=>x.session===r.id&&x.category==='Acknowledged'&&x.events[0].at>=(r.events.filter((e:any)=>e.op==='approveCorrection').at(-1)?.at||r.events[0].at));
  return <article key={r.id} style={{borderTop:'1px solid currentColor',paddingBlock:12}}>
- <strong>{r.day} · {r.name} · {r.state} · {last.activity}</strong>
+ <strong>{r.day} · {r.name} · {r.state} · {last.activity||last.state}</strong>
  <p>{e.start}–{e.end} · {e.phase} · {e.instructor} {e.vehicle} · attendance {r.attendance}</p>
  {r.state==='Running'&&<strong>Current activity · {minutes(Date.parse(data.now)-Date.parse(last.at)+tick)} min since start or resume. Refresh to check changes.</strong>}
  <p>Minutes at refresh · driving {minutes(r.time.driving)} · observation {minutes(r.time.observation)} · waiting {minutes(r.time.waiting)} · paused {minutes(r.time.paused)}</p>
- {r.events.map((x:any,i:number)=><p key={i}>{stamp(x.at)} · {x.op} · {x.activity} {x.note}</p>)}
+ {r.events.map((x:any,i:number)=><p key={i}>{stamp(x.at)} · {x.op} · {x.activity} {x.note} {x.duration!=null&&' · interval '+(x.index+1)+' · '+x.duration/1000+' seconds'}
+ {mine&&r.state==='Verified'&&last.op!=='propose'&&x.state==='Running'&&<button onClick={()=>edit({id:r.id,index:i,reason:'',seconds:''})}>Correct interval {i+1}</button>}</p>)}
+ {data.manager&&!mine&&last.op==='propose'&&<button onClick={()=>edit({id:r.id,index:last.index,reason:'',seconds:''})}>Review correction</button>}
+ {!portal&&correction.id===r.id&&<div>
+ {mine&&<label>Corrected active seconds for interval {correction.index+1}<input type="number" min="0" step="1" value={correction.seconds} onChange={e=>edit({...correction,seconds:e.target.value})}/></label>}
+ <label>Student-visible reason and evidence reference<textarea maxLength={1000} value={correction.reason} onChange={e=>edit({...correction,reason:e.target.value})}/></label>
+ {mine?<button onClick={()=>act('propose',r)}>Propose duration correction</button>:<>
+ <button onClick={()=>{if(window.confirm('Approve this duration change to the signed statement?'))void act('approveCorrection',r)}}>Approve correction</button>
+ <button onClick={()=>act('rejectCorrection',r)}>Reject correction</button></>}
+ <button onClick={()=>edit({...correction,id:''})}>Cancel review</button>
+ </div>}
  {data.manager&&['Running','Paused','Completed'].includes(r.state)&&<button onClick={()=>{if(note.trim()&&window.confirm('Exclude this session from verification? The reason and original events will be preserved.'))void act('exclude',r)}} disabled={!note.trim()}>Exclude with documented reason</button>}
  {mine&&['Running','Paused'].includes(r.state)&&<div className="one-inline">
  {r.state==='Running'?<><button onClick={()=>act('pause',r)}>Pause</button><button onClick={()=>act('switch',r)}>Switch to {activity}</button></>:<button onClick={()=>act('resume',r)}>Resume</button>}

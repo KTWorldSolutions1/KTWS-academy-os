@@ -19,7 +19,7 @@ export async function watch(ctx:any,b:any,rows:any[]){
   await db.prepare("INSERT INTO training_pilot VALUES(?,?,json_array(json(?))) ON CONFLICT(campus) DO UPDATE SET enabled=excluded.enabled,history=json_insert(history,'$[#]',json(?))").bind(c,+b.enabled,entry,entry).run();
   return reply({saved:true});
  }
- if(!enabled&&!['list','respond','case','export','exclude','week'].includes(op))return fail('Pilot inactive.',403);
+ if(!enabled&&!['list','respond','case','export','exclude','week','propose','approveCorrection','rejectCorrection'].includes(op))return fail('Pilot inactive.',403);
  const text=(s:any)=>typeof s==='string'?s.trim():'';
  const note=text(b.note);
  if(note.length>1000)return fail('Use up to 1,000 characters.');
@@ -55,7 +55,7 @@ export async function watch(ctx:any,b:any,rows:any[]){
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(manifest))))).map(v=>v.toString(16).padStart(2,'0')).join('');
   const id=crypto.randomUUID();
   await db.prepare('INSERT INTO audit(id,owner,record_id,action,at,payload,actor) VALUES(?,?,?,?,?,?,?)').bind(id,'academy-owner',c,'Verified instructional export prepared',now,JSON.stringify({count:selected.length,digest,day:text(b.date),student:text(b.student),delivery:'Manual reconciliation required'}),actor).run();
-  return reply({id,rows:selected.map((x:any)=>({id:x.id,student:x.student,day:x.day,unit:x.unit,lesson:x.lesson,employee:x.employee,verified:x.events.at(-1).at,time:accountTime(x.events,now)}))});
+  return reply({id,rows:selected.map((x:any)=>({id:x.id,student:x.student,day:x.day,unit:x.unit,lesson:x.lesson,employee:x.employee,revision:x.revision,verified:x.events.find((e:any)=>e.op==='verify').at,time:accountTime(x.events,now)}))});
  }
  if(op==='list'){
   const sessions=await list('SELECT * FROM training_watch WHERE campus=?'+(student?" AND student=? AND state='Verified'":manager?'':' AND employee=?')+' ORDER BY day DESC,rowid DESC',...(student?[student.id]:manager?[]:[employee]));
@@ -79,17 +79,41 @@ export async function watch(ctx:any,b:any,rows:any[]){
  }
  if(student){
   if(op!=='respond'||![...concerns,'Acknowledged'].includes(b.category)||(!note&&b.category!=='Acknowledged'))return fail('Please describe your concern.',403);
+  let version='';
   if(b.id||['Acknowledged','Correction','Disputed duration'].includes(b.category)){
-   if(!await db.prepare("SELECT id FROM training_watch WHERE campus=? AND student=? AND id=? AND state='Verified'").bind(c,student.id,b.id||'').first())return fail('Select your verified record.',403);
+   const record=await db.prepare("SELECT * FROM training_watch WHERE campus=? AND student=? AND id=? AND state='Verified'").bind(c,student.id,b.id||'').first();
+   if(!record)return fail('Select your verified record.',403);
+   version=parse(record).events.filter((e:any)=>e.op==='approveCorrection').at(-1)?.at||'';
+   if(b.category==='Acknowledged'&&record.revision!==b.revision)return fail('Review the latest statement first.');
   }
   const ack=b.category==='Acknowledged';
   const events=[{actor,at:now,note:ack?'Receipt acknowledged':note,state:ack?'Acknowledged':'Submitted',public:true}];
-  await db.prepare('INSERT OR IGNORE INTO training_reviews VALUES(?,?,?,?,?,?,?,1)').bind(ack?'ack-'+b.id:crypto.randomUUID(),c,student.id,b.id||'',b.category,events[0].state,JSON.stringify(events)).run();
+  await db.prepare('INSERT OR IGNORE INTO training_reviews VALUES(?,?,?,?,?,?,?,1)').bind(ack?'ack-'+b.id+version:crypto.randomUUID(),c,student.id,b.id||'',b.category,events[0].state,JSON.stringify(events)).run();
   return reply({saved:true});
  }
  const start=op==='start';
  const old=start?null:await db.prepare('SELECT * FROM training_watch WHERE campus=? AND id=?').bind(c,b.id||'').first();
  if(!start&&(!old||old.revision!==b.revision))return fail('Refresh the session.');
+ if(['propose','approveCorrection','rejectCorrection'].includes(op)){
+  if(!old||old.state!=='Verified'||!note)return fail('Select a signed record and give the reason and evidence.');
+  const events=parse(old).events,last=events.at(-1);
+  if(events.length>=450)return fail('Archive review required.');
+  if(op==='propose'){
+   if(!employee||employee!==old.employee)return fail('Only the supervising instructor may propose changes.',403);
+   if(last.op==='propose')return fail('A manager must decide the earlier proposal first.');
+   const index=b.index,segment=events[index];
+   if(!Number.isInteger(index)||segment?.state!=='Running')return fail('Select the recorded activity interval.');
+   const duration=b.seconds*1000;
+   const original=Date.parse(events[index+1].at)-Date.parse(segment.at);
+   if(!Number.isInteger(b.seconds)||duration<0||duration>original)return fail('Corrected seconds must be within the observed interval.');
+   events.push({at:now,actor,op,state:'Proposed',index,duration,note});
+  }else{
+   if(!manager||employee===old.employee||actor===last.actor)return fail('Independent management review required.',403);
+   if(last.op!=='propose')return fail('No pending correction.');
+   events.push({at:now,actor,op,state:op==='approveCorrection'?'Approved':'Rejected',index:last.index,duration:last.duration,note});
+  }
+  return updated(await db.prepare("UPDATE training_watch SET events=?,revision=revision+1 WHERE campus=? AND id=? AND revision=? AND state='Verified'").bind(JSON.stringify(events),c,old.id,old.revision).run());
+ }
  if(op==='exclude'&&manager&&old&&['Completed','Running','Paused'].includes(old.state)&&note){
   const events=[...parse(old).events,{at:now,actor,op,note,state:'Excluded'}];
   return updated(await db.prepare("UPDATE training_watch SET state='Excluded',events=?,revision=revision+1 WHERE campus=? AND id=? AND revision=?").bind(JSON.stringify(events),c,old.id,old.revision).run());
