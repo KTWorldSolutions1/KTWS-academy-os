@@ -1,3 +1,4 @@
+import {loginName,aliasStatement} from '../../../lib/login-name';
 import {getWorkspaceAccess} from '../../../lib/workspace-access';
 import {identity} from '../../../server/context';
 import {database} from '../../../lib/storage';
@@ -93,11 +94,12 @@ export async function POST(req:Request){
  if(await db.prepare('SELECT account FROM student_accounts WHERE student=?').bind(student.id).first())return error('Student already has a portal account. Disable it before requesting changes through school administration.',409);
  if(await db.prepare('SELECT id FROM accounts WHERE email=?').bind(email).first())return error('This email is already used by a different school account. Ask the owner to resolve it.',409);
  const account='student-'+crypto.randomUUID(),now=new Date().toISOString(),raw=secureToken(),hash=await tokenDigest(raw);
- await db.batch([db.prepare('INSERT INTO accounts(id,email) VALUES(?,?)').bind(account,email),
+ const username=await loginName(db,student.name,account);
+ await db.batch([db.prepare('INSERT INTO accounts(id,email) VALUES(?,?)').bind(account,email),aliasStatement(db,username,account),
   db.prepare('INSERT INTO student_accounts(account,student,campus,consent_key,active,invited_at) VALUES(?,?,?,?,1,?)').bind(account,student.id,student.campusId,fileKey,now),
   db.prepare('INSERT INTO activations(token,account,expires) VALUES(?,?,?)').bind(hash,account,Date.now()+30*60000)]);
  await markAudit(db,student.id,'Student portal invitation approved',user.user.email,{account,campus:student.campusId,consentKey:fileKey});
- return reply({activationLink:new URL('/activate',String((env as any).PUBLIC_ORIGIN||req.url)).href+'#token='+raw,expiresMinutes:30});
+ return reply({username,activationLink:new URL('/activate',String((env as any).PUBLIC_ORIGIN||req.url)).href+'#token='+raw,expiresMinutes:30});
 }
 
 
