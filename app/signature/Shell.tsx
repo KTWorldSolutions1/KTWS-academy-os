@@ -121,7 +121,6 @@ export default function Shell(p:Props){
  <div className="sg-label">Daily work</div><button title="Academy One" aria-label="Academy One" aria-current={page==='one'?'page':undefined} onClick={()=>route('one')}><Radio size={18}/><span>Academy One</span></button>{items.map(([id,label,target],i)=>{
  const Icon=({overview:Building2,courses:BookOpen,dispatch:CalendarDays,calendar:CalendarDays,students:Users,'yard-rotation':Truck,closeout:ShieldCheck} as any)[id];
  return <button key={id} title={label} aria-label={label} aria-current={(page===target||page==='tool'&&p.view===target)?'page':undefined} onClick={()=>route(target)}><Icon size={18}/><span>{label}</span></button>})}
- {groups.some(g=>g.enterprise)&&<div className="sg-label">Departments</div>}
  {groups.map((g,i)=>{
   const Icon=groupIcons[g.id]||Building2,open=expandedGroup===g.id,active=activeGroup===g.id;
   const openParent=()=>{if(g.enterprise){setExpandedGroup(g.id);g.landing?route(g.landing):route('enterprise',g.id)}else {if(compact)setCompact(false);setExpandedGroup(open?undefined:g.id)}};
