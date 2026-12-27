@@ -1,7 +1,8 @@
+import {PacketActions} from './training-packet';
 import {useState,useEffect} from 'react';
 import {activities,concerns,minutes} from '../lib/accountability';
 
-export default function Accountability({campusId}:{campusId?:string}){
+export default function Accountability({campusId,onPost}:{campusId?:string;onPost?:()=>Promise<any>}){
  const [caseNote,caseWrite]=useState('');
  const [correction,edit]=useState({id:'',index:-1,seconds:'',reason:''});
  const [learner,setLearner]=useState(''),[notice,say]=useState('');
@@ -20,7 +21,7 @@ export default function Accountability({campusId}:{campusId?:string}){
     if(op==='post'){
      const res=await fetch('/api/records',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records:[{id:r.student}],verifiedTimer:{id:r.id,revision:r.revision,confirmed:true}})});
      if(!res.ok)throw Error((await res.json()).error||'Unable to post attendance.');
-     say('Saved to the student training record. Reopen Attendance to review.');
+     say('Saved to the student training record. Reopen Attendance to review.');await onPost?.();
     }else await call({op,id:r?.id||target,revision:r?.revision,lesson,activity,confirm:!!r?.sign,authorized:confirm,index:correction.index,seconds:correction.seconds.trim()?Number(correction.seconds):null,note:['propose','approveCorrection','rejectCorrection'].includes(op)?correction.reason:op==='case'?caseNote:note,category:r?.ack?'Acknowledged':category,state:status,enabled:!data.enabled});
     write('');attest(false);select('');edit({id:'',index:-1,seconds:'',reason:''});
    }
@@ -92,6 +93,12 @@ export default function Accountability({campusId}:{campusId?:string}){
  {mine&&r.preview&&<><p>Complete minutes only. Pauses, off-duty time and waiting are excluded. Check other activities separately.</p>
  {r.preview.map((x:any,i:number)=><p key={i}>{x.start}–{x.end} · {x.skill} · {x.mode} · {x.hours} h</p>)}
  <button onClick={()=>{if(window.confirm('Confirm these supervised intervals for '+r.name+' without duplicating other attendance?'))void act('post',r)}}>Post verified hours</button></>}
+ <PacketActions name="digital-log" create={()=>[{title:'Digital Log | '+r.day,lines:[
+ r.name+' | '+r.state+' | '+(r.posted?'Posted to attendance':'Not posted'),
+ [e.instructor,e.vehicle,e.phase].filter(Boolean).join(' | '),
+ 'Driving '+minutes(r.time.driving)+' min | Observation '+minutes(r.time.observation)+' min | Paused '+minutes(r.time.paused)+' min',
+ 'Student acknowledgment '+(ack?'recorded':'not confirmed'),
+ ...r.events.map((x:any)=>[stamp(x.at),x.op,x.activity,x.note,x.duration!=null?String(x.duration/1000)+' seconds':''].filter(Boolean).join(' | '))],bars:[]}]}/>
  <p>Minutes at refresh · driving {minutes(r.time.driving)} · observation {minutes(r.time.observation)} · waiting {minutes(r.time.waiting)} · paused {minutes(r.time.paused)}</p>
  {r.events.map((x:any,i:number)=><p key={i}>{stamp(x.at)} · {x.op} · {x.activity} {x.note} {x.duration!=null&&' · interval '+(x.index+1)+' · '+x.duration/1000+' seconds'}
  {mine&&!r.posted&&r.state==='Verified'&&last.op!=='propose'&&x.state==='Running'&&<button onClick={()=>edit({id:r.id,index:i,reason:'',seconds:''})}>Correct interval {i+1}</button>}</p>)}

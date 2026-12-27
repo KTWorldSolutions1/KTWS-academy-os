@@ -238,6 +238,7 @@ try{
  const oneRequest={action:'command',campusId,id:crypto.randomUUID(),operation:'plan',prompt:'Enroll Example'};
  assert.equal((await post(ctx,'/api/academy-one',{...oneRequest,campusId:'south'})).status(),403);
  if(id==='ar'){
+  assert.equal((await ctx.request.get(origin+'/api/billing?purpose=cohort-tuition')).status(),403);
   assert.equal((await post(ctx,'/api/academy-one',oneRequest)).status(),403);
   assert.equal((await post(ctx,'/api/academy-one',{...oneRequest,prompt:'Open Academy Flow'})).status(),403);
   assert.equal((await post(ctx,'/api/academy-one',{...oneRequest,prompt:'Show campus performance'})).status(),403);
@@ -543,7 +544,7 @@ try{
    await page.setViewportSize({width:390,height:844});
    await page.getByText('Check training capacity',{exact:true}).click();
    const forecast=page.locator('.capacity-series');
-   await forecast.locator('summary').click();
+   await forecast.getByLabel('Students requested').waitFor();
    await forecast.getByLabel('Calendar days').fill('7');
    await forecast.getByLabel('Start',{exact:true}).fill('08:00');
    await forecast.getByLabel('End',{exact:true}).fill('09:00');

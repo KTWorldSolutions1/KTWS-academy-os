@@ -41,3 +41,45 @@ The release branch simplify-operations starts from a0a81a410d5542c9829c62579850b
 - Campus command → Management Override. Select the affected record, check its current state and submit one confirmed decision. Individual administrative graduation remains independent of training phase and the evidence checklist. Reopen Deferred management work to record the resolution reference. An administrative exception does not itself waive safety, financing, admission or regulatory controls.
 - Academy One → Digital log. The assigned employee selects the confirmed block with its instructor and vehicle. Verify elapsed training and post reviewed intervals once. Only complete minutes wholly inside eligible intervals are posted. Keep partial minutes on the original statement. Reconcile pre-existing attendance before posting. After posting use auditable Attendance corrections.
 - Launch gate remains open pending a current authenticated source roster, verified student access authorizations, activation by employees, reconciliation of dated evidence against source hours and signed-in acceptance on campus devices. Do not infer an individual graduation or CDL from a ceremony or a test pass.
+
+## December 27 release acceptance
+
+Use the isolated manager scenario in tests/student-save-browser.mjs. These are fictional expected values for the database and API checks following reload and reauthentication. Use the matching quality run for the result. Production review is read-only.
+
+| Student 360 field | Checked value or evidence |
+|---|---|
+| Campus | north preserved, no campus transfer |
+| Name | Fictional Save |
+| Student number | FIC110 |
+| Email | edited11@example.test |
+| Telephone | 3365550110 |
+| Address | 11 Example St |
+| City | Greensboro |
+| State | NC |
+| ZIP | 27401 |
+| Program | Class A - Winter |
+| Class | save-class |
+| Cohort | Fictional winter cohort |
+| Funding type | Cash |
+| Registration | Enrolled |
+| Reported classroom hours | 45.75, zero, then 45.75 with session history preserved |
+| Yard clearance | Not cleared |
+| Assigned owner | Example Staff |
+| Sponsor | Self |
+| Tuition profile | 4000. This profile value never creates a financial transaction. |
+| Theory target | 51 |
+| Yard target | 51 |
+| Road target | 61 |
+| Driving target | 21 |
+| Observation target | 40 |
+| Night target | 3 |
+| Graduation | One school decision, effective 2026-12-18 |
+| Documentation | Deferred, underlying instruction retained |
+| Current Stage | Graduated — testing pending after refresh. The original Classroom training phase remains separate. |
+| Administrative note | Fictional administrative note, API readback |
+
+Driving, range, pre-trip, observation and total session hours come from dated evidence. The separate classroom figure does not add credit. An administrative graduation cannot verify a test or CDL issuance. These separate milestones are outside this edit-form test.
+
+For financial checks use the posted ledger. A fictional $3,000 assessment and $750 receipt leave $2,250. Compare the class, roster detail and Student 360 after focus refresh. Exclude voids and keep historical settlements separate from net receipts. No schema change or billing backfill is required.
+
+Daily logs are assembled on request from the recorded dates. Review missing times and unsigned entries against source records before verification. Printing never creates a session. Use the approved source balance only once and keep excess dated hours separate from unclassified balances. Review shifts and vehicle holds before relying on a capacity projection.

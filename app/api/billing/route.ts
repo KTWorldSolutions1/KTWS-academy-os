@@ -1,4 +1,6 @@
-import {getWorkspaceAccess} from '../../../lib/workspace-access';
+import {tuitionAccount} from '../../../lib/cohort-tuition';
+import {campusZone} from '../../../lib/academy-one';
+import {canRead,getWorkspaceAccess} from '../../../lib/workspace-access';
 import {database} from '../../../lib/storage';
 import {campusAllowed} from '../../../lib/enterprise';
 import {PAYMENT_ROLES,APPROVAL_ROLES,BILLING_PROVIDERS,calculateStudentLedger,staffBillingChargeRows,chargeIssue,manualPaymentIssue,publicBillingSummary,manualReversalIssue,chargeVoidIssue,billingChargeSelect} from '../../../lib/student-payments';
@@ -21,6 +23,24 @@ export async function GET(req:Request){
  const access=await getWorkspaceAccess();if(!access)return reply({error:'Sign-in required'},401);
  if(!PAYMENT_ROLES.includes(access.role as any))return reply({error:'Student billing is restricted to finance and enrollment staff'},403);
  const studentId=new URL(req.url).searchParams.get('studentId');
+ if(new URL(req.url).searchParams.get('purpose')==='cohort-tuition'){
+  const db=database(),funding=canRead(access.role,'sponsorships');
+  const campuses=['Owner','Regional admin'].includes(access.role)?null:access.campusIds;
+  if(campuses&&!campuses.length)return reply({error:'No campus access'},403);
+  const scope=(field:string)=>campuses?' AND '+field+' IN ('+campuses.map(()=>'?').join(',')+')':'';
+  const query=(sql:string)=>db.prepare(sql).bind(access.scope,...(campuses||[])).all();
+  const [r,c,p]=await Promise.all([
+   query("SELECT payload FROM records WHERE owner=? AND kind IN ('students','campuses'"+(funding?",'sponsorships'":"")+")"+scope("CASE WHEN kind='campuses' THEN id ELSE json_extract(payload,'$.campusId') END")),
+   query(billingChargeSelect+" WHERE c.owner=? AND c.category='Tuition'"+scope('c.campus')),
+   query('SELECT p.student,p.campus,p.charge_id,p.amount_cents,p.refunded_cents,p.disputed_cents,p.status,v.id IS NOT NULL AS voided FROM billing_payments p LEFT JOIN billing_payment_reversals v ON v.owner=p.owner AND v.payment_id=p.id WHERE p.owner=?'+scope('p.campus'))
+  ]);
+  const records=r.results.map((x:any)=>JSON.parse(x.payload));
+  const accounts=records.filter((x:any)=>x.kind==='students'&&x.campusId).map((s:any)=>{
+   const campus=records.find((x:any)=>x.kind==='campuses'&&x.id===s.campusId);
+   return tuitionAccount(s,c.results,p.results,records,new Date().toLocaleDateString('en-CA',{timeZone:campusZone(campus||{})}));
+  });
+  return reply({accounts,funding});
+ }
  const config=stripeConfig();
  if(!studentId)return reply({stripe:{ready:config.ready,enabled:config.enabled,testMode:config.testMode},methods:BILLING_PROVIDERS,
    notice:'Stripe auto-reconciliation requires a configured account and signed webhooks. Other methods require verified remittance.'});

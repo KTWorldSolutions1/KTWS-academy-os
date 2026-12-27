@@ -229,7 +229,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/accountability.ts` · accountTime, activityIssue
 - `lib/actions.ts` · trainingFollowUps
 - `lib/admission-followup.ts` · admissionsQueue, partnerResults, visitIssue, reviewIssue
-- `lib/admissions.ts` · classRoster, classSeats, appointmentConflict, validateAdmissions
+- `lib/admissions.ts` · classRoster, classSeats, activeClassRoster, appointmentConflict, validateAdmissions
 - `lib/ai-evidence.ts` · anonymousEvidence
 - `lib/application-hold.ts` · holdDecision, pendingDeferrals
 - `lib/assignment-workflow.ts` · assignmentIssue, dueWorkForStaff
@@ -242,11 +242,12 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/campus-readiness.ts` · validateCampusReadiness, campusReadinessSnapshot
 - `lib/campus-training-policy.ts` · isClassA, campusState, classAPolicy, classPlanningDefaults, texasPlanComplete, studentPlanningTargets, activeProgramContacts, programContactTotals, programContactProblem
 - `lib/campus-workflows.ts` · reportFriday, reportId, reportAssignment, activeCampusInstructor, campusWorkflowChange
-- `lib/capacity-window.ts` · capacityWindow, capacitySeries, alternativeTimes
+- `lib/capacity-window.ts` · capacityWindow, capacitySeries, alternativeTimes, fieldDemand
 - `lib/catalyst.ts` · catalystIssue, projection, growthSummary, attributionIssue, visibleOpportunities, opportunityDates
 - `lib/ceremony-recognition.ts` · ceremonyFor, ceremonyReview, lifecycleSummary, studentDisplayStatus, matchesStudentStatus
 - `lib/classroom-curriculum.ts` · topicsForDay, suggestedClassroomHours, theoryTopicGaps, createClassroomWeekPlans
 - `lib/cohort-reconciliation.ts` · reconcile
+- `lib/cohort-tuition.ts` · tuitionAccount, tuitionTotals
 - `lib/communication-policy.ts` · campusTimeZone, messagePolicy
 - `lib/compliance-roster.ts` · dateAddDays, proposedBiweeklyStarts, classEnding, enrolledForClass, rosterGaps, safeCsvField, studentRosterCsv
 - `lib/daily-focus.ts` · dailyFocusItems, dailyFocusCounts
@@ -271,6 +272,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/greensboro-class-a-cadence.ts` · greensboroClassroomTeachingDays, qualifyingClassroomMinutes, classroomBridgeStatus
 - `lib/group-plan.ts` · publishedRotationDays, closureConflict, blockCalendar, studentGroupWindows
 - `lib/growth.ts` · validGrowthDate, contactAvailability, partnershipQueue, validateGrowth, preserveGrowth, possibleDuplicate, referralBundle, linkReferralBundle, growthLinkProblem, sourcePerformance, dueGrowth
+- `lib/historical-allocation.ts` · intervalIssues, historicalEntry
 - `lib/historical-theory.ts` · historicalTheoryFor, historicalFacts, practiceCount, validHistoricalDate, academicReviewIssue, historicalExamIssue
 - `lib/innovation-analytics.ts` · innovationCounts, phaseOf
 - `lib/instructional-outbox.ts` · reviewInstruction, manualDay, comparisonCSV
@@ -299,6 +301,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/operator-demo.ts` · sampleOperatorStudent, applyOperatorExample
 - `lib/outreach.ts` · candidate, extractOutreach, eventLinks, discoverOutreach, writeOutreach, saveCandidate, runOutreachDiscovery
 - `lib/owner-demo-review.ts` · validateOwnerReview, chapterDetail, exportReviewCsv
+- `lib/packet-pdf.ts` · packetPDF
 - `lib/payroll-csv.ts` · payrollCsvCell
 - `lib/payroll-intervals.ts` · workIntervals, weeklyCampusMinutes
 - `lib/payroll-overtime.ts` · overtimeEstimate
@@ -341,6 +344,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/tpr-identity-match.ts` · tprIdentityIssues
 - `lib/tpr-preflight.ts` · tprEvidenceReview, validateTprTracking
 - `lib/training-dispatch.ts` · validateTrainingDispatch, unresolvedVehicleDefects, dispatchOverlap, completedLessonEvidence, sameDayVehicleCheck, dispatchRecordProblem, scheduleForStudent
+- `lib/training-statements.ts` · dailyStatement, statements
 - `lib/training.ts` · activeSessions, instructionHours, recordedTrainingHours, categoryHourProgress, categoryPlan, latestDaily, latestSkill, latestFinal, needsTheoryTarget, theoryState, gradeSummary, duration, overlappingTrainingSession, preservedGraduate, validateRecord, preserveHistory
 - `lib/utils.ts` · cn
 - `lib/verified-time.ts` · verifiedEntries

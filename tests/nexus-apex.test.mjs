@@ -358,3 +358,21 @@ assert.ok(planCase('visit',planCase('visit').items.map(x=>({...x,id:'different-b
 assert.ok(planCase('sequence',planCase('sequence').items).error);
 assert.ok(planRecruitment('visit',recruitingLead,{...recruiter,campusIds:['other']},schedule,[],'2032-02-01','fixture').error);
 console.log('PASS recruitment plan offsets, assignment campus, duplicate and booking conflicts');
+{
+ const plan=(extra=[],end='16:00')=>capacitySeries([shift,unit,{...employee,accessRole:'Instructor'},...extra],'Owner','test',today,'07:00',end,1,1,false).projections[0];
+ assert.equal(plan().minutes,300);
+ assert.equal(plan([],'10:00').minutes,180);
+ assert.equal(plan([{...shift,kind:'test-bookings',unitId:unit.id,start:'09:00',end:'10:00'}]).minutes,240);
+ const {intervalIssues}=await import('../lib/historical-allocation.ts');
+ const x={id:'test1',date:today,attendance:'Present',start:'08:00',end:'09:00',hours:1,phase:'Road',mode:'Student driving',studentOperatedVehicle:true,unitId:'truck',employeeId:'staff'};
+ const s={kind:'students',name:'Example',id:'a',campusId:'test',sessions:[x]},b={...s,id:'b',name:'Other'};
+ assert.ok(intervalIssues(s,x,[b]).includes('Vehicle already in use'));
+ assert.deepEqual(intervalIssues(s,x,[{...b,campusId:'elsewhere'}]),[]);
+ const {statements}=await import('../lib/training-statements.ts');
+ const pages=statements([s,b],[s,b],today,today);
+ assert.equal(pages.length,2);
+ const {packetPDF}=await import('../lib/packet-pdf.ts');
+ const {PDFDocument}=await import('pdf-lib');
+ assert.equal((await PDFDocument.load(await packetPDF(pages))).getPageCount(),2);
+ console.log('PASS full day capacity, recalculation, DMV holds, vehicle conflict and two-student PDF');
+}

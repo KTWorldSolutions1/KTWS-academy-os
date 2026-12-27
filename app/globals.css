@@ -1330,3 +1330,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #68ccff}
  .student-self-body .sectionhead{flex-wrap:wrap}
  .student-self-body .sectionhead .badge{max-width:100%;white-space:normal}
 }
+
+.tuition-summary{margin:12px 0;font-size:.9rem;line-height:1.5}
+.tuition-summary>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;padding-block:3px}
+.tuition-summary b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tuition-summary small{display:block;margin-top:6px}
