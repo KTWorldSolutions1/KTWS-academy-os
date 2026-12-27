@@ -58,6 +58,17 @@ export async function GET(){const access=await getWorkspaceAccess();if(!access)r
 export async function POST(req:Request){const access=await getWorkspaceAccess();if(!access)return Response.json({error:'Sign in required'},{status:401});if(req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return Response.json({error:'Invalid origin'},{status:403});
  try{const body:any=await req.json(),list:R[]=body.records;if(!Array.isArray(list)||!list.length||list.length>60||new Set(list.map(r=>r.id)).size!==list.length)return Response.json({error:'Invalid record batch'},{status:400});const db=database(),now=new Date().toISOString();const guard:any=await db.prepare("SELECT MAX(revision) AS revision FROM audit WHERE owner = ? AND record_id = '__workspace__'").bind(access.scope).first();const guardRevision=Number(guard?.revision||0)+1;const rows=await db.prepare('SELECT * FROM records WHERE owner = ?').bind(access.scope).all();const current:R[]=rows.results.map((r:any)=>({...JSON.parse(r.payload),id:r.id,kind:r.kind,revision:r.revision}));const updates:R[]=[];
  let posting:any=null;
+ if(body.studentEdit){
+  if(body.studentEdit!==true)return Response.json({error:'Invalid profile save request.'},{status:400});
+  const profile=list.at(-1);
+  if(!profile||profile.kind!=='students'||!(list.length===1||list.length===2&&list[0].kind==='management-decisions')||body.verifiedTimer)
+   return Response.json({error:'Review one student at a time.'},{status:400});
+  const prior=current.find(x=>x.id===profile.id&&x.kind==='students');
+  if(!prior||!profile.revision||prior.revision!==profile.revision)return Response.json({error:'The student changed. Keep a copy of your edits and reopen the record.'},{status:409});
+  if(!campusAllowed(access.role,access.campusIds,prior,current))return Response.json({error:'This student is outside your campus access.'},{status:403});
+  if(profile.status!==prior.status&&authority(access.role)&&['Enrolled','Classroom','Waiting for permit','Yard','Road'].includes(profile.status)&&list.length===1&&decisionFor(current,prior,'Training phase'))
+   return Response.json({error:'A management correction controls this phase. Use Management Override to change it.'},{status:409});
+ }
  if(body.verifiedTimer){
   const {id,revision,confirmed}=body.verifiedTimer;
   if(!trainingWriter(access.role)||!access.employeeId||confirmed!==true||list.length!==1)return Response.json({error:'Assigned employee confirmation required.'},{status:403});
@@ -74,11 +85,16 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
  }
 
  if(list.some(x=>x?.kind==='management-decisions')){
-  if(!authority(access.role)||list.length!==1)return Response.json({error:'A manager or owner must review one change at a time.'},{status:403});
+  const paired=body.studentEdit===true&&list.length===2&&list[0]?.kind==='management-decisions'&&['School graduation','Training phase'].includes(list[0].field)&&
+   list[1]?.kind==='students'&&list[1].id===list[0].target&&list[1].revision===list[0].targetRevision&&list[1].campusId===list[0].campusId;
+  if(!authority(access.role)||(!paired&&list.length!==1))return Response.json({error:'A manager or owner must review one change at a time.'},{status:403});
   try{
    const {record,change}=decide(list[0],current,access,now);
    list[0]=record;
-   if(change)list.push(change);
+   if(paired){
+    const prior=current.find(x=>x.id===record.target)!;
+    if(list[1].status!==(change||prior).status)throw Error('The training phase must match the reviewed change.');
+   }else if(change)list.push(change);
   }catch(e:any){return Response.json({error:e.message},{status:409})}
  }
  const proposed=[...current.filter(x=>!list.some(r=>r.id===x.id)),...list];
@@ -477,7 +493,7 @@ if(r.kind==='students'){
     if(r.status==='Retired'&&old?.status==='Approved')r={...r,approvedBy:old.approvedBy,approvedAt:old.approvedAt,retiredBy:access.user.email,retiredAt:now};
    }
   }
- let next= r.kind==='students'?promoteEligibleStudent({...r},now,access.user.email,decisionFor(proposed,r,'Training phase')?.next):{...r};if(next.kind==='school-knowledge'){const oldPolicy=current.find(x=>x.id===next.id);const hasRevision=oldPolicy&&['name','body','externalUrl','status','documentVersion','audience','category','effectiveDate','reviewDate','ackRequired'].some(k=>JSON.stringify(oldPolicy[k]??null)!==JSON.stringify(next[k]??null));next={...next,history:hasRevision?[...(oldPolicy.history||[]),{version:oldPolicy.documentVersion,status:oldPolicy.status,body:oldPolicy.body,updatedAt:oldPolicy.updatedAt||now,updatedBy:oldPolicy.updatedBy||'School management'}].slice(-60):oldPolicy?.history||[],updatedAt:now,updatedBy:access.user.email,approvedBy:next.status==='Published'?access.user.email:next.approvedBy,approvedAt:next.status==='Published'?now:next.approvedAt};}if(next.kind==='shifts'&&next.status==='Cancelled'){next.cancelledBy=access.user.email;next.cancelledAt=now;}if(next.kind==='staff-unavailability'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='unit-evidence'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='daily-lesson-reviews'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='safety-incidents'){next.reportedBy=access.user.email;next.reportedAt=now;}if(next.kind==='safety-reviews'){next.reviewedBy=access.user.email;next.reviewedAt=now;}if(next.kind==='training-assignments'&&next.status==='Completed'){next.completedBy=access.user.email;next.completedAt=now;}if(['students','leads'].includes(next.kind)&&['smsConsent','emailConsent','smsOptOut','emailOptOut'].some(field=>next[field]!==old?.[field])){
+ let next= r.kind==='students'&&!(body.studentEdit&&authority(access.role))?promoteEligibleStudent({...r},now,access.user.email,decisionFor(proposed,r,'Training phase')?.next):{...r};if(next.kind==='school-knowledge'){const oldPolicy=current.find(x=>x.id===next.id);const hasRevision=oldPolicy&&['name','body','externalUrl','status','documentVersion','audience','category','effectiveDate','reviewDate','ackRequired'].some(k=>JSON.stringify(oldPolicy[k]??null)!==JSON.stringify(next[k]??null));next={...next,history:hasRevision?[...(oldPolicy.history||[]),{version:oldPolicy.documentVersion,status:oldPolicy.status,body:oldPolicy.body,updatedAt:oldPolicy.updatedAt||now,updatedBy:oldPolicy.updatedBy||'School management'}].slice(-60):oldPolicy?.history||[],updatedAt:now,updatedBy:access.user.email,approvedBy:next.status==='Published'?access.user.email:next.approvedBy,approvedAt:next.status==='Published'?now:next.approvedAt};}if(next.kind==='shifts'&&next.status==='Cancelled'){next.cancelledBy=access.user.email;next.cancelledAt=now;}if(next.kind==='staff-unavailability'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='unit-evidence'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='daily-lesson-reviews'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='safety-incidents'){next.reportedBy=access.user.email;next.reportedAt=now;}if(next.kind==='safety-reviews'){next.reviewedBy=access.user.email;next.reviewedAt=now;}if(next.kind==='training-assignments'&&next.status==='Completed'){next.completedBy=access.user.email;next.completedAt=now;}if(['students','leads'].includes(next.kind)&&['smsConsent','emailConsent','smsOptOut','emailOptOut'].some(field=>next[field]!==old?.[field])){
   next.consentRecordedAt=old?.consentRecordedAt||now;
   next.consentRecordedBy=old?.consentRecordedBy||access.user.email;
   if(old){next.contactPreferencesUpdatedAt=now;next.contactPreferencesUpdatedBy=access.user.email;}
@@ -542,7 +558,16 @@ if(r.kind==='students'){
  const stmts=[db.prepare('INSERT INTO audit (id,owner,record_id,action,at,payload,revision,actor,snapshot) VALUES (?,?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),access.scope,'__workspace__','Transaction',now,'{}',guardRevision,access.user.email,'{}')];
  // A concurrent correction must abort the entire records batch. Events is NOT NULL.
  if(posting)stmts.push(db.prepare("UPDATE training_watch SET events=CASE WHEN revision=? AND state='Verified' THEN events ELSE NULL END, revision=revision+1 WHERE id=?").bind(posting.revision,posting.id));
- for(const r of updates){const old=current.find(x=>x.id===r.id),rev=old?Number(old.revision)+1:1;r.revision=rev;const snapshot=JSON.stringify(r);stmts.push(db.prepare('INSERT INTO records (id,owner,kind,payload,revision,updated) VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,revision=excluded.revision,updated=excluded.updated WHERE records.owner=excluded.owner AND records.revision=?').bind(r.id,access.scope,r.kind,snapshot,rev,now,old?.revision||0));stmts.push(db.prepare('INSERT INTO audit (id,owner,record_id,action,at,payload,revision,actor,snapshot) VALUES (?,?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),access.scope,r.id,old?'Updated':'Created',now,JSON.stringify({name:r.name,kind:r.kind}),rev,access.user.email,snapshot));}await db.batch(stmts);return Response.json({ok:true,records:updates.filter(r=>canRead(access.role,r.kind)&&(r.kind!=='management-decisions'||authority(access.role)||JSON.parse(r.payload).field==='School graduation')&&campusAllowed(access.role,access.campusIds,r,merged())).map(r=>projectRecord(r,access.role))});
+ for(const r of updates){const old=current.find(x=>x.id===r.id),rev=old?Number(old.revision)+1:1;r.revision=rev;const snapshot=JSON.stringify(r);stmts.push(db.prepare('INSERT INTO records (id,owner,kind,payload,revision,updated) VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,revision=excluded.revision,updated=excluded.updated WHERE records.owner=excluded.owner AND records.revision=?').bind(r.id,access.scope,r.kind,snapshot,rev,now,old?.revision||0));stmts.push(db.prepare('INSERT INTO audit (id,owner,record_id,action,at,payload,revision,actor,snapshot) VALUES (?,?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),access.scope,r.id,old?'Updated':'Created',now,JSON.stringify({name:r.name,kind:r.kind}),rev,access.user.email,snapshot));}await db.batch(stmts);
+ if(body.studentEdit){
+  const written=await db.prepare('SELECT id,revision,payload FROM records WHERE owner=? AND id IN ('+list.map(()=>'?').join(',')+')').bind(access.scope,...list.map(r=>r.id)).all();
+  for(const item of list){
+   const actual=written.results.find((x:any)=>x.id===item.id),expected=updates.find(x=>x.id===item.id);
+   if(!expected||!actual||actual.revision!==expected.revision||actual.payload!==JSON.stringify(expected))
+    return Response.json({error:'Could not verify the stored revision. Check the student before retrying.'},{status:409});
+  }
+ }
+ return Response.json({ok:true,records:updates.filter(r=>canRead(access.role,r.kind)&&(r.kind!=='management-decisions'||authority(access.role)||JSON.parse(r.payload).field==='School graduation')&&campusAllowed(access.role,access.campusIds,r,merged())).map(r=>projectRecord(r,access.role))});
  }catch(e:any){if(String(e?.message).includes('active training conflict'))return Response.json({error:'Finish conflicting Academy One activity before starting this yard turn.'},{status:409});console.error('Record save failed',e);if(String(e?.message).includes('UNIQUE'))return Response.json({error:'A record changed during saving. Reload and retry; no partial changes were saved.'},{status:409});return Response.json({error:'Save failed. Your input has been kept.'},{status:503});}
 }
 

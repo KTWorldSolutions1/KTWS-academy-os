@@ -1,7 +1,7 @@
 {
   "revision": [
     "2026-12-27",
-    "Separated ceremony recognition from the Graduated filter and course completion."
+    "Student 360 verified save, combined school graduation review and reported classroom time."
   ],
   "inventory": {
     "Owner": [
@@ -398,7 +398,7 @@
     "app/api/payroll-report/route.ts": "9bc9b2b5f733aeb5",
     "app/api/punch-corrections/route.ts": "cbbb1596d2ab7582",
     "app/api/readiness/route.ts": "afc2b036b8dba19d",
-    "app/api/records/route.ts": "7aed9c703ca2f840",
+    "app/api/records/route.ts": "bbd098d93c556ec5",
     "app/api/scheduled-workflows/route.ts": "5fc6cecab9a3d4f7",
     "app/api/staff-learning/route.ts": "39bf0cbc46a88410",
     "app/api/student/billing/route.ts": "39d03e815ac49b68",
@@ -520,7 +520,7 @@
     "app/staff-messenger.css": "3f1945361dbfd54d",
     "app/staff-messenger.tsx": "1554e55bfb11bb2e",
     "app/staff-scheduler.tsx": "0d36b702ed1e3eca",
-    "app/student-360.tsx": "ba3b6fbdef7b168e",
+    "app/student-360.tsx": "3bb948adc3332423",
     "app/student-academy-one.tsx": "f6fd328946702284",
     "app/student-avatar.tsx": "615e8e2726deb5bb",
     "app/student-badge-studio.tsx": "61a89d0a40670096",
@@ -544,7 +544,7 @@
     "app/weight-practice.tsx": "ab36d72eb4c6a56a",
     "app/workspace-error-boundary.tsx": "c592405679d16007",
     "app/workspace-layout.css": "a439a6d35133385d",
-    "app/workspace.tsx": "d2e220ae51e7ef7e",
+    "app/workspace.tsx": "c3ca9c4d8e3b1f9f",
     "app/yard-rotation.tsx": "ab34d72973bb3f14",
     "lib/academy-enterprise.ts": "0c7a185f28507062",
     "lib/academy-help.ts": "61a02aba816afc11",
@@ -608,10 +608,10 @@
     "lib/learning-diagnostics.ts": "b32f06348f02a0f7",
     "lib/learning-history.ts": "60df459226c2631b",
     "lib/lesson-checkoffs.ts": "359b2c70cc35be9d",
-    "lib/live-guide.ts": "2c4e68e74c47232a",
+    "lib/live-guide.ts": "699b0c426612cd57",
     "lib/login-name.ts": "f9e06e8077349de3",
     "lib/lone-star-program.ts": "87f87d92be8952a8",
-    "lib/management.ts": "8e364573272fb97b",
+    "lib/management.ts": "d687b347d431b9f0",
     "lib/manager-brief.ts": "09b98a46315163b0",
     "lib/mega-demo-data.ts": "2f9ddf0ca7873c80",
     "lib/nexus.ts": "f4f5ee6d30369668",
@@ -666,7 +666,7 @@
     "lib/tpr-identity-match.ts": "6ba3d778ebd7aa81",
     "lib/tpr-preflight.ts": "488d93c1b3403f32",
     "lib/training-dispatch.ts": "cce69ba8701434b2",
-    "lib/training.ts": "202d76a3b2f8baa7",
+    "lib/training.ts": "65d5e2d0df29d4da",
     "lib/utils.ts": "53f3d3d070f0a908",
     "lib/verified-time.ts": "a8bd37fb8a7ec6a5",
     "lib/view-preference.ts": "cb128d817ac64701",

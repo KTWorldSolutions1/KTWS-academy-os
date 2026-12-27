@@ -75,7 +75,7 @@ try{
   }
   await tab.close();
  }
- let managerState;
+ let managerState,managerPassword;
  const errors=[];
  for(const [id,role] of [['jm','command'],['ar','instruction']]){
  const ctx=await browser.newContext({colorScheme:'light',reducedMotion:'reduce',timezoneId:'America/New_York'});
@@ -336,7 +336,7 @@ try{
   file.close();
  }
  if(id==='jm')await (await import('./mobile-menu.mjs')).checkMenu(ctx,origin);
- if(id==='jm')managerState=await ctx.storageState();
+ if(id==='jm'){managerState=await ctx.storageState();managerPassword=password;}
  await openModules(ctx,id==='jm'?'Campus manager':'Instructor');
  await ctx.close();
  }
@@ -627,6 +627,7 @@ try{
  }
  const managerCtx=await browser.newContext({storageState:managerState});
  await (await import('./task-first-browser.mjs')).taskFirst(managerCtx,origin);
+ await (await import('./student-save-browser.mjs')).studentSave(managerCtx,origin,dir,managerPassword);
  await managerCtx.close();
  assert.deepEqual(errors,[]);
  console.log('PASS single Signature workspace, legacy links and staff parity');
