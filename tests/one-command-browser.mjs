@@ -4,11 +4,24 @@ export async function oneCommands(page,ctx,origin,campusId){
  await page.getByRole('button',{name:'Academy One commands'}).waitFor();
  await page.keyboard.press('Alt+j');
  const panel=page.getByRole('dialog',{name:'Academy One commands'});
- await panel.getByText(/EXECUTE · Start or resume/).waitFor();
+ await panel.getByText('Start or resume Enrollment 360',{exact:true}).first().waitFor();
+ await panel.getByText('Find a task or get help').click();
+ await panel.getByLabel('Search available tasks').fill('graduation');
+ await panel.getByRole('button',{name:'Review graduation and historical grades'}).click();
  const run=async text=>{
   await panel.getByLabel('Command',{exact:true}).fill(text);
   await panel.getByRole('button',{name:'Run command'}).click();
  };
+ await run('Review graduation for Morgan Hayes');
+ await panel.getByRole('status').filter({hasText:/Historical course average 90%/}).waitFor();
+ const url=await panel.getByText('Open workflow').getAttribute('href');
+ const review=await ctx.newPage();
+ await review.goto(new URL(url,origin).href);
+ await review.getByRole('heading',{name:'Historical academic review'}).waitFor({timeout:10000});
+ await review.getByText('Record a verified certificate, result or receipt').click();
+ await review.getByLabel('Source reference').waitFor();
+ await review.close();
+ console.log('PASS Academy One opens correct historical review and evidence form');
  await run('Create an enrollment for Sample One');
  const choice=panel.getByLabel('Confirm record');
  await choice.waitFor();

@@ -1,3 +1,6 @@
+import {graduationReadiness} from '../../../lib/enterprise';
+import {historicalTheoryFor,historicalFacts} from '../../../lib/historical-theory';
+import {theoryState} from '../../../lib/training';
 import {watch} from './watch';
 import {minutes} from '../../../lib/accountability';
 import {campusReport} from './business';
@@ -69,6 +72,21 @@ export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
  if(b.operation==='cancel')return prior.state==='Running'?deny('Check the in-progress save first.',409):finish('Cancelled','Cancelled before execution.');
  const parsed=intent(prior.prompt)!;
  const go=(p:string)=>link(cid,p);
+ if(action.id==='academic'){
+  if(!options.some(x=>x.id==='view:students'))return deny('Student access required.',403);
+  if(!parsed.query)return finish('Guided','Open Student List, choose a student and select Graduation. Review the original documents before recording a certificate. For an earlier theory final, an instructor reviews the scored original in Grades and signs separately. A course average alone cannot replace a final.',''+go('view=students'));
+  const query=parsed.query.trim().toLowerCase();
+  const matches=local.filter(x=>x.kind==='students'&&(String(x.studentNumber||'')===query||x.name.toLowerCase().includes(query)));
+  const match=matches.length===1?matches[0]:matches.find(x=>x.id===inputs.target);
+  if(!match||matches.length>25)return finish('Draft',!matches.length||matches.length>25?'Search again using the student number or full name.':'Choose the intended student.', '',{choices:matches.length>25?[]:matches.map(x=>({id:x.id,label:x.name+' · '+(x.studentNumber||x.id.slice(-6))}))});
+  const h=historicalTheoryFor(match,local),t=theoryState(match),gaps=graduationReadiness(match,local).gaps;
+  const certificate=historicalFacts(match,local).some(x=>x.category==='School graduation certificate');
+  const summary=[match.name,certificate?'School certificate verified.':match.status==='Graduated'?'School graduation recorded.':'Check school certificate separately.',
+   h?'Historical course average '+h.averagePercent+'%.':'',t.signed?'Theory sign-off recorded.':h&&!t.final?'Review the original scored final before requesting any retake.':t.label,
+   gaps.length?gaps.length+' checklist items remain. '+gaps.slice(0,3).join(' · '):'Checklist ready for management review.',
+   'Open Graduation for the complete list. This review makes no changes.'].filter(Boolean).join(' ');
+  return finish('Guided',summary,go('view=students&academic=1&record='+encodeURIComponent(match.id)));
+ }
  if(action.id==='flow')return finish('Guided','Preview triggers and review assignment before enabling a rule in Academy Flow.',go('surface=enterprise&section=automation'));
  if(action.id==='due'){
   const due=local.filter(x=>x.kind==='tasks'&&x.due&&x.due<=day&&!['Complete','Cancelled','Completed'].includes(x.status)&&(enterpriseManagers.includes(role)&&!/^my |^show my |^list my /i.test(prior.prompt)||employeeId&&x.assignedTo===employeeId));

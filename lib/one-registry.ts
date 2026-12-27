@@ -2,10 +2,11 @@ import {availableSchoolSections} from './simple-navigation.ts';
 import {enterpriseAdmissions,enterpriseManagers,enterpriseSections,enterpriseSectionAllowed} from './academy-enterprise.ts';
 import type {RecordData as R} from './training.ts';
 
-export type ActionId='accountability'|'wheel'|'disputes'|'approval'|'performance'|'enroll'|'follow'|'request'|'due'|'flow'|'open'|'draft-rule'|'exceptions'|'visit'|'sequence';
+export type ActionId='academic'|'accountability'|'wheel'|'disputes'|'approval'|'performance'|'enroll'|'follow'|'request'|'due'|'flow'|'open'|'draft-rule'|'exceptions'|'visit'|'sequence';
 type Definition={id:ActionId;label:string;mode:'ASK'|'GUIDE'|'EXECUTE'|'AUTOMATE';risk:'read'|'internal'|'review';roles:string[];inputs:string[];requires:string[];approval:string;handler:string};
 const staff=[...enterpriseAdmissions,'Front desk','Instructor'];
 export const definitions:Definition[]=[
+ {id:'academic',label:'Review graduation and historical grades',mode:'GUIDE',risk:'read',roles:enterpriseManagers,inputs:['student name or number'],requires:['students','theory-history'],approval:'Source review and instructor attestation in student record',handler:'academicReview'},
  {id:'enroll',label:'Start or resume Enrollment 360',mode:'EXECUTE',risk:'review',roles:enterpriseAdmissions,inputs:['lead or student'],requires:['students','leads','enrollments'],approval:'Confirm draft only. Enrollment requires independent readiness checks.',handler:'enrollmentDraft'},
  {id:'visit',label:'Schedule an admissions visit',mode:'EXECUTE',risk:'review',roles:enterpriseAdmissions,inputs:['lead','employee','deadline','start','end','room'],requires:['appointments','leads'],approval:'Review times. No external invitation.',handler:'bookVisit'},
  {id:'sequence',label:'Plan a recruitment sequence',mode:'EXECUTE',risk:'review',roles:enterpriseAdmissions,inputs:['lead','employee','deadline','steps'],requires:['tasks','leads'],approval:'Confirm internal reviews. Communications require separate consent and authorization.',handler:'reviewSequence'},
@@ -28,6 +29,8 @@ export function destinations(role:string){
 export function intent(text:string):{id:ActionId;query:string}|null{
  const t=text.trim().replace(/[?.!]$/,'');
  const rules:[ActionId,RegExp][]=[
+ ['academic',/^(?:review graduation|show graduation blockers|review historical grades|review historical theory) for (.+)$/i],
+ ['academic',/^(?:how do i |how to )?(?:review graduation|record historical theory|review historical grades|reconcile historical theory)$/i],
  ['enroll',/^(?:create (?:an? )?enrollment for|start (?:an? )?application for|enroll|resume enrollment for)\s+(.+)$/i],
  ['visit',/^(?:schedule|book) (?:an? )?(?:admissions )?(?:visit|appointment|tour) for\s+(.+)$/i],
  ['sequence',/^(?:plan|create|schedule) (?:a )?(?:recruitment|follow-up) sequence for\s+(.+)$/i],

@@ -8,6 +8,7 @@ Every command rechecks campus, authenticated account, current role and dependenc
 
 |Identifier|Mode|Risk|Inputs|Required roles|Dependencies|Approval|Handler|Coverage|
 |---|---|---|---|---|---|---|---|---|
+|academic|GUIDE|read|student name or number|Owner, Regional admin, Campus manager|students, theory-history|Source review and instructor attestation in student record|academicReview|Registered for local acceptance|
 |enroll|EXECUTE|review|lead or student|Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant|students, leads, enrollments|Confirm draft only. Enrollment requires independent readiness checks.|enrollmentDraft|Registered for local acceptance|
 |visit|EXECUTE|review|lead, employee, deadline, start, end, room|Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant|appointments, leads|Review times. No external invitation.|bookVisit|Registered for local acceptance|
 |sequence|EXECUTE|review|lead, employee, deadline, steps|Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant|tasks, leads|Confirm internal reviews. Communications require separate consent and authorization.|reviewSequence|Registered for local acceptance|
