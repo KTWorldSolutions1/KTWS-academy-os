@@ -173,10 +173,18 @@ try{
   const staffCurrent=(await json(await send('/api/records',null,cookie))).body.records.find(r=>r.id===employee.id);assert.equal((await send('/api/records',{records:[{...staffCurrent,status:'Inactive'}]},cookie)).status,200);assert.equal((await send('/api/records',null,emp.cookie)).status,401);
  const cross=await handle(new Request('https://academy.test/api/records',{method:'POST',headers:{Origin:'https://attacker.test',Cookie:cookie,'Content-Type':'application/json'},body:'{}'}));assert.equal(cross.status,403);
  for(const [index,expected] of ['instructorl','instructorl2'].entries()){
-  const other={...employee,id:crypto.randomUUID(),name:'Instructor Lane',email:'alternate'+index+'@test.example'};
+  const other={...employee,id:crypto.randomUUID(),name:'Instructor Lane',email:''};
   assert.equal((await send('/api/records',{records:[other]},cookie)).status,200);
   const invitation=await json(await send('/api/accounts/invite',{staffId:other.id,createOnly:true},cookie));
   assert.equal(invitation.body.username,expected);
+  if(index===0){
+   const first=await json(await send('/api/auth/activate',{token:invitation.body.link.split('#token=')[1],password:'private fictional staff login'}));
+   assert.equal(first.status,200);
+   const signed=await json(await send('/api/auth/login',{email:expected,password:'private fictional staff login'}));
+   assert.equal(signed.status,200);
+   assert.equal((await json(await send('/api/auth/me',null,signed.cookie))).body.role,'Instructor');
+   assert.equal((await send('/api/accounts/invite',{staffId:other.id,createOnly:true},cookie)).status,409);
+  }
   assert.equal((await send('/api/accounts/manage',{staffId:other.id,action:'Suspend'},cookie)).status,200);
   assert.equal((await send('/api/accounts/invite',{staffId:other.id},cookie)).status,409);
   assert.equal((await send('/api/auth/activate',{token:invitation.body.link.split('#token=')[1],password:'fictional unrecoverable credential'})).status,400);

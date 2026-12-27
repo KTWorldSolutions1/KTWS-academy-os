@@ -57,3 +57,22 @@ assert.equal(attendanceTotals({...student,sessions:[{...absence,missedHours:unde
 assert.equal(attendanceChangeProblem(first,student,day),null);
 const csv=attendanceCSV([combined],week);assert.ok(csv.includes("'=Fictional"));assert.equal(csv.split('\r\n').length,4);
 console.log('PASS attendance week, correction history, driving subsets, missed time, duplicate guard and export');
+
+{
+ const {historicalLedger,historicalCeilingIssue}=await import('../lib/polischool-audit.ts');
+ const item={id:'test',campusId:'north',sessions:[{id:'a',date:'2026-11-02',attendance:'Present',hours:6}]};
+ const records=[{kind:'source-attendance-audits',studentId:'test',campusId:'north',source:'PoliSchool',sourceAttended:8,sourceOffered:8,asOf:'2026-11-02'}];
+ const add=date=>({...item,sessions:[...item.sessions,{id:'b',date,hours:3,attendance:'Present'}]});
+ assert.ok(historicalCeilingIssue(add('2026-11-02'),item,records));
+ assert.equal(historicalLedger(add('2026-11-02'),records).comparisonTotal,null);
+ assert.equal(historicalCeilingIssue(add('2026-11-03'),item,records),null);
+ assert.equal(historicalLedger(add('2026-11-03'),records).comparisonTotal,11);
+ assert.equal(historicalLedger({...item,campusId:'other'},records),null);
+}
+
+{
+ const attendance=await import('../lib/attendance.ts');
+ const pending={id:'pending',kind:'students',status:'Enrollment pending',sessions:[{id:'a',date:'2026-12-28',attendance:'Present',hours:1}]};
+ assert.equal(attendance.attendanceRoster([pending],'Classroom').length,0);
+ assert.match(attendance.attendanceChangeProblem(pending,undefined,'2026-12-28'),/Confirm enrollment/);
+}

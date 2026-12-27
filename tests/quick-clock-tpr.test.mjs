@@ -16,5 +16,5 @@ assert.ok(tpr.includes('connected:false'),'Do not represent credentials as confi
 assert.ok(tpr.includes("env.TPR_WEB_SERVICE_ENABLED"),'Production Web Service submissions require an explicit enabling switch');
 assert.ok(tpr.includes("env.TPR_TEST_ACCEPTED"),'Federal integration must require test acceptance');
 assert.ok(!tpr.includes('TPR_PRIVATE_KEY}')&&!tpr.includes('TPR_PRIVATE_KEY,'),'API must never return federal private key');
-assert.ok(worker.includes("s.accessRole!=='School owner'"),'School owner logins cannot require a campus assignment');
+assert.ok(worker.includes("staff.accessRole!=='School owner'"),'School owner logins cannot require a campus assignment');
 console.log('PASS: employee clock controls and federally safe TPR readiness route.');

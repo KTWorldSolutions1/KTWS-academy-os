@@ -63,10 +63,10 @@ export function LiveGuide({role,scope,nav,current,shell,question,ask,selected,se
  </article>:<>
  {!question&&<>
  <details><summary>On a phone or installed app</summary><p>Tap Navigation (☰) at the upper left. Tap a department to open it or its arrow to show tools. Scroll for more departments. Choose All tools to browse by category. Use Close drawer to return without changing screens.</p><p>Tap the command symbol for Academy One. On record pages, expand Related tools at the bottom for messages, the time clock and practice. Tap the bell for notifications or your initials to check your campus. If a tool is missing, confirm your campus and role with a manager. If the header looks outdated, save your work and reopen the app in Safari to check for a newer version.</p></details>
- <h3>Start here · {role}</h3><p>Check your campus first. Choose a task, review the steps and open the screen. Return to the guide to resume.</p>
+ <h3>Start here · {role}</h3><p>Open your private invitation within 30 minutes and set a password. Sign in with your username. Check your campus, date and assigned work. For recovery, ask the owner for a new activation link.</p>
  {context&&<button className="guide-open" onClick={()=>request(context)}>What does this page do?</button>}
  {allPaths.map(path=><details key={path.name} open={path===relevant[0]}>
- <summary>{path.name}</summary><p>{path.brief}</p><div className="guide-controls">{links(path.ids)}</div></details>)}
+ <summary>{path.name}</summary><p>{path.brief}</p><p>Save and reopen each record to verify the result. Use corrections with a reason or escalate to your manager. Ask Academy One “How do I…” for help. Before leaving, hand off unresolved items and sign out.</p><div className="guide-controls">{links(path.ids)}</div></details>)}
  <details><summary>Bookmarks and recent instructions</summary>
  <h4>Bookmarks</h4><div className="guide-controls">{marks.length?links(marks):'Bookmark any procedure to save it here.'}</div>
  <h4>Recently viewed</h4><div className="guide-controls">{recent.length?links(recent):'Open a procedure to begin.'}</div>

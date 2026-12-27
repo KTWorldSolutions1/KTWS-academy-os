@@ -1,7 +1,7 @@
 import {activeSessions,type RecordData} from './training.ts';
 export const attendanceLocations=['Classroom','Yard','Road','All students'] as const;
-export function attendanceRoster(students:RecordData[],location:string){return students.filter(s=>s.kind==='students'&&!['Graduated','Withdrawn'].includes(s.status)&&(location==='All students'||s.status===location||(location==='Classroom'&&['Enrolled','Enrollment pending','Waiting for permit'].includes(s.status))));}
-export function attendancePhase(student:RecordData,location:string,override?:string){return override|| (location==='All students'?(['Classroom','Yard','Road'].includes(student.status)?student.status:['Enrolled','Enrollment pending','Waiting for permit'].includes(student.status)?'Classroom':''):location);}
+export function attendanceRoster(students:RecordData[],location:string){return students.filter(s=>s.kind==='students'&&!['Graduated','Withdrawn','Enrollment pending'].includes(s.status)&&(location==='All students'||s.status===location||(location==='Classroom'&&['Enrolled','Waiting for permit'].includes(s.status))));}
+export function attendancePhase(student:RecordData,location:string,override?:string){return override|| (location==='All students'?(['Classroom','Yard','Road'].includes(student.status)?student.status:['Enrolled','Waiting for permit'].includes(student.status)?'Classroom':''):location);}
 
 /** Daily attendance must be explicitly marked; a blank is never an absence. */
 export function attendanceForDay(student:RecordData,day:string,phase?:string){
@@ -66,6 +66,7 @@ export function attendanceChangeProblem(student:RecordData,prior:RecordData|unde
  const previous=prior?.sessions||[];
  const added=(student.sessions||[]).slice(previous.length);
  if(!added.length)return null;
+ if((student.status==='Enrollment pending'||prior?.status==='Enrollment pending')&&added.some(attended))return 'Confirm enrollment before recording attended hours.';
  const ids=new Set(previous.map((r:any)=>r.id).filter(Boolean));
  const current=new Map(activeSessions(prior||{...student,sessions:[]}).filter((r:any)=>r.id).map((r:any)=>[r.id,r] as const));
  const dates=new Set<string>();

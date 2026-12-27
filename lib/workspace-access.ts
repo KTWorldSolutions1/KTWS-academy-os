@@ -59,6 +59,12 @@ export function projectRecord(r:any,role:string){
 
 // A staff sign-in and its invitation must resolve to the same single identity.
 export async function uniqueActiveEmployee(email:string){
+ // Reserved internal key in the legacy non-null account column. Never used for delivery.
+ if(email.startsWith('staff:')&&!email.includes('@')){
+  const row=await database().prepare("SELECT id,payload FROM records WHERE owner='academy-owner' AND kind='staff' AND id=? AND json_extract(payload,'$.status')='Active'").bind(email.slice(6)).first() as {id:string,payload:string}|null;
+  return row&&JSON.parse(row.payload).accessRole!=='School owner'?row:null;
+ }
+ if(!email.includes('@'))return null;
  const result=await database().prepare(`SELECT id,payload FROM records
   WHERE owner='academy-owner' AND kind='staff'
    AND lower(trim(json_extract(payload,'$.email')))=?

@@ -23,3 +23,13 @@ The scoped read-only D1 check is complete. Enrollment discrepancies, missing ide
 ## Expanded reconciliation · hold remains
 
 Account linkage, coverage, missing enrollment evidence and fleet readiness prevent release. The revised fictional rehearsal covers a ceremony-recognized graduate with a retained instructional phase. Manual daily comparison works independently of vendor transport. Local tests do not establish live access or authorization. See the restricted manager report delivered separately for the operational proposal and review checklist.
+
+## December 27 operational review
+
+Hold full campus certification pending authenticated enrollment, portal authorization, equipment and role acceptance. Use Pilot User Access for one-person activation. For username-only access, issue a private link when the employee is present. Email delivery requires a real address and configured provider. Confirm activation and the campus on the recipient's own device. Student Portal Access still requires the verified original authorization and individual approval. Never use shared credentials.
+
+In Attendance, open Training Hours and the Greensboro November 2 review. Compare source credit with active dated records through the same cutoff. The review separates later attendance and holds the comparison total when contemporaneous records exceed the source. It cannot establish driving, proficiency or graduation. Check the original approved curriculum and individual instructor logs before using Corrections. Keep any conflicting records pending. Do not enter source totals as new sessions.
+
+For the December 28 intake, match official enrollment and campus IDs before creating missing records. Confirm orientation, instructor, program and eligibility before recording attendance. A published rotation is not a confirmed intake. Review source discrepancies, unresolved payments and approvals at closeout. Keep individual names and source documents out of Git and public reports.
+
+For rollback use the production workflow recovery artifact and the preceding release a9efddb4e64503b221080ec64d44c0d6a28427a6. No schema changes in this increment. Username-only users require this release for access. Preserve their accounts during rollback, revoke outstanding invitations if required and recheck identity before issuing new credentials.

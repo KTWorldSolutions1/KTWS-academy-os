@@ -11,8 +11,8 @@ const classroomStudents=[
  {kind:'students',id:'e',name:'Sample Five',status:'Yard',sessions:[]},
  {kind:'students',id:'f',name:'Sample Six',status:'Graduated',sessions:[]}
 ];
-assert.deepEqual(attendanceRoster(classroomStudents,'Classroom').map(x=>x.id),['a','b','c','d']);
-assert.deepEqual(attendanceRoster(classroomStudents,'All students').map(x=>x.id),['a','b','c','d','e']);
+assert.deepEqual(attendanceRoster(classroomStudents,'Classroom').map(x=>x.id),['a','b','d']);
+assert.deepEqual(attendanceRoster(classroomStudents,'All students').map(x=>x.id),['a','b','d','e']);
 assert.equal(attendancePhase(classroomStudents[1],'All students'),'Classroom');
 assert.equal(attendanceForDay(classroomStudents[1],'2026-11-02'),'Not recorded','Reported planning hours must not create attendance evidence');
 assert.equal(weekStart('2026-11-07'),'2026-11-02');

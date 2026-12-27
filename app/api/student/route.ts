@@ -24,7 +24,7 @@ export async function self(){
  const campusRow:any=await db.prepare("SELECT payload FROM records WHERE id=? AND owner='academy-owner' AND kind='campuses'").bind(link.campus).first();
  if(!studentRow||!campusRow)return null;
  const student=JSON.parse(studentRow.payload),campus=JSON.parse(campusRow.payload);
- if(!allowedStudentAccount(student,link)||campus.status!=='Active'||student.campusId!==campus.id||String(student.email||'').trim().toLowerCase()!==user.email.toLowerCase())return null;
+ if(!allowedStudentAccount(student,link)||campus.status!=='Active'||student.campusId!==campus.id||(user.email!=='student:'+student.id&&String(student.email||'').trim().toLowerCase()!==user.email.toLowerCase()))return null;
  if(!(student.documents||[]).some((d:any)=>d.key===link.consent_key&&d.category==='Student portal authorization'&&d.verified===true))return null;
  const proof:any=await db.prepare("SELECT key FROM school_files WHERE key=? AND owner='academy-owner' AND student=? AND campus=? AND category='Student portal authorization'").bind(link.consent_key,student.id,campus.id).first();
  if(!proof)return null;
@@ -58,7 +58,7 @@ export async function GET(req:Request){
  }
  const admin=await getWorkspaceAccess();
  if(!admin||admin.role!=='Owner')return error('Owner access required',403);
- const db=database(),rows:any=await db.prepare('SELECT x.account,x.student,x.campus,x.active,x.invited_at,x.activated_at,a.email FROM student_accounts x JOIN accounts a ON a.id=x.account').all();
+ const db=database(),rows:any=await db.prepare('SELECT x.account,x.student,x.campus,x.active,x.invited_at,x.activated_at,coalesce(n.username,a.email) email FROM student_accounts x JOIN accounts a ON a.id=x.account LEFT JOIN login_names n ON n.account=a.id').all();
  return reply({enabled:isEnabled(),accounts:rows.results});
 }
 export async function POST(req:Request){
@@ -78,19 +78,29 @@ export async function POST(req:Request){
   await markAudit(db,linked.student,'Student portal access disabled',user.user.email,{account:accountId,campus:linked.campus});
   return reply({disabled:true});
  }
- if(action!=='invite')return error('Unsupported student access action',400);
+ if(action!=='invite'&&action!=='reset')return error('Unsupported student access action',400);
  if(!isEnabled())return error('Student portal invitation is disabled pending school policy and security acceptance.',503);
  if(body.approvedAuthorization!==true)return error('Owner must explicitly approve the specific student authorization before inviting.',400);
  const studentId=String(body.studentId||''),fileKey=String(body.consentKey||'');
  const studentRow:any=await db.prepare("SELECT payload FROM records WHERE id=? AND owner='academy-owner' AND kind='students'").bind(studentId).first();
  const student=studentRow?JSON.parse(studentRow.payload):null;
- const email=String(student?.email||'').trim().toLowerCase();
- if(!student||!student.campusId||student.status==='Withdrawn'||!/^\S+@\S+\.\S+$/.test(email)||email.length>200)return error('Choose an eligible student with a verified email and assigned campus.',400);
+ const contact=String(student?.email||'').trim().toLowerCase();
+ const email=contact||'student:'+studentId;
+ if(!student||!student.campusId||['Withdrawn','Enrollment pending'].includes(student.status)||(contact&&!/^\S+@\S+\.\S+$/.test(contact))||email.length>200)return error('Choose an eligible student with an assigned campus and valid optional email.',400);
  const campusRow:any=await db.prepare("SELECT payload FROM records WHERE id=? AND owner='academy-owner' AND kind='campuses'").bind(student.campusId).first();
  if(!campusRow||JSON.parse(campusRow.payload).status!=='Active')return error('Student campus must be active.',400);
  if(!(student.documents||[]).some((d:any)=>d.key===fileKey&&d.category==='Student portal authorization'&&d.verified===true))return error('Verify and attach the student portal authorization before inviting.',403);
  const proof:any=await db.prepare("SELECT key FROM school_files WHERE key=? AND owner='academy-owner' AND student=? AND campus=? AND category='Student portal authorization'").bind(fileKey,student.id,student.campusId).first();
  if(!proof)return error('Original verified student authorization file is missing.',403);
+ if(action==='reset'){
+  const existing:any=await db.prepare("SELECT sa.account,a.email,n.username FROM student_accounts sa JOIN accounts a ON a.id=sa.account LEFT JOIN login_names n ON n.account=a.id WHERE sa.student=? AND sa.campus=? AND sa.consent_key=? AND sa.active=1 AND a.active=1").bind(student.id,student.campusId,fileKey).first();
+  if(!existing?.account?.startsWith('student-')||![email,'student:'+student.id].includes(existing.email))return error('Check the original authorization and active student identity.',409);
+  const raw=secureToken(),hash=await tokenDigest(raw);
+  await db.batch([db.prepare('DELETE FROM activations WHERE account=?').bind(existing.account),
+   db.prepare('INSERT INTO activations(token,account,expires) VALUES(?,?,?)').bind(hash,existing.account,Date.now()+30*60000)]);
+  await markAudit(db,student.id,'Student password recovery approved',user.user.email,{account:existing.account,campus:student.campusId});
+  return reply({username:existing.username||existing.email,activationLink:new URL('/activate',String((env as any).PUBLIC_ORIGIN||req.url)).href+'#token='+raw,expiresMinutes:30});
+ }
  if(await db.prepare('SELECT account FROM student_accounts WHERE student=?').bind(student.id).first())return error('Student already has a portal account. Disable it before requesting changes through school administration.',409);
  if(await db.prepare('SELECT id FROM accounts WHERE email=?').bind(email).first())return error('This email is already used by a different school account. Ask the owner to resolve it.',409);
  const account='student-'+crypto.randomUUID(),now=new Date().toISOString(),raw=secureToken(),hash=await tokenDigest(raw);
