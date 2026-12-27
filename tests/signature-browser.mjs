@@ -116,7 +116,14 @@ try{
    return Object.entries(colors).sort((a,b)=>b[1]-a[1]).slice(0,2);
   }));
   await page.getByText('Forgot your password?').click();await page.getByText(/Contact your campus office or school administrator for a single-use/).waitFor();
-  await page.goto(invite.link);await page.locator('[name=confirm]').waitFor();await pair('activation');
+  assert.ok(invite.username);
+  await page.getByLabel('Email or username').fill(invite.username);
+  await page.locator('input[name=password]').fill(invite.link.split('#token=')[1]);
+  await page.getByRole('button',{name:/^Sign in/}).click();
+  await page.locator('[name=confirm]').waitFor();
+  assert.equal((await ctx.request.get(origin+'/api/records')).status(),401);
+  await page.goto(origin);await page.goto(invite.link);
+  await page.locator('[name=confirm]').waitFor();await pair('activation');
  }
  const password=crypto.randomUUID();
  if(id==='jm'){

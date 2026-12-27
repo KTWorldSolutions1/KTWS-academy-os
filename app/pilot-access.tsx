@@ -6,6 +6,23 @@ type Props={records:R[];role:string;demo:boolean;busy:boolean;saveMany:(rows:R[]
 const roles=['School owner','Regional admin','Campus manager','Enrollment specialist','Admin assistant','Front desk','Instructor'] as const;
 export default function PilotAccess({records,role,demo,busy,saveMany}:Props){
  const [name,setName]=useState(''),[email,setEmail]=useState(''),[accessRole,setAccessRole]=useState<string>('Campus manager'),[campusIds,setCampusIds]=useState<string[]>([]),[notice,setNotice]=useState(''),[error,setError]=useState(''),[activationLink,setActivationLink]=useState(''),[sending,setSending]=useState(false),[targetId,setTargetId]=useState(''),[copyStatus,setCopyStatus]=useState('');
+ const [logins,setLogins]=useState<Record<string,{username:string,state:string}>|null>(null);
+ useEffect(()=>{
+  if(demo||role!=='Owner'||sending)return;
+  const controller=new AbortController();
+  fetch('/api/accounts/manage',{cache:'no-store',signal:controller.signal}).then(async r=>{
+   if(!r.ok)throw Error();setLogins(await r.json());
+  }).catch(()=>{if(!controller.signal.aborted)setLogins(null);});
+  return ()=>controller.abort();
+ },[demo,role,sending,records]);
+ async function manage(r:R,action:string){
+  if(!window.confirm(action+' login for '+r.name+'? '+(action==='Suspend'?'All sessions and activation links will be revoked.':'This clears the sign-in retry limit only.')))return;
+  setTargetId(r.id);setActivationLink('');setError('');setNotice('');setSending(true);
+  try{
+   const response=await fetch('/api/accounts/manage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({staffId:r.id,action})});
+   if(!response.ok)throw Error();setNotice(action==='Suspend'?'Login suspended.':'Sign-in retries restored.');
+  }catch{setError('Unable to change access. Refresh and check account status.');}finally{setSending(false);}
+ }
  const resultRef=useRef<HTMLDivElement>(null),linkRef=useRef<HTMLInputElement>(null);
  useEffect(()=>{if(targetId&&(notice||error||activationLink||sending))resultRef.current?.scrollIntoView({block:'nearest',behavior:'smooth'});},[targetId,notice,error,activationLink,sending]);
  const campuses=records.filter(r=>r.kind==='campuses'&&r.status==='Active');
@@ -35,7 +52,7 @@ export default function PilotAccess({records,role,demo,busy,saveMany}:Props){
   try{const res=await fetch('/api/accounts/invite',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',signal:AbortSignal.timeout(20000),body:JSON.stringify({staffId,...(byEmail?{delivery:'Email',confirmSend:true}:{})})});let body:any;try{body=await res.json();}catch{throw Error('The account server did not return a valid response (HTTP '+res.status+'). Refresh and try again.');}
    if(!res.ok)throw Error(body.error||'Could not create activation (HTTP '+res.status+')');
    if(!byEmail&&(!body.link||!String(body.link).includes('#token=')))throw Error('The server did not provide an activation link. No link is available to share.');
-   if(byEmail)setNotice('School email provider accepted the invitation for '+body.recipient+'. Check their inbox or spam folder. The link expires after 30 minutes.');else{setActivationLink(String(body.link||''));setNotice('One-time activation link created. Share it privately with the authorized employee. It expires after 30 minutes.');}
+   if(byEmail)setNotice('School email provider accepted the invitation for '+body.recipient+'. Check their inbox or spam folder. The link expires after 30 minutes.');else{setActivationLink(String(body.link||''));setNotice('Username '+body.username+'. One-time activation link created. Share it privately with the authorized employee. It expires after 30 minutes.');}
   }catch(e:any){setError(e?.name==='TimeoutError'?'The activation request timed out. Try again once; only the newest link will work.':e.message||'Activation could not be created.');}finally{setSending(false);}
  }
  async function copyLink(){
@@ -61,5 +78,5 @@ export default function PilotAccess({records,role,demo,busy,saveMany}:Props){
  <button disabled={busy||sending||demo} onClick={()=>add(false)}><UserPlus size={18}/> Save pilot user</button> <button className="primary" disabled={busy||sending||demo} onClick={()=>add(true)}><KeyRound size={18}/> Save & create activation link</button>{demo&&<p className="notice">Invitations are unavailable in sample mode. Return to saved school records.</p>}
  {(!targetId||!staff.some(r=>r.id===targetId))&&(notice||error||activationLink||sending)?inviteResult():null}
  </section>
- <section className="panel"><h3>Current pilot employees</h3>{staff.map(r=><div key={r.id}><div className="vault-doc-row"><div><b>{r.name}</b><small>{r.email||'Email missing'} • {r.accessRole||'No role'} • {r.accessRole==='School owner'?'All campuses':(r.campusIds||[]).map((id:string)=>campuses.find(c=>c.id===id)?.name||id).join(', ')}</small></div><div><button type="button" disabled={busy||sending||!!block(r)} onClick={()=>invite(r.id)}><KeyRound size={16}/> {sending&&targetId===r.id?'Creating link…':'Activation'}</button> <button disabled={busy||sending||!!block(r)} onClick={()=>invite(r.id,true)}>Email invitation</button>{block(r)&&<small>{block(r)}</small>}</div></div>{targetId===r.id&&(notice||error||activationLink||sending)?inviteResult():null}</div>)}{!staff.length&&<p className="muted">No pilot users have been created.</p>}<p className="footnote">Practice mode uses fictional local sample data and does not persist changes or share them with other testers. A separate authenticated staging database is recommended before any real student information is made accessible to pilot testers. Use Email invitation to send through the configured school email provider, or Activation to copy a link privately. A provider acceptance is not a delivery receipt.</p></section></div>;
+ <section className="panel"><h3>Current pilot employees</h3>{staff.map(r=><div key={r.id}><div className="vault-doc-row"><div><b>{r.name}</b><small>{logins?logins[r.id]?.state||'No linked login':'Status unavailable'} {logins?.[r.id]?.username}</small><small>{r.email||'Email missing'} • {r.accessRole||'No role'} • {r.accessRole==='School owner'?'All campuses':(r.campusIds||[]).map((id:string)=>campuses.find(c=>c.id===id)?.name||id).join(', ')}</small></div><div><button type="button" disabled={busy||sending||!!block(r)} onClick={()=>invite(r.id)}><KeyRound size={16}/> {sending&&targetId===r.id?'Creating link…':'Activation'}</button> <button disabled={busy||sending||!!block(r)} onClick={()=>invite(r.id,true)}>Email invitation</button> {logins?.[r.id]&&logins[r.id].state!=='Suspended'&&r.accessRole!=='School owner'&&<><button disabled={sending||busy} type="button" onClick={()=>manage(r,'Unlock')}>Unlock</button><button disabled={sending||busy} type="button" onClick={()=>manage(r,'Suspend')}>Suspend</button></>}{block(r)&&<small>{block(r)}</small>}</div></div>{targetId===r.id&&(notice||error||activationLink||sending)?inviteResult():null}</div>)}{!staff.length&&<p className="muted">No pilot users have been created.</p>}<p className="footnote">Practice mode uses fictional local sample data and does not persist changes or share them with other testers. A separate authenticated staging database is recommended before any real student information is made accessible to pilot testers. Use Email invitation to send through the configured school email provider, or Activation to copy a link privately. A provider acceptance is not a delivery receipt.</p></section></div>;
 }

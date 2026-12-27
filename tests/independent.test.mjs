@@ -46,8 +46,19 @@ try{
  collisionDb.prepare('DELETE FROM records WHERE id=?').run(duplicate.id);
  collisionDb.close();
  const invite=await json(await send('/api/accounts/invite',{staffId:employee.id},cookie));assert.equal(invite.status,200);
- const empToken=invite.body.link.split('#token=')[1];const emp=await json(await send('/api/auth/activate',{token:empToken,password:'instructor unique school password'}));assert.equal(emp.status,200);
+ const empToken=invite.body.link.split('#token=')[1];assert.equal(invite.body.username,'instructor');
+ const setup=await send('/api/auth/login',{email:'Instructor',password:empToken});
+ assert.equal(setup.headers.get('set-cookie'),null);
+ assert.deepEqual(await setup.json(),{changeRequired:true});
+ assert.equal((await send('/api/auth/activate',{token:empToken,password:empToken})).status,400);
+ const emp=await json(await send('/api/auth/activate',{token:empToken,password:'instructor unique school password'}));assert.equal(emp.status,200);
+ assert.equal((await send('/api/auth/login',{email:'INSTRUCTOR',password:'instructor unique school password'})).status,200);
+ assert.equal((await send('/api/auth/login',{email:'instructor',password:empToken})).status,401);
  assert.equal((await send('/api/readiness')).status,401);
+ assert.equal((await send('/api/accounts/manage',null,emp.cookie)).status,403);
+ assert.equal((await json(await send('/api/accounts/manage',null,cookie))).body[employee.id].state,'Activated');
+ assert.equal((await send('/api/accounts/manage',{staffId:employee.id,action:'Unlock'},cookie)).status,200);
+ assert.equal((await send('/api/accounts/invite',{staffId:employee.id,createOnly:true},cookie)).status,409);
  const ownerReadiness=await json(await send('/api/readiness',null,cookie));
  assert.equal(ownerReadiness.status,200);
  assert.equal(ownerReadiness.body.readyForStudentPII,false);
@@ -161,6 +172,15 @@ try{
  assert.equal(directory.campusIds[0],ca.id);
   const staffCurrent=(await json(await send('/api/records',null,cookie))).body.records.find(r=>r.id===employee.id);assert.equal((await send('/api/records',{records:[{...staffCurrent,status:'Inactive'}]},cookie)).status,200);assert.equal((await send('/api/records',null,emp.cookie)).status,401);
  const cross=await handle(new Request('https://academy.test/api/records',{method:'POST',headers:{Origin:'https://attacker.test',Cookie:cookie,'Content-Type':'application/json'},body:'{}'}));assert.equal(cross.status,403);
+ for(const [index,expected] of ['instructorl','instructorl2'].entries()){
+  const other={...employee,id:crypto.randomUUID(),name:'Instructor Lane',email:'alternate'+index+'@test.example'};
+  assert.equal((await send('/api/records',{records:[other]},cookie)).status,200);
+  const invitation=await json(await send('/api/accounts/invite',{staffId:other.id,createOnly:true},cookie));
+  assert.equal(invitation.body.username,expected);
+  assert.equal((await send('/api/accounts/manage',{staffId:other.id,action:'Suspend'},cookie)).status,200);
+  assert.equal((await send('/api/accounts/invite',{staffId:other.id},cookie)).status,409);
+  assert.equal((await send('/api/auth/activate',{token:invitation.body.link.split('#token=')[1],password:'fictional unrecoverable credential'})).status,400);
+ }
  assert.equal((await send('/api/auth/logout',{},cookie)).status,200);assert.equal((await send('/api/records',null,cookie)).status,401);
  console.log('PASS: independent login, one-use activation, forged-header rejection, campus isolation, instructor transfer, encrypted files, contract attachment, inactive employee blocking, CSRF, logout, support case ownership/closure, duplicate protection and private career projection, referral handoffs, outreach history and recruiting event conflicts.');
 }finally{rmSync(process.env.ACADEMY_DATA_DIR,{recursive:true,force:true});}
