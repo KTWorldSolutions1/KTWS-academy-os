@@ -66,6 +66,8 @@ export function preservedGraduate(r:RecordData,old?:RecordData){
 }
 export function validateRecord(r:RecordData,old?:RecordData){
  if(typeof r.id!=='string'||r.id.length>100||typeof r.name!=='string'||!r.name.trim()||r.name.length>200)return 'A valid name and record ID are required.';
+ if(r.kind==='students'&&r.reportedClassroomHours!==old?.reportedClassroomHours&&r.reportedClassroomHours!=null&&r.reportedClassroomHours!==''&&
+  (!['number','string'].includes(typeof r.reportedClassroomHours)||!String(r.reportedClassroomHours).trim()||!Number.isFinite(Number(r.reportedClassroomHours))||Number(r.reportedClassroomHours)<0))return 'Reported classroom hours must be a nonnegative number.';
  if(r.kind==='students')for(const field of ['targetRoadDriving','targetRoadObservation','targetNightDriving'])if(r[field]!==undefined&&r[field]!==null&&r[field]!==''&&(!Number.isFinite(Number(r[field]))||Number(r[field])<0||Number(r[field])>200))return 'Road driving and observation targets must be valid, nonnegative school-approved planning hours.';
  for(const key of ['sessions','evaluations','assessments','documents'])if(r[key]!=null&&!Array.isArray(r[key]))return 'Invalid '+key;
  const seenSessions=new Map<string,any>(), correctedSessions=new Set<string>();

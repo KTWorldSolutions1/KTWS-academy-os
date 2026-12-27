@@ -86,7 +86,9 @@ export function decide(input:R,rows:R[],access:any,now:string){
  if(field==='Deadline')change={...s,due:next};
  if(field==='Reschedule')change={...s,date:next};
  const previous=interval||(change?fieldValue(s,field):old?.next||(['School graduation','CDL issuance'].includes(field)?'No administrative decision':s.status));
- const event={previous:previous||'Unset',next:interval?next+' · '+change!.sessions.at(-1).hours+' h · '+value('segment'):next,reason,notes,reference,followUp,at:now,actor:access.employeeId||access.user.userId,role:access.role};
+ const effectiveDate=field==='School graduation'&&next==='Graduated'?(value('effectiveDate')||old?.effectiveDate):undefined;
+ if(effectiveDate&&(!/^\d{4}-\d\d-\d\d$/.test(effectiveDate)||!Number.isFinite(Date.parse(effectiveDate))||new Date(effectiveDate).toISOString().slice(0,10)!==effectiveDate||effectiveDate>now.slice(0,10)||effectiveDate<(s.startDate||'')||effectiveDate!==old?.effectiveDate&&reference.length<5))throw Error('Use a documented graduation date within the enrollment period and include its source.');
+ const event={...(field==='School graduation'&&next==='Graduated'&&effectiveDate?{effectiveDate}:{}),previous:previous||'Unset',next:interval?next+' · '+change!.sessions.at(-1).hours+' h · '+value('segment'):next,reason,notes,reference,followUp,at:now,actor:access.employeeId||access.user.userId,role:access.role};
  const record:R={id:input.id,kind:'management-decisions',name:field,status:followUp?'Deferred':'Recorded',target:s.id,field,campusId:s.campusId,
  revision:old?.revision,...event,history:[...(old?.history||[]),event]};
  return {record,change};
