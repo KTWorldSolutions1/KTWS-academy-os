@@ -1,3 +1,4 @@
+import {studentLifecycle} from './student-lifecycle.ts';
 import {activeSessions,categoryHourProgress,instructionHours,recordedTrainingHours,latestFinal,duration,type RecordData as R} from './training.ts';
 import {rotationCalendarEntries} from './school-calendar.ts';
 import {sourceAttendanceSummary} from './polischool-audit.ts';
@@ -34,7 +35,7 @@ export function conflictingLog(student:R,entry:{date:string;start:string;end:str
 export function oneMetrics(records:R[],campusId:string,day:string,time:string){
  const rows=records.filter(r=>r.kind==='campuses'?r.id===campusId:r.kind==='staff'?r.campusIds?.includes(campusId):r.campusId===campusId);
  const students=rows.filter(r=>r.kind==='students'&&r.status!=='Withdrawn');
- const active=students.filter(s=>!['Graduated','Enrolled','Enrollment pending'].includes(s.status));
+ const active=students.filter(s=>!studentLifecycle(s,rows).graduated&&!studentLifecycle(s,rows).paused&&!['Graduated','Enrolled','Enrollment pending'].includes(s.status));
  const scheduled=rotationCalendarEntries(rows,Number(day.slice(0,4)),Number(day.slice(5,7))).filter(e=>e.date===day&&e.campusId===campusId);
  const lessons=rows.filter(r=>r.kind==='training-assignments'&&r.date===day&&['Confirmed','Completed'].includes(r.status));
  const current=lessons.filter(r=>r.status==='Confirmed'&&r.start<=time&&time<r.end);

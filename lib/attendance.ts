@@ -1,6 +1,6 @@
 import {activeSessions,type RecordData} from './training.ts';
 export const attendanceLocations=['Classroom','Yard','Road','All students'] as const;
-export function attendanceRoster(students:RecordData[],location:string){return students.filter(s=>s.kind==='students'&&!['Graduated','Withdrawn','Enrollment pending'].includes(s.status)&&(location==='All students'||s.status===location||(location==='Classroom'&&['Enrolled','Waiting for permit'].includes(s.status))));}
+export function attendanceRoster(students:RecordData[],location:string){return students.filter(s=>s.kind==='students'&&!['Graduated','Suspended','On hold','On Hold','Withdrawn','Enrollment pending'].includes(s.status)&&(location==='All students'||s.status===location||(location==='Classroom'&&['Enrolled','Waiting for permit'].includes(s.status))));}
 export function attendancePhase(student:RecordData,location:string,override?:string){return override|| (location==='All students'?(['Classroom','Yard','Road'].includes(student.status)?student.status:['Enrolled','Waiting for permit'].includes(student.status)?'Classroom':''):location);}
 
 /** Daily attendance must be explicitly marked; a blank is never an absence. */
@@ -9,9 +9,14 @@ export function attendanceForDay(student:RecordData,day:string,phase?:string){
  return active.length?active.at(-1).attendance:'Not recorded';
 }
 /** Observation is tracked separately from time operating the vehicle. */
+function documentedNight(s:any){
+ const hours=Number(s.nightDrivingHours);
+ return s.phase==='Road'&&s.mode==='Student driving'&&s.studentOperatedVehicle===true&&
+  Number.isFinite(hours)&&hours>0&&hours<=12&&hours<=Number(s.hours)&&typeof s.nightDrivingEvidence==='string'&&s.nightDrivingEvidence.trim().length>=10?hours:0;
+}
 export function drivingTimeSummary(student:RecordData){
  const active=activeSessions(student).filter((s:any)=>s.phase==='Road'&&['Present','Late','Left early'].includes(s.attendance));
- return {studentDrivingHours:active.filter((s:any)=>s.mode==='Student driving'&&s.studentOperatedVehicle===true).reduce((n:number,s:any)=>n+Number(s.hours||0),0),nightDrivingHours:active.filter((s:any)=>s.mode==='Student driving'&&s.studentOperatedVehicle===true).reduce((n:number,s:any)=>n+Number(s.nightDrivingHours||0),0),observationHours:active.filter((s:any)=>s.mode==='Observation').reduce((n:number,s:any)=>n+Number(s.hours||0),0),unclassifiedRoadHours:active.filter((s:any)=>s.mode!=='Observation'&&!(s.mode==='Student driving'&&s.studentOperatedVehicle===true)).reduce((n:number,s:any)=>n+Number(s.hours||0),0)};
+ return {studentDrivingHours:active.filter((s:any)=>s.mode==='Student driving'&&s.studentOperatedVehicle===true).reduce((n:number,s:any)=>n+Number(s.hours||0),0),nightDrivingHours:roundHours(active.reduce((n:number,s:any)=>n+documentedNight(s),0)),observationHours:active.filter((s:any)=>s.mode==='Observation').reduce((n:number,s:any)=>n+Number(s.hours||0),0),unclassifiedRoadHours:active.filter((s:any)=>s.mode!=='Observation'&&!(s.mode==='Student driving'&&s.studentOperatedVehicle===true)).reduce((n:number,s:any)=>n+Number(s.hours||0),0)};
 }
 
 /** Monday through Sunday, independent of the workstation's UTC offset. */
@@ -40,8 +45,7 @@ export function attendanceTotals(student:RecordData,dates?:string[]){
   other:sum(r=>r.skill==='Other approved activity'&&r.mode==='Instruction'),
   observation:sum(r=>r.mode==='Observation'),
   driving:sum(driving),
-  night:roundHours(credited.filter((r:any)=>driving(r)&&r.phase==='Road'&&String(r.nightDrivingEvidence||'').trim().length>=10&&r.nightDrivingHours<=r.hours)
-   .reduce((n:number,r:any)=>n+Number(r.nightDrivingHours||0),0)),
+  night:roundHours(credited.reduce((n:number,r:any)=>n+documentedNight(r),0)),
   absences:new Set(rows.filter((r:any)=>r.attendance==='Absent').map((r:any)=>r.date)).size,
   missed:roundHours(missed.reduce((n:number,r:any)=>n+Number(r.missedHours||0),0)),
   missing:missed.filter((r:any)=>r.missedHours==null).length
@@ -66,6 +70,7 @@ export function attendanceChangeProblem(student:RecordData,prior:RecordData|unde
  const previous=prior?.sessions||[];
  const added=(student.sessions||[]).slice(previous.length);
  if(!added.length)return null;
+ if(['Suspended','On hold','On Hold'].includes(student.status)&&added.some(x=>!x.correctionOf&&attended(x)))return 'Resolve the enrollment hold before recording new training.';
  if((student.status==='Enrollment pending'||prior?.status==='Enrollment pending')&&added.some(attended))return 'Confirm enrollment before recording attended hours.';
  const ids=new Set(previous.map((r:any)=>r.id).filter(Boolean));
  const current=new Map(activeSessions(prior||{...student,sessions:[]}).filter((r:any)=>r.id).map((r:any)=>[r.id,r] as const));

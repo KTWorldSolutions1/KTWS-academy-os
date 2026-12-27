@@ -29,7 +29,10 @@ export async function POST(req:Request){
   if(!Array.isArray(student.documents)||!student.documents.some((d:any)=>d.key===key&&d.category===proof.category))return respond({error:'Document has not been attached to this student.'},400);
   next.documents=student.documents.map((d:any)=>d.key===key?{...d,verified:true,reviewedBy:access.user.email,reviewedAt:at}:d);
  }else return respond({error:'Unsupported document action.'},400);
- if(action==='verify')next=promoteEligibleStudent(next,at,access.user.email);
+ if(action==='verify'){
+  const phase:any=await db.prepare("SELECT json_extract(payload,'$.next') AS phase FROM records WHERE owner=? AND kind='management-decisions' AND json_extract(payload,'$.target')=? AND json_extract(payload,'$.campusId')=? AND json_extract(payload,'$.field')='Training phase'").bind(access.scope,studentId,student.campusId).first();
+  next=promoteEligibleStudent(next,at,access.user.email,phase?.phase);
+ }
  const result=await db.prepare('UPDATE records SET payload=?,revision=revision+1,updated=? WHERE id=? AND owner=? AND revision=?').bind(JSON.stringify(next),at,student.id,access.scope,row.revision).run();
  if(!Number(result.meta?.changes??result.changes??0))return respond({error:'Student was updated by another user. Reload and retry.'},409);
  await db.prepare('INSERT INTO audit(id,owner,record_id,action,at,payload,actor) VALUES (?,?,?,?,?,?,?)').bind(crypto.randomUUID(),access.scope,student.id,action==='request'?'Student document requested in portal':'Student document verified',at,JSON.stringify(action==='request'?{categories:data.categories,delivery:'in-app only'}:{key:String(data.key||'')}),access.user.email).run();

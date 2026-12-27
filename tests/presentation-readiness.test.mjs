@@ -40,3 +40,4 @@ assert.ok(campusConnections,'Campus manager must have Settings & Connections sec
 assert.ok(campusConnections.pages.some(x=>x.id==='integrations'),'Campus manager must see integrations setup and owner-only connection notice');
 assert.ok(campusConnections.pages.some(x=>x.id==='settings'),'Campus manager must be able to reach school details');
 console.log('PASS: Settings & Connections has navigable pages for a campus manager.');
+assert.equal(promoteEligibleStudent(ready,'2026-11-07T12:00:00Z','school@example.com',ready.status).status,ready.status);

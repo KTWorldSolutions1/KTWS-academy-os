@@ -1,3 +1,4 @@
+import {studentLifecycle} from './student-lifecycle.ts';
 import type {RecordData as R} from './training.ts';
 import {activeSessions} from './training.ts';
 import {unresolvedVehicleDefects} from './training-dispatch.ts';
@@ -23,8 +24,8 @@ export function campusInsights(all:R[],date:string):SchoolInsight[]{
   const leads=of('leads'),students=of('students'),classes=of('classes'),trucks=of('fleet');
   const leadIds=new Set(leads.map(x=>x.id));
   const enrolledLeadIds=new Set(students.filter(x=>x.sourceLead&&leadIds.has(x.sourceLead)).map(x=>x.sourceLead));
-  const active=students.filter(x=>activeStatuses.includes(x.status));
-  const graduates=students.filter(x=>x.status==='Graduated');
+  const active=students.filter(x=>activeStatuses.includes(x.status)&&!studentLifecycle(x,all).graduated);
+  const graduates=students.filter(x=>studentLifecycle(x,all).graduated);
   const placements=graduates.filter(x=>x.career?.stage==='Placed'&&x.career?.employer?.trim()&&x.career?.startDate);
   const upcoming=classes.filter(x=>x.startDate>=date&&['Open for enrollment','Scheduled','In progress'].includes(x.status));
   const enrolled=students.filter(x=>x.classId&&classes.some(c=>c.id===x.classId)&&x.status!=='Withdrawn');

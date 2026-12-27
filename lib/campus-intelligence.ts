@@ -1,3 +1,4 @@
+import {studentLifecycle} from './student-lifecycle.ts';
 import {stockReport} from './resources.ts';
 import {createHash} from 'node:crypto';
 import type {RecordData as R} from './training.ts';
@@ -51,7 +52,7 @@ export function buildCampusBriefing(campus:R,records:R[],checks:any[],day:string
  const stock=stockReport(scoped,campus.id,'','');
  const low=stock.filter(x=>x.low);
  const inventory={codes:stock.length,low:low.length,awaitingOrder:low.filter(x=>!x.pending).length,loanedCodes:stock.filter(x=>x.out>0).length};
- const metrics={inventory,activeStudents:students.filter(s=>!['Graduated','Withdrawn'].includes(s.status)).length,vehiclesMarkedReady:fleet.filter(v=>v.status==='Ready').length,vehiclesNotMarkedReady:fleet.filter(v=>v.status!=='Ready').length,openTasks:tasks.length,overdueTasks:tasks.filter(t=>t.due&&t.due<day).length,leads:scoped.filter(r=>r.kind==='leads'&&!['Enrolled','Closed'].includes(r.status)).length,partners:scoped.filter(r=>r.kind==='partners').length};
+ const metrics={inventory,activeStudents:students.filter(s=>{const life=studentLifecycle(s,scoped);return !life.graduated&&!life.paused}).length,vehiclesMarkedReady:fleet.filter(v=>v.status==='Ready').length,vehiclesNotMarkedReady:fleet.filter(v=>v.status!=='Ready').length,openTasks:tasks.length,overdueTasks:tasks.filter(t=>t.due&&t.due<day).length,leads:scoped.filter(r=>r.kind==='leads'&&!['Enrolled','Closed'].includes(r.status)).length,partners:scoped.filter(r=>r.kind==='partners').length};
  const priorities:string[]=[];if(metrics.vehiclesNotMarkedReady)priorities.push('Review unavailable vehicles and documented clearance before assigning training. Evidence: approved inspection or repair record.');if(metrics.overdueTasks)priorities.push('Review overdue assignments and document an outcome or revised deadline during approved staff shifts.');if(students.length)priorities.push('Review remaining student training evidence and upcoming appointments; do not substitute observation for actual driving.');
  const localSources=checks.filter(s=>s.jurisdiction==='Federal'||/greensboro|\bNC\b/i.test(campus.name+' '+campus.state)),lab=labs[Math.floor(Date.parse(day+'T12:00:00Z')/86400000)%labs.length];
  return {id:'briefing:'+campus.id+':'+day,kind:'campus-briefings',name:'Campus Intelligence — '+day,status:'Generated',campusId:campus.id,day,timeZone,generatedAt:at,metrics,sources:localSources,priorities:priorities.slice(0,3),sections:[

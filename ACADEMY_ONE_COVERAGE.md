@@ -333,6 +333,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/stripe-billing.ts` · stripeConfig, verifyStripeSignature, stripePaymentIntent, safeStripeSession, createStripeCheckout
 - `lib/student-documents.ts` · latestEvidence, missingDocumentCategories, requestedDocumentCategories, documentChecklist, safeStudentDocuments, profilePhotoKey
 - `lib/student-journey.ts` · currentJourneyStage, studentJourney
+- `lib/student-lifecycle.ts` · studentLifecycle
 - `lib/student-messaging.ts` · cleanMessageTemplate, expandMessageTemplate, checkBatchRequest
 - `lib/student-payments.ts` · moneyCents, dollar, providerValid, creditedPayment, calculateStudentLedger, chargeIssue, manualPaymentIssue, staffBillingChargeRows, publicBillingSummary, manualReversalIssue, chargeVoidIssue
 - `lib/student-self.ts` · studentSelfView, allowedStudentAccount
