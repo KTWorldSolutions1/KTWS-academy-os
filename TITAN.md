@@ -338,3 +338,7 @@ Initial discoverability audit found 53 campus manager destinations, 59 owner, 35
 ### RGuidance increment
 
 Guide managers directly to graduation evidence from Academy One. PR #153 verified in production via 52051376595. Searchable task help and a campus-scoped graduation shortcut use the existing student record. No sidebar changes. Both builds, 121 local checks, dry run and fictional Chrome passed including the direct evidence form and historical portal readback. Human usability sign-off and live authenticated acceptance remain open. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.
+
+### RStable increment
+
+Stabilize daily operations and synchronize the role-aware Live User Guide. Baseline 106073f. Includes supervised training corrections, home routing, document request deduplication, balance alerts and contextual help. Local suite, builds, dry run and registry validation passed for 73 staff destinations, 10 staff paths, student help and 16 command definitions. Full browser rerun pending after correcting duplicate fixture. See docs/OPERATIONS-HANDOFF.md for release and maintenance steps. No schema change. Use a reviewed revert for rollback. See the associated PR for post-merge checks.

@@ -319,3 +319,8 @@ body:has(.sg-shell) .accountbar{display:none}
 @media(max-width:700px){.sg-shell{--workspace-gutter:16px}.sg .sg-bar{padding-inline:12px}.sg .sg-tool .content{padding-inline:var(--workspace-gutter)}}
 
 .sg .sg-side nav .sg-nav-parent[data-active-group=true]{background:#12365f;color:white}
+.sg .sg-staff-start{margin:16px clamp(12px,2vw,30px);padding:14px 16px;border:1px solid #7492ae66;border-radius:10px;min-width:0;overflow-wrap:anywhere}
+.sg .sg-staff-start p{margin:5px 0 10px;font-size:14px}
+.sg .sg-staff-start .sg-actions{display:flex;flex-wrap:wrap;gap:8px}
+.sg .sg-staff-start button{max-width:100%;white-space:normal;min-height:41px}
+.sg .sg-staff-start summary{cursor:pointer;padding:10px 0}

@@ -1,3 +1,16 @@
 .academy-help-launch{position:fixed;right:20px;bottom:88px;z-index:45;display:flex;align-items:center;gap:8px;background:#143c65;color:#fff;border:1px solid #9db0c5;border-radius:30px;padding:12px 18px;box-shadow:0 5px 20px #15243b30}
 .academy-help-dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #ccd6e1;border-radius:18px;padding:22px;background:#fff;color:#17233a;box-shadow:0 20px 80px #10253c55}
 .academy-help-dialog::backdrop{background:#17233a66}.academy-help-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}.academy-help-dialog p{line-height:1.5}.academy-help-dialog textarea{display:block;width:100%;min-height:90px;margin:8px 0}.academy-help-examples{display:flex;gap:6px;flex-wrap:wrap}.academy-help-dialog section,.academy-help-dialog details{margin-top:16px;padding-top:12px;border-top:1px solid #dce3eb}.academy-help-result{display:block;width:100%;text-align:left;margin-top:10px;padding:12px}.academy-help-result span{display:block;margin-top:4px;font-size:13px}.academy-help-answer{white-space:pre-wrap;margin:16px 0;line-height:1.5}.academy-help-dialog .checkboxlabel{display:flex;gap:8px;margin:14px 0}.academy-help-dialog summary{cursor:pointer;font-weight:600}.academy-help-dialog button{min-height:40px}.academy-help-dialog select{max-width:100%}
+.academy-help-dialog{box-sizing:border-box;max-width:96vw;overscroll-behavior:contain}
+.academy-help-dialog .live-guide{font-size:15px;line-height:1.48;text-align:left;overflow-wrap:anywhere;white-space:normal}
+.live-guide summary{padding:10px 0;cursor:pointer;font-weight:650}
+.live-guide details{border-top:1px solid #92a8bc66;margin-top:8px}
+.live-guide section{border-inline-start:3px solid #499bb6;padding:4px 12px;margin-block:10px}
+.live-guide p{margin:6px 0 12px}
+.live-guide .guide-list{display:grid;gap:6px;max-height:42vh;overflow:auto;margin:10px 0}
+.live-guide .guide-controls{display:flex;gap:6px;flex-wrap:wrap}
+.academy-help-dialog .live-guide :is(select,button){box-sizing:border-box;max-width:100%;text-align:left;white-space:normal;min-height:42px;line-height:1.35;cursor:pointer;padding:9px 12px;border:1px solid #94aec5;border-radius:6px;background:#eff6fa;color:#143c65}
+.academy-help-dialog .live-guide .guide-open{background:#075783;color:white}
+.live-guide button small{display:block;color:#355876}
+.live-guide :focus-visible{outline:3px solid #e68729;outline-offset:2px}
+@media(max-width:520px){.academy-help-dialog{padding:14px}.live-guide .guide-controls button{flex:1 1 140px}}

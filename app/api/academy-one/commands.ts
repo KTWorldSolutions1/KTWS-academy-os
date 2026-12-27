@@ -11,7 +11,7 @@ import {canRead,canWrite} from '../../../lib/workspace-access';
 import {registry,candidates,destinations,intent} from '../../../lib/one-registry';
 import {prepareDraft} from '../../../lib/enrollment-draft';
 import {requestTypes,matchesIdentity,enterpriseAdmissions,enterpriseManagers} from '../../../lib/academy-enterprise';
-import {filingCategories} from '../../../lib/office-mail';
+import {filingCategories,pendingFiling} from '../../../lib/office-mail';
 import {validCalendarDay} from '../../../lib/group-plan';
 import {campusZone} from '../../../lib/academy-one';
 import {POST as saveRecords} from '../records/route';
@@ -186,6 +186,7 @@ export async function runCommand(req:Request,b:any,ctx:any,all:R[]){
    summary='Follow-up saved in Tasks. No message was sent.';
   }else{
    if(!filingCategories.includes(inputs.category))return finish('Draft','Select the required document.','',extra);
+   if(pendingFiling(local,cid,person.id,'Document request',inputs.category))return finish('Guided','A matching document request is already open. Check Front Office or ask your manager. No new request was created.',href);
    rows=[{id:token,kind:'enterprise-work',workType:'Correspondence',section:'office',category:'Document request',linkedId:person.id,campusId:cid,due:inputs.deadline,assignedTo:employee.id,status:'Open',name:'Request '+inputs.category,details:'Collect and verify the original in the student file.',requestedFile:inputs.category}];
    summary='Internal request saved in Front Office. No document has been verified or sent.';
   }

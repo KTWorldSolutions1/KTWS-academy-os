@@ -55,6 +55,14 @@ export async function oneCommands(page,ctx,origin,campusId){
  await panel.getByText('Review plan').click();
  await panel.getByText('Confirm and save').click();
  await panel.getByText(/Saved · Internal request saved/).waitFor();
+ await run('Request documents for Sample One Alpha');
+ await choice.locator('option').nth(1).waitFor({state:'attached'});
+ await choice.selectOption({index:1});
+ await panel.getByLabel('Responsible employee').selectOption('jm');
+ await panel.getByLabel('Deadline',{exact:true}).fill('2031-01-11');
+ await panel.getByLabel('Requested document').selectOption('Enrollment agreement');
+ await panel.getByText('Review plan').click();
+ await panel.getByRole('status').filter({hasText:/already open/}).waitFor();
  await run('Request approval for Sample One Alpha');
  await choice.locator('option').nth(1).waitFor({state:'attached'});
  await choice.selectOption({index:1});

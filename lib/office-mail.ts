@@ -5,6 +5,9 @@ import {validCalendarDay} from './group-plan.ts';
 import {docCategories} from './enterprise.ts';
 export const filingCategories=docCategories.filter(x=>!['Student profile photo','Public school resource','Daily training log'].includes(x));
 export const mailTypes=['Incoming correspondence','Outgoing draft','Document request','Signature request'];
+export function pendingFiling(rows:R[],campus:string,student:string,category:string,file:string,id=''){
+ return rows.some(x=>x.kind==='enterprise-work'&&x.workType==='Correspondence'&&x.campusId===campus&&x.linkedId===student&&x.category===category&&x.requestedFile===file&&x.id!==id&&!['Complete','Cancelled'].includes(x.status));
+}
 export function mailIssue(r:R,old:R|undefined,rows:R[],role:string,employee:string){
  const manager=enterpriseManagers.includes(role);
  if(!enterpriseAdmissions.includes(role)||r.section!=='office'||!manager&&r.assignedTo!==employee)return 'Only management may delegate correspondence.';
@@ -13,6 +16,7 @@ export function mailIssue(r:R,old:R|undefined,rows:R[],role:string,employee:stri
  const fileRequest=['Document request','Signature request'].includes(r.category);
  if(fileRequest&&(person.kind!=='students'||!filingCategories.includes(r.requestedFile)))return 'Choose a student and specify the requested document.';
  if(r.category==='Signature request'&&!['Signed contract','Enrollment agreement','Information release authorization','Student portal authorization'].includes(r.requestedFile))return 'Choose a signable agreement or authorization.';
+ if(!old&&fileRequest&&pendingFiling(rows,r.campusId,r.linkedId,r.category,r.requestedFile,r.id))return 'A matching request is open. Review the existing correspondence before requesting it again.';
  if(!old&&r.status!=='Open')return 'Save the initial request before review.';
  if(old){
   if(['Complete','Cancelled'].includes(old.status))return 'Closed correspondence is permanent.';

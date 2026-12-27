@@ -6,7 +6,9 @@ export function accountTime(events:any[],until:string){
  for(let i=0;i<events.length;i++){
   const e=events[i];
   if(!['Running','Paused'].includes(e.state))continue;
-  const ms=Math.max(0,Date.parse(events[i+1]?.at||until)-Date.parse(e.at));
+  const original=Math.max(0,Date.parse(events[i+1]?.at||until)-Date.parse(e.at));
+  const decision=events.filter(x=>x.op==='approveCorrection'&&x.index===i).at(-1);
+  const ms=decision?Math.min(original,decision.duration):original;
   if(e.state==='Paused')out.paused+=ms;
   else if(driving.includes(e.activity)){
    out.driving+=ms;

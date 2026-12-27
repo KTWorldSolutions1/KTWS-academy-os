@@ -55,6 +55,7 @@ try{
  const createOutreach=await post(owner,outreachPath,{action:'add',event:testEvent});assert.equal(createOutreach.status(),200,await createOutreach.text());
  const outreachData=await (await owner.request.get(origin+outreachPath)).json();const outreachId=outreachData.events.find(x=>x.name===testEvent.name)?.id;assert.ok(outreachId);
  async function openModules(ctx,role){
+  await (await import('./live-guide-browser.mjs')).guideCheck(ctx,origin,role);
   if(process.env.ACADEMY_CLICK_SIDEBAR==="1")await (await import("./signature-sidebar.mjs")).checkSidebar(ctx,origin,role);
   if(process.env.ACADEMY_ALL_MODULES!=='1')return;
   const pages=availableSchoolSections(role).flatMap(s=>s.pages);
@@ -305,6 +306,11 @@ try{
    page.once('dialog',d=>d.accept());
    await watch.getByText('Verify with progress notes').click();
    await watch.getByText(/1 verified sessions/).waitFor();
+   await watch.getByText('Correct interval 1',{exact:true}).click();
+   await watch.getByLabel('Corrected active seconds',{exact:false}).fill('0');
+   await watch.getByLabel('Student-visible reason and evidence reference').fill('Fictional clock review');
+   await watch.getByText('Propose duration correction').click();
+   await watch.getByText(/Fictional clock review/).waitFor();
    assert.deepEqual(await saved(),before);
    console.log('PASS mobile instructor observation, pause, resume, sign, no student credit');
   }
@@ -389,6 +395,9 @@ try{
    studentPage.on('pageerror',e=>errors.push('student '+e.message));
    await studentPage.goto(origin+'/student');
    await studentPage.getByRole('heading',{name:'My Training',exact:true}).waitFor();
+   await studentPage.getByText('Live User Guide · Students').click();
+   await studentPage.getByText('Start here · My Training').waitFor();
+   await studentPage.getByText('Live User Guide · Students').click();
    await studentPage.getByRole('region',{name:'Academy One student workspace'}).getByRole('button',{name:'Goals & achievements'}).click();
    await studentPage.getByRole('heading',{name:'Verified milestones'}).waitFor();
    await studentPage.getByRole('region',{name:'Academy One student workspace'}).getByRole('button',{name:'Confirm schedule'}).click();
@@ -543,6 +552,17 @@ try{
   if(['Owner','Regional admin'].includes(role)){
    await one.getByRole('button',{name:/Digital log/}).click();
    await one.getByLabel('Training block').waitFor();
+   if(role==='Owner'&&simulateMonday){
+    await one.getByText('Review correction',{exact:true}).click();
+    await one.getByLabel('Student-visible reason and evidence reference').fill('Independent fictional review');
+    page.once('dialog',d=>d.accept());
+    await one.getByText('Approve correction',{exact:true}).click();
+    await one.getByText(/Independent fictional review/).waitFor();
+    await page.reload();
+    await page.getByRole('button',{name:/Digital log/}).click();
+    await page.getByText(/Independent fictional review/).waitFor();
+    console.log('PASS independent correction decision and reload');
+   }
    await one.getByRole('heading',{name:'Student training timer review'}).waitFor();
   }else assert.equal(await one.getByRole('button',{name:/Digital log/}).count(),0);
   assert.equal(await page.locator('.sg-shell').count(),1);

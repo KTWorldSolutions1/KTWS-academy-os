@@ -2,7 +2,8 @@ import OneCommand from "./OneCommand";
 import {useState,useEffect,useRef,type ReactNode} from 'react';
 import {Menu,ClipboardCheck,Search,ChevronDown,ChevronRight,ArrowUpRight,PanelLeftClose,MapPin,RefreshCw,X,Clock3,Truck,Users,BookOpen,CalendarDays,ShieldCheck,Radio,Building2,GraduationCap,SlidersHorizontal,Megaphone,Handshake,Wallet,FileText,UserRound,BriefcaseBusiness,Settings,ClipboardList} from 'lucide-react';
 import {secureLogout} from '../../lib/secure-logout';
-import {moduleAllowed} from '../../lib/roles';
+import {myDay} from '../../lib/nexus';
+import {moduleAllowed,startModule} from '../../lib/roles';
 import {validCalendarDay} from '../../lib/group-plan';
 import {campusOf} from '../../lib/enterprise';
 import type {SchoolSection} from '../../lib/simple-navigation';
@@ -81,7 +82,7 @@ export default function Shell(p:Props){
  const title=page==='enterprise'?enterpriseSections.find(s=>s.id===enterpriseSection)?.name||'Administration':page==='one'?'Academy One':page==='command'?'Campus command':page==='teach'?'Instruction':page==='board'?'Rotation board':section?.pages.find(q=>q.id===p.view)?.label||'Workspace';
  function route(target:string,id?:string,nextCampus=page==='tool'?p.campusFilter:cid,day?:string){
   const next=new URL(location.href);
-  for(const key of ['view','record','surface','day','vehicle','section','lead','application','tab','topic'])next.searchParams.delete(key);
+  for(const key of ['view','record','surface','day','vehicle','section','lead','application','tab','topic','academic','accountability'])next.searchParams.delete(key);
   const surface=target==='enterprise'||['teach','board','command','one'].includes(target);
   const scopedCampus=campuses.some(c=>c.id===nextCampus)?nextCampus:surface?cid:nextCampus;
   if(scopedCampus)next.searchParams.set('campus',scopedCampus==='All campuses'?'all':scopedCampus);else next.searchParams.delete('campus');
@@ -110,19 +111,21 @@ export default function Shell(p:Props){
  useEffect(()=>{const target=params.get('view');if(target&&can(target)&&p.navigation.some(s=>s.pages.some(q=>q.id===target))&&target!==p.view)p.jump(target,params.get('record')||undefined,false)},[url]);
  const timeZone=/dallas|mansfield/i.test(campus?.name)?'America/Chicago':'America/New_York';
  const date=now.toLocaleDateString('en-CA',{timeZone}),time=now.toLocaleTimeString('en-GB',{timeZone,hour:'2-digit',minute:'2-digit'});
+ const staffHome=page==='tool'&&home==='tool'&&p.view===startModule(p.role)&&!!cid;
+ const assigned=staffHome?myDay(records,cid!,p.employeeId,p.role,date):[];
+ const inbound=p.role==='Enrollment specialist',desk=p.role==='Front desk';
  const shared={records,campus,date,time,now,can,guide,employeeId:p.employeeId,route,open:setDrawer,busy:p.busy,save:p.save,role:p.role};
  const items=[['overview','Campus command','command'],['courses','My instruction','teach'],['dispatch','Rotation board','board'],['calendar','School calendar','calendar'],['students','Students','students'],['yard-rotation','Yard turns','yard-rotation'],['closeout','Daily review','closeout']].filter(([id])=>can(id)&&(id!=='overview'||management));
  const nav=<><button onClick={()=>setDrawer('All tools')} aria-label="All tools"><SlidersHorizontal size={18}/><span>All tools</span></button>
  {can('courses')&&<button onClick={()=>route('courses')} aria-label="Classroom attendance" aria-current={page==='tool'&&p.view==='courses'?'page':undefined}><ClipboardCheck size={18}/><span>Classroom attendance</span></button>}
- <div className="sg-label">Operations</div><button title="Academy One" aria-label="Academy One" aria-current={page==='one'?'page':undefined} onClick={()=>route('one')}><Radio size={18}/><span>Academy One</span></button>{items.map(([id,label,target],i)=>{
+ <div className="sg-label">Daily work</div><button title="Academy One" aria-label="Academy One" aria-current={page==='one'?'page':undefined} onClick={()=>route('one')}><Radio size={18}/><span>Academy One</span></button>{items.map(([id,label,target],i)=>{
  const Icon=({overview:Building2,courses:BookOpen,dispatch:CalendarDays,calendar:CalendarDays,students:Users,'yard-rotation':Truck,closeout:ShieldCheck} as any)[id];
  return <button key={id} title={label} aria-label={label} aria-current={(page===target||page==='tool'&&p.view===target)?'page':undefined} onClick={()=>route(target)}><Icon size={18}/><span>{label}</span></button>})}
- {groups.some(g=>g.enterprise)&&<div className="sg-label">Administration & growth</div>}
  {groups.map((g,i)=>{
   const Icon=groupIcons[g.id]||Building2,open=expandedGroup===g.id,active=activeGroup===g.id;
   const openParent=()=>{if(g.enterprise){setExpandedGroup(g.id);g.landing?route(g.landing):route('enterprise',g.id)}else {if(compact)setCompact(false);setExpandedGroup(open?undefined:g.id)}};
   return <div key={g.id} className={g.enterprise?'ent-department sg-nav-group':'sg-nav-group'}>
-   {!g.enterprise&&(i===0||groups[i-1].enterprise)&&<div className="sg-label">More school tools</div>}
+   {!g.enterprise&&(i===0||groups[i-1].enterprise)&&<div className="sg-label">Other tools</div>}
    <div className="sg-nav-group-row">
     <button className="sg-nav-parent" title={g.name} aria-label={g.name} data-active-group={active?'true':undefined} aria-current={g.enterprise&&((page==='enterprise'&&enterpriseSection===g.id&&!g.landing)||(page==='tool'&&p.view===g.landing))?'page':undefined} aria-expanded={!g.enterprise?open:undefined} onClick={openParent}><Icon size={17}/><span>{g.name}</span>{!g.enterprise&&<ChevronRight size={14} className={open?'sg-open-chevron':''}/>}</button>
     {g.enterprise&&<button className="sg-nav-expand" aria-label={(open?'Collapse ':'Expand ')+g.name+' tools'} aria-expanded={open} onClick={()=>{if(compact)setCompact(false);setExpandedGroup(open?undefined:g.id)}}><ChevronRight size={14} className={open?'sg-open-chevron':''}/></button>}
@@ -139,7 +142,7 @@ export default function Shell(p:Props){
  <label>Appearance<select aria-label="Appearance" value={theme} onChange={e=>changeTheme(e.target.value)}><option value="system">Use system</option><option value="light">Signature Light</option><option value="dark">Signature Dark</option><option value="outdoor">Outdoor High Visibility</option></select></label>
  <label>Navigation<select value={guide?'1':'0'} onChange={e=>{setGuide(e.target.value==='1');writePreference('signature-guide',e.target.value)}}><option value="0">Standard Mode</option><option value="1">Guided Mode</option></select></label></>;
  return <div className={'sg sg-shell'+(compact?' narrow':'')} data-theme={theme}>
- <aside className="sg-side"><button className="sg-logo" aria-label="Home" onClick={()=>route(home==='tool'?p.view:home)}><img src={compact?'/favicon.svg':logo} alt="Lone Star Truck Driving Academy"/></button>
+ <aside className="sg-side"><button className="sg-logo" aria-label="Home" onClick={()=>route(home==='tool'?startModule(p.role):home,undefined,cid)}><img src={compact?'/favicon.svg':logo} alt="Lone Star Truck Driving Academy"/></button>
  <nav>{nav}</nav><div className="sg-foot"><button onClick={()=>setCompact(!compact)} aria-label={compact?'Expand sidebar':'Collapse sidebar'}><PanelLeftClose size={18}/><span>{compact?'Expand':'Collapse'}</span></button><small>LOCAL &nbsp; / &nbsp; ACADEMY OS 3.0</small></div></aside>
  <div className="sg-body"><header className="sg-bar">
  <button className="sg-mobile" aria-label="Navigation" onClick={()=>setDrawer('Navigation')}><Menu/></button>
@@ -149,7 +152,21 @@ export default function Shell(p:Props){
  <div className="sg-notify"><NotificationCenter/></div>
  <button className="sg-profile" aria-label={p.email.slice(0,2).toUpperCase()+' · Profile and appearance'} onClick={()=>setDrawer('Profile')}>{p.email.slice(0,2).toUpperCase()}</button></header>
  {p.error&&<p className="error" role="alert">{p.error}</p>}
- {page==='tool'?<div className="sg-tool">{p.original}</div>:<main className="sg-main">
+ {page==='tool'?<div className="sg-tool">
+ {staffHome&&<section className="sg-staff-start" aria-label="My work today">
+ <div><strong>{inbound?'Admissions':desk?'Front desk':'Administration'} · {campus?.name}</strong>
+ <p>{inbound?'Check due follow-ups before starting another application.':desk?'Check appointments, record arrivals and notify the host.':'Check correspondence, missing documents and open requests.'}</p></div>
+ <div className="sg-actions">
+ <button onClick={()=>route('enterprise',inbound?'enrollment':'office',cid)}>{inbound?'Admissions & Enrollment':'Front Office'}</button>
+ {inbound&&<button onClick={()=>route('calendar',undefined,cid)}>Appointments</button>}
+ {!inbound&&can('document-center')&&<button onClick={()=>route('document-center',undefined,cid)}>Student files</button>}
+ {desk&&<button onClick={()=>route('leads',undefined,cid)}>Walk-in inquiry</button>}
+ {can('tasks')&&<button onClick={()=>route('tasks',undefined,cid)}>All tasks</button>}
+ </div>
+ {assigned.length>0&&<details><summary>Assigned work due · {assigned.length}</summary>
+ <div className="sg-actions">{assigned.map(x=><button key={x.id} onClick={()=>route(x.page,x.key,cid)}>{x.day||'Undated'} · {x.title}</button>)}</div></details>}
+ </section>}
+ {p.original}</div>:<main className="sg-main">
  <div className="sg-strip"><span>{now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone})}</span>
  <button disabled={sync||p.busy} onClick={async()=>{setSync(true);try{await p.refresh()}finally{setSync(false)}}}><RefreshCw size={14}/>{sync?'Refreshing':online?'Refresh':'Offline'} · {time} {timeZone.endsWith('Chicago')?'CT':'ET'}</button></div>
  {(favorites.length>0||recent.length>0)&&<div className="sg-actions">
@@ -173,7 +190,7 @@ export default function Shell(p:Props){
  {instructor&&<><button onClick={()=>route('teach')}>Today</button><button onClick={()=>route('students')}>Students</button><button onClick={()=>route('yard-rotation')}>Training</button></>}
  {can('courses')&&<button onClick={()=>route('courses')}><ClipboardCheck size={19}/>Attendance</button>}
  {instructor?<button onClick={()=>route('closeout')}>Closeout</button>:can('dispatch')&&<button onClick={()=>route('board')}><CalendarDays size={19}/>Board</button>}
- <AcademyHelp key={cid} records={records} navigation={p.navigation} onNavigate={route} demo={false}/>
+ <AcademyHelp key={cid+p.role+p.email} role={p.role} scope={cid+'|'+p.email} shell current={page==='enterprise'?'dept.'+enterpriseSection:page==='tool'?p.view:page} records={records} navigation={p.navigation} onNavigate={route} demo={false}/>
  </div>
  {drawer&&<Dialog key={drawer} close={()=>setDrawer('')} label={student?'Student dossier':drawer}>
  {student?<Dossier {...shared} student={student}/>:drawer==='Profile'?<><h2>{p.role}</h2><p>{p.email}</p>{menu}

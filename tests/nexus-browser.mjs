@@ -100,7 +100,7 @@ export async function nexusBrowser(page,ctx,origin,campusId){
   await mail.getByLabel(/^Type/).selectOption('Correspondence');
   await mail.getByLabel('Title',{exact:true}).fill(subject);
   await mail.getByLabel('Correspondence category').selectOption('Document request');
-  await mail.getByLabel('Document category').selectOption('Enrollment agreement');
+  await mail.getByLabel('Document category').selectOption(subject.endsWith('A')?'Signed contract':'Funding authorization');
   await mail.getByLabel('Assigned employee').selectOption('jm');
   await mail.getByLabel('Linked record').selectOption('s0');
   await mail.getByLabel('Notes / next action').fill('Review original agreement');

@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {helpIntent} from "../../lib/live-guide";
 import {Command,Mic} from 'lucide-react';
 import type {RecordData as R} from '../../lib/training';
 import './one-command.css';
@@ -14,6 +15,9 @@ export default function OneCommand({campus,context}:{campus:R;context?:R}){
  const recording=useRef<any>(null);
  async function send(operation:string,current?:Result){
   if(busy)return;
+  if(operation==='plan'&&!current&&helpIntent(prompt,'')){
+   ref.current?.close();window.dispatchEvent(new CustomEvent('academy:guide',{detail:prompt}));return;
+  }
   wait(true);warn('');
   try{
    const response=await fetch('/api/academy-one',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'command',operation,campusId:campus.id,id:current?.id||crypto.randomUUID(),revision:current?.revision,inputs:current?.inputs,prompt:current?.prompt||prompt})});
@@ -29,8 +33,14 @@ export default function OneCommand({campus,context}:{campus:R;context?:R}){
  }
  useEffect(()=>{
   function shortcut(event:KeyboardEvent){if(event.altKey&&event.code==='KeyJ'){event.preventDefault();launch()}}
+  function assist(e:Event){
+   const key=(e as CustomEvent).detail;
+   if(!Object.hasOwn(templates,key))return;
+   type(templates[key]);set(undefined);warn('');launch();
+  }
+  window.addEventListener('academy:assist',assist);
   window.addEventListener('keydown',shortcut);
-  return ()=>{window.removeEventListener('keydown',shortcut);recording.current?.abort()};
+  return ()=>{window.removeEventListener('academy:assist',assist);window.removeEventListener('keydown',shortcut);recording.current?.abort()};
  },[busy]);
  function dictate(){
   if(!window.confirm('Voice recognition may use a browser service. Use only non-sensitive command words.'))return;
@@ -78,10 +88,11 @@ export default function OneCommand({campus,context}:{campus:R;context?:R}){
  {!!task.timeline?.length&&<details><summary>Execution history · {task.timeline.length}</summary><ol>{task.timeline.map(event=><li key={event.revision}>{new Date(event.at).toLocaleString()} · {event.state}</li>)}</ol></details>}
  {task.href&&<a href={task.href}>Open workflow</a>}</article>}
  {!!alerts.length&&<details><summary>Needs attention · {alerts.length} checks</summary>{alerts.map(x=><p key={x.id}><a href={x.href}>{x.label} · {x.count}</a></p>)}</details>}
+ <button type="button" onClick={()=>{ref.current?.close();window.dispatchEvent(new CustomEvent('academy:guide',{detail:'What does this page do?'}))}}>Help for this page</button>
  <details><summary>Find a task or get help</summary>
  <label>Search available tasks<input type="search" value={search} onChange={e=>filter(e.target.value)} placeholder="Try graduation or appointments"/></label>
  {suggestions.length===0&&<p>No available task matches. Try a shorter word.</p>}
- {suggestions.map(a=><p key={a.id}><button disabled={busy} onClick={()=>chooseAction(a)}>{a.label}</button> {a.id==='academic'?'Enter a student number or name to review evidence.':a.inputs.length?'You will need '+a.inputs.join(', ')+'.':'Choose this task and run it.'}</p>)}
+ {suggestions.map(a=><section key={a.id}><button disabled={busy} onClick={()=>chooseAction(a)}>{a.label}</button> {a.id==='academic'?'Enter a student number or name to review evidence.':a.inputs.length?'You will need '+a.inputs.join(', ')+'.':'Choose this task and run it.'}<p>{a.approval}</p></section>)}
  </details>
  <h3>Recent commands</h3><button disabled={busy} onClick={()=>send('history')}>Refresh history</button>
  {history.map(x=><button className="one-history" key={x.id} disabled={busy} onClick={()=>{type(x.prompt);if(['Ready','Draft','Running','Failed'].includes(x.state))void send('plan',x);else set(x)}}>{x.state} · {x.prompt}</button>)}
