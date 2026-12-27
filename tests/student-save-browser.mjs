@@ -5,6 +5,8 @@ export async function studentSave(ctx,origin,dir,password){
  const fixture=new DatabaseSync(join(dir,'academy.sqlite'));
  const cohort={id:'save-class',campusId:'north',name:'Winter session',kind:'classes',status:'In progress',program:'Class A',capacity:25,startDate:'2026-12-01'};
  fixture.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(cohort.id,cohort.kind,JSON.stringify(cohort),new Date().toISOString());
+ const before=JSON.parse(fixture.prepare("SELECT payload FROM records WHERE id='s11'").get().payload);
+ assert.ok(before.sessions.length>=6);
  fixture.close();
  const page=await ctx.newPage();
  page.setDefaultTimeout(7000);
@@ -60,7 +62,7 @@ export async function studentSave(ctx,origin,dir,password){
    for(const profile of [get('s11'),rows.find(x=>x.id==='s11')]){
     for(const [key,value] of Object.entries(fields))assert.equal(profile[key],value,key);
     assert.equal(profile.status,'Classroom');
-    assert.equal(profile.sessions.length,6);
+    assert.deepEqual(profile.sessions,before.sessions);
    }
    const school=get('decision:s11:School graduation');
    assert.equal(school.history.length,1);assert.equal(school.next,'Graduated');
