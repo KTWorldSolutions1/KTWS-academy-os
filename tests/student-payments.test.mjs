@@ -59,3 +59,26 @@ assert.equal(result.paid_cents,300000);
 assert.equal(result.outstanding_cents,0);
 assert.ok(finalStudent.demoBilling.payments.every(x=>x.source==='Demo'));
 console.log('School tuition ledger, manual two-stage reconciliation, Stripe signatures and owner payment tour passed.');
+
+{
+ const {tuitionAccount,tuitionTotals}=await import('../lib/cohort-tuition.ts');
+ const {classRoster,activeClassRoster,classSeats}=await import('../lib/admissions.ts');
+ const day='2026-12-27',c={kind:'classes',id:'nov',capacity:11,campusId:'g',tuition:''};
+ const students=Array.from({length:11},(_,i)=>({id:'p'+i,kind:'students',classId:c.id,campusId:'g',status:i===0?'Graduated':'Road',documents:[{key:'ref',category:'Funding authorization',verified:true}]}));
+ const rows=[c,...students,...['Withdrawn','Enrollment pending'].map(status=>({...students[0],id:status,status})),{...students[0],campusId:'other',id:'wrong'}, {kind:'management-decisions',field:'School graduation',campusId:'g',target:'p1',next:'Graduated'}];
+ const roster=classRoster(rows,c.id);
+ assert.equal(roster.length,11);assert.equal(activeClassRoster(rows,c).length,9);assert.equal(classSeats(rows,c),0);
+ const charges=students.map(s=>({category:'Tuition',amount_cents:300000,student:s.id,id:'charge'+s.id,campus:'g',status:'Open',historical_settled_cents:300000}));
+ const accounts=students.map(s=>tuitionAccount(s,charges,[],[],day));
+ assert.deepEqual(tuitionTotals(roster,accounts),{assessed:3300000,received:0,outstanding:0,historical:3300000,confirmed:0,pending:0,review:0,missing:0});
+ const base={...charges[0],historical_settled_cents:0};
+ const receipt={student:'p0',campus:'g',charge_id:base.id,status:'Confirmed',amount_cents:80000,refunded_cents:5000,disputed_cents:2500};
+ const award={kind:'sponsorships',studentId:'p0',campusId:'g',authorizedAmount:250,approvalDate:day,status:'Authorized',authorizationNumber:'sample',authorizationDocumentKey:'ref'};
+ const account=tuitionAccount(students[0],[base,{...base,status:'Voided'},{...base,category:'Enrollment fee'},{...base,campus:'other'}],[receipt,{...receipt,voided:true},{...receipt,campus:'other'},{...receipt,status:'Pending'}],[award,{...award,status:'Awaiting authorization'},{...award,status:'Denied'},{...award,expiresAt:'2025-01-01'}],day);
+ assert.equal(account.received,72500);assert.equal(account.outstanding,227500);assert.equal(account.assessed,300000);
+ assert.equal(account.confirmed,25000);assert.equal(account.pending,25000);
+ assert.equal(tuitionTotals(roster,[account,...accounts.slice(1)]).outstanding,227500);
+ assert.equal(tuitionTotals(roster,[]),null);
+ assert.equal(tuitionAccount(students[0],[],[],[],day).missing,1);
+ console.log('PASS eleven enrolled, graduated seat retention, tuition, adjustments, sponsor evidence and isolation');
+}

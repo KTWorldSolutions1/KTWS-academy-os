@@ -1,3 +1,4 @@
+import {classSeats,classRoster} from './admissions.ts';
 import {studentLifecycle} from './student-lifecycle.ts';
 import type {RecordData as R} from './training.ts';
 import {activeSessions} from './training.ts';
@@ -28,8 +29,8 @@ export function campusInsights(all:R[],date:string):SchoolInsight[]{
   const graduates=students.filter(x=>studentLifecycle(x,all).graduated);
   const placements=graduates.filter(x=>x.career?.stage==='Placed'&&x.career?.employer?.trim()&&x.career?.startDate);
   const upcoming=classes.filter(x=>x.startDate>=date&&['Open for enrollment','Scheduled','In progress'].includes(x.status));
-  const enrolled=students.filter(x=>x.classId&&classes.some(c=>c.id===x.classId)&&x.status!=='Withdrawn');
-  const openSeats=upcoming.reduce((n,k)=>n+Math.max(0,Number(k.capacity||0)-enrolled.filter(s=>s.classId===k.id).length),0);
+  const enrolled=classes.flatMap(c=>classRoster(all,c.id));
+  const openSeats=upcoming.reduce((n,k)=>n+classSeats(all,k),0);
   const hasToday=(s:R)=>activeSessions(s).some((v:any)=>v.date===date&&['Classroom','Yard','Road'].includes(v.phase)&&v.attendance);
   const present=active.filter(hasToday).length;
   const sponsor=of('sponsorships').filter(x=>x.status==='Authorized');

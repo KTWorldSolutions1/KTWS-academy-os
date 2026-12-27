@@ -1,0 +1,50 @@
+import {activeSessions,duration,type RecordData as R} from './training.ts';
+import {sourceAttendanceSummary} from './polischool-audit.ts';
+import {attendanceWeek} from './attendance.ts';
+
+export const historicalCategories=['Classroom','Pre-trip inspection','Range instruction','Range driving','Public road','Night driving','Road observation','Yard observation','Other approved activity'];
+const attended=(x:any)=>['Present','Late','Left early'].includes(x.attendance);
+export function intervalIssues(s:R,row:any,records:R[]){
+ const local=records.filter(r=>r.campusId===s.campusId),issues=new Set<string>();
+ if(local.some(r=>r.kind==='closures'&&r.status==='Confirmed'&&r.startDate<=row.date&&r.endDate>=row.date))issues.add('Confirmed campus closure');
+ const driving=row.mode==='Student driving'&&row.studentOperatedVehicle===true;
+ const overlaps=(x:any)=>x.date===row.date&&x.start&&x.end&&x.start<row.end&&row.start<x.end;
+ if(driving&&(!row.unitId||!row.start||!row.end))issues.add('Missing driving interval or vehicle');
+ if(!row.start||!row.end)return [...issues];
+ for(const other of local.filter(x=>x.kind==='students')){
+  for(const x of activeSessions(other)){
+   if(!attended(x)||!overlaps(x))continue;
+   if(other.id===s.id){if(x.id!==row.id&&x.id!==row.correctionOf)issues.add('Student overlap');continue}
+   if(!driving||x.mode!=='Student driving'||x.studentOperatedVehicle!==true)continue;
+   if(row.unitId&&row.unitId===x.unitId)issues.add('Vehicle already in use');
+   if(row.phase==='Road'||x.phase==='Road'){
+    if((row.employeeId&&x.employeeId===row.employeeId)||row.instructor?.trim().toLowerCase()===x.instructor?.trim().toLowerCase())issues.add('Instructor driving conflict');
+   }
+  }
+ }
+ if(driving&&local.some(x=>['training-assignments','test-bookings'].includes(x.kind)&&x.studentId!==s.id&&x.status!=='Cancelled'&&overlaps(x)&&(x.unitId===row.unitId||row.phase==='Road'&&row.employeeId&&row.employeeId===x.employeeId)))issues.add('Reserved instructor or vehicle');
+ return [...issues];
+}
+export function historicalEntry(s:R,records:R[],input:any){
+ const source=sourceAttendanceSummary(s,records),ref=String(input.source||'').trim(),date=input.date,skill=input.skill;
+ if(!source||s.startDate!=='2026-11-02'||!records.some(r=>r.kind==='campuses'&&r.id===s.campusId&&/greensboro/i.test(r.name))||
+ !historicalCategories.includes(skill)||!attendanceWeek(date||'').length||date<s.startDate||date>source.asOf||ref.length<20)throw Error('Confirm the original date, category and source including the attendance reference (20 characters minimum).');
+ const faculty=records.find(r=>r.id===input.employeeId&&r.kind==='staff'&&r.campusIds?.includes(s.campusId)&&r.accessRole==='Instructor');
+ if(!faculty)throw Error('Match the instructor to an existing campus instructor.');
+ const drive=['Range driving','Public road','Night driving'].includes(skill);
+ const phase=['Classroom','Other approved activity'].includes(skill)?'Classroom':['Public road','Night driving','Road observation'].includes(skill)?'Road':'Yard';
+ const timed=!!(input.start||input.end),hours=timed?duration(input.start||'',input.end||'',Number(input.breakMinutes||0)):Number(input.hours);
+ if(timed&&(![input.start,input.end].every(value=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))||input.hours&&Number(input.hours)!==hours))throw Error('Use valid clock times and remove any conflicting duration.');
+ if(!Number.isFinite(hours)||hours<=0||hours>12||(!timed&&(drive||phase==='Road'))||timed&&(!input.start||!input.end||input.end<=input.start||!Number.isInteger(Number(input.breakMinutes||0))||Number(input.breakMinutes||0)<0))throw Error('Use actual times for driving or road attendance. Check duration and breaks.');
+ if(drive&&!records.some(r=>r.kind==='fleet'&&r.id===input.unitId&&r.campusId===s.campusId))throw Error('Match the training vehicle.');
+ if(source.difference+0.00001<hours)throw Error('This would exceed the original cumulative balance. Correct conflicting entries first.');
+ const same=activeSessions(s).filter((x:any)=>x.date===date);
+ if(same.some((x:any)=>!attended(x)||!timed||!x.start||!x.end))throw Error('Review the existing attendance or absence before allocating this day.');
+ const session={id:crypto.randomUUID(),date,phase,skill,instructor:faculty.name,employeeId:faculty.id,unitId:drive?input.unitId:undefined,
+  mode:drive?'Student driving':skill.endsWith('observation')?'Observation':'Instruction',attendance:'Present',studentOperatedVehicle:drive,
+  ...(timed?{start:input.start,end:input.end,breakMinutes:Number(input.breakMinutes||0)}:{}),hours,reconciliationSource:ref,notes:ref,
+  ...(skill==='Night driving'?{nightDrivingHours:hours,nightDrivingEvidence:ref}:{}),historicalAllocation:true};
+ const conflict=intervalIssues(s,session,records);
+ if(conflict.length)throw Error(conflict.join(', '));
+ return session;
+}

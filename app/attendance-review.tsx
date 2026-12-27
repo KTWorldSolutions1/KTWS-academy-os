@@ -1,3 +1,4 @@
+import {TrainingPacket} from './training-packet';
 import {useState} from 'react';
 import {attendanceCSV,attendanceTotals,attendanceWeek} from '../lib/attendance';
 import {categoryPlan, type RecordData as R} from '../lib/training';
@@ -47,6 +48,7 @@ export function AttendanceRecord({student,records,day}:{student:R;records:R[];da
  return <details className="att-record" onToggle={e=>setOpen(e.currentTarget.open)}>
   <summary>Attendance record · {student.name}</summary>
   {open&&<>
+   <TrainingPacket students={[student]} records={records} day={day}/>
    <h4>Daily · {day}</h4><DayLog student={student} dates={[day]}/>
    <h4>Week of {week[0]}</h4><Totals student={student} dates={week}/>
    <details><summary>Show week entries</summary><DayLog student={student} dates={week}/></details>
@@ -71,6 +73,7 @@ export function AttendanceWeek({students,records,day,role,pick}:WeekProps){
  if(!dates.length)return <p>Choose a valid date.</p>;
  const shift=(days:number)=>pick(new Date(Date.parse(day+'T12:00Z')+days*86400000).toISOString().slice(0,10));
  return <section className="att-week" aria-label="Weekly attendance">
+  {bulkExportAllowed(role)&&students.length>0&&<TrainingPacket bulk students={students} records={records} day={day}/>}
   <div className="att-week-controls"><button onClick={()=>shift(-7)}>Previous week</button>
    <strong>{dates[0]} – {dates[6]}</strong><button onClick={()=>shift(7)}>Next week</button>
    {students.length>0&&bulkExportAllowed(role)&&<><button onClick={()=>window.print()}>Print week</button><button onClick={()=>download(students,dates)}>Export week CSV</button></>}

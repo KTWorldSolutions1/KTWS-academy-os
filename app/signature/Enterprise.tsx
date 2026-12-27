@@ -253,7 +253,7 @@ export default function Enterprise(p:P){
  const tools=section.tools.filter(t=>moduleAllowed(p.role,t)).map(id=>schoolSections.flatMap(s=>s.pages).find(q=>q.id===id)).filter(Boolean);
  return <div className="ent"><div className="ent-header"><div><small>{p.campus.name} · Administration</small><h1>{section.name}</h1></div></div>
  {p.section==='enrollment'&&p.role!=='Front desk'&&<div className="ent-tools"><button aria-pressed={!!p.prospects} onClick={()=>p.route('enterprise','recruiting')}>Prospects &amp; follow-ups</button><button aria-pressed={!p.prospects} onClick={()=>p.route('enterprise','enrollment')}>Enrollment 360</button></div>}
- {p.section==='enrollment'&&!p.prospects&&enterpriseManagers.includes(p.role)&&<details><summary>Check training capacity</summary><CapacityWindow {...p}/></details>}
+ {p.section==='enrollment'&&!p.prospects&&enterpriseManagers.includes(p.role)&&<CapacityWindow {...p}/>}
  {p.section==='catalyst'?<Catalyst key={p.topic} {...p}/>:p.section==='enrollment'?(p.prospects||p.role==='Front desk'?<WorkDesk key="recruiting" {...p} section="recruiting"/>:<Enrollment {...p}/>):<WorkDesk key={p.section} {...p}/>}<details><summary>Related tools · {section.name}</summary><p>{descriptions[section.id]}</p> {tools.length>0&&<section className="ent-tool-panel" aria-label={section.name+' tools'}><div className="ent-tools">{tools.map(q=>q&&<button key={q.id} onClick={()=>p.route(q.id)}><span><b>{displayNameForPage(q.id)}</b><small>{q.help}</small></span><ArrowRight size={16}/></button>)}</div></section>}
 </details></div>
 }

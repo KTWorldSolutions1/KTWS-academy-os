@@ -76,3 +76,20 @@ console.log('PASS attendance week, correction history, driving subsets, missed t
  assert.equal(attendance.attendanceRoster([pending],'Classroom').length,0);
  assert.match(attendance.attendanceChangeProblem(pending,undefined,'2026-12-28'),/Confirm enrollment/);
 }
+{
+ const {historicalEntry}=await import('../lib/historical-allocation.ts');
+ const student={kind:'students',id:'test',campusId:'north',startDate:'2026-11-02',sessions:[]};
+ const records=[{kind:'source-attendance-audits',studentId:'test',campusId:'north',source:'PoliSchool',sourceAttended:8,sourceOffered:8,asOf:'2026-11-02'},
+  {kind:'campuses',name:'Greensboro',id:'north'},{kind:'staff',accessRole:'Instructor',campusIds:['north'],name:'Teacher',id:'teacher'},{kind:'fleet',campusId:'north',id:'truck'}];
+ const input={employeeId:'teacher',date:'2026-11-02',skill:'Public road',source:'Fictional source document and attendance 1',unitId:'truck',start:'08:00',end:'09:30'};
+ const row=historicalEntry(student,records,input);
+ assert.equal(row.hours,1.5);
+ assert.equal(row.studentOperatedVehicle,true);
+ assert.throws(()=>historicalEntry(student,records,{...input,end:'17:00'}),/exceed/);
+ assert.throws(()=>historicalEntry(student,records,{...input,source:''}),/reference/);
+ assert.throws(()=>historicalEntry(student,records,{...input,employeeId:'outside'}),/instructor/);
+ const same={...student,sessions:[row]};
+ assert.throws(()=>historicalEntry(same,[...records,same],input),/overlap/);
+ assert.equal(historicalEntry(student,records,{...input,skill:'Road observation'}).studentOperatedVehicle,false);
+ console.log('PASS historical allocation evidence, campus, cumulative ceiling, duplicate and observation');
+}

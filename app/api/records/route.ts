@@ -1,6 +1,7 @@
 import {verifiedEntries} from '../../../lib/verified-time';
 import {campusZone as watchZone} from '../../../lib/academy-one';
 import {decide,authority,decisionFor} from '../../../lib/management';
+import {historicalEntry,intervalIssues} from '../../../lib/historical-allocation';
 import {historicalCeilingIssue} from '../../../lib/polischool-audit';
 import {attendanceChangeProblem} from '../../../lib/attendance';
 import {trainingWriter} from '../../../lib/roles';
@@ -463,6 +464,22 @@ if(r.kind==='students'){
   if((r.sessions?.length||0)>(old?.sessions?.length||0)){
    if(!posting&&r.sessions.slice(old?.sessions?.length||0).some((x:any)=>x.watchId||String(x.id).startsWith('watch:')))return Response.json({error:'Use the verified Digital Log transfer.'},{status:403});
    if(!trainingWriter(access.role))return Response.json({error:'Attendance requires instructional write access.'},{status:403});
+   const additions=r.sessions.slice(old?.sessions?.length||0);
+   for(const x of additions){
+    if(x.historicalAllocation){
+     if(!authority(access.role)||!old||old.campusId!==r.campusId||additions.length!==1||x.correctionOf||!x.managementConfirmed)return Response.json({error:'Management must confirm one supported historical allocation per student.'},{status:403});
+     try{
+      const canonical=historicalEntry(old,current,{...x,source:x.reconciliationSource});
+      const originalId=x.id;
+      for(const key of Object.keys(x))delete x[key];
+      Object.assign(x,canonical,{id:originalId,createdAt:now,approvedBy:access.employeeId||access.user.userId,managementConfirmed:true});
+     }catch(e:any){return Response.json({error:e.message},{status:409})}
+    }
+    if(x.mode==='Student driving'&&x.studentOperatedVehicle&&x.attendance!=='Voided'){
+     const conflicts=intervalIssues(r,x,proposed).filter(problem=>['Vehicle already in use','Instructor driving conflict','Reserved instructor or vehicle'].includes(problem));
+     if(conflicts.length)return Response.json({error:conflicts.join(', ')},{status:409});
+    }
+   }
    const zone=campusTimeZone(current.find(c=>c.kind==='campuses'&&c.id===r.campusId));
    const issue=historicalCeilingIssue(r,old,current)||attendanceChangeProblem(r,old,zone?new Date().toLocaleDateString('en-CA',{timeZone:zone}):today());
    if(issue)return Response.json({error:issue},{status:409});
@@ -493,7 +510,7 @@ if(r.kind==='students'){
     if(r.status==='Retired'&&old?.status==='Approved')r={...r,approvedBy:old.approvedBy,approvedAt:old.approvedAt,retiredBy:access.user.email,retiredAt:now};
    }
   }
- let next= r.kind==='students'&&!(body.studentEdit&&authority(access.role))?promoteEligibleStudent({...r},now,access.user.email,decisionFor(proposed,r,'Training phase')?.next):{...r};if(next.kind==='school-knowledge'){const oldPolicy=current.find(x=>x.id===next.id);const hasRevision=oldPolicy&&['name','body','externalUrl','status','documentVersion','audience','category','effectiveDate','reviewDate','ackRequired'].some(k=>JSON.stringify(oldPolicy[k]??null)!==JSON.stringify(next[k]??null));next={...next,history:hasRevision?[...(oldPolicy.history||[]),{version:oldPolicy.documentVersion,status:oldPolicy.status,body:oldPolicy.body,updatedAt:oldPolicy.updatedAt||now,updatedBy:oldPolicy.updatedBy||'School management'}].slice(-60):oldPolicy?.history||[],updatedAt:now,updatedBy:access.user.email,approvedBy:next.status==='Published'?access.user.email:next.approvedBy,approvedAt:next.status==='Published'?now:next.approvedAt};}if(next.kind==='shifts'&&next.status==='Cancelled'){next.cancelledBy=access.user.email;next.cancelledAt=now;}if(next.kind==='staff-unavailability'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='unit-evidence'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='daily-lesson-reviews'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='safety-incidents'){next.reportedBy=access.user.email;next.reportedAt=now;}if(next.kind==='safety-reviews'){next.reviewedBy=access.user.email;next.reviewedAt=now;}if(next.kind==='training-assignments'&&next.status==='Completed'){next.completedBy=access.user.email;next.completedAt=now;}if(['students','leads'].includes(next.kind)&&['smsConsent','emailConsent','smsOptOut','emailOptOut'].some(field=>next[field]!==old?.[field])){
+ let next= r.kind==='students'&&!(body.studentEdit&&authority(access.role))&&!r.sessions?.slice(old?.sessions?.length||0).some((x:any)=>x.historicalAllocation)?promoteEligibleStudent({...r},now,access.user.email,decisionFor(proposed,r,'Training phase')?.next):{...r};if(next.kind==='school-knowledge'){const oldPolicy=current.find(x=>x.id===next.id);const hasRevision=oldPolicy&&['name','body','externalUrl','status','documentVersion','audience','category','effectiveDate','reviewDate','ackRequired'].some(k=>JSON.stringify(oldPolicy[k]??null)!==JSON.stringify(next[k]??null));next={...next,history:hasRevision?[...(oldPolicy.history||[]),{version:oldPolicy.documentVersion,status:oldPolicy.status,body:oldPolicy.body,updatedAt:oldPolicy.updatedAt||now,updatedBy:oldPolicy.updatedBy||'School management'}].slice(-60):oldPolicy?.history||[],updatedAt:now,updatedBy:access.user.email,approvedBy:next.status==='Published'?access.user.email:next.approvedBy,approvedAt:next.status==='Published'?now:next.approvedAt};}if(next.kind==='shifts'&&next.status==='Cancelled'){next.cancelledBy=access.user.email;next.cancelledAt=now;}if(next.kind==='staff-unavailability'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='unit-evidence'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='daily-lesson-reviews'){next.recordedBy=access.user.email;next.recordedAt=now;}if(next.kind==='safety-incidents'){next.reportedBy=access.user.email;next.reportedAt=now;}if(next.kind==='safety-reviews'){next.reviewedBy=access.user.email;next.reviewedAt=now;}if(next.kind==='training-assignments'&&next.status==='Completed'){next.completedBy=access.user.email;next.completedAt=now;}if(['students','leads'].includes(next.kind)&&['smsConsent','emailConsent','smsOptOut','emailOptOut'].some(field=>next[field]!==old?.[field])){
   next.consentRecordedAt=old?.consentRecordedAt||now;
   next.consentRecordedBy=old?.consentRecordedBy||access.user.email;
   if(old){next.contactPreferencesUpdatedAt=now;next.contactPreferencesUpdatedBy=access.user.email;}
