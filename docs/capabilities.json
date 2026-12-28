@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3596,
+  "jsxSites": 3602,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -14428,6 +14428,67 @@
    "type": "h4",
    "label": "Current go-live blockers ( {launchBlockers.length} )",
    "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/financial-documents.tsx",
+   "line": 68,
+   "column": 98,
+   "owner": "FinancialDocuments",
+   "type": "h3",
+   "label": "Invoices &amp; receipts",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/financial-documents.tsx",
+   "line": 69,
+   "column": 33,
+   "owner": "FinancialDocuments",
+   "type": "input",
+   "label": "\"Name, charge ID, date, amount or unpaid invoices\"",
+   "handler": "{e=>setQuery(e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/financial-documents.tsx",
+   "line": 72,
+   "column": 36,
+   "owner": "FinancialDocuments",
+   "type": "button",
+   "label": "Export matches",
+   "handler": "{exportRows}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/financial-documents.tsx",
+   "line": 76,
+   "column": 2,
+   "owner": "FinancialDocuments",
+   "type": "button",
+   "label": "{r.title} PDF",
+   "handler": "{()=>download(a,[r],r.title)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/financial-documents.tsx",
+   "line": 77,
+   "column": 2,
+   "owner": "FinancialDocuments",
+   "type": "button",
+   "label": "Statement PDF",
+   "handler": "{()=>download(a,all,'Statement')}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/financial-documents.tsx",
+   "line": 78,
+   "column": 27,
+   "owner": "FinancialDocuments",
+   "type": "button",
+   "label": "Email secure portal link",
+   "handler": "{()=>emailPortal(a,r)}",
+   "disabled": "{sending}",
    "status": "Partially implemented"
   },
   {
@@ -42847,6 +42908,18 @@
    "path": "/api/demo-feedback"
   },
   {
+   "file": "app/financial-documents.tsx",
+   "path": "/api/student/portal"
+  },
+  {
+   "file": "app/financial-documents.tsx",
+   "path": "/api/billing"
+  },
+  {
+   "file": "app/financial-documents.tsx",
+   "path": "/api/communications"
+  },
+  {
    "file": "app/funding-invoices.tsx",
    "path": "/api/billing"
   },
@@ -44450,6 +44523,26 @@
    "name": "ExecutiveFeedbackBoard"
   },
   {
+   "file": "app/financial-documents.tsx",
+   "line": 5,
+   "name": "setDocumentRequest"
+  },
+  {
+   "file": "app/financial-documents.tsx",
+   "line": 6,
+   "name": "documentRequest"
+  },
+  {
+   "file": "app/financial-documents.tsx",
+   "line": 7,
+   "name": "clearDocumentRequest"
+  },
+  {
+   "file": "app/financial-documents.tsx",
+   "line": 12,
+   "name": "FinancialDocuments"
+  },
+  {
    "file": "app/funding-invoices.tsx",
    "line": 10,
    "name": "FundingInvoices"
@@ -45828,6 +45921,21 @@
    "file": "lib/enterprise.ts",
    "line": 62,
    "name": "renderTemplate"
+  },
+  {
+   "file": "lib/financial-documents.ts",
+   "line": 2,
+   "name": "accountDocuments"
+  },
+  {
+   "file": "lib/financial-documents.ts",
+   "line": 9,
+   "name": "items"
+  },
+  {
+   "file": "lib/financial-documents.ts",
+   "line": 16,
+   "name": "financialPDF"
   },
   {
    "file": "lib/fmcsa-tpr-webservice.ts",
