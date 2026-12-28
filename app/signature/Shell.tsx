@@ -171,6 +171,7 @@ export default function Shell(p:Props){
  {p.original}</div>:<main className="sg-main">
  <div className="sg-strip"><span>{now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone})}</span>
  <button disabled={sync||p.busy} onClick={async()=>{setSync(true);try{await p.refresh()}finally{setSync(false)}}}><RefreshCw size={14}/>{sync?'Refreshing':online?'Refresh':'Offline'} · {time} {timeZone.endsWith('Chicago')?'CT':'ET'}</button></div>
+ {can('student-payments')&&(page==='command'||(page==='enterprise'&&['finance','enrollment','recruiting','admissions'].includes(enterpriseSection)))&&<button className="sg-primary" onClick={()=>route('student-payments',undefined,cid)}>Invoices &amp; receipts</button>}
  {(favorites.length>0||recent.length>0)&&<div className="sg-actions">
  {favorites.map(q=><button key={q.id} onClick={()=>route(q.id)}>★ {q.label}</button>)}
  {can('students')&&recent.map(id=>{

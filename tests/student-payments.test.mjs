@@ -82,3 +82,17 @@ console.log('School tuition ledger, manual two-stage reconciliation, Stripe sign
  assert.equal(tuitionAccount(students[0],[],[],[],day).missing,1);
  console.log('PASS eleven enrolled, graduated seat retention, tuition, adjustments, sponsor evidence and isolation');
 }
+
+{
+ const {accountDocuments,items,financialPDF}=await import('../lib/financial-documents.ts');
+ const c={id:'fee-a',student:'a',campus:'school',description:'Test fee',status:'Open',amount_cents:10100};
+ const p={student:'a',campus:'school',charge_id:c.id,id:'payment-a',status:'Confirmed',amount_cents:4000,created:'2026-11-10'};
+ for(const changes of [{status:'Pending'},{voided:1},{status:'Rejected'},{disputed_cents:1},{refunded_cents:1},{student:'b'},{campus:'other'}]){
+  assert.equal(accountDocuments([c],[{...p,...changes}]).receipts.length,0);
+ }
+ const account=accountDocuments([c],[p]);
+ assert.equal(items(account)[0].balance,6100);
+ assert.equal(account.receipts.length,1);
+ const pdf=await financialPDF('Example','Invoice',items(account)[0].lines);
+ assert.equal(Buffer.from(pdf).subarray(0,5).toString(),'%PDF-');
+}

@@ -266,6 +266,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/enrollment-draft.ts` · prepareDraft
 - `lib/enterprise.ts` · campusOf, campusAllowed, graduationReadiness, validateEnterprise, renderTemplate
 - `lib/env.ts` · no named function detected
+- `lib/financial-documents.ts` · accountDocuments, items, financialPDF
 - `lib/fmcsa-tpr-webservice.ts` · validateTrainingForm, trainingBody, signedJwt
 - `lib/forecast.ts` · forecast
 - `lib/funding-invoices.ts` · invoiceIssue, invoicePrintable, sponsorshipRoom, linkedInvoiceIssue, chargeLinkIssue

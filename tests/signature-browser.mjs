@@ -437,6 +437,10 @@ try{
    const studentContext=await browser.newContext({viewport:{width:390,height:844},timezoneId:'America/New_York'});
    const login=await post(studentContext,'/api/auth/activate',{token:(await invitation.json()).activationLink.split('#token=')[1],password:crypto.randomUUID()});
    assert.equal(login.status(),200,await login.text());
+   const studentDB=new DatabaseSync(join(dir,'academy.sqlite'));
+   studentDB.prepare("INSERT INTO billing_charges(id,owner,campus,student,amount_cents,description,category,due_date,status,created,created_by) VALUES('example-fee','academy-owner',?,'s0',8500,'Sample training','Tuition',?,'Open',?,'test')").run(campusId,date,date);
+   studentDB.prepare("INSERT INTO billing_payments(id,owner,campus,student,charge_id,provider,source,amount_cents,status,created,created_by) VALUES('example-remittance','academy-owner',?,'s0','example-fee','WIOA','Manual',8500,'Confirmed',?,'fixture')").run(campusId,date);
+   studentDB.close();
    const studentPage=await studentContext.newPage();
    studentPage.setDefaultTimeout(8000);
    studentPage.on('pageerror',e=>errors.push('student '+e.message));
@@ -481,6 +485,13 @@ try{
    await studentPage.getByRole('heading',{name:'My knowledge checks',exact:true}).waitFor();
    await studentPage.getByRole('heading',{name:'Tuition & payments',exact:true}).waitFor();
    await studentPage.getByRole('heading',{name:'Get job-ready with Driver Pulse',exact:true}).waitFor();
+   const ownDocuments=studentPage.locator('#my-financial-documents');
+   await ownDocuments.getByText('Receipt PDF',{exact:true}).waitFor();
+   assert.equal(await ownDocuments.getByText('Export matches').count(),0);
+   assert.equal(await ownDocuments.getByText('Email secure portal link').count(),0);
+   const [ownInvoice]=await Promise.all([studentPage.waitForEvent('download'),ownDocuments.getByText('Invoice PDF',{exact:true}).click()]);
+   assert.equal(await ownInvoice.failure(),null);
+   assert.equal((await studentContext.request.get(origin+'/api/billing?purpose=documents')).status(),401);
    const published=studentPage.getByRole('region',{name:'Published group schedule'});
    await published.getByText('2026-12-28 · 07:00–11:00').waitFor();
    assert.equal(await studentPage.locator('.sg-shell').count(),0,'Student must never mount staff shell');
@@ -507,14 +518,24 @@ try{
    const fixture=new DatabaseSync(join(dir,'academy.sqlite'));
    const remittance={id:'example-invoice',kind:'funding-invoices',studentId:'s0',campusId,ledgerChargeId:'example-fee',invoiceNumber:'EXAMPLE-2',funder:'Training sponsor',amount:85,status:'Issued — manually confirmed',name:'Fictional linked invoice',issueDate:date};
    fixture.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(remittance.id,remittance.kind,JSON.stringify(remittance),date);
-   fixture.prepare("INSERT INTO billing_charges(id,owner,campus,student,amount_cents,description,category,due_date,status,created,created_by) VALUES('example-fee','academy-owner',?,'s0',8500,'Sample training','Tuition',?,'Open',?,'test')").run(campusId,date,date);
-   fixture.prepare("INSERT INTO billing_payments(id,owner,campus,student,charge_id,provider,source,amount_cents,status,created,created_by) VALUES('example-remittance','academy-owner',?,'s0','example-fee','WIOA','Manual',8500,'Confirmed',?,'fixture')").run(campusId,date);
    for(const [id,name,location] of [['command-lead-a','Sample One Alpha',campusId],['command-lead-b','Sample One Beta',campusId],['command-lead-c','Sample One Gamma','south'],['command-lead-d','Sample Sequence',campusId]]){
     const lead={id,name,campusId:location,kind:'leads',status:'New inquiry',notes:[]};
     fixture.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(id,lead.kind,JSON.stringify(lead),date);
    }
    fixture.close();
    await setClock(page);
+   const docsPage=await ctx.newPage();
+   await docsPage.setViewportSize({width:390,height:844});
+   await docsPage.goto(origin+'/?view=student-payments&record=s0');
+   await docsPage.getByText('Search all authorized accounts',{exact:true}).click();
+   await docsPage.getByText('Return to selected student',{exact:true}).waitFor();
+   await docsPage.getByLabel('Find financial documents').fill('example-remittance');
+   for(const name of ['Receipt PDF','Receipt PDF','Statement PDF']){
+    const [file]=await Promise.all([docsPage.waitForEvent('download',{timeout:10000}),docsPage.getByRole('button',{name,exact:true}).click()]);
+    assert.equal((await import('node:fs')).readFileSync(await file.path()).subarray(0,5).toString(),'%PDF-');
+   }
+   await docsPage.close();
+   console.log('PASS authorized mobile receipt reprint and statement');
    await (await import('./one-command-browser.mjs')).oneCommands(page,ctx,origin,campusId);
    await (await import('./nexus-browser.mjs')).nexusBrowser(page,ctx,origin,campusId);
    for(const section of enterpriseSections){
@@ -590,6 +611,8 @@ try{
    console.log('PASS ten Academy Enterprise departments and guided enrollment mobile layout');
   }
   if(role==='Front desk'){
+   assert.equal((await ctx.request.get(origin+'/api/billing?purpose=documents')).status(),403);
+
    await page.goto(origin+'/?surface=enterprise&section=hr&campus='+campusId);
    await page.locator('.sg-shell').waitFor();
    assert.equal(await page.locator('.ent').count(),0);
