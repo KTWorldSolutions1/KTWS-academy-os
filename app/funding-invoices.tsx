@@ -1,5 +1,6 @@
 'use client';
-import {useState} from 'react';
+import {documentRequest,clearDocumentRequest} from './financial-documents';
+import {useState,useEffect} from 'react';
 import type {RecordData as R} from '../lib/training';
 import {instructionHours,today} from '../lib/training';
 import {sponsorshipRoom,invoiceIssue,invoicePrintable,BILLABLE_FUNDERS} from '../lib/funding-invoices';
@@ -13,8 +14,9 @@ export default function FundingInvoices({records,role,busy,demo,saveMany}:Props)
  const draft=activeDraft?.campusId===campus?.id?activeDraft:null;
  const students=records.filter(x=>x.kind==='students'&&x.campusId===campus?.id&&!['Withdrawn'].includes(x.status));
  const student=students.find(x=>x.id===selected)||students[0];
- const invoices=records.filter(x=>x.kind==='funding-invoices'&&x.campusId===campus?.id);
- const [filter,filterBy]=useState('All'),[query,find]=useState('');
+ const invoices=records.filter(x=>x.kind==='funding-invoices'&&x.campusId===campus?.id).sort((a,b)=>String(b.issueDate||b.createdAt||'').localeCompare(a.issueDate||a.createdAt||''));
+ const [filter,filterBy]=useState('All'),[query,find]=useState(documentRequest);
+ useEffect(clearDocumentRequest,[]);
  const awards=records.filter(r=>r.kind==='sponsorships'&&r.campusId===campus?.id&&r.status==='Authorized');
  const reviews=managerReviews(records,campus?.id);
  const visible=invoices.filter(x=>(filter==='All'||filter===x.status||reviews.some(r=>r.invoiceId===x.id&&(filter==='Allocation pending'&&r.status==='In review'||filter==='Disputes'&&r.status==='Open'||filter==='Overdue allocations'&&r.status!=='Complete'&&r.due<today()))||filter==='Due for review'&&x.status!=='Void'&&x.dueDate<=today())&&

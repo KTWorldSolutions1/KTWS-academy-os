@@ -1,4 +1,6 @@
 'use client';
+import FinancialDocuments,{documentRequest,clearDocumentRequest} from './financial-documents';
+import {bulkExportAllowed} from '../lib/roles';
 import {useEffect,useMemo,useState} from 'react';
 import {BadgeCheck,Banknote,CheckCircle2,CircleDollarSign,CreditCard,FileText,LockKeyhole,Receipt,RefreshCcw,ShieldCheck,WalletCards} from 'lucide-react';
 import type {RecordData as R} from '../lib/training';
@@ -6,11 +8,22 @@ import {BILLING_PROVIDERS,CHARGE_TYPES,calculateStudentLedger,dollar,type Ledger
 type Props={records:R[];role:string;demo:boolean;busy:boolean;saveMany:(items:R[])=>Promise<boolean>;initialStudentId?:string};
 type Charge={id:string;description:string;category:string;amountCents:number;paidCents:number;outstandingCents:number;label:string;dueDate:string;fundingType?:string;historicalSettledCents?:number;historicalCreditCents?:number;receiptPaidCents?:number;};
 type Payment={id:string;chargeId:string;provider:string;amountCents:number;status:string;source:string;reference?:string;created:string;verifiedAt?:string;refundedCents?:number;disputedCents?:number;voided?:boolean;reversalReason?:string;reversedAt?:string;};
-type Ledger={student?:any;charges:Charge[];payments:Payment[];summary:{totalCents:number;paidCents:number;outstandingCents:number;charges:Charge[]};stripe:{ready:boolean;enabled:boolean;testMode:boolean};canApprove:boolean;canReverse:boolean;};
+type Ledger={documents?:any;student?:any;charges:Charge[];payments:Payment[];summary:{totalCents:number;paidCents:number;outstandingCents:number;charges:Charge[]};stripe:{ready:boolean;enabled:boolean;testMode:boolean};canApprove:boolean;canReverse:boolean;};
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
 const asCents=(value:string)=>{if(!/^(?:0|[1-9]\d{0,5})(?:\.\d{1,2})?$/.test(value))return 0;return Math.round(Number(value)*100);};
 const unique=(list:Payment[],id:string)=>list.find(p=>p.id===id);
 export default function StudentPaymentCenter({records,role,demo,busy,saveMany,initialStudentId}:Props){
+ const [accounts,setAccounts]=useState<any[]|null>(null);
+ const [request]=useState(documentRequest);
+ useEffect(clearDocumentRequest,[]);
+ async function searchAll(){
+  try{
+   const res=await fetch('/api/billing?purpose=documents',{cache:'no-store'});
+   if(!res.ok)throw Error();
+   setAccounts((await res.json()).accounts);
+  }catch{setError('Account search unavailable. Check permissions.')}
+ }
+ useEffect(()=>{if(request&&!demo&&bulkExportAllowed(role))void searchAll()},[request,role,demo]);
  const students=records.filter(r=>r.kind==='students'&&r.status!=='Withdrawn').sort((a,b)=>a.name.localeCompare(b.name));
  const campuses=records.filter(r=>r.kind==='campuses');
  const [studentId,setStudentId]=useState(initialStudentId||''),[ledger,setLedger]=useState<Ledger|null>(null),[loading,setLoading]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
@@ -51,6 +64,7 @@ export default function StudentPaymentCenter({records,role,demo,busy,saveMany,in
   setVoidId('');setReversalReason('');
  }
  async function reload(){
+  setAccounts(null);
   if(!sid||demo)return;
   setLoading(true);
   try{const response=await fetch('/api/billing?studentId='+encodeURIComponent(sid),{cache:'no-store'}),data=await response.json();if(!response.ok)throw Error(data.error||'Billing service unavailable');setLedger(data);}
@@ -93,7 +107,7 @@ export default function StudentPaymentCenter({records,role,demo,busy,saveMany,in
    }else setError('Could not update the sample ledger');
    return;
   }
-  setLoading(true);
+  setAccounts(null);setLoading(true);
   try{const response=await fetch('/api/billing',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
    const result=await response.json();if(!response.ok)throw Error(result.error||'Payment action unavailable');
    setMessage(result.notice||'Billing record updated.');await reload();
@@ -107,6 +121,8 @@ export default function StudentPaymentCenter({records,role,demo,busy,saveMany,in
  <div className="formgrid"><label>Student account<select value={sid||''} onChange={e=>setStudentId(e.target.value)}>{students.map(s=><option value={s.id} key={s.id}>{s.name} • {campuses.find(c=>c.id===s.campusId)?.name||'Campus'} • {s.studentNumber||s.id.slice(0,6)}</option>)}</select></label><label>Payment source from enrollment<input value={selected?.fundingType||'Not entered'} disabled/></label></div>
  {demo&&<p className="notice">SANDBOX: Payment demonstrations change only fictitious student records in this browser. Stripe, banks and funding agencies receive nothing.</p>}
  {!demo&&<p className="notice">{ledger?.stripe.ready?(ledger?.stripe.testMode?'Stripe TEST environment ready':'Stripe LIVE environment configured'):'Stripe is currently disconnected. Cash, checks and agency remittances require verification.'}</p>}
+ {!demo&&bulkExportAllowed(role)&&<button type="button" onClick={()=>accounts?setAccounts(null):searchAll()}>{accounts?'Return to selected student':'Search all authorized accounts'}</button>}
+ {!demo&&!loading&&!error&&ledger?.documents&&ledger.student?.id===sid&&<FinancialDocuments key={accounts?'all':sid} accounts={accounts&&bulkExportAllowed(role)?accounts:[{id:sid,name:ledger.student.name,...ledger.documents}]} initial={request} exportAllowed={bulkExportAllowed(role)}/>}
  {loading&&<p>Loading student ledger…</p>}
  <div className="curriculum-metrics payment-metrics"><div><strong>{dollar(ledger?.summary.totalCents||0)}</strong><small>Open student charges</small></div><div><strong>{dollar(ledger?.summary.paidCents||0)}</strong><small>Paid / settled balance</small></div><div><strong>{dollar(ledger?.summary.outstandingCents||0)}</strong><small>Balance due</small></div><div><strong>{pending.length}</strong><small>Awaiting proof and approval</small></div></div>
  {ledger?.charges.some(c=>!!c.historicalSettledCents)&&<p className="notice">Historical tuition settlement confirmed by school management. This is not a verified receipt; existing remittances remain in the reconciliation queue.</p>}<div className="payment-table tablewrap"><table><thead><tr><th>Charge</th><th>Due</th><th>Total</th><th>Paid</th><th>Outstanding</th><th>Status</th></tr></thead><tbody>{(ledger?.charges||[]).map(c=><tr key={c.id}><td><b>{c.description}</b><small>{c.category} • {c.fundingType||'Payer not selected'}</small></td><td>{c.dueDate||'—'}</td><td>{dollar(c.amountCents)}</td><td>{dollar(c.paidCents)}</td><td>{dollar(c.outstandingCents)}</td><td><span className={'badge '+(c.outstandingCents===0?'good':'warn')}>{c.label}{!!c.historicalCreditCents&&" · School-attested"}</span>{!!c.historicalSettledCents&&ledger?.canReverse&&<button type="button" onClick={()=>{setSettlementId(c.id);setVoidId('');setReversalId('');setReversalReason('')}}>Correct settlement</button>}{!c.historicalSettledCents&&(demo||ledger?.canReverse)&&<button type="button" disabled={busy||loading} onClick={()=>{setVoidId(c.id);setSettlementId('');setReversalId('');setReversalReason('')}}>Correct charge</button>}</td></tr>)}</tbody></table>{!ledger?.charges.length&&<p className="notice">No school-posted tuition charges yet. Create an approved charge to start a student payment plan.</p>}</div>

@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3593,
+  "jsxSites": 3596,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -14432,7 +14432,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 54,
+   "line": 56,
    "column": 41,
    "owner": "FundingInvoices",
    "type": "select",
@@ -14442,7 +14442,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 54,
+   "line": 56,
    "column": 206,
    "owner": "FundingInvoices",
    "type": "option",
@@ -14452,7 +14452,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 54,
+   "line": 56,
    "column": 288,
    "owner": "FundingInvoices",
    "type": "select",
@@ -14463,7 +14463,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 54,
+   "line": 56,
    "column": 400,
    "owner": "FundingInvoices",
    "type": "option",
@@ -14473,7 +14473,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 54,
+   "line": 56,
    "column": 464,
    "owner": "FundingInvoices",
    "type": "option",
@@ -14483,7 +14483,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 55,
+   "line": 57,
    "column": 2,
    "owner": "FundingInvoices",
    "type": "details",
@@ -14493,7 +14493,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 55,
+   "line": 57,
    "column": 11,
    "owner": "FundingInvoices",
    "type": "summary",
@@ -14503,7 +14503,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 62,
+   "line": 64,
    "column": 46,
    "owner": "FundingInvoices",
    "type": "details",
@@ -14513,7 +14513,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 62,
+   "line": 64,
    "column": 55,
    "owner": "FundingInvoices",
    "type": "summary",
@@ -14523,7 +14523,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 69,
+   "line": 71,
    "column": 32,
    "owner": "FundingInvoices",
    "type": "button",
@@ -14534,7 +14534,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 72,
+   "line": 74,
    "column": 2,
    "owner": "FundingInvoices",
    "type": "button",
@@ -14545,7 +14545,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 74,
+   "line": 76,
    "column": 40,
    "owner": "FundingInvoices",
    "type": "h3",
@@ -14555,7 +14555,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 77,
+   "line": 79,
    "column": 29,
    "owner": "FundingInvoices",
    "type": "button",
@@ -14565,7 +14565,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 81,
+   "line": 83,
    "column": 49,
    "owner": "FundingInvoices",
    "type": "input",
@@ -14575,7 +14575,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 82,
+   "line": 84,
    "column": 21,
    "owner": "FundingInvoices",
    "type": "select",
@@ -14585,7 +14585,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 82,
+   "line": 84,
    "column": 117,
    "owner": "FundingInvoices",
    "type": "option",
@@ -14595,7 +14595,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 82,
+   "line": 84,
    "column": 187,
    "owner": "FundingInvoices",
    "type": "option",
@@ -14605,7 +14605,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 83,
+   "line": 85,
    "column": 45,
    "owner": "FundingInvoices",
    "type": "input",
@@ -14615,7 +14615,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 84,
+   "line": 86,
    "column": 44,
    "owner": "FundingInvoices",
    "type": "input",
@@ -14625,7 +14625,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 85,
+   "line": 87,
    "column": 38,
    "owner": "FundingInvoices",
    "type": "input",
@@ -14635,7 +14635,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 86,
+   "line": 88,
    "column": 37,
    "owner": "FundingInvoices",
    "type": "input",
@@ -14645,7 +14645,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 87,
+   "line": 89,
    "column": 21,
    "owner": "FundingInvoices",
    "type": "input",
@@ -14655,7 +14655,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 88,
+   "line": 90,
    "column": 17,
    "owner": "FundingInvoices",
    "type": "input",
@@ -14665,7 +14665,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 89,
+   "line": 91,
    "column": 37,
    "owner": "FundingInvoices",
    "type": "input",
@@ -14675,7 +14675,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 90,
+   "line": 92,
    "column": 15,
    "owner": "FundingInvoices",
    "type": "select",
@@ -14685,7 +14685,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 90,
+   "line": 92,
    "column": 101,
    "owner": "FundingInvoices",
    "type": "option",
@@ -14695,7 +14695,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 90,
+   "line": 92,
    "column": 135,
    "owner": "FundingInvoices",
    "type": "option",
@@ -14705,7 +14705,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 90,
+   "line": 92,
    "column": 160,
    "owner": "FundingInvoices",
    "type": "option",
@@ -14715,7 +14715,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 90,
+   "line": 92,
    "column": 204,
    "owner": "FundingInvoices",
    "type": "option",
@@ -14725,7 +14725,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 91,
+   "line": 93,
    "column": 45,
    "owner": "FundingInvoices",
    "type": "input",
@@ -14735,7 +14735,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 92,
+   "line": 94,
    "column": 33,
    "owner": "FundingInvoices",
    "type": "button",
@@ -14746,7 +14746,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 92,
+   "line": 94,
    "column": 148,
    "owner": "FundingInvoices",
    "type": "button",
@@ -14756,7 +14756,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 92,
+   "line": 94,
    "column": 234,
    "owner": "FundingInvoices",
    "type": "button",
@@ -14766,7 +14766,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 94,
+   "line": 96,
    "column": 2,
    "owner": "FundingInvoices",
    "type": "h3",
@@ -14776,7 +14776,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 95,
+   "line": 97,
    "column": 66,
    "owner": "FundingInvoices",
    "type": "input",
@@ -14786,7 +14786,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 96,
+   "line": 98,
    "column": 22,
    "owner": "FundingInvoices",
    "type": "select",
@@ -14796,7 +14796,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 96,
+   "line": 98,
    "column": 245,
    "owner": "FundingInvoices",
    "type": "option",
@@ -14806,7 +14806,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 98,
+   "line": 100,
    "column": 421,
    "owner": "FundingInvoices",
    "type": "button",
@@ -14816,7 +14816,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 98,
+   "line": 100,
    "column": 625,
    "owner": "FundingInvoices",
    "type": "button",
@@ -14827,7 +14827,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 122,
+   "line": 124,
    "column": 14,
    "owner": "ChargeComparison",
    "type": "button",
@@ -14838,7 +14838,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 124,
+   "line": 126,
    "column": 44,
    "owner": "ChargeComparison",
    "type": "select",
@@ -14848,7 +14848,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 125,
+   "line": 127,
    "column": 2,
    "owner": "ChargeComparison",
    "type": "option",
@@ -14858,7 +14858,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 126,
+   "line": 128,
    "column": 36,
    "owner": "ChargeComparison",
    "type": "option",
@@ -14868,7 +14868,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 127,
+   "line": 129,
    "column": 15,
    "owner": "ChargeComparison",
    "type": "option",
@@ -14878,7 +14878,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 152,
+   "line": 154,
    "column": 55,
    "owner": "AllocationReview",
    "type": "input",
@@ -14888,7 +14888,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 154,
+   "line": 156,
    "column": 57,
    "owner": "AllocationReview",
    "type": "h4",
@@ -14898,7 +14898,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 157,
+   "line": 159,
    "column": 20,
    "owner": "AllocationReview",
    "type": "form",
@@ -14908,7 +14908,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 158,
+   "line": 160,
    "column": 26,
    "owner": "AllocationReview",
    "type": "select",
@@ -14919,7 +14919,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 158,
+   "line": 160,
    "column": 74,
    "owner": "AllocationReview",
    "type": "option",
@@ -14930,7 +14930,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 158,
+   "line": 160,
    "column": 132,
    "owner": "AllocationReview",
    "type": "option",
@@ -14941,7 +14941,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 159,
+   "line": 161,
    "column": 32,
    "owner": "AllocationReview",
    "type": "input",
@@ -14952,7 +14952,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 160,
+   "line": 162,
    "column": 24,
    "owner": "AllocationReview",
    "type": "input",
@@ -14963,7 +14963,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 161,
+   "line": 163,
    "column": 2,
    "owner": "AllocationReview",
    "type": "button",
@@ -14975,7 +14975,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 162,
+   "line": 164,
    "column": 16,
    "owner": "AllocationReview",
    "type": "details",
@@ -14985,7 +14985,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 162,
+   "line": 164,
    "column": 47,
    "owner": "AllocationReview",
    "type": "summary",
@@ -14995,7 +14995,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 164,
+   "line": 166,
    "column": 27,
    "owner": "AllocationReview",
    "type": "form",
@@ -15005,7 +15005,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 165,
+   "line": 167,
    "column": 31,
    "owner": "AllocationReview",
    "type": "button",
@@ -15017,7 +15017,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 166,
+   "line": 168,
    "column": 2,
    "owner": "AllocationReview",
    "type": "button",
@@ -15029,7 +15029,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 167,
+   "line": 169,
    "column": 2,
    "owner": "AllocationReview",
    "type": "button",
@@ -25781,7 +25781,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 27,
+   "line": 28,
    "column": 107,
    "owner": "FleetQR",
    "type": "a",
@@ -25791,7 +25791,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 27,
+   "line": 28,
    "column": 247,
    "owner": "FleetQR",
    "type": "a",
@@ -25801,7 +25801,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 85,
+   "line": 86,
    "column": 53,
    "owner": "AcademyOne",
    "type": "h1",
@@ -25811,7 +25811,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 86,
+   "line": 87,
    "column": 161,
    "owner": "AcademyOne",
    "type": "h1",
@@ -25821,7 +25821,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 86,
+   "line": 87,
    "column": 271,
    "owner": "AcademyOne",
    "type": "button",
@@ -25831,7 +25831,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 86,
+   "line": 87,
    "column": 365,
    "owner": "AcademyOne",
    "type": "button",
@@ -25841,7 +25841,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 86,
+   "line": 87,
    "column": 552,
    "owner": "AcademyOne",
    "type": "h2",
@@ -25851,7 +25851,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 88,
+   "line": 89,
    "column": 98,
    "owner": "AcademyOne",
    "type": "h1",
@@ -25861,7 +25861,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 88,
+   "line": 89,
    "column": 129,
    "owner": "AcademyOne",
    "type": "button",
@@ -25871,7 +25871,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 89,
+   "line": 90,
    "column": 3,
    "owner": "AcademyOne",
    "type": "form",
@@ -25881,7 +25881,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 96,
+   "line": 103,
    "column": 4,
    "owner": "AcademyOne",
    "type": "input",
@@ -25892,7 +25892,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 96,
+   "line": 103,
    "column": 128,
    "owner": "AcademyOne",
    "type": "button",
@@ -25903,7 +25903,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 100,
+   "line": 107,
    "column": 23,
    "owner": "AcademyOne",
    "type": "button",
@@ -25913,7 +25913,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 101,
+   "line": 108,
    "column": 14,
    "owner": "AcademyOne",
    "type": "button",
@@ -25923,7 +25923,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 102,
+   "line": 109,
    "column": 22,
    "owner": "AcademyOne",
    "type": "button",
@@ -25933,7 +25933,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 103,
+   "line": 110,
    "column": 20,
    "owner": "AcademyOne",
    "type": "button",
@@ -25943,7 +25943,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 104,
+   "line": 111,
    "column": 20,
    "owner": "AcademyOne",
    "type": "button",
@@ -25953,7 +25953,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 106,
+   "line": 113,
    "column": 3,
    "owner": "AcademyOne",
    "type": "details",
@@ -25963,7 +25963,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 106,
+   "line": 113,
    "column": 12,
    "owner": "AcademyOne",
    "type": "summary",
@@ -25973,7 +25973,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 106,
+   "line": 113,
    "column": 147,
    "owner": "AcademyOne",
    "type": "button",
@@ -25983,7 +25983,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 108,
+   "line": 115,
    "column": 52,
    "owner": "AcademyOne",
    "type": "h2",
@@ -25993,7 +25993,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 108,
+   "line": 115,
    "column": 123,
    "owner": "AcademyOne",
    "type": "input",
@@ -26003,7 +26003,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 108,
+   "line": 115,
    "column": 266,
    "owner": "AcademyOne",
    "type": "button",
@@ -26013,7 +26013,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 109,
+   "line": 116,
    "column": 47,
    "owner": "AcademyOne",
    "type": "h2",
@@ -26023,7 +26023,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 109,
+   "line": 116,
    "column": 445,
    "owner": "AcademyOne",
    "type": "button",
@@ -26033,7 +26033,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 109,
+   "line": 116,
    "column": 547,
    "owner": "AcademyOne",
    "type": "h2",
@@ -26043,7 +26043,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 109,
+   "line": 116,
    "column": 922,
    "owner": "AcademyOne",
    "type": "button",
@@ -26053,7 +26053,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 111,
+   "line": 118,
    "column": 25,
    "owner": "AcademyOne",
    "type": "h2",
@@ -26063,7 +26063,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 111,
+   "line": 118,
    "column": 368,
    "owner": "AcademyOne",
    "type": "button",
@@ -26073,7 +26073,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 111,
+   "line": 118,
    "column": 468,
    "owner": "AcademyOne",
    "type": "h3",
@@ -26083,7 +26083,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 111,
+   "line": 118,
    "column": 591,
    "owner": "AcademyOne",
    "type": "button",
@@ -26093,7 +26093,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 111,
+   "line": 118,
    "column": 863,
    "owner": "AcademyOne",
    "type": "details",
@@ -26103,7 +26103,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 111,
+   "line": 118,
    "column": 872,
    "owner": "AcademyOne",
    "type": "summary",
@@ -26113,7 +26113,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 111,
+   "line": 118,
    "column": 918,
    "owner": "AcademyOne",
    "type": "button",
@@ -26124,7 +26124,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 111,
+   "line": 118,
    "column": 1069,
    "owner": "AcademyOne",
    "type": "h3",
@@ -26134,7 +26134,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 111,
+   "line": 118,
    "column": 1172,
    "owner": "AcademyOne",
    "type": "button",
@@ -26144,7 +26144,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 112,
+   "line": 119,
    "column": 130,
    "owner": "AcademyOne",
    "type": "h2",
@@ -26154,7 +26154,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 113,
+   "line": 120,
    "column": 327,
    "owner": "AcademyOne",
    "type": "button",
@@ -26164,7 +26164,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 115,
+   "line": 122,
    "column": 39,
    "owner": "AcademyOne",
    "type": "h3",
@@ -26174,7 +26174,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 115,
+   "line": 122,
    "column": 147,
    "owner": "AcademyOne",
    "type": "select",
@@ -26185,7 +26185,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 115,
+   "line": 122,
    "column": 247,
    "owner": "AcademyOne",
    "type": "option",
@@ -26195,7 +26195,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 115,
+   "line": 122,
    "column": 311,
    "owner": "AcademyOne",
    "type": "option",
@@ -26205,7 +26205,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 115,
+   "line": 122,
    "column": 410,
    "owner": "AcademyOne",
    "type": "textarea",
@@ -26215,7 +26215,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 116,
+   "line": 123,
    "column": 188,
    "owner": "AcademyOne",
    "type": "input",
@@ -26225,7 +26225,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 116,
+   "line": 123,
    "column": 447,
    "owner": "AcademyOne",
    "type": "button",
@@ -26236,7 +26236,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 116,
+   "line": 123,
    "column": 802,
    "owner": "AcademyOne",
    "type": "button",
@@ -26247,7 +26247,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 116,
+   "line": 123,
    "column": 1028,
    "owner": "AcademyOne",
    "type": "button",
@@ -26257,7 +26257,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 117,
+   "line": 124,
    "column": 23,
    "owner": "AcademyOne",
    "type": "button",
@@ -26267,7 +26267,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 118,
+   "line": 125,
    "column": 33,
    "owner": "AcademyOne",
    "type": "h2",
@@ -26277,7 +26277,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 118,
+   "line": 125,
    "column": 473,
    "owner": "AcademyOne",
    "type": "h3",
@@ -26287,7 +26287,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 118,
+   "line": 125,
    "column": 498,
    "owner": "AcademyOne",
    "type": "button",
@@ -26297,7 +26297,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 118,
+   "line": 125,
    "column": 874,
    "owner": "AcademyOne",
    "type": "button",
@@ -26307,7 +26307,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 119,
+   "line": 126,
    "column": 33,
    "owner": "AcademyOne",
    "type": "h2",
@@ -26317,7 +26317,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 119,
+   "line": 126,
    "column": 401,
    "owner": "AcademyOne",
    "type": "h3",
@@ -26327,7 +26327,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 119,
+   "line": 126,
    "column": 626,
    "owner": "AcademyOne",
    "type": "button",
@@ -26337,7 +26337,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 120,
+   "line": 127,
    "column": 52,
    "owner": "AcademyOne",
    "type": "h3",
@@ -26347,7 +26347,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 120,
+   "line": 127,
    "column": 308,
    "owner": "AcademyOne",
    "type": "h3",
@@ -26357,7 +26357,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 120,
+   "line": 127,
    "column": 633,
    "owner": "AcademyOne",
    "type": "button",
@@ -26367,7 +26367,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 120,
+   "line": 127,
    "column": 765,
    "owner": "AcademyOne",
    "type": "button",
@@ -26377,7 +26377,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 121,
+   "line": 128,
    "column": 38,
    "owner": "AcademyOne",
    "type": "h2",
@@ -26387,7 +26387,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 121,
+   "line": 128,
    "column": 93,
    "owner": "AcademyOne",
    "type": "h3",
@@ -26397,7 +26397,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 121,
+   "line": 128,
    "column": 469,
    "owner": "AcademyOne",
    "type": "button",
@@ -26408,7 +26408,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 121,
+   "line": 128,
    "column": 615,
    "owner": "AcademyOne",
    "type": "button",
@@ -26418,7 +26418,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 121,
+   "line": 128,
    "column": 771,
    "owner": "AcademyOne",
    "type": "h3",
@@ -26428,7 +26428,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 121,
+   "line": 128,
    "column": 940,
    "owner": "AcademyOne",
    "type": "select",
@@ -26438,7 +26438,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 121,
+   "line": 128,
    "column": 1023,
    "owner": "AcademyOne",
    "type": "option",
@@ -26448,7 +26448,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 121,
+   "line": 128,
    "column": 1130,
    "owner": "AcademyOne",
    "type": "option",
@@ -26458,7 +26458,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 121,
+   "line": 128,
    "column": 1177,
    "owner": "AcademyOne",
    "type": "button",
@@ -26468,7 +26468,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 121,
+   "line": 128,
    "column": 1595,
    "owner": "AcademyOne",
    "type": "input",
@@ -26478,7 +26478,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 121,
+   "line": 128,
    "column": 1890,
    "owner": "AcademyOne",
    "type": "textarea",
@@ -26488,7 +26488,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 121,
+   "line": 128,
    "column": 1992,
    "owner": "AcademyOne",
    "type": "button",
@@ -26499,7 +26499,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 121,
+   "line": 128,
    "column": 2445,
    "owner": "AcademyOne",
    "type": "button",
@@ -26509,7 +26509,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 121,
+   "line": 128,
    "column": 2593,
    "owner": "AcademyOne",
    "type": "button",
@@ -26519,7 +26519,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 122,
+   "line": 129,
    "column": 3,
    "owner": "AcademyOne",
    "type": "h3",
@@ -26529,7 +26529,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 123,
+   "line": 130,
    "column": 30,
    "owner": "AcademyOne",
    "type": "h2",
@@ -26539,7 +26539,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 123,
+   "line": 130,
    "column": 552,
    "owner": "AcademyOne",
    "type": "button",
@@ -26549,7 +26549,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 123,
+   "line": 130,
    "column": 714,
    "owner": "AcademyOne",
    "type": "h3",
@@ -26559,7 +26559,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 123,
+   "line": 130,
    "column": 1295,
    "owner": "AcademyOne",
    "type": "button",
@@ -26569,7 +26569,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 124,
+   "line": 131,
    "column": 65,
    "owner": "AcademyOne",
    "type": "h2",
@@ -26579,7 +26579,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 124,
+   "line": 131,
    "column": 93,
    "owner": "AcademyOne",
    "type": "button",
@@ -26589,7 +26589,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 124,
+   "line": 131,
    "column": 313,
    "owner": "AcademyOne",
    "type": "h3",
@@ -26599,7 +26599,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 125,
+   "line": 132,
    "column": 149,
    "owner": "AcademyOne",
    "type": "button",
@@ -26609,7 +26609,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 127,
+   "line": 134,
    "column": 382,
    "owner": "AcademyOne",
    "type": "button",
@@ -26619,7 +26619,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 128,
+   "line": 135,
    "column": 475,
    "owner": "AcademyOne",
    "type": "button",
@@ -26629,7 +26629,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 129,
+   "line": 136,
    "column": 37,
    "owner": "AcademyOne",
    "type": "h2",
@@ -26639,7 +26639,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 129,
+   "line": 136,
    "column": 248,
    "owner": "AcademyOne",
    "type": "table",
@@ -26649,7 +26649,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 129,
+   "line": 136,
    "column": 477,
    "owner": "AcademyOne",
    "type": "button",
@@ -26659,7 +26659,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 130,
+   "line": 137,
    "column": 4,
    "owner": "AcademyOne",
    "type": "h3",
@@ -26669,7 +26669,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 131,
+   "line": 138,
    "column": 446,
    "owner": "AcademyOne",
    "type": "button",
@@ -31525,7 +31525,17 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 175,
+   "line": 174,
+   "column": 151,
+   "owner": "Shell",
+   "type": "button",
+   "label": "Invoices &amp; receipts",
+   "handler": "{()=>route('student-payments',undefined,cid)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Shell.tsx",
+   "line": 176,
    "column": 20,
    "owner": "Shell",
    "type": "button",
@@ -31535,7 +31545,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 178,
+   "line": 179,
    "column": 13,
    "owner": "Shell",
    "type": "button",
@@ -31545,7 +31555,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 192,
+   "line": 193,
    "column": 17,
    "owner": "Shell",
    "type": "button",
@@ -31555,7 +31565,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 192,
+   "line": 193,
    "column": 68,
    "owner": "Shell",
    "type": "button",
@@ -31565,7 +31575,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 192,
+   "line": 193,
    "column": 125,
    "owner": "Shell",
    "type": "button",
@@ -31575,7 +31585,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 193,
+   "line": 194,
    "column": 19,
    "owner": "Shell",
    "type": "button",
@@ -31585,7 +31595,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 194,
+   "line": 195,
    "column": 14,
    "owner": "Shell",
    "type": "button",
@@ -31595,7 +31605,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 194,
+   "line": 195,
    "column": 89,
    "owner": "Shell",
    "type": "button",
@@ -31605,7 +31615,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 198,
+   "line": 199,
    "column": 73,
    "owner": "Shell",
    "type": "h2",
@@ -31615,7 +31625,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 199,
+   "line": 200,
    "column": 2,
    "owner": "Shell",
    "type": "button",
@@ -31625,7 +31635,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 200,
+   "line": 201,
    "column": 49,
    "owner": "Shell",
    "type": "button",
@@ -31635,7 +31645,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 200,
+   "line": 201,
    "column": 107,
    "owner": "Shell",
    "type": "a",
@@ -31645,7 +31655,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 201,
+   "line": 202,
    "column": 85,
    "owner": "Shell",
    "type": "a",
@@ -31655,7 +31665,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 201,
+   "line": 202,
    "column": 139,
    "owner": "Shell",
    "type": "a",
@@ -31665,7 +31675,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 201,
+   "line": 202,
    "column": 198,
    "owner": "Shell",
    "type": "button",
@@ -31675,7 +31685,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 201,
+   "line": 202,
    "column": 416,
    "owner": "Shell",
    "type": "nav",
@@ -31685,7 +31695,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 201,
+   "line": 202,
    "column": 462,
    "owner": "Shell",
    "type": "details",
@@ -31695,7 +31705,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 201,
+   "line": 202,
    "column": 482,
    "owner": "Shell",
    "type": "summary",
@@ -31705,7 +31715,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 201,
+   "line": 202,
    "column": 561,
    "owner": "Shell",
    "type": "button",
@@ -31715,7 +31725,7 @@
   },
   {
    "file": "app/signature/Shell.tsx",
-   "line": 201,
+   "line": 202,
    "column": 638,
    "owner": "Shell",
    "type": "button",
@@ -35795,7 +35805,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 106,
+   "line": 120,
    "column": 191,
    "owner": "StudentPaymentCenter",
    "type": "h2",
@@ -35805,7 +35815,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 107,
+   "line": 121,
    "column": 50,
    "owner": "StudentPaymentCenter",
    "type": "select",
@@ -35815,7 +35825,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 107,
+   "line": 121,
    "column": 134,
    "owner": "StudentPaymentCenter",
    "type": "option",
@@ -35825,7 +35835,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 107,
+   "line": 121,
    "column": 332,
    "owner": "StudentPaymentCenter",
    "type": "input",
@@ -35836,7 +35846,17 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 112,
+   "line": 124,
+   "column": 35,
+   "owner": "StudentPaymentCenter",
+   "type": "button",
+   "label": "{accounts?'Return to selected student':'Search all authorized accounts'}",
+   "handler": "{()=>accounts?setAccounts(null):searchAll()}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-payment-center.tsx",
+   "line": 128,
    "column": 274,
    "owner": "StudentPaymentCenter",
    "type": "table",
@@ -35846,7 +35866,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 112,
+   "line": 128,
    "column": 852,
    "owner": "StudentPaymentCenter",
    "type": "button",
@@ -35856,7 +35876,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 112,
+   "line": 128,
    "column": 1050,
    "owner": "StudentPaymentCenter",
    "type": "button",
@@ -35867,7 +35887,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 113,
+   "line": 129,
    "column": 35,
    "owner": "StudentPaymentCenter",
    "type": "button",
@@ -35878,7 +35898,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 115,
+   "line": 131,
    "column": 59,
    "owner": "StudentPaymentCenter",
    "type": "h3",
@@ -35888,7 +35908,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 115,
+   "line": 131,
    "column": 262,
    "owner": "StudentPaymentCenter",
    "type": "select",
@@ -35898,7 +35918,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 115,
+   "line": 131,
    "column": 350,
    "owner": "StudentPaymentCenter",
    "type": "option",
@@ -35908,7 +35928,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 116,
+   "line": 132,
    "column": 22,
    "owner": "StudentPaymentCenter",
    "type": "input",
@@ -35918,7 +35938,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 116,
+   "line": 132,
    "column": 153,
    "owner": "StudentPaymentCenter",
    "type": "input",
@@ -35928,7 +35948,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 116,
+   "line": 132,
    "column": 265,
    "owner": "StudentPaymentCenter",
    "type": "input",
@@ -35938,7 +35958,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 117,
+   "line": 133,
    "column": 2,
    "owner": "StudentPaymentCenter",
    "type": "button",
@@ -35949,7 +35969,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 118,
+   "line": 134,
    "column": 29,
    "owner": "StudentPaymentCenter",
    "type": "h3",
@@ -35959,7 +35979,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 118,
+   "line": 134,
    "column": 305,
    "owner": "StudentPaymentCenter",
    "type": "select",
@@ -35969,7 +35989,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 118,
+   "line": 134,
    "column": 501,
    "owner": "StudentPaymentCenter",
    "type": "option",
@@ -35979,7 +35999,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 118,
+   "line": 134,
    "column": 630,
    "owner": "StudentPaymentCenter",
    "type": "select",
@@ -35989,7 +36009,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 118,
+   "line": 134,
    "column": 743,
    "owner": "StudentPaymentCenter",
    "type": "option",
@@ -35999,7 +36019,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 118,
+   "line": 134,
    "column": 812,
    "owner": "StudentPaymentCenter",
    "type": "input",
@@ -36009,7 +36029,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 118,
+   "line": 134,
    "column": 950,
    "owner": "StudentPaymentCenter",
    "type": "input",
@@ -36019,7 +36039,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 118,
+   "line": 134,
    "column": 1124,
    "owner": "StudentPaymentCenter",
    "type": "textarea",
@@ -36029,7 +36049,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 119,
+   "line": 135,
    "column": 2,
    "owner": "StudentPaymentCenter",
    "type": "button",
@@ -36040,7 +36060,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 120,
+   "line": 136,
    "column": 29,
    "owner": "StudentPaymentCenter",
    "type": "h3",
@@ -36050,7 +36070,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 121,
+   "line": 137,
    "column": 2,
    "owner": "StudentPaymentCenter",
    "type": "button",
@@ -36061,7 +36081,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 123,
+   "line": 139,
    "column": 29,
    "owner": "StudentPaymentCenter",
    "type": "h3",
@@ -36071,7 +36091,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 125,
+   "line": 141,
    "column": 87,
    "owner": "StudentPaymentCenter",
    "type": "button",
@@ -36082,7 +36102,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 126,
+   "line": 142,
    "column": 39,
    "owner": "StudentPaymentCenter",
    "type": "button",
@@ -36093,7 +36113,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 126,
+   "line": 142,
    "column": 194,
    "owner": "StudentPaymentCenter",
    "type": "button",
@@ -36104,7 +36124,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 128,
+   "line": 144,
    "column": 117,
    "owner": "StudentPaymentCenter",
    "type": "h3",
@@ -36114,7 +36134,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 129,
+   "line": 145,
    "column": 42,
    "owner": "StudentPaymentCenter",
    "type": "textarea",
@@ -36124,7 +36144,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 130,
+   "line": 146,
    "column": 33,
    "owner": "StudentPaymentCenter",
    "type": "button",
@@ -36134,7 +36154,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 131,
+   "line": 147,
    "column": 15,
    "owner": "StudentPaymentCenter",
    "type": "button",
@@ -36145,7 +36165,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 132,
+   "line": 148,
    "column": 17,
    "owner": "StudentPaymentCenter",
    "type": "button",
@@ -36156,7 +36176,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 133,
+   "line": 149,
    "column": 11,
    "owner": "StudentPaymentCenter",
    "type": "button",
@@ -36167,7 +36187,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 135,
+   "line": 151,
    "column": 25,
    "owner": "StudentPaymentCenter",
    "type": "h3",
@@ -36309,7 +36329,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 45,
+   "line": 47,
    "column": 193,
    "owner": "StudentPortal",
    "type": "button",
@@ -36319,7 +36339,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 45,
+   "line": 47,
    "column": 267,
    "owner": "StudentPortal",
    "type": "button",
@@ -36329,7 +36349,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 45,
+   "line": 47,
    "column": 438,
    "owner": "StudentPortal",
    "type": "h1",
@@ -36339,7 +36359,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 47,
+   "line": 49,
    "column": 99,
    "owner": "StudentPortal",
    "type": "h2",
@@ -36349,7 +36369,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 51,
+   "line": 54,
    "column": 66,
    "owner": "StudentPortal",
    "type": "button",
@@ -36360,7 +36380,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 52,
+   "line": 55,
    "column": 2,
    "owner": "StudentPortal",
    "type": "button",
@@ -36370,7 +36390,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 58,
+   "line": 61,
    "column": 371,
    "owner": "StudentPortal",
    "type": "h2",
@@ -36380,7 +36400,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 58,
+   "line": 61,
    "column": 882,
    "owner": "StudentPortal",
    "type": "h2",
@@ -36390,7 +36410,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 63,
+   "line": 66,
    "column": 189,
    "owner": "StudentPortal",
    "type": "button",
@@ -36401,7 +36421,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 64,
+   "line": 67,
    "column": 101,
    "owner": "StudentPortal",
    "type": "button",
@@ -36412,7 +36432,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 66,
+   "line": 69,
    "column": 161,
    "owner": "StudentPortal",
    "type": "details",
@@ -36422,7 +36442,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 66,
+   "line": 69,
    "column": 188,
    "owner": "StudentPortal",
    "type": "summary",
@@ -36432,7 +36452,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 66,
+   "line": 69,
    "column": 495,
    "owner": "StudentPortal",
    "type": "h2",
@@ -36442,7 +36462,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 66,
+   "line": 69,
    "column": 749,
    "owner": "StudentPortal",
    "type": "h2",
@@ -36452,7 +36472,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 69,
+   "line": 72,
    "column": 659,
    "owner": "StudentPortal",
    "type": "h2",
@@ -36462,7 +36482,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 71,
+   "line": 74,
    "column": 610,
    "owner": "StudentPortal",
    "type": "h2",
@@ -36472,7 +36492,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 72,
+   "line": 75,
    "column": 139,
    "owner": "StudentPortal",
    "type": "h2",
@@ -36482,7 +36502,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 73,
+   "line": 76,
    "column": 46,
    "owner": "StudentPortal",
    "type": "details",
@@ -36492,7 +36512,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 73,
+   "line": 76,
    "column": 100,
    "owner": "StudentPortal",
    "type": "summary",
@@ -36502,7 +36522,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 73,
+   "line": 76,
    "column": 268,
    "owner": "StudentPortal",
    "type": "h3",
@@ -36512,7 +36532,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 73,
+   "line": 76,
    "column": 332,
    "owner": "StudentPortal",
    "type": "h3",
@@ -36522,7 +36542,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 74,
+   "line": 77,
    "column": 72,
    "owner": "StudentPortal",
    "type": "h3",
@@ -36532,7 +36552,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 74,
+   "line": 77,
    "column": 418,
    "owner": "StudentPortal",
    "type": "button",
@@ -36543,7 +36563,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 74,
+   "line": 77,
    "column": 819,
    "owner": "StudentPortal",
    "type": "button",
@@ -36553,7 +36573,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 75,
+   "line": 78,
    "column": 116,
    "owner": "StudentPortal",
    "type": "h2",
@@ -36563,7 +36583,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 76,
+   "line": 79,
    "column": 112,
    "owner": "StudentPortal",
    "type": "h2",
@@ -36573,7 +36593,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 76,
+   "line": 79,
    "column": 712,
    "owner": "StudentPortal",
    "type": "h2",
@@ -36583,7 +36603,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 76,
+   "line": 79,
    "column": 1252,
    "owner": "StudentPortal",
    "type": "button",
@@ -41037,6 +41057,16 @@
   {
    "file": "app/workspace.tsx",
    "line": 274,
+   "column": 144,
+   "owner": "Academy",
+   "type": "button",
+   "label": "Invoices &amp; receipts",
+   "handler": "{()=>jump('student-payments')}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/workspace.tsx",
+   "line": 275,
    "column": 41,
    "owner": "Academy",
    "type": "select",
@@ -41046,7 +41076,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 334,
    "owner": "Academy",
    "type": "option",
@@ -41056,7 +41086,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 413,
    "owner": "Academy",
    "type": "option",
@@ -41066,7 +41096,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 464,
    "owner": "Academy",
    "type": "option",
@@ -41076,7 +41106,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 1088,
    "owner": "Academy",
    "type": "h2",
@@ -41086,7 +41116,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 2275,
    "owner": "Academy",
    "type": "button",
@@ -41096,7 +41126,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 2357,
    "owner": "Academy",
    "type": "h3",
@@ -41106,7 +41136,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 2966,
    "owner": "Academy",
    "type": "details",
@@ -41116,7 +41146,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 3004,
    "owner": "Academy",
    "type": "summary",
@@ -41126,7 +41156,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 7303,
    "owner": "Academy",
    "type": "details",
@@ -41136,7 +41166,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 7339,
    "owner": "Academy",
    "type": "summary",
@@ -41146,7 +41176,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 9456,
    "owner": "Academy",
    "type": "h2",
@@ -41156,7 +41186,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 9597,
    "owner": "Academy",
    "type": "button",
@@ -41166,7 +41196,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 10902,
    "owner": "Academy",
    "type": "details",
@@ -41176,7 +41206,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 10933,
    "owner": "Academy",
    "type": "summary",
@@ -41186,7 +41216,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 11178,
    "owner": "Academy",
    "type": "h2",
@@ -41196,7 +41226,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 11601,
    "owner": "Academy",
    "type": "button",
@@ -41206,7 +41236,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 12070,
    "owner": "Academy",
    "type": "h2",
@@ -41216,7 +41246,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 12104,
    "owner": "Academy",
    "type": "button",
@@ -41226,7 +41256,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 12327,
    "owner": "Academy",
    "type": "button",
@@ -41236,7 +41266,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 12550,
    "owner": "Academy",
    "type": "h3",
@@ -41246,7 +41276,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 12668,
    "owner": "Academy",
    "type": "button",
@@ -41256,7 +41286,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 13545,
    "owner": "Academy",
    "type": "button",
@@ -41266,7 +41296,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 13811,
    "owner": "Academy",
    "type": "h2",
@@ -41276,7 +41306,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 14086,
    "owner": "Academy",
    "type": "button",
@@ -41286,7 +41316,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 14314,
    "owner": "Academy",
    "type": "h2",
@@ -41296,7 +41326,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 14338,
    "owner": "Academy",
    "type": "button",
@@ -41306,7 +41336,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 14463,
    "owner": "Academy",
    "type": "button",
@@ -41316,7 +41346,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 14593,
    "owner": "Academy",
    "type": "button",
@@ -41326,7 +41356,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 14962,
    "owner": "Academy",
    "type": "h2",
@@ -41336,7 +41366,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 14986,
    "owner": "Academy",
    "type": "button",
@@ -41346,7 +41376,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 15089,
    "owner": "Academy",
    "type": "button",
@@ -41356,7 +41386,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 15834,
    "owner": "Academy",
    "type": "h2",
@@ -41366,7 +41396,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 276,
+   "line": 277,
    "column": 33,
    "owner": "Academy",
    "type": "button",
@@ -41376,7 +41406,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 276,
+   "line": 277,
    "column": 122,
    "owner": "Academy",
    "type": "button",
@@ -41386,7 +41416,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 276,
+   "line": 277,
    "column": 211,
    "owner": "Academy",
    "type": "button",
@@ -41396,7 +41426,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
+   "line": 278,
    "column": 314,
    "owner": "Academy",
    "type": "button",
@@ -41406,7 +41436,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 279,
+   "line": 280,
    "column": 555,
    "owner": "Academy",
    "type": "button",
@@ -41416,7 +41446,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 279,
+   "line": 280,
    "column": 1179,
    "owner": "Academy",
    "type": "input",
@@ -41426,7 +41456,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 279,
+   "line": 280,
    "column": 1329,
    "owner": "Academy",
    "type": "select",
@@ -41436,7 +41466,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 279,
+   "line": 280,
    "column": 1419,
    "owner": "Academy",
    "type": "option",
@@ -41446,7 +41476,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 279,
+   "line": 280,
    "column": 1475,
    "owner": "Academy",
    "type": "option",
@@ -41456,7 +41486,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 279,
+   "line": 280,
    "column": 1709,
    "owner": "Academy",
    "type": "h3",
@@ -41466,7 +41496,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 279,
+   "line": 280,
    "column": 1814,
    "owner": "Academy",
    "type": "button",
@@ -41476,7 +41506,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 279,
+   "line": 280,
    "column": 2217,
    "owner": "Academy",
    "type": "button",
@@ -41486,7 +41516,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 279,
+   "line": 280,
    "column": 2881,
    "owner": "Academy",
    "type": "h3",
@@ -41496,7 +41526,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 279,
+   "line": 280,
    "column": 3016,
    "owner": "Academy",
    "type": "button",
@@ -41506,7 +41536,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 280,
+   "line": 281,
    "column": 17,
    "owner": "Academy",
    "type": "details",
@@ -41516,7 +41546,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 280,
+   "line": 281,
    "column": 50,
    "owner": "Academy",
    "type": "summary",
@@ -41526,7 +41556,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 228,
    "owner": "Academy",
    "type": "button",
@@ -41536,7 +41566,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 313,
    "owner": "Academy",
    "type": "h2",
@@ -41546,7 +41576,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 888,
    "owner": "Academy",
    "type": "button",
@@ -41556,7 +41586,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 1587,
    "owner": "Academy",
    "type": "button",
@@ -41566,7 +41596,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 2726,
    "owner": "Academy",
    "type": "button",
@@ -41576,7 +41606,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 2817,
    "owner": "Academy",
    "type": "button",
@@ -41586,7 +41616,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 3020,
    "owner": "Academy",
    "type": "h3",
@@ -41596,7 +41626,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 3383,
    "owner": "Academy",
    "type": "h3",
@@ -41606,7 +41636,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 3719,
    "owner": "Academy",
    "type": "h3",
@@ -41616,7 +41646,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 4257,
    "owner": "Academy",
    "type": "button",
@@ -41626,7 +41656,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 4647,
    "owner": "Academy",
    "type": "form",
@@ -41636,7 +41666,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 5016,
    "owner": "Academy",
    "type": "select",
@@ -41647,7 +41677,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 5039,
    "owner": "Academy",
    "type": "option",
@@ -41658,7 +41688,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 5069,
    "owner": "Academy",
    "type": "option",
@@ -41669,7 +41699,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 5096,
    "owner": "Academy",
    "type": "option",
@@ -41680,7 +41710,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 5125,
    "owner": "Academy",
    "type": "option",
@@ -41691,7 +41721,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 5153,
    "owner": "Academy",
    "type": "option",
@@ -41702,7 +41732,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 5215,
    "owner": "Academy",
    "type": "textarea",
@@ -41713,7 +41743,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 5304,
    "owner": "Academy",
    "type": "button",
@@ -41725,7 +41755,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 5650,
    "owner": "Academy",
    "type": "h3",
@@ -41735,7 +41765,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 5801,
    "owner": "Academy",
    "type": "button",
@@ -41745,7 +41775,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 6220,
    "owner": "Academy",
    "type": "h3",
@@ -41755,7 +41785,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 6513,
    "owner": "Academy",
    "type": "button",
@@ -41766,7 +41796,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 6781,
    "owner": "Academy",
    "type": "form",
@@ -41776,7 +41806,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 7326,
    "owner": "Academy",
    "type": "input",
@@ -41787,7 +41817,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 7410,
    "owner": "Academy",
    "type": "button",
@@ -41799,7 +41829,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 286,
+   "line": 287,
    "column": 7547,
    "owner": "Academy",
    "type": "a",
@@ -41809,7 +41839,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 288,
    "column": 89,
    "owner": "Academy",
    "type": "h2",
@@ -41819,7 +41849,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 288,
    "column": 197,
    "owner": "Academy",
    "type": "button",
@@ -41830,7 +41860,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 288,
    "column": 292,
    "owner": "Academy",
    "type": "form",
@@ -41840,7 +41870,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 288,
    "column": 934,
    "owner": "Academy",
    "type": "input",
@@ -41851,7 +41881,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 288,
    "column": 1059,
    "owner": "Academy",
    "type": "select",
@@ -41862,7 +41892,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 288,
    "column": 1211,
    "owner": "Academy",
    "type": "option",
@@ -41873,7 +41903,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 290,
+   "line": 291,
    "column": 45,
    "owner": "Academy",
    "type": "input",
@@ -41884,7 +41914,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 291,
+   "line": 292,
    "column": 14,
    "owner": "Academy",
    "type": "input",
@@ -41895,7 +41925,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 292,
+   "line": 293,
    "column": 24,
    "owner": "Academy",
    "type": "textarea",
@@ -41906,7 +41936,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 293,
+   "line": 294,
    "column": 26,
    "owner": "Academy",
    "type": "input",
@@ -41917,7 +41947,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 294,
+   "line": 295,
    "column": 26,
    "owner": "Academy",
    "type": "input",
@@ -41928,7 +41958,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 295,
+   "line": 296,
    "column": 8,
    "owner": "Academy",
    "type": "input",
@@ -41939,7 +41969,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 182,
    "owner": "Academy",
    "type": "select",
@@ -41950,7 +41980,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 283,
    "owner": "Academy",
    "type": "option",
@@ -41961,7 +41991,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 386,
    "owner": "Academy",
    "type": "option",
@@ -41972,7 +42002,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 461,
    "owner": "Academy",
    "type": "select",
@@ -41983,7 +42013,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 843,
    "owner": "Academy",
    "type": "option",
@@ -41994,7 +42024,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 927,
    "owner": "Academy",
    "type": "option",
@@ -42005,7 +42035,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 1022,
    "owner": "Academy",
    "type": "select",
@@ -42016,7 +42046,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 1102,
    "owner": "Academy",
    "type": "option",
@@ -42027,7 +42057,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 1243,
    "owner": "Academy",
    "type": "option",
@@ -42038,7 +42068,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 1313,
    "owner": "Academy",
    "type": "select",
@@ -42049,7 +42079,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 1393,
    "owner": "Academy",
    "type": "option",
@@ -42060,7 +42090,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 1431,
    "owner": "Academy",
    "type": "option",
@@ -42071,7 +42101,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 1492,
    "owner": "Academy",
    "type": "option",
@@ -42082,7 +42112,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 1575,
    "owner": "Academy",
    "type": "select",
@@ -42093,7 +42123,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 1655,
    "owner": "Academy",
    "type": "option",
@@ -42104,7 +42134,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 1735,
    "owner": "Academy",
    "type": "option",
@@ -42115,7 +42145,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 1792,
    "owner": "Academy",
    "type": "select",
@@ -42126,7 +42156,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 1872,
    "owner": "Academy",
    "type": "option",
@@ -42137,7 +42167,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 2003,
    "owner": "Academy",
    "type": "option",
@@ -42148,7 +42178,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 2043,
    "owner": "Academy",
    "type": "input",
@@ -42159,7 +42189,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 3191,
    "owner": "Academy",
    "type": "button",
@@ -42171,7 +42201,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 115,
    "owner": "Academy",
    "type": "button",
@@ -43133,6 +43163,10 @@
    "path": "/api/billing"
   },
   {
+   "file": "app/student-payment-center.tsx",
+   "path": "/api/billing"
+  },
+  {
    "file": "app/student-portal-access.tsx",
    "path": "/api/student/admin"
   },
@@ -43640,13 +43674,13 @@
   },
   {
    "file": "app/api/billing/route.ts",
-   "line": 22,
+   "line": 23,
    "name": "GET",
    "path": "/api/billing"
   },
   {
    "file": "app/api/billing/route.ts",
-   "line": 66,
+   "line": 80,
    "name": "POST",
    "path": "/api/billing"
   },
@@ -43934,13 +43968,13 @@
   },
   {
    "file": "app/api/student/route.ts",
-   "line": 33,
+   "line": 34,
    "name": "GET",
    "path": "/api/student"
   },
   {
    "file": "app/api/student/route.ts",
-   "line": 64,
+   "line": 65,
    "name": "POST",
    "path": "/api/student"
   },
@@ -44257,7 +44291,7 @@
   },
   {
    "file": "app/api/student/route.ts",
-   "line": 18,
+   "line": 19,
    "name": "self"
   },
   {
@@ -44417,7 +44451,7 @@
   },
   {
    "file": "app/funding-invoices.tsx",
-   "line": 9,
+   "line": 10,
    "name": "FundingInvoices"
   },
   {
@@ -44677,7 +44711,7 @@
   },
   {
    "file": "app/signature/AcademyOne.tsx",
-   "line": 30,
+   "line": 31,
    "name": "AcademyOne"
   },
   {
@@ -44887,7 +44921,7 @@
   },
   {
    "file": "app/student-payment-center.tsx",
-   "line": 13,
+   "line": 15,
    "name": "StudentPaymentCenter"
   },
   {
@@ -44897,7 +44931,7 @@
   },
   {
    "file": "app/student-portal.tsx",
-   "line": 12,
+   "line": 13,
    "name": "StudentPortal"
   },
   {

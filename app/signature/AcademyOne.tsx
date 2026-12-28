@@ -1,3 +1,4 @@
+import {setDocumentRequest} from '../financial-documents';
 import Accountability from '../Accountability';
 import ReviewDraft from '../review-draft';
 import {useState,useEffect,useCallback,useRef} from 'react';
@@ -89,6 +90,12 @@ export default function AcademyOne(p:Props){
   <form className="one-ask" onSubmit={event=>{event.preventDefault();const input=event.currentTarget.elements.namedItem('request') as HTMLInputElement;const q=input.value.trim();if(!q)return;
    if(training&&/^(?:print|download)(?: a| the)? (?:daily |student |training )*log(?: pdf)?[.!?]?$/i.test(q)){setTab('Digital log');return}
    if(management&&/^(?:calculate|check|show)(?: the)? training capacity[.!?]?$/i.test(q)){window.location.assign('/?surface=enterprise&section=enrollment&capacity=1&campus='+encodeURIComponent(cid));return}
+   if(p.can('funding-invoices')&&/\binvoices?\b/i.test(q)&&/\b(wrlp|wioa|sponsor|agency)\b/i.test(q)){
+    setDocumentRequest(q.match(/\b(wrlp|wioa)\b/i)?.[0]||'');p.route('funding-invoices',undefined,cid);return
+   }
+   if(p.can('student-payments')&&/\b(receipts?|invoices?|payments received)\b/i.test(q)){
+    setDocumentRequest(q.slice(0,160));p.route('student-payments',undefined,cid);return
+   }
    if(p.can('student-payments')&&/^(?:review|show|check) outstanding tuition[.!?]?$/i.test(q)){p.route('student-payments',undefined,cid);return}
    if(training&&/^(?:open |show |start )?(?:the )?(digital log|training timer|training session)$/i.test(q)){setTab('Digital log');return}
    if(/^(who is falling behind|who needs testing readiness review|which trucks need attention|who sent a message|what is tomorrow.s rotation)\??$/i.test(q)){setTab('Assistant');advise(q);return}

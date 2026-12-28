@@ -1,3 +1,4 @@
+import {accountDocuments} from '../../../lib/financial-documents';
 import {loginName,aliasStatement} from '../../../lib/login-name';
 import {getWorkspaceAccess} from '../../../lib/workspace-access';
 import {identity} from '../../../server/context';
@@ -54,7 +55,7 @@ export async function GET(req:Request){
   ]);
   const paymentSummary=publicBillingSummary(calculateStudentLedger(chargeRows.results||[],paymentRows.results||[]));
   await markAudit(found.db,found.student.id,'Own progress portal viewed',found.user.email,{account:found.link.account,fields:'limited student progress'});
-  return reply({student:{...view,paymentSummary,studentOnlinePaymentsReady:stripeConfig().ready&&!stripeConfig().testMode}});
+  return reply({student:{...view,documents:accountDocuments(chargeRows.results||[],paymentRows.results||[]),paymentSummary,studentOnlinePaymentsReady:stripeConfig().ready&&!stripeConfig().testMode}});
  }
  const admin=await getWorkspaceAccess();
  if(!admin||admin.role!=='Owner')return error('Owner access required',403);

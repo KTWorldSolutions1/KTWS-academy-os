@@ -1,3 +1,4 @@
+import {accountDocuments} from '../../../lib/financial-documents';
 import {tuitionAccount} from '../../../lib/cohort-tuition';
 import {campusZone} from '../../../lib/academy-one';
 import {canRead,getWorkspaceAccess} from '../../../lib/workspace-access';
@@ -23,7 +24,10 @@ export async function GET(req:Request){
  const access=await getWorkspaceAccess();if(!access)return reply({error:'Sign-in required'},401);
  if(!PAYMENT_ROLES.includes(access.role as any))return reply({error:'Student billing is restricted to finance and enrollment staff'},403);
  const studentId=new URL(req.url).searchParams.get('studentId');
- if(new URL(req.url).searchParams.get('purpose')==='cohort-tuition'){
+ const purpose=new URL(req.url).searchParams.get('purpose');
+ if(purpose==='cohort-tuition'||purpose==='documents'){
+  const docs=purpose==='documents';
+  if(docs&&!isManager(access.role))return reply({error:'Manager required'},403);
   const db=database(),funding=canRead(access.role,'sponsorships');
   const campuses=['Owner','Regional admin'].includes(access.role)?null:access.campusIds;
   if(campuses&&!campuses.length)return reply({error:'No campus access'},403);
@@ -31,10 +35,18 @@ export async function GET(req:Request){
   const query=(sql:string)=>db.prepare(sql).bind(access.scope,...(campuses||[])).all();
   const [r,c,p]=await Promise.all([
    query("SELECT payload FROM records WHERE owner=? AND kind IN ('students','campuses'"+(funding?",'sponsorships'":"")+")"+scope("CASE WHEN kind='campuses' THEN id ELSE json_extract(payload,'$.campusId') END")),
-   query(billingChargeSelect+" WHERE c.owner=? AND c.category='Tuition'"+scope('c.campus')),
-   query('SELECT p.student,p.campus,p.charge_id,p.amount_cents,p.refunded_cents,p.disputed_cents,p.status,v.id IS NOT NULL AS voided FROM billing_payments p LEFT JOIN billing_payment_reversals v ON v.owner=p.owner AND v.payment_id=p.id WHERE p.owner=?'+scope('p.campus'))
+   query(billingChargeSelect+" WHERE c.owner=?"+(docs?'':" AND c.category='Tuition'")+scope('c.campus')),
+   query('SELECT p.id,p.created,p.received_at,p.verified_at,p.student,p.campus,p.charge_id,p.amount_cents,p.refunded_cents,p.disputed_cents,p.status,v.id IS NOT NULL AS voided FROM billing_payments p LEFT JOIN billing_payment_reversals v ON v.owner=p.owner AND v.payment_id=p.id WHERE p.owner=?'+scope('p.campus'))
   ]);
   const records=r.results.map((x:any)=>JSON.parse(x.payload));
+  if(docs){
+   const accounts=records.filter((s:any)=>s.kind==='students'&&s.campusId).map((s:any)=>{
+    const own=(r:any)=>r.student===s.id&&r.campus===s.campusId;
+    const sponsor=records.filter((r:any)=>r.kind==='sponsorships'&&r.studentId===s.id&&r.campusId===s.campusId).map((r:any)=>r.funder).join(' ');
+    return {id:s.id,name:s.name,campus:records.find((r:any)=>r.kind==='campuses'&&r.id===s.campusId)?.name,cohort:s.classId,sponsor,...accountDocuments(c.results.filter(own),p.results.filter(own))};
+   }).filter((a:any)=>a.charges.length);
+   return reply({accounts});
+  }
   const accounts=records.filter((x:any)=>x.kind==='students'&&x.campusId).map((s:any)=>{
    const campus=records.find((x:any)=>x.kind==='campuses'&&x.id===s.campusId);
    return tuitionAccount(s,c.results,p.results,records,new Date().toLocaleDateString('en-CA',{timeZone:campusZone(campus||{})}));
@@ -56,8 +68,10 @@ export async function GET(req:Request){
   const receipts=payments.filter((p:any)=>p.campus===student.campusId&&p.status==='Confirmed').map(({id,charge_id,provider,status,amount_cents,disputed_cents,refunded_cents,voided,created}:any)=>({id,charge_id,provider,status,amount_cents,disputed_cents,refunded_cents,voided,created}));
   return reply({campus:student.campusId,student:student.id,charges:staffBillingChargeRows(local),receipts});
  }
- return reply({student:{id:student.id,name:student.name,campus:student.campusId,fundingType:student.fundingType||null},
- summary:publicBillingSummary(summary),charges:staffBillingChargeRows(summary),payments:payments.map((p:any)=>({
+ const portal=access.scope==='academy-owner'&&isManager(access.role)&&student.email?
+  await db.prepare("SELECT 1 AS ok FROM student_accounts WHERE student=? AND campus=? AND active=1 AND activated_at IS NOT NULL").bind(student.id,student.campusId).first():null;
+ return reply({portalReady:!!portal,student:{id:student.id,name:student.name,campus:student.campusId,fundingType:student.fundingType||null},
+ documents:accountDocuments(charges.filter((r:any)=>r.campus===student.campusId),payments.filter((r:any)=>r.campus===student.campusId)),summary:publicBillingSummary(summary),charges:staffBillingChargeRows(summary),payments:payments.map((p:any)=>({
   id:p.id,chargeId:p.charge_id,provider:p.provider,amountCents:p.amount_cents,status:p.status,source:p.source,
   refundedCents:p.refunded_cents,disputedCents:p.disputed_cents,voided:!!p.voided,reversalReason:p.reversal_reason||null,reversedAt:p.reversed_at||null,
   reference:p.source==='Stripe'?p.external_ref:String(p.external_ref||'').slice(-10),created:p.created,verifiedAt:p.verified_at})),
