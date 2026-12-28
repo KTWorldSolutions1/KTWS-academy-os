@@ -8,3 +8,4 @@ dist-setup/
 .wrangler/
 cloudflare/test.local.json
 release-recovery/
+.resource-bundle.json

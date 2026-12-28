@@ -81,7 +81,7 @@ export function LiveGuide({role,scope,nav,current,shell,question,ask,selected,se
  <p><b>Did my save work?</b> Reopen the record and check the updated status. After a connection error, check history before retrying.</p>
  <p><b>Can I send or certify from the guide?</b> No. Messages, AI, payments and regulatory connections depend on separate service access. Check actual provider results. PoliSchool imports require review. Do not assume automatic synchronization.</p></details>
  </>}
- <h3>Master System Directory</h3>
+ <h3 id="guide-directory">Master System Directory</h3>
  <details><summary>What are you trying to do?</summary>
  <div className="guide-controls">{list.filter(a=>everydayTasks[a.id]).map(a=><button type="button" key={a.id} onClick={()=>request(a)}>{everydayTasks[a.id]}</button>)}</div></details>
  <label>Task type<select value={when} onChange={e=>filterWhen(e.target.value)}><option value="">All tasks</option>{['Daily','Occasional','Advanced','Configuration'].map(k=><option key={k}>{k}</option>)}</select></label>

@@ -310,6 +310,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/process-form.ts` · formIssue, reviewFields, formData, applicationTemplate, applicationFields
 - `lib/provider-health.ts` · connectionState, probe
 - `lib/quiz-generator.ts` · availableReviewedQuestions, diagnosticPool, createReviewedDiagnostic, createReviewedTheoryDraft
+- `lib/resource-policy.ts` · resourceIds
 - `lib/resources.ts` · stockBalance, inventoryProblem, inventoryFields, stockReport
 - `lib/returning-training.ts` · returningStudent, regularFieldStudent
 - `lib/review-draft.ts` · draftId, protectDraft, readDraft

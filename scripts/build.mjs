@@ -1,3 +1,4 @@
+import './resource-build.mjs';
 import {build} from 'vite';
 import {mkdirSync,copyFileSync} from 'node:fs';
 await build({build:{outDir:'dist'}});

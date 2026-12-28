@@ -1,3 +1,4 @@
+import ResourceLinks from "./resource-links";
 import {Version} from './live-guide';
 import Accountability from './Accountability';
 import {useState,useEffect,useCallback,useRef} from 'react';
@@ -22,7 +23,7 @@ export default function StudentAcademyOne({rotations,journey,onCreditRefresh}:{r
  const log=events.filter(e=>e.kind==='log'&&e.status!=='Running');
  return <section className="panel academy-one student-one" aria-label="Academy One student workspace">
   <div className="one-heading"><div><p className="eyebrow">MY ACADEMY ONE</p><h2>Your daily training workspace</h2></div><button type="button" onClick={()=>{void load();onCreditRefresh()}} aria-label="Refresh Academy One and official progress"><RefreshCw size={17}/> Refresh</button></div>
-  <details className="student-guide"><summary>Live User Guide · Students</summary>
+  <details className="student-guide" open={new URLSearchParams(globalThis.location?.search).get('guide')==='resources'}><summary>Live User Guide · Students</summary><ResourceLinks role="Student"/>
   <h3>Start here · My Training</h3><p>Open your private invitation within 30 minutes, set a password and sign in with your username. Check today’s schedule, messages and progress. Reopen submissions to confirm they were saved. Contact the office for access recovery or a correction. Sign out on shared devices. Check the name and campus. Sign out and contact the office if the profile is wrong.</p>
   {tabs.map(([name],i)=><section key={name}><button onClick={()=>setTab(name)}>{name}</button><p>{[
    'Review signed daily statements and individual driving separately from waiting and observation. Acknowledge receipt or question a session. You can dispute it later. A personal timer requires instructor review before credit.',

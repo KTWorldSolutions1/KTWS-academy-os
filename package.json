@@ -16,6 +16,7 @@
     "setup-owner:cloudflare": "node scripts/setup-cloudflare-owner.mjs"
   },
   "dependencies": {
+    "fflate": "^0.8.2",
     "lucide-react": "1.31.0",
     "pdf-lib": "^1.17.1",
     "qrcode": "1.5.4",
