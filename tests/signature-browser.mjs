@@ -48,7 +48,25 @@ try{
  browser=await chromium.launch({executablePath:process.env.ACADEMY_BROWSER_EXECUTABLE,headless:true});
  const owner=await browser.newContext();
  const post=(ctx,path,data)=>ctx.request.post(origin+path,{headers:{Origin:origin},data});
- assert.equal((await post(owner,'/api/auth/activate',{token,password:crypto.randomUUID()})).status(),200);
+ const ownerPassword=crypto.randomUUID();
+ assert.equal((await post(owner,'/api/auth/activate',{token,password:ownerPassword})).status(),200);
+ for(const [target,label] of [['?guide=resources','#employee-resources[open]'],['?view=classes','.titlebar h1']]){
+  const auth=await browser.newContext({viewport:{width:390,height:844}});
+  const screen=await auth.newPage();
+  await screen.goto(origin+'/'+target);
+  await screen.locator('input[name=email]').fill('owner@test.example');
+  await screen.locator('input[name=password]').fill(ownerPassword);
+  await screen.locator('form button').filter({hasText:'Sign in'}).first().click();
+  for(let attempt=0;attempt<2;attempt++){
+   if(attempt)await screen.reload();
+   await screen.locator(label).first().waitFor({timeout:10000});
+   assert.equal(new URL(screen.url()).search,target);
+   if(target.includes('classes'))assert.equal(await screen.locator('.sg-crumb b').textContent(),'Classes & Dates');
+   else assert.equal(await screen.locator('#employee-resources a[href$="owner.pdf"]').count(),1);
+  }
+  await auth.close();
+ }
+ console.log('PASS shared guide and Classes sign-in and reload');
  const outreachPath='/api/outreach?campusId='+campusId;
  const testEventDate=simulateMonday?'2027-01-15':new Date(Date.now()+14*86400000).toISOString().slice(0,10);
  const testEvent={name:'Fictional career outreach',date:testEventDate,endDate:testEventDate,start:'10:00',end:'12:00',location:'Fictional center, Greensboro, NC',sourceUrl:'https://example.test/event',description:'Synthetic test only'};
@@ -420,6 +438,9 @@ try{
    await studentPage.getByRole('heading',{name:'My Training',exact:true}).waitFor();
    await studentPage.getByText('Live User Guide · Students').click();
    await studentPage.getByText('Start here · My Training').waitFor();
+   assert.equal((await studentContext.request.get(origin+'/api/resources/student.pdf')).status(),200);
+   assert.equal((await studentContext.request.get(origin+'/api/resources/owner.pdf')).status(),403);
+   if(process.env.SAMPLE_GUIDES)await studentPage.locator('.student-guide').screenshot({path:process.env.SAMPLE_GUIDES+'/Student.png'});
    await studentPage.getByText('Live User Guide · Students').click();
    await studentPage.getByRole('region',{name:'Academy One student workspace'}).getByRole('button',{name:'Goals & achievements'}).click();
    await studentPage.getByRole('heading',{name:'Verified milestones'}).waitFor();

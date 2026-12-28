@@ -1,7 +1,7 @@
 {
   "revision": [
     "2026-12-27",
-    "Added task shortcuts, usage filters and help for capacity, log printing and class tuition."
+    "Open Employee Resource Center for login instructions, protected PDFs and role guides. Sign in from a shared link to return to its destination."
   ],
   "inventory": {
     "Owner": [
@@ -362,7 +362,7 @@
     "app/Accountability.tsx": "2e0d28e1e4d36b89",
     "app/ManagementOverride.tsx": "9ba9405f0203593a",
     "app/academy-help.css": "01b06d0296c53a31",
-    "app/academy-help.tsx": "415bcd6b800227dd",
+    "app/academy-help.tsx": "7128d1ff114626bc",
     "app/academy-intelligence.tsx": "fa2723cfa8dc373b",
     "app/academy-one.css": "48fc47d528996a51",
     "app/academy-record-search.tsx": "19ce20a8a8fca9d8",
@@ -446,7 +446,7 @@
     "app/group-plan.tsx": "95b70db5d10e2d93",
     "app/growth-center.tsx": "90d7269a87e25d20",
     "app/historical-theory.tsx": "2041a1e6f72fef29",
-    "app/independent.tsx": "726d66fda1111d98",
+    "app/independent.tsx": "d65b1817155f1f25",
     "app/innovation-studio.tsx": "f748694e584ae39c",
     "app/instructional-outbox.tsx": "c4b26ada7755eff7",
     "app/instructor-closeout.tsx": "d5d93462bb77ac14",
@@ -457,7 +457,7 @@
     "app/launch-acceptance.tsx": "bf5218ff9ea3e9f7",
     "app/learning-diagnostics.tsx": "0f5e751d006a9c7b",
     "app/lesson-checkoffs.tsx": "85693c38eff5bf26",
-    "app/live-guide.tsx": "87196644597db1c4",
+    "app/live-guide.tsx": "9fc39272e04e579f",
     "app/manager-brief.tsx": "b5b5976ce6654ed1",
     "app/mobile-app.tsx": "0c2adee947698dc2",
     "app/notification-center.tsx": "5f395c821d458611",
@@ -477,6 +477,7 @@
     "app/punch-corrections.tsx": "4c77e25f54513dc4",
     "app/quick-find.tsx": "00b23918ec10b543",
     "app/quick-timeclock.tsx": "7b6dbcd26852957e",
+    "app/resource-links.tsx": "45124300abe78402",
     "app/review-draft.tsx": "fe684931e9d517d9",
     "app/role-preview-workspace.tsx": "b531e6e04865f5b3",
     "app/role-preview.css": "c0759e4b47ef984b",
@@ -506,7 +507,7 @@
     "app/signature/ProcessForm.tsx": "5a088679ba3ca6f0",
     "app/signature/ResearchEvent.tsx": "022bc77078220b5d",
     "app/signature/Resources.tsx": "3495581847ec6abe",
-    "app/signature/Shell.tsx": "c145b82d6fa02abc",
+    "app/signature/Shell.tsx": "9699662f70e1fcd3",
     "app/signature/Surfaces.tsx": "a86b7ff78b661828",
     "app/signature/enterprise.css": "1407882a2a66d112",
     "app/signature/flag.ts": "7a26121cf0bd1855",
@@ -521,7 +522,7 @@
     "app/staff-messenger.tsx": "1554e55bfb11bb2e",
     "app/staff-scheduler.tsx": "0d36b702ed1e3eca",
     "app/student-360.tsx": "c5e29d625ff92aa8",
-    "app/student-academy-one.tsx": "f6fd328946702284",
+    "app/student-academy-one.tsx": "41acf7ddf9a51d67",
     "app/student-avatar.tsx": "615e8e2726deb5bb",
     "app/student-badge-studio.tsx": "61a89d0a40670096",
     "app/student-career-journey.tsx": "321e4f5bb4ce0b84",
@@ -612,7 +613,7 @@
     "lib/learning-diagnostics.ts": "b32f06348f02a0f7",
     "lib/learning-history.ts": "60df459226c2631b",
     "lib/lesson-checkoffs.ts": "359b2c70cc35be9d",
-    "lib/live-guide.ts": "cce522ccad2f12f6",
+    "lib/live-guide.ts": "9caa7bac2172a49b",
     "lib/login-name.ts": "f9e06e8077349de3",
     "lib/lone-star-program.ts": "87f87d92be8952a8",
     "lib/management.ts": "d687b347d431b9f0",
@@ -637,6 +638,7 @@
     "lib/process-form.ts": "b3929bb3d383698e",
     "lib/provider-health.ts": "30cac5edfdc1227e",
     "lib/quiz-generator.ts": "fa0ede46aa358fd3",
+    "lib/resource-policy.ts": "7f9cdc0dad290665",
     "lib/resources.ts": "633a9e15bf52bc99",
     "lib/returning-training.ts": "28773f462ae7bb2f",
     "lib/review-draft.ts": "2be78f38bce9fd03",

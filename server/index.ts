@@ -1,3 +1,4 @@
+import {resource} from '../server/resources';
 import {loginName,aliasStatement,manageStaffLogin} from '../lib/login-name';
 import * as flowIncidents from '../app/api/flow-incidents/route';
 import * as staffLearning from '../app/api/staff-learning/route';
@@ -47,7 +48,7 @@ export async function handle(req:Request,ip='local'):Promise<Response>{const url
  if(url.pathname==='/api/auth/login'&&req.method==='POST')return authenticate(req,ip);
  if(url.pathname==='/api/auth/activate'&&req.method==='POST')return activate(req,ip);
  if(url.pathname==='/api/auth/logout'&&req.method==='POST'){const raw=req.headers.get('cookie')?.match(/(?:^|;\s*)academy_session=([^;]+)/)?.[1];if(raw)sql.prepare('DELETE FROM sessions WHERE token = ?').run(digest(raw));return Response.json({ok:true},{headers:{'Set-Cookie':sessionCookie('',0)}});}
- return identity.run(sessionUser(req)||undefined as any,async()=>{const access=await getWorkspaceAccess();if(url.pathname==='/api/auth/me')return access?Response.json({email:access.user.email,role:access.role}):Response.json({error:'Sign in required'},{status:401});
+ return identity.run(sessionUser(req)||undefined as any,async()=>{const access=await getWorkspaceAccess();if(url.pathname.startsWith('/api/resources/'))return resource(req,access?.role||((await studentPortal.self())?'Student':identity.getStore()?'denied':undefined));if(url.pathname==='/api/auth/me')return access?Response.json({email:access.user.email,role:access.role}):Response.json({error:'Sign in required'},{status:401});
  if(url.pathname==='/api/accounts/manage')return manageStaffLogin(req,access,database());
  if(url.pathname==='/api/accounts/invite'&&req.method==='POST'){if(access?.role!=='Owner')return Response.json({error:'Owner access required'},{status:403});const b:any=await req.json();const row:any=sql.prepare("SELECT payload FROM records WHERE id=? AND owner='academy-owner' AND kind='staff'").get(b.staffId);const staff=row?JSON.parse(row.payload):null;
  if(!staff||staff.id!==b.staffId||staff.status!=='Active'||!staff.accessRole||(!staff.campusIds?.length&&staff.accessRole!=='School owner'))return Response.json({error:'Check the active employee, role and campuses.'},{status:400});

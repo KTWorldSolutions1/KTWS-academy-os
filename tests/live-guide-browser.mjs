@@ -11,6 +11,29 @@ export async function guideCheck(ctx,origin,role){
  await launch.click();
  await guide.getByText('Start here · '+role,{exact:true}).waitFor();
  const list=articles(role);
+ const {resourceIds}=await import('../lib/resource-policy.ts');
+ const allowed=resourceIds(role);
+ await guide.getByText('Employee Resource Center',{exact:true}).click();
+ const section=guide.locator('#employee-resources');
+
+ for(const item of ['owner','campus-manager','administrative-assistant','classroom-instructor','yard-road-instructor','enrollment-specialist','finance','manual','getting-started','executive','package']){
+  const f=item+(item==='package'?'.zip':'.pdf');
+  const res=await ctx.request.get(origin+'/api/resources/'+f);
+  assert.equal(res.status(),allowed.includes(item)?200:403,f+' '+role);
+  if(res.ok()){
+   const bytes=await res.body();
+   if(item==='package'){
+    const keys=Object.keys((await import('fflate')).unzipSync(bytes));
+    assert.ok(keys.length>=1&&keys.every(k=>allowed.includes(k.slice(0,-4))));
+   }else assert.equal(bytes.subarray(0,4).toString(),'%PDF');
+  }
+ }
+ if(process.env.SAMPLE_GUIDES){
+  await section.scrollIntoViewIfNeeded();
+  await section.screenshot({path:process.env.SAMPLE_GUIDES+'/'+role+'.png'});
+ }
+ await guide.getByText('Employee Resource Center',{exact:true}).click();
+ console.log('PASS resource permissions and ZIP',role);
  assert.deepEqual((await guide.locator('[data-guide-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.guideId))).sort(),list.map(x=>x.id).sort(),role);
  await guide.getByText('Master System Directory',{exact:true}).waitFor();
  await guide.getByRole('combobox',{name:'Task type'}).selectOption('Daily');

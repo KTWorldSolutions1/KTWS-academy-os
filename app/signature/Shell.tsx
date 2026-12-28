@@ -152,6 +152,7 @@ export default function Shell(p:Props){
  {campus&&<button className="mobile-command" aria-label="Academy One commands" onClick={()=>window.dispatchEvent(new CustomEvent('academy:prompt',{detail:''}))}>⌘</button>}
  <div className="sg-notify"><NotificationCenter/></div>
  <button className="sg-profile" aria-label={p.email.slice(0,2).toUpperCase()+' · Profile and appearance'} onClick={()=>setDrawer('Profile')}>{p.email.slice(0,2).toUpperCase()}</button></header>
+ {(requested!==page||requested==='tool'&&params.get('view')&&!p.navigation.some(s=>s.pages.some(q=>q.id===params.get('view'))))&&<p role="alert">This destination is unavailable for your role. Open the Live User Guide for available tasks or contact your manager.</p>}
  {p.error&&<p className="error" role="alert">{p.error}</p>}
  {page==='tool'?<div className="sg-tool">
  {staffHome&&<section className="sg-staff-start" aria-label="My work today"><details open={!inbound&&!desk}><summary>Today’s work · {assigned.length} due</summary>

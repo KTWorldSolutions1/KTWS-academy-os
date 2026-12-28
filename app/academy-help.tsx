@@ -1,3 +1,4 @@
+import ResourceLinks from "./resource-links";
 import {useEffect,useRef,useState} from 'react';
 import {LiveGuide} from './live-guide';
 import {articles,findArticles,helpIntent} from '../lib/live-guide';
@@ -9,7 +10,7 @@ import './academy-help.css';
 
 export default function AcademyHelp({records,navigation,onNavigate,demo,role,scope,current,shell=false}:{role:string;scope:string;current:string;shell?:boolean;records:RecordData[];navigation:SchoolSection[];onNavigate:(page:string,id?:string)=>void;demo:boolean}){
  const [selected,select]=useState('');
- const [open,setOpen]=useState(false),[question,setQuestion]=useState(''),[answer,setAnswer]=useState(''),[busy,setBusy]=useState(false),[consent,setConsent]=useState(false),[campus,setCampus]=useState('');
+ const [open,setOpen]=useState(()=>!demo&&['directory','resources','guide'].includes(new URLSearchParams(globalThis.location?.search).get('guide')||'')),[question,setQuestion]=useState(''),[answer,setAnswer]=useState(''),[busy,setBusy]=useState(false),[consent,setConsent]=useState(false),[campus,setCampus]=useState('');
  const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),generation=useRef(0);
  useEffect(()=>{if(open)dialog.current?.showModal();else if(dialog.current?.open)dialog.current.close();},[open]);
  useEffect(()=>{generation.current++;setAnswer('');setConsent(false);},[question,campus,demo]);
@@ -24,7 +25,10 @@ export default function AcademyHelp({records,navigation,onNavigate,demo,role,sco
   window.addEventListener('academy:guide',guide);
   return ()=>window.removeEventListener('academy:guide',guide);
  },[current,navigation,role,shell]);
- useEffect(()=>{if(open&&dialog.current)dialog.current.scrollTop=0},[selected,open]);
+ useEffect(()=>{if(open&&dialog.current){
+  dialog.current.scrollTop=0;
+  if(!selected&&new URLSearchParams(globalThis.location?.search).get('guide')==='directory')dialog.current.querySelector('#guide-directory')?.scrollIntoView({block:'center'});
+ }},[selected,open]);
  const found=helpMatches(question,navigation,records),campuses=records.filter(r=>r.kind==='campuses'&&r.status!=='Inactive');
  function close(){setOpen(false);trigger.current?.focus();}
  function navigate(page:string,id?:string){onNavigate(page,id);close();}
@@ -37,6 +41,7 @@ export default function AcademyHelp({records,navigation,onNavigate,demo,role,sco
  return <><button ref={trigger} className="academy-help-launch" type="button" onClick={()=>setOpen(true)}><MessageCircle size={18}/>Live User Guide</button><dialog ref={dialog} className="academy-help-dialog" aria-labelledby="academy-help-title" onCancel={()=>setOpen(false)} onClose={()=>setOpen(false)}>
  <header><h2 id="academy-help-title">Live User Guide</h2><button type="button" aria-label="Close Academy help" onClick={close}><X/></button></header>
 
+ {!demo&&!selected&&<ResourceLinks role={role}/>}
  <label>What do you need?<textarea autoFocus maxLength={1500} value={question} onChange={e=>{select('');setQuestion(e.target.value)}} placeholder="Where do I take attendance? How do I sign out?"/></label>
  {open&&<LiveGuide {...{role,scope,nav:navigation,current,shell,question,ask:setQuestion,selected,select,go:navigate,close}}/>}
  <div className="academy-help-examples">{['Take attendance','Find a student','Sign out'].map(q=><button type="button" key={q} onClick={()=>{select('');setQuestion(q)}}>{q}</button>)}</div>

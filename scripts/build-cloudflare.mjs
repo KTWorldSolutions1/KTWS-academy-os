@@ -1,3 +1,4 @@
+import './resource-build.mjs';
 import {build} from 'vite';
 import {resolve,dirname} from 'node:path';
 const adapters=new Set([resolve('lib/storage.ts'),resolve('lib/env.ts')]);
