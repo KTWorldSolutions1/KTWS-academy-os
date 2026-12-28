@@ -50,10 +50,11 @@ try{
  const post=(ctx,path,data)=>ctx.request.post(origin+path,{headers:{Origin:origin},data});
  const ownerPassword=crypto.randomUUID();
  assert.equal((await post(owner,'/api/auth/activate',{token,password:ownerPassword})).status(),200);
- for(const [target,label] of [['?guide=resources','#employee-resources[open]'],['?view=classes','.titlebar h1']]){
-  const auth=await browser.newContext({viewport:{width:390,height:844}});
+ for(const width of [390,1366])for(const [target,label] of [['?resource=package.zip','a[href="/api/resources/package.zip"]'],['?guide=resources','#employee-resources[open]'],['?view=classes','.titlebar h1']]){
+  if(width===1366&&target.includes("classes"))continue; // Keep within the five sign-in limit.
+  const auth=await browser.newContext({viewport:{width,height:844}});
   const screen=await auth.newPage();
-  await screen.goto(origin+'/'+target);
+  await screen.goto(target.includes('package')?origin+'/api/resources/package.zip':origin+'/'+target);
   await screen.locator('input[name=email]').fill('owner@test.example');
   await screen.locator('input[name=password]').fill(ownerPassword);
   await screen.locator('form button').filter({hasText:'Sign in'}).first().click();
@@ -62,6 +63,11 @@ try{
    await screen.locator(label).first().waitFor({timeout:10000});
    assert.equal(new URL(screen.url()).search,target);
    if(target.includes('classes'))assert.equal(await screen.locator('.sg-crumb b').textContent(),'Classes & Dates');
+   else if(target.includes('package')){
+    const [download]=await Promise.all([screen.waitForEvent('download',{timeout:10000}),screen.locator(label).click()]);
+    assert.equal(await download.failure(),null);
+    assert.match(download.suggestedFilename(),/\.zip$/);
+   }
    else assert.equal(await screen.locator('#employee-resources a[href$="owner.pdf"]').count(),1);
   }
   await auth.close();
