@@ -19,7 +19,7 @@ The directory has 210 indexed entries. They overlap by design. A procedure, an a
 | review schedules | 4 |
 | department triggers | 9 |
 | catalog entries | 18 |
-| jsx sites | 3607 |
+| jsx sites | 3638 |
 | api methods | 61 |
 | table names | 54 |
 | directory entries | 210 |
@@ -354,10 +354,10 @@ Queue students, track individual wheel time and submit yard updates
 
 Page access includes Owner, Regional admin, Campus manager, Instructor. Implemented but awaiting authenticated acceptance. Signed-in role, campus and record access.
 
-1. Verify the student, instructor and safe available truck.
-2. Queue the maneuver and select driving or observing. Start and finish the actual turn before rotating. Submit the handoff.
-3. Check individual minutes and remaining turns.
-4. Finish a conflicting Academy One session first. Do not count both logs as credit.
+1. Verify the campus, students, actual instructors and safe available trucks.
+2. Queue yard turns or select Road driving & observation to record one completed interval for the actual driver and riding observers.
+3. Review saved road entries and individual yard minutes. Managers can select a date and Edit actual time with a correction reason.
+4. Keep the original evidence and resolve overlaps before saving. Yard rotation minutes do not create a second attendance credit.
 
 ### Maneuver Grading
 

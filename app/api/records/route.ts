@@ -20,6 +20,7 @@ import {reviewInstruction} from '../../../lib/instructional-outbox';
 import {latestReviewFirst} from '../../../lib/safety-incidents';
 import {transferKind,transferChange,transferHold,transferTprHold} from '../../../lib/school-transfers';
 import {yardKinds,yardChange} from '../../../lib/yard-rotation';
+import {roadGroupIssue,roadGroupSource,roadGroupWatchIssue} from '../../../lib/road-group';
 import {campusWorkflowChange,campusWorkflowKinds} from '../../../lib/campus-workflows';
 import {getWorkspaceAccess,canWrite,canRead,projectRecord} from '../../../lib/workspace-access';
 import {database} from '../../../lib/storage';
@@ -98,6 +99,10 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
    }else if(change)list.push(change);
   }catch(e:any){return Response.json({error:e.message},{status:409})}
  }
+ const roadStudents=list.filter(s=>s.kind==='students'&&Array.isArray(s.sessions)&&s.sessions.slice(current.find(r=>r.id===s.id)?.sessions?.length||0).some((x:any)=>x.source===roadGroupSource||x.roadGroupId!==undefined));
+ if(roadStudents.some(s=>!campusAllowed(access.role,access.campusIds,s,current)||!canWrite(access.role,s.kind)))return Response.json({error:'Road group outside authorized campus or role.'},{status:403});
+ const roadIssue=roadGroupIssue(list,current,access.role,access.user.email,now);if(roadIssue)return Response.json({error:roadIssue},{status:409});
+ if(roadStudents.length){const roadStudent=roadStudents[0],road=roadStudent.sessions.at(-1);const watches=await db.prepare("SELECT campus,day,student,unit,employee,state,events FROM training_watch WHERE campus=? AND day=? AND state!='Excluded'").bind(roadStudent.campusId,road.date).all();const conflict=roadGroupWatchIssue(list,current,watches.results,now);if(conflict)return Response.json({error:conflict},{status:409});for(const s of roadStudents)Object.assign(s.sessions.at(-1),{createdAt:now,recordedBy:access.user.email});}
  const proposed=[...current.filter(x=>!list.some(r=>r.id===x.id)),...list];
  for(let r of list){if(!canWrite(access.role,r.kind))return Response.json({error:'Your school role cannot change this record.'},{status:403});if(!r||!kinds.includes(r.kind)||JSON.stringify(r).length>300000)return Response.json({error:'Invalid record'},{status:400});const persisted=current.find(x=>x.id===r.id);const problem=validateRecord(r,persisted)||validateCalendarRecord(r)||validateAdmissions(r)||validateEnterprise(r,r.kind==='students'&&r.status==='Graduated'&&!current.some(x=>x.id===r.id&&x.status==='Graduated')?proposed:[],persisted)||validateGrowth(r)||validateStaffShift(r)||validateStaffUnavailability(r)||validateEmploymentOffer(r)||validateTrainingDispatch(r)||validateTprTracking(r)||validateSponsorship(r)||validateCampusReadiness(r)||validateStaffCredential(r)||validateSafetyRecord(r)||validateLessonRecord(r)||validateSchoolKnowledge(r)||validateLaunchEvidence(r);if(problem)return Response.json({error:problem},{status:400});const old=current.find(x=>x.id===r.id);
  if(r.kind==='academic-review'){
