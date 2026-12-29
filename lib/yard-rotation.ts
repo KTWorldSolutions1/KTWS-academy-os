@@ -5,6 +5,7 @@ import {activeSessions,instructionHours,today,type RecordData as R} from './trai
 import {instructorCredentialWarnings} from './staff-credentials.ts';
 import {unresolvedVehicleDefects} from './training-dispatch.ts';
 import {trainingManeuvers,reportFriday} from './campus-workflows.ts';
+import {fieldInterval,fieldZone,yardIntervalConflict,roadEvidenceConflictsWithYard} from './field-time.ts';
 
 export const yardActivities=['Pre-trip inspection',...trainingManeuvers,'Shifting'];
 export const yardKinds=['yard-turns','yard-handoffs'];
@@ -14,7 +15,27 @@ export function supplementalYard(all:R[],studentId:string,campusId:string,date:s
  return all.filter(x=>x.kind==='training-assignments'&&x.phase==='Yard'&&x.supplemental===true&&
   x.status==='Confirmed'&&x.studentId===studentId&&x.campusId===campusId&&x.date===date);
 }
+export const yardTimeEditors=['Owner','Regional admin','Campus manager'];
+function correctYardTime(r:R,old:R|undefined,all:R[],role:string,email:string,now:string){
+ if(!yardTimeEditors.includes(role))return blocking('Only campus management can correct completed turn times.',403);
+ if(!old||old.kind!=='yard-turns'||old.status!=='Completed'||r.status!=='Completed'||r.campusId!==old.campusId||r.revision!==old.revision)return blocking('Reload the completed turn before correcting it.',409);
+ if(['employeeId','date','studentId','unitId','activity','mode','startedAt','endedAt','minutes'].some(k=>r[k]!==old[k]))return blocking('Correct times through the correction form; other turn details cannot change.');
+ const input=r.timeCorrection;
+ const reason=typeof input?.reason==='string'?input.reason.trim():'';
+ if(!reason||reason.length>1000)return blocking('Document the actual time and a correction reason (up to 1,000 characters).');
+ const interval=fieldInterval(old.date,input.start,input.end,fieldZone(all,old.campusId),now);
+ if(!interval)return blocking('Use actual start and end times on this training date, not future time, with at most 12 hours.');
+ if(yardIntervalConflict(all,old,interval.startedAt,interval.endedAt,now)||roadEvidenceConflictsWithYard(all,old,interval.startedAt,interval.endedAt,now))return blocking('Corrected time overlaps another yard turn or road session for the student, truck or instructor.',409);
+ const before={startedAt:old.startedAt,endedAt:old.endedAt,minutes:old.minutes};
+ const correction={before,after:interval,reason,at:now,by:email};
+ // Canonical record is rebuilt from the saved revision; callers cannot rewrite any unrelated evidence or correction history.
+ for(const key of Object.keys(r))delete r[key];
+ Object.assign(r,old,interval,{timeCorrections:[...(old.timeCorrections||[]),correction]});
+ return null;
+}
 export function yardChange(r:R,old:R|undefined,all:R[],role:string,email:string,now:string){
+ if(r.timeCorrection!==undefined)return correctYardTime(r,old,all,role,email,now);
+ if(JSON.stringify(r.timeCorrections||[])!==JSON.stringify(old?.timeCorrections||[]))return blocking('Time correction history is managed by the server.',403);
  const staff=all.find(x=>x.id===r.employeeId&&yardInstructor(x,r.campusId));
  if(!staff)return blocking('Choose an active instructor at this campus.');
  if(role==='Instructor'&&String(staff.email||'').toLowerCase()!==email.toLowerCase())return blocking('Instructors can record only their own rotations and updates.',403);

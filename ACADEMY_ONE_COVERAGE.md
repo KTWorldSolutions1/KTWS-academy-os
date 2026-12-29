@@ -266,6 +266,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/enrollment-draft.ts` · prepareDraft
 - `lib/enterprise.ts` · campusOf, campusAllowed, graduationReadiness, validateEnterprise, renderTemplate
 - `lib/env.ts` · no named function detected
+- `lib/field-time.ts` · fieldZone, fieldClock, fieldInterval, intersects, yardIntervalConflict, roadEvidenceConflictsWithYard
 - `lib/financial-documents.ts` · accountDocuments, items, financialPDF
 - `lib/fmcsa-tpr-webservice.ts` · validateTrainingForm, trainingBody, signedJwt
 - `lib/forecast.ts` · forecast
@@ -315,6 +316,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/resources.ts` · stockBalance, inventoryProblem, inventoryFields, stockReport
 - `lib/returning-training.ts` · returningStudent, regularFieldStudent
 - `lib/review-draft.ts` · draftId, protectDraft, readDraft
+- `lib/road-group.ts` · roadGroupEligible, roadGroupSession, roadGroupIssue, roadGroupWatchIssue
 - `lib/role-previews.ts` · rolePreviewNavigation, rolePreviewStart, rolePreviewPageAllowed, scopePreviewRecords
 - `lib/roles.ts` · moduleAllowed, trainingWriter, startModule, bulkExportAllowed
 - `lib/roster-import.ts` · parseCsv, previewDmvCsv, previewBasicCohortCsv, previewStudentReconciliationCsv

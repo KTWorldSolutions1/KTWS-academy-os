@@ -2,10 +2,12 @@ import {regularFieldStudent,returningStudent} from '../lib/returning-training';
 import {useState} from 'react';
 import {campusOf} from '../lib/enterprise';
 import {today,type RecordData as R} from '../lib/training';
-import {supplementalYard,yardActivities,yardInstructor} from '../lib/yard-rotation';
+import {supplementalYard,yardActivities,yardInstructor,yardTimeEditors} from '../lib/yard-rotation';
+import {fieldClock,fieldZone} from '../lib/field-time';
+import RoadGroupLog from './road-group-log';
 
-type Props={signedInId?:string;records:R[];busy:boolean;saveMany:(rows:R[])=>Promise<boolean>;onGrade:(student:string,skill:string)=>void};
-export default function YardRotation({signedInId,records,busy,saveMany,onGrade}:Props){
+type Props={role?:string;signedInId?:string;records:R[];busy:boolean;saveMany:(rows:R[])=>Promise<boolean>;onGrade:(student:string,skill:string)=>void};
+export default function YardRotation({role='Owner',signedInId,records,busy,saveMany,onGrade}:Props){
  const day=today();
  const campuses=records.filter(r=>r.kind==='campuses'&&r.status==='Active');
  const [campusId,setCampus]=useState('');
@@ -24,11 +26,15 @@ export default function YardRotation({signedInId,records,busy,saveMany,onGrade}:
  const [studentSearch,setStudentSearch]=useState('');
  const [feedback,setFeedback]=useState('');
  const [update,setUpdate]=useState('');
+ const [historyDate,setHistoryDate]=useState(day);
+ const [timeEdit,setTimeEdit]=useState<{id:string;revision:number|undefined;start:string;end:string;reason:string}|null>(null);
  const name=(key:string)=>records.find(x=>x.id===key)?.name||'Former assignment';
  const employee=instructors.some(x=>x.id===employeeId)?employeeId:'';
  const vehicle=vehicles.some(x=>x.id===unitId)?unitId:'';
  const turns=records.filter(r=>r.kind==='yard-turns'&&r.campusId===id&&(r.date===day||r.status==='In progress')).sort((a,b)=>String(a.queuedAt).localeCompare(String(b.queuedAt)));
  const completed=turns.filter(r=>r.status==='Completed');
+ const historicalTurns=records.filter(r=>r.kind==='yard-turns'&&r.campusId===id&&r.date===historyDate&&r.status==='Completed').sort((a,b)=>String(a.startedAt).localeCompare(String(b.startedAt)));
+ const zone=fieldZone(records,id||'');
  const drivingTotals=completed.filter(r=>r.mode==='Driving').reduce<Record<string,number>>((totals,r)=>{
   totals[r.studentId]=(totals[r.studentId]||0)+Number(r.minutes||0);return totals;
  },{});
@@ -60,6 +66,12 @@ export default function YardRotation({signedInId,records,busy,saveMany,onGrade}:
   const queuedAt=new Date().toISOString();
   if(await saveMany(list.map(studentId=>({id:crypto.randomUUID(),name:name(studentId)+' · '+activity,kind:'yard-turns',status:'Queued',campusId:id,date:day,employeeId:employee,unitId:vehicle,studentId,activity,mode:pretrip?'Pre-trip':mode,queuedAt}))))setPupils([]);
  }
+ function editTime(r:R){setTimeEdit({id:r.id,revision:r.revision,start:fieldClock(r.startedAt,zone).time,end:fieldClock(r.endedAt,zone).time,reason:''});setFeedback('');}
+ async function correctTime(r:R){
+  if(!timeEdit||timeEdit.id!==r.id||timeEdit.revision!==r.revision){setFeedback('This turn changed. Reopen the correction.');return;}
+  const ok=await saveMany([{...r,timeCorrection:{start:timeEdit.start,end:timeEdit.end,reason:timeEdit.reason.trim()}}]);
+  setFeedback(ok?'Completed turn time corrected. Original time, reason and reviewer were retained.':'Correction not saved. Check the workspace error.');if(ok)setTimeEdit(null);
+ }
  async function finish(rows:R[]){
   await saveMany(rows.map(r=>({...r,status:'Completed',notes:notes[r.id]||''})));
  }
@@ -72,7 +84,7 @@ export default function YardRotation({signedInId,records,busy,saveMany,onGrade}:
    <div className="reportactions" aria-label="Manual student assignment">{eligible.slice(0,20).map(x=><button type="button" key={x.id} disabled={busy||!employee||!vehicle} onClick={()=>void addStudent(x.id)}>+ Add Student · {x.name}</button>)}</div>
    <form onSubmit={e=>{e.preventDefault();void queue();}}>
     <div className="formgrid">
-     <label>Yard campus<select value={id} onChange={e=>{setCampus(e.target.value);setPupils([]);setUpdate('');}}>{campuses.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+     <label>Yard campus<select value={id} onChange={e=>{setCampus(e.target.value);setPupils([]);setUpdate('');setTimeEdit(null);}}>{campuses.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
      <label>Instructor<select required value={employee} onChange={e=>{setEmployee(e.target.value);setUpdate(handoffs.find(r=>r.employeeId===e.target.value)?.notes||'');}}><option value="">Choose instructor</option>{instructors.map(x=><option value={x.id} key={x.id}>{x.name}</option>)}</select></label>
      <label>Ready truck<select required value={vehicle} onChange={e=>setVehicle(e.target.value)}><option value="">Choose truck</option>{vehicles.map(x=><option value={x.id} key={x.id}>{x.name}</option>)}</select></label>
      <label>Activity<select value={activity} onChange={e=>setActivity(e.target.value)}>{yardActivities.map(x=><option key={x}>{x}</option>)}</select></label>
@@ -83,6 +95,7 @@ export default function YardRotation({signedInId,records,busy,saveMany,onGrade}:
    </form>
   </section>
   {feedback&&<p role="status" className="notice">{feedback}</p>}
+  <RoadGroupLog key={id} campus={campus} records={records} role={role} signedInId={signedInId} busy={busy} saveMany={saveMany}/>
   <section className="panel"><div className="sectionhead"><h2>Upcoming arrivals</h2><span>{arrivals.length} scheduled blocks</span></div>{!arrivals.length&&<p>No unimported yard blocks for {day} at {campus.name}.</p>}{arrivals.map(a=><p key={a.id}>{name(a.studentId)} · {a.start}–{a.end} · {a.status}</p>)}</section>
   <section className="panel">
    <div className="sectionhead"><h2>Queue and active turns</h2><button disabled={busy} onClick={()=>void saveMany([])}>Refresh board</button></div>
@@ -99,8 +112,21 @@ export default function YardRotation({signedInId,records,busy,saveMany,onGrade}:
    </article>)}
   </section>
   <section className="panel"><h2>Individual driving today</h2><p>Yard roster, least wheel time first. Observation and pre-trip excluded.</p>{Array.from(new Set([...students.map(x=>x.id),...Object.keys(drivingTotals)])).sort((a,b)=>(drivingTotals[a]||0)-(drivingTotals[b]||0)).map(student=><p key={student}><strong>{name(student)}</strong> · {Math.round((drivingTotals[student]||0)*100)/100} min at the wheel</p>)}
-   {!turns.some(r=>r.status==='Completed')&&<p>No completed turns today.</p>}
-   {turns.filter(r=>r.status==='Completed').map(r=><article className="yard-turn" key={r.id}><strong>{name(r.studentId)} · {r.activity}</strong><p>{r.minutes} min · {r.mode} · {name(r.employeeId)}{r.notes?' · '+r.notes:''}</p>{r.mode==='Driving'&&r.activity!=='Shifting'&&<button onClick={()=>onGrade(r.studentId,r.activity)}>Grade maneuver</button>}</article>)}
+  </section>
+  <section className="panel"><div className="sectionhead"><h2>Completed yard turns &amp; time corrections</h2></div>
+   <label>Training date<input type="date" max={day} value={historyDate} onChange={e=>{setHistoryDate(e.target.value);setTimeEdit(null);}}/></label>
+   <p className="muted">Review recorded start and end times in campus local time. Managers may correct an actual completed turn with a reason; original timestamps remain in history. Yard rotation minutes are not a second attendance credit.</p>
+   {!historicalTurns.length&&<p>No completed yard turns for this date.</p>}
+   {historicalTurns.map(r=><article className="yard-turn" key={r.id}>
+    <strong>{name(r.studentId)} · {r.activity}</strong><p>{fieldClock(r.startedAt,zone).time||'—'}–{fieldClock(r.endedAt,zone).time||'—'} · {r.minutes} min · {r.mode} · {name(r.employeeId)} · {name(r.unitId)}{r.notes?' · '+r.notes:''}</p>
+    <div className="reportactions">{r.mode==='Driving'&&r.activity!=='Shifting'&&<button onClick={()=>onGrade(r.studentId,r.activity)}>Grade maneuver</button>}{yardTimeEditors.includes(role)&&<button type="button" disabled={busy} onClick={()=>editTime(r)}>Edit actual time</button>}</div>
+    {timeEdit?.id===r.id&&<form onSubmit={e=>{e.preventDefault();void correctTime(r);}}><div className="formgrid">
+     <label>Actual start<input required type="time" step="1" value={timeEdit.start} onChange={e=>setTimeEdit({...timeEdit,start:e.target.value})}/></label>
+     <label>Actual end<input required type="time" step="1" value={timeEdit.end} onChange={e=>setTimeEdit({...timeEdit,end:e.target.value})}/></label>
+     <label>Correction reason<input required maxLength={1000} value={timeEdit.reason} onChange={e=>setTimeEdit({...timeEdit,reason:e.target.value})}/></label>
+    </div><div className="reportactions"><button className="primary" disabled={busy||!timeEdit.reason.trim()||!timeEdit.start||!timeEdit.end}>Save corrected time</button><button type="button" onClick={()=>setTimeEdit(null)}>Cancel edit</button></div></form>}
+    {!!r.timeCorrections?.length&&<details><summary>{r.timeCorrections.length} time correction(s)</summary>{r.timeCorrections.map((x:any,i:number)=><p key={i}>{fieldClock(x.before.startedAt,zone).time}–{fieldClock(x.before.endedAt,zone).time} ({x.before.minutes} min) → {fieldClock(x.after.startedAt,zone).time}–{fieldClock(x.after.endedAt,zone).time} ({x.after.minutes} min) · {x.reason} · {x.by} · {fieldClock(x.at,zone).date} {fieldClock(x.at,zone).time}</p>)}</details>}
+   </article>)}
   </section>
   <section className="panel"><h2>End-of-day update</h2><p className="muted">Select your instructor record above. Saved updates appear in the lead instructor’s Friday report worksheet.</p>
    <form onSubmit={async e=>{e.preventDefault();if(!employee||!update.trim())return;await saveMany([{...handoff,id:['yard-update',employee,id,day].join(':'),kind:'yard-handoffs',name:name(employee)+' yard update',campusId:id,date:day,employeeId:employee,status:'Submitted',notes:update.trim()}]);}}>

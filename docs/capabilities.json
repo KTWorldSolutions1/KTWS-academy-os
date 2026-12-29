@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3607,
+  "jsxSites": 3638,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -429,6 +429,7 @@
     "tests/daily-focus.test.mjs",
     "tests/disaster-recovery.test.mjs",
     "tests/employment-offers.test.mjs",
+    "tests/field-time-e2e.test.mjs",
     "tests/file-upload-gate.test.mjs",
     "tests/graduation-checkoffs.test.mjs",
     "tests/graduation-display.test.mjs",
@@ -1054,10 +1055,10 @@
    "summary": "Queue students, track individual wheel time and submit yard updates",
    "actions": [],
    "steps": [
-    "Verify the student, instructor and safe available truck.",
-    "Queue the maneuver and select driving or observing. Start and finish the actual turn before rotating. Submit the handoff.",
-    "Check individual minutes and remaining turns.",
-    "Finish a conflicting Academy One session first. Do not count both logs as credit."
+    "Verify the campus, students, actual instructors and safe available trucks.",
+    "Queue yard turns or select Road driving & observation to record one completed interval for the actual driver and riding observers.",
+    "Review saved road entries and individual yard minutes. Managers can select a date and Edit actual time with a correction reason.",
+    "Keep the original evidence and resolve overlaps before saving. Yard rotation minutes do not create a second attendance credit."
    ],
    "href": "https://academy.ktworldsolutions.com/?view=yard-rotation",
    "roles": [
@@ -1067,9 +1068,9 @@
     "Instructor"
    ],
    "taskType": "Daily",
-   "prerequisite": "Verify the student, instructor and safe available truck.",
-   "expected": "Check individual minutes and remaining turns.",
-   "limitations": "Finish a conflicting Academy One session first. Do not count both logs as credit.",
+   "prerequisite": "Verify the campus, students, actual instructors and safe available trucks.",
+   "expected": "Review saved road entries and individual yard minutes. Managers can select a date and Edit actual time with a correction reason.",
+   "limitations": "Keep the original evidence and resolve overlaps before saving. Yard rotation minutes do not create a second attendance credit.",
    "related": [
     "closeout",
     "school-transfers",
@@ -1375,6 +1376,7 @@
     "tests/campus-insights.test.mjs",
     "tests/campus-workflows.test.mjs",
     "tests/daily-focus.test.mjs",
+    "tests/field-time-e2e.test.mjs",
     "tests/innovation-studio.test.mjs",
     "tests/instructor-closeout.test.mjs",
     "tests/manager-brief.test.mjs",
@@ -1627,6 +1629,7 @@
     "tests/employment-offers.test.mjs",
     "tests/event-intake.test.mjs",
     "tests/executive-demo-feedback.test.mjs",
+    "tests/field-time-e2e.test.mjs",
     "tests/file-upload-gate.test.mjs",
     "tests/independent.test.mjs",
     "tests/instructor-closeout.test.mjs",
@@ -2429,6 +2432,7 @@
     "tests/employee-onboarding-invitations.test.mjs",
     "tests/employment-offers.test.mjs",
     "tests/event-intake.test.mjs",
+    "tests/field-time-e2e.test.mjs",
     "tests/file-upload-gate.test.mjs",
     "tests/graduation-checkoffs.test.mjs",
     "tests/graduation-display.test.mjs",
@@ -22818,6 +22822,225 @@
    "status": "Partially implemented"
   },
   {
+   "file": "app/road-group-log.tsx",
+   "line": 30,
+   "column": 37,
+   "owner": "RoadGroupLog",
+   "type": "h2",
+   "label": "Road driving &amp; observation",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 31,
+   "column": 3,
+   "owner": "RoadGroupLog",
+   "type": "form",
+   "label": "{driver&&<p><strong>Driving:</strong> {chosen.find(r=>r.id===driver)?.name} · {hours.toFixed(2)} h<br/><strong>Observation only:</strong> {chosen",
+   "handler": "{e=>{e.preventDefault();void book();}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 33,
+   "column": 30,
+   "owner": "RoadGroupLog",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "{e=>{setDate(e.target.value);setGroup([]);setDriver('');reset();}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 34,
+   "column": 27,
+   "owner": "RoadGroupLog",
+   "type": "select",
+   "label": "{instructors.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "{e=>{setEmployee(e.target.value);reset();}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 34,
+   "column": 119,
+   "owner": "RoadGroupLog",
+   "type": "option",
+   "label": "Choose actual instructor",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 34,
+   "column": 189,
+   "owner": "RoadGroupLog",
+   "type": "option",
+   "label": "{r.name}",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 35,
+   "column": 22,
+   "owner": "RoadGroupLog",
+   "type": "select",
+   "label": "{trucks.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "{e=>{setUnit(e.target.value);reset();}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 35,
+   "column": 110,
+   "owner": "RoadGroupLog",
+   "type": "option",
+   "label": "Choose actual truck",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 35,
+   "column": 170,
+   "owner": "RoadGroupLog",
+   "type": "option",
+   "label": "{r.name}",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 37,
+   "column": 149,
+   "owner": "RoadGroupLog",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "{e=>roster(s.id,e.target.checked)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 39,
+   "column": 33,
+   "owner": "RoadGroupLog",
+   "type": "select",
+   "label": "{chosen.map(s=><option value={s.id} key={s.id}>{s.name}</option>)}",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "{e=>{setDriver(e.target.value);reset();}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 39,
+   "column": 116,
+   "owner": "RoadGroupLog",
+   "type": "option",
+   "label": "Choose the student who drove",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 39,
+   "column": 185,
+   "owner": "RoadGroupLog",
+   "type": "option",
+   "label": "{s.name}",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 40,
+   "column": 38,
+   "owner": "RoadGroupLog",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "{e=>{setStart(e.target.value);reset();}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 41,
+   "column": 36,
+   "owner": "RoadGroupLog",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "{e=>{setEnd(e.target.value);reset();}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 44,
+   "column": 60,
+   "owner": "RoadGroupLog",
+   "type": "textarea",
+   "label": "Inspect enclosing component",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "{e=>{setNotes(e.target.value);reset();}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 45,
+   "column": 37,
+   "owner": "RoadGroupLog",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "{e=>setAttested(e.target.checked)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 46,
+   "column": 35,
+   "owner": "RoadGroupLog",
+   "type": "button",
+   "label": "Save road interval",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "",
+   "disabled": "{busy||!canSave}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 46,
+   "column": 116,
+   "owner": "RoadGroupLog",
+   "type": "button",
+   "label": "Refresh training records",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "{()=>void saveMany([])}",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 49,
+   "column": 3,
+   "owner": "RoadGroupLog",
+   "type": "h3",
+   "label": "Saved road intervals · {date}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
    "file": "app/role-preview-workspace.tsx",
    "line": 35,
    "column": 363,
@@ -40871,7 +41094,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 266,
+   "line": 268,
    "column": 59,
    "owner": "Academy",
    "type": "button",
@@ -40881,7 +41104,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 266,
+   "line": 268,
    "column": 97,
    "owner": "Academy",
    "type": "a",
@@ -40891,7 +41114,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 268,
+   "line": 270,
    "column": 41,
    "owner": "Academy",
    "type": "nav",
@@ -40901,7 +41124,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 268,
+   "line": 270,
    "column": 83,
    "owner": "Academy",
    "type": "button",
@@ -40911,7 +41134,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 268,
+   "line": 270,
    "column": 251,
    "owner": "Academy",
    "type": "h1",
@@ -40921,7 +41144,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 268,
+   "line": 270,
    "column": 437,
    "owner": "Academy",
    "type": "button",
@@ -40931,7 +41154,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 268,
+   "line": 270,
    "column": 801,
    "owner": "Academy",
    "type": "h2",
@@ -40941,7 +41164,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 272,
    "column": 71,
    "owner": "Academy",
    "type": "button",
@@ -40951,7 +41174,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 272,
    "column": 384,
    "owner": "Academy",
    "type": "button",
@@ -40961,7 +41184,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 272,
    "column": 714,
    "owner": "Academy",
    "type": "select",
@@ -40971,7 +41194,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 272,
    "column": 878,
    "owner": "Academy",
    "type": "option",
@@ -40981,7 +41204,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 272,
    "column": 940,
    "owner": "Academy",
    "type": "option",
@@ -40991,7 +41214,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 272,
    "column": 1046,
    "owner": "Academy",
    "type": "button",
@@ -41001,7 +41224,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 272,
    "column": 1422,
    "owner": "Academy",
    "type": "details",
@@ -41011,7 +41234,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 272,
    "column": 1466,
    "owner": "Academy",
    "type": "summary",
@@ -41021,7 +41244,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 272,
    "column": 1850,
    "owner": "Academy",
    "type": "button",
@@ -41031,7 +41254,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 272,
    "column": 1984,
    "owner": "Academy",
    "type": "button",
@@ -41041,7 +41264,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 272,
    "column": 2403,
    "owner": "Academy",
    "type": "nav",
@@ -41051,7 +41274,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 272,
    "column": 2507,
    "owner": "Academy",
    "type": "button",
@@ -41061,7 +41284,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 274,
    "column": 382,
    "owner": "Academy",
    "type": "button",
@@ -41071,7 +41294,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 274,
    "column": 620,
    "owner": "Academy",
    "type": "a",
@@ -41081,7 +41304,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 274,
    "column": 679,
    "owner": "Academy",
    "type": "button",
@@ -41091,7 +41314,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 274,
    "column": 779,
    "owner": "Academy",
    "type": "button",
@@ -41101,7 +41324,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 273,
+   "line": 275,
    "column": 135,
    "owner": "Academy",
    "type": "h1",
@@ -41111,7 +41334,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 273,
+   "line": 275,
    "column": 478,
    "owner": "Academy",
    "type": "button",
@@ -41121,7 +41344,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 276,
    "column": 144,
    "owner": "Academy",
    "type": "button",
@@ -41131,7 +41354,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
+   "line": 277,
    "column": 41,
    "owner": "Academy",
    "type": "select",
@@ -41141,7 +41364,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
+   "line": 277,
    "column": 334,
    "owner": "Academy",
    "type": "option",
@@ -41151,7 +41374,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
+   "line": 277,
    "column": 413,
    "owner": "Academy",
    "type": "option",
@@ -41161,7 +41384,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
+   "line": 277,
    "column": 464,
    "owner": "Academy",
    "type": "option",
@@ -41171,7 +41394,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
+   "line": 277,
    "column": 1088,
    "owner": "Academy",
    "type": "h2",
@@ -41181,7 +41404,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
+   "line": 277,
    "column": 2275,
    "owner": "Academy",
    "type": "button",
@@ -41191,7 +41414,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
+   "line": 277,
    "column": 2357,
    "owner": "Academy",
    "type": "h3",
@@ -41201,7 +41424,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
+   "line": 277,
    "column": 2966,
    "owner": "Academy",
    "type": "details",
@@ -41211,7 +41434,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
+   "line": 277,
    "column": 3004,
    "owner": "Academy",
    "type": "summary",
@@ -41221,7 +41444,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
+   "line": 277,
    "column": 7303,
    "owner": "Academy",
    "type": "details",
@@ -41231,7 +41454,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
+   "line": 277,
    "column": 7339,
    "owner": "Academy",
    "type": "summary",
@@ -41241,8 +41464,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 9456,
+   "line": 277,
+   "column": 9477,
    "owner": "Academy",
    "type": "h2",
    "label": "Daily Campus Intelligence",
@@ -41251,8 +41474,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 9597,
+   "line": 277,
+   "column": 9618,
    "owner": "Academy",
    "type": "button",
    "label": "Open Campus Intelligence",
@@ -41261,8 +41484,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 10902,
+   "line": 277,
+   "column": 10923,
    "owner": "Academy",
    "type": "details",
    "label": "Inspect enclosing component",
@@ -41271,8 +41494,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 10933,
+   "line": 277,
+   "column": 10954,
    "owner": "Academy",
    "type": "summary",
    "label": "Inspect enclosing component",
@@ -41281,8 +41504,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 11178,
+   "line": 277,
+   "column": 11199,
    "owner": "Academy",
    "type": "h2",
    "label": "Student support signals",
@@ -41291,8 +41514,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 11601,
+   "line": 277,
+   "column": 11622,
    "owner": "Academy",
    "type": "button",
    "label": "Review",
@@ -41301,8 +41524,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 12070,
+   "line": 277,
+   "column": 12091,
    "owner": "Academy",
    "type": "h2",
    "label": "The student journey",
@@ -41311,8 +41534,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 12104,
+   "line": 277,
+   "column": 12125,
    "owner": "Academy",
    "type": "button",
    "label": "View students",
@@ -41321,8 +41544,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 12327,
+   "line": 277,
+   "column": 12348,
    "owner": "Academy",
    "type": "button",
    "label": "Inspect enclosing component",
@@ -41331,8 +41554,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 12550,
+   "line": 277,
+   "column": 12571,
    "owner": "Academy",
    "type": "h3",
    "label": "Training in motion",
@@ -41341,8 +41564,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 12668,
+   "line": 277,
+   "column": 12689,
    "owner": "Academy",
    "type": "button",
    "label": "Inspect enclosing component",
@@ -41351,8 +41574,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 13545,
+   "line": 277,
+   "column": 13566,
    "owner": "Academy",
    "type": "button",
    "label": "Add student",
@@ -41361,8 +41584,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 13811,
+   "line": 277,
+   "column": 13832,
    "owner": "Academy",
    "type": "h2",
    "label": "Your next best actions.",
@@ -41371,8 +41594,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 14086,
+   "line": 277,
+   "column": 14107,
    "owner": "Academy",
    "type": "button",
    "label": "Review all {alerts.length} flags",
@@ -41381,8 +41604,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 14314,
+   "line": 277,
+   "column": 14335,
    "owner": "Academy",
    "type": "h2",
    "label": "Team priorities",
@@ -41391,8 +41614,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 14338,
+   "line": 277,
+   "column": 14359,
    "owner": "Academy",
    "type": "button",
    "label": "All assignments",
@@ -41401,8 +41624,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 14463,
+   "line": 277,
+   "column": 14484,
    "owner": "Academy",
    "type": "button",
    "label": "{'Complete '+r.name}",
@@ -41411,8 +41634,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 14593,
+   "line": 277,
+   "column": 14614,
    "owner": "Academy",
    "type": "button",
    "label": "Inspect enclosing component",
@@ -41421,8 +41644,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 14962,
+   "line": 277,
+   "column": 14983,
    "owner": "Academy",
    "type": "h2",
    "label": "Fleet readiness",
@@ -41431,8 +41654,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 14986,
+   "line": 277,
+   "column": 15007,
    "owner": "Academy",
    "type": "button",
    "label": "View fleet",
@@ -41441,8 +41664,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 15089,
+   "line": 277,
+   "column": 15110,
    "owner": "Academy",
    "type": "button",
    "label": "Inspect enclosing component",
@@ -41451,8 +41674,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 15834,
+   "line": 277,
+   "column": 15855,
    "owner": "Academy",
    "type": "h2",
    "label": "School attention center — {alerts.length} active flags",
@@ -41461,7 +41684,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
+   "line": 279,
    "column": 33,
    "owner": "Academy",
    "type": "button",
@@ -41471,7 +41694,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
+   "line": 279,
    "column": 122,
    "owner": "Academy",
    "type": "button",
@@ -41481,7 +41704,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
+   "line": 279,
    "column": 211,
    "owner": "Academy",
    "type": "button",
@@ -41491,7 +41714,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 278,
+   "line": 280,
    "column": 314,
    "owner": "Academy",
    "type": "button",
@@ -41501,7 +41724,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 280,
+   "line": 282,
    "column": 555,
    "owner": "Academy",
    "type": "button",
@@ -41511,7 +41734,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 280,
+   "line": 282,
    "column": 1179,
    "owner": "Academy",
    "type": "input",
@@ -41521,7 +41744,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 280,
+   "line": 282,
    "column": 1329,
    "owner": "Academy",
    "type": "select",
@@ -41531,7 +41754,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 280,
+   "line": 282,
    "column": 1419,
    "owner": "Academy",
    "type": "option",
@@ -41541,7 +41764,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 280,
+   "line": 282,
    "column": 1475,
    "owner": "Academy",
    "type": "option",
@@ -41551,7 +41774,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 280,
+   "line": 282,
    "column": 1709,
    "owner": "Academy",
    "type": "h3",
@@ -41561,7 +41784,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 280,
+   "line": 282,
    "column": 1814,
    "owner": "Academy",
    "type": "button",
@@ -41571,7 +41794,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 280,
+   "line": 282,
    "column": 2217,
    "owner": "Academy",
    "type": "button",
@@ -41581,7 +41804,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 280,
+   "line": 282,
    "column": 2881,
    "owner": "Academy",
    "type": "h3",
@@ -41591,7 +41814,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 280,
+   "line": 282,
    "column": 3016,
    "owner": "Academy",
    "type": "button",
@@ -41601,7 +41824,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 281,
+   "line": 283,
    "column": 17,
    "owner": "Academy",
    "type": "details",
@@ -41611,7 +41834,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 281,
+   "line": 283,
    "column": 50,
    "owner": "Academy",
    "type": "summary",
@@ -41621,7 +41844,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 228,
    "owner": "Academy",
    "type": "button",
@@ -41631,7 +41854,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 313,
    "owner": "Academy",
    "type": "h2",
@@ -41641,7 +41864,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 888,
    "owner": "Academy",
    "type": "button",
@@ -41651,7 +41874,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 1587,
    "owner": "Academy",
    "type": "button",
@@ -41661,7 +41884,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 2726,
    "owner": "Academy",
    "type": "button",
@@ -41671,7 +41894,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 2817,
    "owner": "Academy",
    "type": "button",
@@ -41681,7 +41904,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 3020,
    "owner": "Academy",
    "type": "h3",
@@ -41691,7 +41914,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 3383,
    "owner": "Academy",
    "type": "h3",
@@ -41701,7 +41924,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 3719,
    "owner": "Academy",
    "type": "h3",
@@ -41711,7 +41934,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 4257,
    "owner": "Academy",
    "type": "button",
@@ -41721,7 +41944,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 4647,
    "owner": "Academy",
    "type": "form",
@@ -41731,7 +41954,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 5016,
    "owner": "Academy",
    "type": "select",
@@ -41742,7 +41965,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 5039,
    "owner": "Academy",
    "type": "option",
@@ -41753,7 +41976,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 5069,
    "owner": "Academy",
    "type": "option",
@@ -41764,7 +41987,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 5096,
    "owner": "Academy",
    "type": "option",
@@ -41775,7 +41998,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 5125,
    "owner": "Academy",
    "type": "option",
@@ -41786,7 +42009,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 5153,
    "owner": "Academy",
    "type": "option",
@@ -41797,7 +42020,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 5215,
    "owner": "Academy",
    "type": "textarea",
@@ -41808,7 +42031,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 5304,
    "owner": "Academy",
    "type": "button",
@@ -41820,7 +42043,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 5650,
    "owner": "Academy",
    "type": "h3",
@@ -41830,7 +42053,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 5801,
    "owner": "Academy",
    "type": "button",
@@ -41840,7 +42063,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 6220,
    "owner": "Academy",
    "type": "h3",
@@ -41850,7 +42073,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 6513,
    "owner": "Academy",
    "type": "button",
@@ -41861,7 +42084,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 6781,
    "owner": "Academy",
    "type": "form",
@@ -41871,7 +42094,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 7326,
    "owner": "Academy",
    "type": "input",
@@ -41882,7 +42105,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 7410,
    "owner": "Academy",
    "type": "button",
@@ -41894,7 +42117,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 287,
+   "line": 289,
    "column": 7547,
    "owner": "Academy",
    "type": "a",
@@ -41904,7 +42127,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 288,
+   "line": 290,
    "column": 89,
    "owner": "Academy",
    "type": "h2",
@@ -41914,7 +42137,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 288,
+   "line": 290,
    "column": 197,
    "owner": "Academy",
    "type": "button",
@@ -41925,7 +42148,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 288,
+   "line": 290,
    "column": 292,
    "owner": "Academy",
    "type": "form",
@@ -41935,7 +42158,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 288,
+   "line": 290,
    "column": 934,
    "owner": "Academy",
    "type": "input",
@@ -41946,7 +42169,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 288,
+   "line": 290,
    "column": 1059,
    "owner": "Academy",
    "type": "select",
@@ -41957,7 +42180,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 288,
+   "line": 290,
    "column": 1211,
    "owner": "Academy",
    "type": "option",
@@ -41968,7 +42191,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 291,
+   "line": 293,
    "column": 45,
    "owner": "Academy",
    "type": "input",
@@ -41979,7 +42202,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 292,
+   "line": 294,
    "column": 14,
    "owner": "Academy",
    "type": "input",
@@ -41990,7 +42213,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 293,
+   "line": 295,
    "column": 24,
    "owner": "Academy",
    "type": "textarea",
@@ -42001,7 +42224,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 294,
+   "line": 296,
    "column": 26,
    "owner": "Academy",
    "type": "input",
@@ -42012,7 +42235,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 295,
+   "line": 297,
    "column": 26,
    "owner": "Academy",
    "type": "input",
@@ -42023,7 +42246,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 298,
    "column": 8,
    "owner": "Academy",
    "type": "input",
@@ -42034,7 +42257,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 182,
    "owner": "Academy",
    "type": "select",
@@ -42045,7 +42268,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 283,
    "owner": "Academy",
    "type": "option",
@@ -42056,7 +42279,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 386,
    "owner": "Academy",
    "type": "option",
@@ -42067,7 +42290,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 461,
    "owner": "Academy",
    "type": "select",
@@ -42078,7 +42301,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 843,
    "owner": "Academy",
    "type": "option",
@@ -42089,7 +42312,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 927,
    "owner": "Academy",
    "type": "option",
@@ -42100,7 +42323,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 1022,
    "owner": "Academy",
    "type": "select",
@@ -42111,7 +42334,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 1102,
    "owner": "Academy",
    "type": "option",
@@ -42122,7 +42345,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 1243,
    "owner": "Academy",
    "type": "option",
@@ -42133,7 +42356,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 1313,
    "owner": "Academy",
    "type": "select",
@@ -42144,7 +42367,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 1393,
    "owner": "Academy",
    "type": "option",
@@ -42155,7 +42378,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 1431,
    "owner": "Academy",
    "type": "option",
@@ -42166,7 +42389,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 1492,
    "owner": "Academy",
    "type": "option",
@@ -42177,7 +42400,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 1575,
    "owner": "Academy",
    "type": "select",
@@ -42188,7 +42411,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 1655,
    "owner": "Academy",
    "type": "option",
@@ -42199,7 +42422,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 1735,
    "owner": "Academy",
    "type": "option",
@@ -42210,7 +42433,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 1792,
    "owner": "Academy",
    "type": "select",
@@ -42221,7 +42444,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 1872,
    "owner": "Academy",
    "type": "option",
@@ -42232,7 +42455,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 2003,
    "owner": "Academy",
    "type": "option",
@@ -42243,7 +42466,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 2043,
    "owner": "Academy",
    "type": "input",
@@ -42254,7 +42477,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 299,
    "column": 3191,
    "owner": "Academy",
    "type": "button",
@@ -42266,7 +42489,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 300,
+   "line": 302,
    "column": 115,
    "owner": "Academy",
    "type": "button",
@@ -42276,7 +42499,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 68,
+   "line": 80,
    "column": 4,
    "owner": "YardRotation",
    "type": "h2",
@@ -42286,7 +42509,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 70,
+   "line": 82,
    "column": 35,
    "owner": "YardRotation",
    "type": "button",
@@ -42297,7 +42520,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 70,
+   "line": 82,
    "column": 205,
    "owner": "YardRotation",
    "type": "button",
@@ -42308,7 +42531,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 71,
+   "line": 83,
    "column": 35,
    "owner": "YardRotation",
    "type": "input",
@@ -42318,7 +42541,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 72,
+   "line": 84,
    "column": 103,
    "owner": "YardRotation",
    "type": "button",
@@ -42329,7 +42552,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 73,
+   "line": 85,
    "column": 4,
    "owner": "YardRotation",
    "type": "form",
@@ -42339,19 +42562,19 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 75,
+   "line": 87,
    "column": 24,
    "owner": "YardRotation",
    "type": "select",
    "label": "{campuses.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}",
    "formSubmit": "{e=>{e.preventDefault();void queue();}}",
-   "handler": "{e=>{setCampus(e.target.value);setPupils([]);setUpdate('');}}",
+   "handler": "{e=>{setCampus(e.target.value);setPupils([]);setUpdate('');setTimeEdit(null);}}",
    "status": "Partially implemented"
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 75,
-   "column": 131,
+   "line": 87,
+   "column": 149,
    "owner": "YardRotation",
    "type": "option",
    "label": "{x.name}",
@@ -42361,7 +42584,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 76,
+   "line": 88,
    "column": 23,
    "owner": "YardRotation",
    "type": "select",
@@ -42372,7 +42595,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 76,
+   "line": 88,
    "column": 172,
    "owner": "YardRotation",
    "type": "option",
@@ -42383,7 +42606,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 76,
+   "line": 88,
    "column": 235,
    "owner": "YardRotation",
    "type": "option",
@@ -42394,7 +42617,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 77,
+   "line": 89,
    "column": 24,
    "owner": "YardRotation",
    "type": "select",
@@ -42405,7 +42628,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 77,
+   "line": 89,
    "column": 98,
    "owner": "YardRotation",
    "type": "option",
@@ -42416,7 +42639,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 77,
+   "line": 89,
    "column": 153,
    "owner": "YardRotation",
    "type": "option",
@@ -42427,7 +42650,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 78,
+   "line": 90,
    "column": 21,
    "owner": "YardRotation",
    "type": "select",
@@ -42438,7 +42661,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 78,
+   "line": 90,
    "column": 111,
    "owner": "YardRotation",
    "type": "option",
@@ -42449,7 +42672,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 79,
+   "line": 91,
    "column": 37,
    "owner": "YardRotation",
    "type": "select",
@@ -42460,7 +42683,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 79,
+   "line": 91,
    "column": 96,
    "owner": "YardRotation",
    "type": "option",
@@ -42471,7 +42694,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 79,
+   "line": 91,
    "column": 120,
    "owner": "YardRotation",
    "type": "option",
@@ -42482,7 +42705,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 81,
+   "line": 93,
    "column": 149,
    "owner": "YardRotation",
    "type": "input",
@@ -42493,7 +42716,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 82,
+   "line": 94,
    "column": 5,
    "owner": "YardRotation",
    "type": "button",
@@ -42505,7 +42728,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 86,
+   "line": 99,
    "column": 59,
    "owner": "YardRotation",
    "type": "h2",
@@ -42515,7 +42738,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 88,
+   "line": 101,
    "column": 33,
    "owner": "YardRotation",
    "type": "h2",
@@ -42525,7 +42748,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 88,
+   "line": 101,
    "column": 64,
    "owner": "YardRotation",
    "type": "button",
@@ -42536,7 +42759,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 92,
+   "line": 105,
    "column": 76,
    "owner": "YardRotation",
    "type": "input",
@@ -42546,7 +42769,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 94,
+   "line": 107,
    "column": 27,
    "owner": "YardRotation",
    "type": "button",
@@ -42557,7 +42780,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 94,
+   "line": 107,
    "column": 164,
    "owner": "YardRotation",
    "type": "button",
@@ -42568,7 +42791,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 95,
+   "line": 108,
    "column": 167,
    "owner": "YardRotation",
    "type": "button",
@@ -42579,7 +42802,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 96,
+   "line": 109,
    "column": 204,
    "owner": "YardRotation",
    "type": "button",
@@ -42590,7 +42813,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 97,
+   "line": 110,
    "column": 6,
    "owner": "YardRotation",
    "type": "button",
@@ -42601,7 +42824,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 101,
+   "line": 114,
    "column": 30,
    "owner": "YardRotation",
    "type": "h2",
@@ -42611,8 +42834,28 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 103,
-   "column": 273,
+   "line": 116,
+   "column": 59,
+   "owner": "YardRotation",
+   "type": "h2",
+   "label": "Completed yard turns &amp; time corrections",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 117,
+   "column": 24,
+   "owner": "YardRotation",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>{setHistoryDate(e.target.value);setTimeEdit(null);}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 122,
+   "column": 82,
    "owner": "YardRotation",
    "type": "button",
    "label": "Grade maneuver",
@@ -42621,7 +42864,104 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 105,
+   "line": 122,
+   "column": 193,
+   "owner": "YardRotation",
+   "type": "button",
+   "label": "Edit actual time",
+   "handler": "{()=>editTime(r)}",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 123,
+   "column": 27,
+   "owner": "YardRotation",
+   "type": "form",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>{e.preventDefault();void correctTime(r);}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 124,
+   "column": 25,
+   "owner": "YardRotation",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "formSubmit": "{e=>{e.preventDefault();void correctTime(r);}}",
+   "handler": "{e=>setTimeEdit({...timeEdit,start:e.target.value})}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 125,
+   "column": 23,
+   "owner": "YardRotation",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "formSubmit": "{e=>{e.preventDefault();void correctTime(r);}}",
+   "handler": "{e=>setTimeEdit({...timeEdit,end:e.target.value})}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 126,
+   "column": 30,
+   "owner": "YardRotation",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "formSubmit": "{e=>{e.preventDefault();void correctTime(r);}}",
+   "handler": "{e=>setTimeEdit({...timeEdit,reason:e.target.value})}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 127,
+   "column": 42,
+   "owner": "YardRotation",
+   "type": "button",
+   "label": "Save corrected time",
+   "formSubmit": "{e=>{e.preventDefault();void correctTime(r);}}",
+   "handler": "",
+   "disabled": "{busy||!timeEdit.reason.trim()||!timeEdit.start||!timeEdit.end}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 127,
+   "column": 171,
+   "owner": "YardRotation",
+   "type": "button",
+   "label": "Cancel edit",
+   "formSubmit": "{e=>{e.preventDefault();void correctTime(r);}}",
+   "handler": "{()=>setTimeEdit(null)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 128,
+   "column": 35,
+   "owner": "YardRotation",
+   "type": "details",
+   "label": "{r.timeCorrections.map((x:any,i:number)=><p key={i}>{fieldClock(x.before.startedAt,zone).time}–{fieldClock(x.before.endedAt,zone).time} ({x.befor",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 128,
+   "column": 44,
+   "owner": "YardRotation",
+   "type": "summary",
+   "label": "{r.timeCorrections.length} time correction(s)",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 131,
    "column": 30,
    "owner": "YardRotation",
    "type": "h2",
@@ -42631,7 +42971,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 106,
+   "line": 132,
    "column": 4,
    "owner": "YardRotation",
    "type": "form",
@@ -42641,7 +42981,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 107,
+   "line": 133,
    "column": 61,
    "owner": "YardRotation",
    "type": "textarea",
@@ -42652,7 +42992,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 108,
+   "line": 134,
    "column": 5,
    "owner": "YardRotation",
    "type": "button",
@@ -44044,13 +44384,13 @@
   },
   {
    "file": "app/api/records/route.ts",
-   "line": 58,
+   "line": 59,
    "name": "GET",
    "path": "/api/records"
   },
   {
    "file": "app/api/records/route.ts",
-   "line": 59,
+   "line": 60,
    "name": "POST",
    "path": "/api/records"
   },
@@ -44800,6 +45140,11 @@
    "name": "ReviewDraft"
   },
   {
+   "file": "app/road-group-log.tsx",
+   "line": 8,
+   "name": "RoadGroupLog"
+  },
+  {
    "file": "app/role-preview-workspace.tsx",
    "line": 25,
    "name": "RolePreviewWorkspace"
@@ -45176,12 +45521,12 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 164,
+   "line": 165,
    "name": "Academy"
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 8,
+   "line": 10,
    "name": "YardRotation"
   },
   {
@@ -45980,6 +46325,36 @@
    "name": "renderTemplate"
   },
   {
+   "file": "lib/field-time.ts",
+   "line": 6,
+   "name": "fieldZone"
+  },
+  {
+   "file": "lib/field-time.ts",
+   "line": 10,
+   "name": "fieldClock"
+  },
+  {
+   "file": "lib/field-time.ts",
+   "line": 28,
+   "name": "fieldInterval"
+  },
+  {
+   "file": "lib/field-time.ts",
+   "line": 35,
+   "name": "intersects"
+  },
+  {
+   "file": "lib/field-time.ts",
+   "line": 36,
+   "name": "yardIntervalConflict"
+  },
+  {
+   "file": "lib/field-time.ts",
+   "line": 41,
+   "name": "roadEvidenceConflictsWithYard"
+  },
+  {
    "file": "lib/financial-documents.ts",
    "line": 2,
    "name": "accountDocuments"
@@ -46710,6 +47085,26 @@
    "name": "readDraft"
   },
   {
+   "file": "lib/road-group.ts",
+   "line": 10,
+   "name": "roadGroupEligible"
+  },
+  {
+   "file": "lib/road-group.ts",
+   "line": 14,
+   "name": "roadGroupSession"
+  },
+  {
+   "file": "lib/road-group.ts",
+   "line": 18,
+   "name": "roadGroupIssue"
+  },
+  {
+   "file": "lib/road-group.ts",
+   "line": 54,
+   "name": "roadGroupWatchIssue"
+  },
+  {
    "file": "lib/role-previews.ts",
    "line": 14,
    "name": "rolePreviewNavigation"
@@ -47416,22 +47811,22 @@
   },
   {
    "file": "lib/yard-rotation.ts",
-   "line": 13,
+   "line": 14,
    "name": "supplementalYard"
   },
   {
    "file": "lib/yard-rotation.ts",
-   "line": 17,
+   "line": 36,
    "name": "yardChange"
   },
   {
    "file": "lib/yard-rotation.ts",
-   "line": 59,
+   "line": 80,
    "name": "yardWeek"
   },
   {
    "file": "lib/yard-rotation.ts",
-   "line": 71,
+   "line": 92,
    "name": "studentTestingChecks"
   },
   {
@@ -47858,6 +48253,7 @@
   "tests/event-intake.test.mjs",
   "tests/executive-demo-feedback.test.mjs",
   "tests/executive-showcase.test.mjs",
+  "tests/field-time-e2e.test.mjs",
   "tests/file-upload-gate.test.mjs",
   "tests/graduation-checkoffs.test.mjs",
   "tests/graduation-display.test.mjs",
