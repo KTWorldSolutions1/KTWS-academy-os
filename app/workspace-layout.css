@@ -255,3 +255,11 @@
 .group-plan summary,.group-plan a[download]{min-height:44px;padding-block:12px;cursor:pointer;overflow-wrap:anywhere}
 .group-plan a[download]{display:inline-block;text-decoration:underline;color:inherit;font-weight:600}
 .group-plan article,.group-plan>details{border-top:1px solid currentColor;padding:12px 0}
+
+.field-crew-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:16px; }
+.field-crew-card { border:1px solid var(--school-border); border-radius:12px; padding:16px; min-width:0; }
+.field-crew-active { color:#16803c; }
+.field-crew-person { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px solid var(--school-border); overflow-wrap:anywhere; }
+.field-crew-person small { display:block; }
+.field-crew-picker { max-height:280px; overflow:auto; margin-bottom:12px; }
+.field-crew-picker .field-crew-person { justify-content:flex-start; }

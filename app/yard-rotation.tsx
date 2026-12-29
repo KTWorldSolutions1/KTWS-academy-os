@@ -1,14 +1,18 @@
 import {regularFieldStudent,returningStudent} from '../lib/returning-training';
-import {useState} from 'react';
+import {useState,useEffect} from 'react';
 import {campusOf} from '../lib/enterprise';
 import {today,type RecordData as R} from '../lib/training';
 import {supplementalYard,yardActivities,yardInstructor,yardTimeEditors} from '../lib/yard-rotation';
 import {fieldClock,fieldZone} from '../lib/field-time';
 import RoadGroupLog from './road-group-log';
+import FieldCrews from './field-crews';
+import {crewStudentIssue} from '../lib/field-crew';
 
 type Props={role?:string;signedInId?:string;records:R[];busy:boolean;saveMany:(rows:R[])=>Promise<boolean>;onGrade:(student:string,skill:string)=>void};
 export default function YardRotation({role='Owner',signedInId,records,busy,saveMany,onGrade}:Props){
  const day=today();
+ const [now,setNow]=useState(Date.now());
+ useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return ()=>clearInterval(timer);},[]);
  const campuses=records.filter(r=>r.kind==='campuses'&&r.status==='Active');
  const [campusId,setCampus]=useState('');
  const campus=campuses.find(r=>r.id===campusId)||campuses.find(r=>/greensboro/i.test(r.name))||campuses[0];
@@ -19,6 +23,7 @@ export default function YardRotation({role='Owner',signedInId,records,busy,saveM
  const students=records.filter(r=>r.kind==='students'&&campusOf(r,records)===id&&(scheduledIds.has(r.id)||regularFieldStudent(r,records,day)||(returningStudent(r,records,day)&&supplementalYard(records,r.id,id,day).length>0)));
  const [employeeId,setEmployee]=useState(signedInId||'');
  const [unitId,setVehicle]=useState('');
+ const [roadCrew,setRoadCrew]=useState<R|null>(null);
  const [pupils,setPupils]=useState<string[]>([]);
  const [activity,setActivity]=useState('Pre-trip inspection');
  const [mode,setMode]=useState('Driving');
@@ -46,12 +51,12 @@ export default function YardRotation({role='Owner',signedInId,records,busy,saveM
  const queuedBlocks=new Set(turns.map(r=>r.trainingAssignmentId).filter(Boolean));
  const arrivals=blocks.filter(r=>!queuedBlocks.has(r.id));
  const alreadyQueued=new Set(turns.filter(r=>['Queued','In progress'].includes(r.status)).map(r=>r.studentId));
- const eligible=students.filter(s=>!alreadyQueued.has(s.id)&&name(s.id).toLowerCase().includes(studentSearch.toLowerCase().trim()));
+ const eligible=students.filter(s=>!alreadyQueued.has(s.id)&&[s.name,s.studentNumber,s.studentId,s.id].some(v=>String(v||'').toLowerCase().includes(studentSearch.toLowerCase().trim())));
  async function importBlocks(){
   if(!employee||!vehicle){setFeedback('Choose an instructor and available truck first.');return;}
-  const imported=arrivals.filter(a=>!alreadyQueued.has(a.studentId));
+  const imported=arrivals.filter(a=>!alreadyQueued.has(a.studentId)&&(!a.employeeId||a.employeeId===employee)&&(!a.unitId||a.unitId===vehicle)&&!crewStudentIssue(students.find(s=>s.id===a.studentId)!,records,id,day,'Yard',employee,vehicle)).filter((a,i,all)=>all.findIndex(b=>b.studentId===a.studentId)===i);
   if(!imported.length){setFeedback('No new eligible yard blocks to import.');return;}
-  const rows=imported.map(a=>({id:crypto.randomUUID(),kind:'yard-turns',name:name(a.studentId)+' · '+(a.lessonObjective||'Scheduled yard training'),status:'Queued',campusId:id,date:day,employeeId:a.employeeId&&instructors.some(i=>i.id===a.employeeId)?a.employeeId:employee,unitId:a.unitId&&vehicles.some(v=>v.id===a.unitId)?a.unitId:vehicle,studentId:a.studentId,activity:a.lessonObjective||'Scheduled yard training',mode:'Driving',queuedAt:new Date().toISOString(),trainingAssignmentId:a.id,scheduledStart:a.start,scheduledEnd:a.end}));
+  const rows=imported.map(a=>{const actual=yardActivities.includes(a.lessonObjective)?a.lessonObjective:activity;return ({id:crypto.randomUUID(),kind:'yard-turns',name:name(a.studentId)+' · '+actual,status:'Queued',campusId:id,date:day,employeeId:a.employeeId&&instructors.some(i=>i.id===a.employeeId)?a.employeeId:employee,unitId:a.unitId&&vehicles.some(v=>v.id===a.unitId)?a.unitId:vehicle,studentId:a.studentId,activity:actual,mode:actual==='Pre-trip inspection'?'Pre-trip':mode,queuedAt:new Date().toISOString(),trainingAssignmentId:a.id,scheduledStart:a.start,scheduledEnd:a.end});});
   const ok=await saveMany(rows);setFeedback(ok?'Imported '+rows.length+' scheduled students. No attendance or hours were created.':'Import failed. Refresh the board and retry.');
  }
  async function addStudent(studentId:string){
@@ -76,7 +81,10 @@ export default function YardRotation({role='Owner',signedInId,records,busy,saveM
   await saveMany(rows.map(r=>({...r,status:'Completed',notes:notes[r.id]||''})));
  }
  return <div className="yard-rotation">
-  <section className="panel">
+  <section className="panel"><label>Training campus<select value={id} onChange={e=>{setCampus(e.target.value);setEmployee(signedInId||'');setVehicle('');setPupils([]);setRoadCrew(null);setUpdate('');setTimeEdit(null);}}>{campuses.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label></section>
+  <FieldCrews campus={campus} records={records} role={role} signedInId={signedInId} busy={busy} saveMany={saveMany} onYard={crew=>{setEmployee(crew.employeeId);setVehicle(crew.unitId);setPupils(crew.studentIds.filter((sid:string)=>students.some(s=>s.id===sid&&!crewStudentIssue(s,records,id,day,'Yard',crew.employeeId,crew.unitId))));document.getElementById('yard-turn-form')?.scrollIntoView({block:'start',behavior:'smooth'});}} onRoad={crew=>{setRoadCrew(crew);setTimeout(()=>document.getElementById('road-group-form')?.scrollIntoView({block:'start',behavior:'smooth'}),0);}}/>
+
+  <section className="panel" id="yard-turn-form">
    <h2>Yard rotation · {day}</h2>
    <p className="muted">Queue an instructor group, then start and end each student’s turn on the yard. Pre-trip and observation are tracked separately from time at the wheel.</p>
    <div className="reportactions"><button type="button" disabled={busy||!employee||!vehicle||!arrivals.length} onClick={()=>void importBlocks()}>Import Today’s Training Blocks ({arrivals.length})</button><button type="button" disabled={busy} onClick={()=>void saveMany([])}>Sync Rotation</button></div>
@@ -84,7 +92,6 @@ export default function YardRotation({role='Owner',signedInId,records,busy,saveM
    <div className="reportactions" aria-label="Manual student assignment">{eligible.slice(0,20).map(x=><button type="button" key={x.id} disabled={busy||!employee||!vehicle} onClick={()=>void addStudent(x.id)}>+ Add Student · {x.name}</button>)}</div>
    <form onSubmit={e=>{e.preventDefault();void queue();}}>
     <div className="formgrid">
-     <label>Yard campus<select value={id} onChange={e=>{setCampus(e.target.value);setPupils([]);setUpdate('');setTimeEdit(null);}}>{campuses.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
      <label>Instructor<select required value={employee} onChange={e=>{setEmployee(e.target.value);setUpdate(handoffs.find(r=>r.employeeId===e.target.value)?.notes||'');}}><option value="">Choose instructor</option>{instructors.map(x=><option value={x.id} key={x.id}>{x.name}</option>)}</select></label>
      <label>Ready truck<select required value={vehicle} onChange={e=>setVehicle(e.target.value)}><option value="">Choose truck</option>{vehicles.map(x=><option value={x.id} key={x.id}>{x.name}</option>)}</select></label>
      <label>Activity<select value={activity} onChange={e=>setActivity(e.target.value)}>{yardActivities.map(x=><option key={x}>{x}</option>)}</select></label>
@@ -95,13 +102,13 @@ export default function YardRotation({role='Owner',signedInId,records,busy,saveM
    </form>
   </section>
   {feedback&&<p role="status" className="notice">{feedback}</p>}
-  <RoadGroupLog key={id} campus={campus} records={records} role={role} signedInId={signedInId} busy={busy} saveMany={saveMany}/>
+  <RoadGroupLog key={id+':'+(roadCrew?.id||'manual')+':'+(roadCrew?.revision||0)} crew={roadCrew||undefined} campus={campus} records={records} role={role} signedInId={signedInId} busy={busy} saveMany={saveMany}/>
   <section className="panel"><div className="sectionhead"><h2>Upcoming arrivals</h2><span>{arrivals.length} scheduled blocks</span></div>{!arrivals.length&&<p>No unimported yard blocks for {day} at {campus.name}.</p>}{arrivals.map(a=><p key={a.id}>{name(a.studentId)} · {a.start}–{a.end} · {a.status}</p>)}</section>
   <section className="panel">
    <div className="sectionhead"><h2>Queue and active turns</h2><button disabled={busy} onClick={()=>void saveMany([])}>Refresh board</button></div>
    {!turns.some(r=>['Queued','In progress'].includes(r.status))&&<p>No queued or active turns.</p>}
    {turns.filter(r=>['Queued','In progress'].includes(r.status)).map(r=><article className="yard-turn" key={r.id}>
-    <div><strong>{name(r.studentId)} · {r.activity}</strong><p className="muted">{r.status==='Queued'?(r.queuedAt?'Waiting · '+Math.max(0,Math.floor((Date.now()-Date.parse(r.queuedAt))/60000))+' min at refresh':'Waiting'):r.mode+' · in progress'} · {name(r.employeeId)} · {name(r.unitId)}</p></div>
+    <div><strong>{name(r.studentId)} · {r.activity}</strong><p className="muted">{r.status==='Queued'?(r.queuedAt?'Waiting · '+Math.max(0,Math.floor((Date.now()-Date.parse(r.queuedAt))/60000))+' min at refresh':'Waiting'):r.mode+' · in progress · '+Math.max(0,Math.floor((now-Date.parse(r.startedAt))/60000))+'m '+String(Math.max(0,Math.floor((now-Date.parse(r.startedAt))/1000))%60).padStart(2,'0')+'s'} · {name(r.employeeId)} · {name(r.unitId)}</p></div>
     {r.status==='In progress'&&<label>Coaching note for {name(r.studentId)}<input maxLength={2000} value={notes[r.id]||''} onChange={e=>setNotes({...notes,[r.id]:e.target.value})}/></label>}
     <div className="reportactions">
      {r.status==='Queued'?<button className="primary" disabled={busy||r.date!==day} onClick={()=>void saveMany([{...r,status:'In progress'}])}>Start turn</button>:<button className="primary" disabled={busy} onClick={()=>void finish([r])}>End turn</button>}

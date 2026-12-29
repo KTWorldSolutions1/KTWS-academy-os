@@ -4,6 +4,7 @@ import {yardInstructor} from './yard-rotation.ts';
 import {regularFieldStudent,returningStudent} from './returning-training.ts';
 import {campusOf} from './enterprise.ts';
 import {intervalIssues} from './historical-allocation.ts';
+import {crewKind,crewStudentIssue} from './field-crew.ts';
 import {transferHold} from './school-transfers.ts';
 
 export const roadGroupSource='Yard road group';
@@ -41,6 +42,10 @@ export function roadGroupIssue(batch:R[],current:R[],role:string,email:string,no
   for(const {student,session} of group){
    const prior=current.find(x=>x.id===student.id)!;
    if(student.campusId!==campus||!roadGroupEligible(prior,current,campus,anchor.date)||transferHold(current,student.id,'Road',anchor.date))return 'A selected student is not eligible for road training at this campus and date.';
+   const eligibility=crewStudentIssue(prior,current,campus,anchor.date,'Road',staff.id,truck.id);
+   if(eligibility)return student.name+': '+eligibility;
+   if(returningStudent(prior,current,anchor.date)&&!current.some(x=>x.kind==='training-assignments'&&x.campusId===campus&&x.studentId===student.id&&x.date===anchor.date&&x.phase==='Road'&&x.status==='Confirmed'&&x.supplemental===true&&x.employeeId===staff.id&&x.unitId===truck.id&&x.start<=anchor.start&&anchor.end<=x.end))return student.name+': actual interval must be within the confirmed supplemental road block.';
+   if(current.some(x=>x.kind===crewKind&&x.campusId===campus&&x.date===anchor.date&&x.status==='Active'&&intersects(interval.startedAt,interval.endedAt,x.startedAt,now)&&((x.unitId===truck.id&&(x.phase!=='Road'||x.employeeId!==staff.id||!x.studentIds?.includes(student.id)))||(x.unitId!==truck.id&&(x.employeeId===staff.id||x.studentIds?.includes(student.id))))))return student.name+': conflicts with an active truck assignment.';
    if(['date','start','end','employeeId','unitId'].some(k=>session[k]!==anchor[k])||session.phase!=='Road'||session.attendance!=='Present'||session.instructor!==staff.name||!['Student driving','Observation'].includes(session.mode)||session.studentOperatedVehicle!==(session.mode==='Student driving')||session.breakMinutes!==0||session.hours!==duration(anchor.start,anchor.end,0)||session.nightDrivingHours||session.watchId||session.historicalAllocation||typeof session.notes!=='string'||!session.notes.trim()||session.notes.length>1000)return 'Road group entries require the same actual interval, truck and instructor, with separate driving and observation.';
    const issues=intervalIssues(student,session,proposed);
    if(issues.length)return student.name+': '+issues.join(', ')+'. Review existing attendance and reservations.';
