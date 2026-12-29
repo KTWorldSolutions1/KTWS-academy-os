@@ -13,7 +13,7 @@ Confirm the roster, enter actual attendance and review assessments.
 - [Training & Compliance → Instructor Schedule & Lesson Plans](https://academy.ktworldsolutions.com/?view=driver-playbook) — Review the lesson plan and assigned students. Open the relevant activity or assessment.
 - [Training & Compliance → Knowledge Checks & Retakes](https://academy.ktworldsolutions.com/?view=learning-diagnostics) — Review weak topics, assign practice and record any supervised retake separately.
 - [Training & Compliance → Lesson Checkoffs](https://academy.ktworldsolutions.com/?view=lesson-checkoffs) — Open the assigned lesson. Review supporting work and record the authorized checkoff.
-- [Daily review](https://academy.ktworldsolutions.com/?view=closeout) — Compare assignments with actual sessions, missing assessments and truck checks. Follow each exception to its source.
+- [Daily review](https://academy.ktworldsolutions.com/?view=closeout) — Compare assignments with actual sessions, missing assessments and truck checks. Follow each exception to its source. Managers can expand PoliSchool instructional exchange, download the school-owned classroom template and preview dated attendance from a verified source. Match student numbers and instructor emails before confirming.
 
 ## Weekly
 

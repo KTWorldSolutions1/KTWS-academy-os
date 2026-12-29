@@ -27,3 +27,9 @@ jobs:
           test -x "$ACADEMY_BROWSER_EXECUTABLE"
           export SIGNATURE_REVIEW="$(mktemp -d)"
           node tests/signature-browser.mjs
+
+      - name: Check reviewed PoliSchool classroom and field report exchange
+        run: |
+          export ACADEMY_BROWSER_EXECUTABLE="$(command -v google-chrome)"
+          test -x "$ACADEMY_BROWSER_EXECUTABLE"
+          node tests/polischool-bridge-browser.mjs

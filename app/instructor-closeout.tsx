@@ -1,5 +1,7 @@
 'use client';
 import InstructionalOutbox from './instructional-outbox';
+import PoliSchoolBridge from './polischool-bridge';
+import {exchangeRoles} from '../lib/polischool-bridge';
 import {useState} from 'react';
 import {AlertTriangle,CheckCircle2,ClipboardList,CalendarDays,ArrowRight,Truck} from 'lucide-react';
 import {today,type RecordData as R} from '../lib/training';
@@ -24,6 +26,7 @@ export default function InstructorCloseout({saveMany,busy,records,role,onNavigat
    <div><strong>{item.title}</strong><small>{item.detail}</small></div>
    <button type="button" onClick={()=>onNavigate(item.page,item.studentId)} aria-label={'Review '+item.title}>Review <ArrowRight size={15}/></button>
   </div>)}</div>}
+  {exchangeRoles.includes(role)&&saveMany&&campus&&<PoliSchoolBridge key={campus.id+':'+date} records={records} campus={campus.id} date={date} busy={!!busy} saveMany={saveMany}/>}
   {manages&&saveMany&&campus&&<InstructionalOutbox records={records} campus={campus.id} date={date} saveMany={saveMany} busy={!!busy}/>}
   {manages&&<p className="footnote">A manager must approve equipment repairs, instructor qualifications and actual reporting decisions. Do not use this summary as a statutory training completion report.</p>}
  </section>;

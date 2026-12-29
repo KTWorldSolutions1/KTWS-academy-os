@@ -1,0 +1,48 @@
+import {DatabaseSync} from 'node:sqlite';
+import {spawn,spawnSync} from 'node:child_process';
+import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const dir=mkdtempSync(join(tmpdir(),'academy-poli-ui-')),origin='http://127.0.0.1:4189';
+const env={...process.env,ACADEMY_DATA_DIR:dir,PUBLIC_ORIGIN:origin,PORT:'4189',RECORDS_ENCRYPTION_KEY:'ef'.repeat(32),NODE_ENV:'test',ACADEMY_TEST:'false'};
+for(const k of ['RESEND_API_KEY','SCHOOL_EMAIL_FROM','TWILIO_ACCOUNT_SID','TWILIO_AUTH_TOKEN','TPR_PRIVATE_KEY','TPR_CREDENTIAL_ID'])delete env[k];
+const setup=spawnSync(process.execPath,['dist-server/setup-owner.js','poli-ui@test.example'],{env,encoding:'utf8'});assert.equal(setup.status,0,setup.stderr);
+const token=setup.stdout.split('#token=')[1].trim();
+const server=spawn(process.execPath,['dist-server/index.js'],{env,stdio:'ignore'});let browser;
+try{
+ for(let i=0;i<60;i++){try{if((await fetch(origin)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
+ const db=new DatabaseSync(join(dir,'academy.sqlite'));const campusId='gso',date='2026-11-30';
+ const campus={id:campusId,kind:'campuses',name:'Greensboro',state:'NC',status:'Active'};
+ const teacher={id:'teacher',kind:'staff',name:'Example teacher',email:'teacher@test.example',status:'Active',accessRole:'Instructor',campusIds:[campusId]};
+ const classroom={id:'classroom',kind:'students',name:'Example classroom student',studentNumber:'C101',campusId,status:'Classroom',program:'Class A',sessions:[]};
+ const yard={...classroom,id:'yard',studentNumber:'Y101',name:'Example yard student',status:'Yard'};
+ const turn={id:'done',kind:'yard-turns',name:'Finished turn',campusId,date,status:'Completed',employeeId:teacher.id,unitId:'purple',studentId:yard.id,activity:'Straight-line backing',mode:'Driving',startedAt:date+'T14:00:00Z',endedAt:date+'T14:20:00Z',minutes:20};
+ for(const row of [campus,teacher,classroom,yard,turn])db.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(row.id,row.kind,JSON.stringify(row),new Date().toISOString());db.close();
+ browser=await chromium.launch({executablePath:process.env.ACADEMY_BROWSER_EXECUTABLE,headless:true});const ctx=await browser.newContext({viewport:{width:1366,height:900}});
+ const activate=await ctx.request.post(origin+'/api/auth/activate',{headers:{Origin:origin},data:{token,password:'poli browser synthetic passphrase'}});assert.equal(activate.status(),200);
+ const page=await ctx.newPage();page.setDefaultTimeout(12000);page.on('pageerror',e=>console.error('UI error',e.message));await page.goto(origin+'/?view=closeout');
+ const bridge=page.getByRole('region',{name:'PoliSchool instructional exchange'});
+ await bridge.waitFor();
+ await bridge.getByText('Import reviewed classroom attendance',{exact:true}).click();
+ const csv='student_number,source_entry_id,date,attendance,start,end,break_minutes,hours,instructor_email,source_reference\nC101,synthetic-polischool-1,2026-11-30,Present,07:00,11:00,0,4,teacher@test.example,Verified fictional classroom attendance register';
+ await bridge.getByLabel('Or paste normalized CSV').fill(csv);
+ await bridge.getByText('1 new attendance entries · 0 already recorded · 0 issues').waitFor();
+ await bridge.getByLabel('I verified the original source',{exact:false}).check();
+ await bridge.getByRole('button',{name:'Save verified classroom entries'}).click();
+ await bridge.getByText('Classroom entries saved in Academy OS.',{exact:false}).waitFor();
+ await bridge.getByLabel('Or paste normalized CSV').fill(csv);
+ await bridge.getByText('0 new attendance entries · 1 already recorded · 0 issues').waitFor();
+ await bridge.getByText('Field training export and consolidated reports',{exact:true}).click();
+ await bridge.getByLabel('From',{exact:true}).fill(date);
+ await bridge.getByLabel('Through',{exact:true}).fill(date);
+ const [dl]=await Promise.all([page.waitForEvent('download'),bridge.getByRole('button',{name:'Download combined student hours'}).click()]);
+ assert.ok(readFileSync(await dl.path(),'utf8').includes('"C101","classroom","Example classroom student","4"'));
+ const [evidence]=await Promise.all([page.waitForEvent('download'),bridge.getByRole('button',{name:'Download maneuver records & notes'}).click()]);
+ assert.ok(readFileSync(await evidence.path(),'utf8').includes('Yard turn (not attendance)'));
+ await page.reload();await bridge.waitFor();
+ const actual=(await (await ctx.request.get(origin+'/api/records')).json()).records.find(r=>r.id===classroom.id);
+ assert.equal(actual.sessions.length,1);assert.equal(actual.sessions[0].hours,4);
+ console.log('PASS authenticated browser classroom preview, save, duplicate detection, refresh persistence, and actual CSV export downloads');
+}finally{await browser?.close();server.kill();rmSync(dir,{recursive:true,force:true});}

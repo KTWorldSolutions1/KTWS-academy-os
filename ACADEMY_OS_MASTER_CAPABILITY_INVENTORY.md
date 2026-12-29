@@ -19,7 +19,7 @@ The directory has 210 indexed entries. They overlap by design. A procedure, an a
 | review schedules | 4 |
 | department triggers | 9 |
 | catalog entries | 18 |
-| jsx sites | 3678 |
+| jsx sites | 3694 |
 | api methods | 61 |
 | table names | 54 |
 | directory entries | 210 |
@@ -290,9 +290,9 @@ Check lessons, logs and truck reports before going home
 Page access includes Owner, Regional admin, Campus manager, Admin assistant, Instructor. Implemented but awaiting authenticated acceptance. Signed-in role, campus and record access.
 
 1. Select the campus training day.
-2. Compare assignments with actual sessions, missing assessments and truck checks. Follow each exception to its source.
-3. Refresh the daily review and hand off any unresolved items.
-4. Never fill gaps from scheduled durations.
+2. Compare assignments with actual sessions, missing assessments and truck checks. Follow each exception to its source. Managers can expand PoliSchool instructional exchange, download the school-owned classroom template and preview dated attendance from a verified source. Match student numbers and instructor emails before confirming.
+3. Refresh the daily review and hand off any unresolved items. In the exchange select the reporting date range and download yard and road attendance, maneuver evidence and combined dated hours. Review before sharing.
+4. Never fill gaps from scheduled durations or add cumulative source totals. Direct PoliSchool synchronization is not connected; the exports are not a confirmed vendor import format.
 
 ### Inter-school transfers
 
@@ -1237,13 +1237,12 @@ Optional management task alerts, staff handoffs and closure workflows. · Vendor
 - Create and review a narrow Power Automate workflow
 - Never post sensitive student records in open channels
 
-### poliSCHOOL admissions
+### poliSCHOOL instructional exchange
 
-Reconcile school admission records and enrollment without duplicate students. · Vendor API approval · External dependency required.
-- Confirm the school’s exact poliSCHOOL product/vendor
-- Obtain supported API/export permissions
-- Map students and funding statuses
-- Review source-of-truth and data processing agreement
+Review classroom attendance and consolidate yard and road instruction without duplicate hours. · Vendor API approval · External dependency required.
+- Confirm the vendor-supported attendance export and import/API format
+- Match campus, student number, instructor, source record and curriculum categories
+- Confirm authorized access, correction rules and delivery receipts
 
 ### J. J. Keller ELDT
 
