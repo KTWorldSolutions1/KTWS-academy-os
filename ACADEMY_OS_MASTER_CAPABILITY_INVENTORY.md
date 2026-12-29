@@ -19,7 +19,7 @@ The directory has 210 indexed entries. They overlap by design. A procedure, an a
 | review schedules | 4 |
 | department triggers | 9 |
 | catalog entries | 18 |
-| jsx sites | 3658 |
+| jsx sites | 3678 |
 | api methods | 61 |
 | table names | 54 |
 | directory entries | 210 |
@@ -354,10 +354,10 @@ Queue students, track individual wheel time and submit yard updates
 
 Page access includes Owner, Regional admin, Campus manager, Instructor. Implemented but awaiting authenticated acceptance. Signed-in role, campus and record access.
 
-1. Open the Truck command board. Select Yard or Road and an actual instructor on each truck, use Add Student or Select scheduled students, then Save roster or Start truck. Both active assignments are visible together and persist after refresh.
-2. Select Manage yard turns to load that truck’s eligible roster into the yard queue, or Record road interval to load the road truck and roster. Roster-only students have explicit eligibility messages; confirm supplemental training or review the stage before logging credit.
-3. Start and end actual individual yard turns separately. For road, log one completed interval for the actual driver and riding observers. Truck status and roster alone do not create attendance or training hours.
-4. Review saved road entries and individual yard minutes. Managers can select a date and Edit actual time with a correction reason. End each truck assignment after its training and finish any active yard turns first.
+1. Open Truck command board to see active Yard and Road trucks separately, with instructor, assigned students, current yard turns and last recorded road interval. Available and ended trucks are grouped below.
+2. Select Assign truck or Edit roster to choose Yard or Road, instructor and students. Select scheduled students when available, then Save roster or Start truck.
+3. Select Manage yard turns or Record road interval on a truck to open only that truck’s workspace. Start and end individual yard turns; record a completed road interval for one actual driver and riding observers. Roster-only students require eligibility review. The truck start alone does not credit training.
+4. Use History & corrections for completed yard turns and management time corrections. Other workspaces include All yard turns, Road log, Arrivals and Daily update. Finish active yard turns before ending a truck assignment.
 
 ### Maneuver Grading
 

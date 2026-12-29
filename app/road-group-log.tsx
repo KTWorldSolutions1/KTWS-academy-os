@@ -12,6 +12,7 @@ export default function RoadGroupLog({crew,campus,records,role,signedInId,busy,s
  const [date,setDate]=useState(clock.date),[employee,setEmployee]=useState(crew?.employeeId||signedInId||''),[unit,setUnit]=useState(crew?.unitId||'');
  const [group,setGroup]=useState<string[]>(crew?.studentIds||[]),[driver,setDriver]=useState(''),[start,setStart]=useState(''),[end,setEnd]=useState('');
  const [studentSearch,setStudentSearch]=useState('');
+ const [editParticipants,setEditParticipants]=useState(!crew);
  const [notes,setNotes]=useState(''),[attested,setAttested]=useState(false),[message,setMessage]=useState('');
  const instructors=records.filter(r=>yardInstructor(r,campus.id)&&(role!=='Instructor'||r.id===signedInId));
  const trucks=records.filter(r=>r.kind==='fleet'&&r.campusId===campus.id&&(r.status==='Ready'||date<clock.date));
@@ -30,18 +31,20 @@ export default function RoadGroupLog({crew,campus,records,role,signedInId,busy,s
   if(await saveMany(rows)){setMessage('Road interval saved: '+chosen.find(r=>r.id===driver)?.name+' drove; '+(chosen.length-1)+' student(s) observed. Student training histories were updated.');setStart(end);setEnd('');setDriver('');setAttested(false);setNotes('');}
   else setMessage('Not saved. Review the workspace error and any existing overlapping time. Your inputs are retained.');
  }
- const saved=records.filter(r=>r.kind==='students'&&r.campusId===campus.id).flatMap(s=>activeSessions(s).filter((x:any)=>x.source===roadGroupSource&&x.date===date).map((x:any)=>({student:s.name,...x}))).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+ const saved=records.filter(r=>r.kind==='students'&&r.campusId===campus.id).flatMap(s=>activeSessions(s).filter((x:any)=>x.source===roadGroupSource&&x.date===date&&(!crew||x.unitId===unit)).map((x:any)=>({student:s.name,...x}))).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
  return <section className="panel" id="road-group-form" aria-label="Road group logging">
-  <div className="sectionhead"><div><h2>Road driving &amp; observation</h2><p className="muted">Record the road truck independently of the yard. Choose the students who actually rode together, then log one completed interval for each actual driver. Others receive observation only.</p></div></div>
+  <div className="sectionhead"><div><h2>{crew?records.find(r=>r.id===unit)?.name+' · Road driving & observation':'Road driving & observation'}</h2><p className="muted">Record the road truck independently of the yard. Choose the students who actually rode together, then log one completed interval for each actual driver. Others receive observation only.</p></div></div>
   <form onSubmit={e=>{e.preventDefault();void book();}}>
    <div className="formgrid">
-    <label>Road training date<input type="date" required max={clock.date} value={date} onChange={e=>{setDate(e.target.value);setGroup([]);setDriver('');reset();}}/></label>
-    <label>Road instructor<select required value={staff?.id||''} onChange={e=>{setEmployee(e.target.value);reset();}}><option value="">Choose actual instructor</option>{instructors.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-    <label>Road truck<select required value={truck?.id||''} onChange={e=>{setUnit(e.target.value);reset();}}><option value="">Choose actual truck</option>{trucks.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+    <label>Road training date<input type="date" required max={clock.date} value={date} onChange={e=>{setDate(e.target.value);setGroup(crew?.studentIds||[]);setDriver('');reset();}}/></label>
+    <label>Road instructor<select required disabled={!!crew} value={staff?.id||''} onChange={e=>{setEmployee(e.target.value);reset();}}><option value="">Choose actual instructor</option>{instructors.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+    <label>Road truck<select required disabled={!!crew} value={truck?.id||''} onChange={e=>{setUnit(e.target.value);reset();}}><option value="">Choose actual truck</option>{trucks.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
    </div>
    <fieldset><legend>Students in the road truck</legend>
-    <label>Search road students<input value={studentSearch} onChange={e=>setStudentSearch(e.target.value)} placeholder="Name or student number"/></label>
-    <div className="field-crew-picker">{campusStudents.filter(s=>group.includes(s.id)||[s.name,s.studentNumber,s.studentId,s.id].some(x=>String(x||'').toLowerCase().includes(studentSearch.trim().toLowerCase()))).map(s=><label className="field-crew-person" key={s.id}><input type="checkbox" checked={group.includes(s.id)} disabled={!group.includes(s.id)&&!!eligibility(s)} onChange={e=>roster(s.id,e.target.checked)}/><span>{s.name}{eligibility(s)&&<small>{eligibility(s)}</small>}</span></label>)}</div>
+    {crew&&!editParticipants&&<div className="truck-roster-names">{campusStudents.filter(s=>group.includes(s.id)).map(s=><span key={s.id}>{s.name}{eligibility(s)&&<small> · {eligibility(s)}</small>}</span>)}</div>}
+    {crew&&<button type="button" onClick={()=>setEditParticipants(x=>!x)}>{editParticipants?'Done selecting participants':'Change participants'}</button>}
+    {editParticipants&&<><label>Search road students<input value={studentSearch} onChange={e=>setStudentSearch(e.target.value)} placeholder="Name or student number"/></label>
+    <div className="field-crew-picker">{campusStudents.filter(s=>group.includes(s.id)||[s.name,s.studentNumber,s.studentId,s.id].some(x=>String(x||'').toLowerCase().includes(studentSearch.trim().toLowerCase()))).map(s=><label className="field-crew-person" key={s.id}><input type="checkbox" checked={group.includes(s.id)} disabled={!group.includes(s.id)&&!!eligibility(s)} onChange={e=>roster(s.id,e.target.checked)}/><span>{s.name}{eligibility(s)&&<small>{eligibility(s)}</small>}</span></label>)}</div></>}
     {group.some(id=>!eligible.some(s=>s.id===id))&&<p className="notice">One or more selected students cannot receive road credit. Review their eligibility or deselect them before saving.</p>}{!eligible.length&&<p>Choose an instructor and truck, then review the student eligibility messages above.</p>}
    </fieldset>
    <div className="formgrid">
