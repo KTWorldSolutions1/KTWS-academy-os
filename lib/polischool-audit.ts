@@ -1,4 +1,4 @@
-import {activeSessions,type RecordData as R} from './training.ts';
+import {activeSessions,today,type RecordData as R} from './training.ts';
 export const attendanceAuditKind='source-attendance-audits';
 export const auditRoles=['Owner','Regional admin','Campus manager'];
 const normalized=(s:unknown)=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
@@ -20,7 +20,7 @@ export function attendanceAuditProblem(r:R,old:R|undefined,records:R[]){
  if(old)return 'Source attendance snapshots cannot be overwritten. Add a new reviewed snapshot.';
  const student=records.find(s=>s.kind==='students'&&s.id===r.studentId);
  if(!student||!student.campusId||student.campusId!==r.campusId)return 'Choose a student in the source campus.';
- if(r.status!=='Needs category reconciliation'||r.source!=='PoliSchool'||typeof r.asOf!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.asOf)||!Number.isFinite(r.sourceAttended)||!Number.isFinite(r.sourceOffered)||r.sourceAttended<0||r.sourceOffered<r.sourceAttended||r.sourceOffered>2000||typeof r.sourceNotes!=='string'||r.sourceNotes.length>2200)return 'Enter a valid PoliSchool attendance snapshot.';
+ if(r.status!=='Needs category reconciliation'||r.source!=='PoliSchool'||typeof r.asOf!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.asOf)||r.asOf>today()||!Number.isFinite(r.sourceAttended)||!Number.isFinite(r.sourceOffered)||r.sourceAttended<0||r.sourceOffered<r.sourceAttended||r.sourceOffered>2000||typeof r.sourceNotes!=='string'||r.sourceNotes.length>2200)return 'Enter a valid PoliSchool attendance snapshot.';
  if(records.some(x=>x.id!==r.id&&x.kind===attendanceAuditKind&&x.studentId===r.studentId&&x.asOf===r.asOf&&x.sourceAttended===r.sourceAttended&&x.sourceOffered===r.sourceOffered&&x.sourceNotes===r.sourceNotes))return 'An identical source attendance snapshot already exists.';
  return null;
 }

@@ -3,6 +3,7 @@ import {campusOf} from '../lib/enterprise';
 import {crewId,crewKind,crewStaff,crewStudentIssue} from '../lib/field-crew';
 import {fieldClock,fieldZone} from '../lib/field-time';
 import {activeSessions,type RecordData as R} from '../lib/training';
+import {yardActivities} from '../lib/yard-rotation';
 import {roadGroupSource} from '../lib/road-group';
 
 type Props={campus:R;records:R[];role:string;signedInId?:string;busy:boolean;saveMany:(rows:R[])=>Promise<boolean>;onYard:(crew:R)=>void;onRoad:(crew:R)=>void;selectedTruck?:string;now:number;campuses?:R[];onCampusChange?:(id:string)=>void};
@@ -39,6 +40,9 @@ function CrewCard({campus,records,role,signedInId,busy,saveMany,onYard,onRoad,tr
  const [ids,setIds]=useState<string[]>(prior?.studentIds||Array.from(new Set([...live,...queued].map(r=>r.studentId))));
  const [search,setSearch]=useState(''),[message,setMessage]=useState('');
  const [editing,setEditing]=useState(false);
+ const [student,setStudent]=useState(''),[activity,setActivity]=useState(''),[participation,setParticipation]=useState('Driving'),[note,setNote]=useState('');
+ const [coach,setCoach]=useState<Record<string,string>>({});
+ const [driver,setDriver]=useState(prior?.roadDriverId||''),[roadNotes,setRoadNotes]=useState(prior?.roadNotes||'');
  const crewDate=prior?.date||day,active=prior?.status==='Active',expired=crewDate!==day;
  const instructors=records.filter(r=>crewStaff(r,campus.id));
  const canEdit=role!=='Instructor'||!!signedInId&&(!prior||prior.employeeId===signedInId);
@@ -59,13 +63,28 @@ function CrewCard({campus,records,role,signedInId,busy,saveMany,onYard,onRoad,tr
  const status=running?'Active':prior?.status==='Ended'?'Ended':prior||queued.length?'Planned':truck.status==='Ready'?'Available':truck.status;
  const canOpen=canEdit&&(!expired||live.length>0)&&!!shownEmployee&&((prior&&prior.status!=='Ended')||live.length||queued.length);
  function toggle(sid:string){setIds(old=>old.includes(sid)?old.filter(x=>x!==sid):[...old,sid]);}
- function row(status:string):R{return {...prior,id:crewId(campus.id,truck.id,crewDate),kind:crewKind,name:truck.name+' '+phase+' crew',campusId:campus.id,unitId:truck.id,date:crewDate,phase,employeeId:employee,studentIds:ids,status};}
+ function row(status:string):R{return {...prior,id:crewId(campus.id,truck.id,crewDate),kind:crewKind,name:truck.name+' '+phase+' crew',campusId:campus.id,unitId:truck.id,date:crewDate,phase,employeeId:employee,studentIds:ids,status,...(phase==='Road'?{roadDriverId:ids.includes(driver)?driver:'',roadNotes}:{roadDriverId:'',roadNotes:''})};}
  function reset(){setPhase(shownPhase);setEmployee(shownEmployee||signedInId||'');setIds(shownIds);setSearch('');setMessage('');setEditing(false);}
  const dirty=!prior||phase!==prior.phase||employee!==prior.employeeId||JSON.stringify(ids)!==JSON.stringify(prior.studentIds);
  async function save(status:string){
   setMessage('');
   if(await saveMany([status==='Ended'&&prior?{...prior,status}:row(status)]))setEditing(false);
   else setMessage('Not saved. Review the workspace error. Your selections are retained.');
+ }
+ async function startStudent(){
+  if(!prior||!active||shownPhase!=='Yard'||!student||!activity||expired)return;
+  const s=studentList.find(x=>x.id===student);
+  if(!s||rosterOnly.includes(student)||turns.some(x=>x.studentId===student&&['Queued','In progress'].includes(x.status)))return;
+  const ok=await saveMany([{id:crypto.randomUUID(),kind:'yard-turns',name:s.name+' · '+activity,campusId:campus.id,date:crewDate,employeeId:shownEmployee,unitId:truck.id,studentId:student,activity,mode:activity==='Pre-trip inspection'?'Pre-trip':participation,status:'In progress',notes:note}]);
+  if(ok){setStudent('');setActivity('');setNote('');setMessage('Individual turn started.');}else setMessage('Turn not started. Check the workspace warning.');
+ }
+ async function updateTurn(r:R,end:boolean){
+  const ok=await saveMany([{...r,status:end?'Completed':'In progress',notes:coach[r.id]??r.notes??''}]);
+  if(ok){setCoach(old=>{const next={...old};delete next[r.id];return next;});setMessage(end?'Turn completed.':'Coaching note saved.');}else setMessage('Not saved. Refresh and review the warning.');
+ }
+ async function saveRoadActivity(){
+  if(!prior||!active||!driver)return;
+  setMessage(await saveMany([{...prior,roadDriverId:driver,roadNotes:roadNotes}])?'Current road activity saved. No time credited until the actual interval is recorded.':'Not saved. Review the warning.');
  }
  function open(){const record=prior||row('Planned');shownPhase==='Yard'?onYard(record):onRoad(record);}
  const elapsed=(r:R)=>{const seconds=Math.max(0,Math.floor((now-Date.parse(r.startedAt))/1000));return Number.isFinite(seconds)?(seconds>=3600?Math.floor(seconds/3600)+'h '+Math.floor(seconds%3600/60)+'m':Math.floor(seconds/60)+'m '+String(seconds%60).padStart(2,'0')+'s'):'—';};
@@ -74,11 +93,21 @@ function CrewCard({campus,records,role,signedInId,busy,saveMany,onYard,onRoad,tr
   <div className="truck-card-meta"><span><strong>{shownEmployee?names(shownEmployee):'No instructor assigned'}</strong></span><span>{shownIds.length} student{shownIds.length===1?'':'s'}</span></div>
   {running&&active&&<p className="truck-started">Truck started at {fieldClock(prior!.startedAt,fieldZone(records,campus.id)).time.slice(0,5)}{expired?' · '+crewDate:''}</p>}
   {(running||status==='Planned')&&<div className="truck-activity">
-   {shownPhase==='Yard'?<><span className="truck-activity-label">Yard turns</span>{live.length?live.map(r=><div key={r.id} className="truck-live-turn"><div><strong>{names(r.studentId)}</strong><span>{r.activity} · {r.mode}{r.date!==day?' · Prior day — review':''}</span></div><strong className="truck-time">{elapsed(r)}</strong></div>):<p>{queued.length?'Waiting to start':'No turn in progress'}</p>}<div className="truck-activity-footer"><span>{queued.length} waiting · {finished} completed</span>{queued[0]&&<span>Next: {names(queued[0].studentId)}</span>}</div></>:<><span className="truck-activity-label">Road log</span>{lastRoad?<><strong>{lastRoad.student}</strong><p>Last recorded driver · {lastRoad.start}–{lastRoad.end}</p></>:<p>No driving interval recorded today</p>}<div className="truck-activity-footer">{roadEntries.length} completed driving intervals</div></>}
+   {shownPhase==='Yard'?<><span className="truck-activity-label">Yard turns</span>{live.length?live.map(r=><div key={r.id} className="truck-live-turn"><div><strong>{names(r.studentId)}</strong><span>{r.activity} · {r.mode}{r.date!==day?' · Prior day — review':''}</span></div><strong className="truck-time">{elapsed(r)}</strong></div>):<p>{queued.length?'Waiting to start':'No turn in progress'}</p>}<div className="truck-activity-footer"><span>{queued.length} waiting · {finished} completed</span>{queued[0]&&<span>Next: {names(queued[0].studentId)}</span>}</div></>:<><span className="truck-activity-label">Road log</span>{lastRoad?<><strong>{lastRoad.student}</strong><p>Last recorded driver · {lastRoad.start}–{lastRoad.end}</p></>:<p>No driving interval recorded today</p>}{prior?.roadDriverId&&<p><strong>Current road driver:</strong> {names(prior.roadDriverId)}{prior.roadNotes&&<> · {prior.roadNotes}</>}</p>}<div className="truck-activity-footer">{roadEntries.length} completed driving intervals</div></>}
   </div>}
   {!!shownIds.length&&<div className="truck-roster"><span className="truck-activity-label">Students assigned</span><div className="truck-roster-names">{shownIds.map((sid:string)=><span key={sid}>{names(sid)}{rosterOnly.includes(sid)&&<small title="Review training eligibility"> · Review</small>}</span>)}</div></div>}
   {!!rosterOnly.length&&<p className="truck-eligibility">{rosterOnly.length} roster-only · review eligibility in Edit roster before recording training.</p>}
   {!canEdit&&<p className="muted">Managed by the assigned instructor or campus management.</p>}
+  {!editing&&canEdit&&active&&!expired&&shownPhase==='Yard'&&<div className="truck-edit" aria-label={truck.name+' individual training'}>
+   {live.map(r=><div key={r.id}><label>Coaching note · {names(r.studentId)}<textarea rows={2} maxLength={2000} value={coach[r.id]??r.notes??''} onChange={e=>setCoach({...coach,[r.id]:e.target.value})}/></label><div className="reportactions"><button disabled={busy} onClick={()=>void updateTurn(r,false)}>Save note</button><button className="primary" disabled={busy} onClick={()=>void updateTurn(r,true)}>End turn · {names(r.studentId)}</button></div></div>)}
+   {queued.length>0&&<div className="reportactions">{queued.map(r=><button key={r.id} disabled={busy||live.some(x=>x.studentId===r.studentId||x.mode!=='Observing'&&r.mode!=='Observing')} onClick={()=>void saveMany([{...r,status:'In progress'}])}>Start {names(r.studentId)} · {r.activity}</button>)}</div>}
+   <details open={!live.length&&!queued.length||undefined}><summary>Start individual yard activity</summary><div className="formgrid">
+    <label>Student<select aria-label="Student" value={student} onChange={e=>setStudent(e.target.value)}><option value="">Choose student</option>{shownIds.filter((sid:string)=>!rosterOnly.includes(sid)&&!turns.some(x=>x.studentId===sid&&['Queued','In progress'].includes(x.status))).map((sid:string)=><option key={sid} value={sid}>{names(sid)}</option>)}</select></label>
+    <label>Maneuver / activity<select aria-label="Maneuver / activity" value={activity} onChange={e=>setActivity(e.target.value)}><option value="">Choose maneuver</option>{yardActivities.map(a=><option key={a}>{a}</option>)}</select></label>
+    {activity!=='Pre-trip inspection'&&<label>Participation<select value={participation} onChange={e=>setParticipation(e.target.value)}><option>Driving</option><option>Observing</option></select></label>}
+   </div><label>Coaching notes<textarea rows={2} maxLength={2000} value={note} onChange={e=>setNote(e.target.value)}/></label><button className="primary" disabled={busy||!student||!activity||live.some(x=>activity==='Pre-trip inspection'?x.mode==='Driving':participation==='Driving'&&x.mode!=='Observing')} onClick={()=>void startStudent()}>Start student turn</button></details>
+  </div>}
+  {!editing&&canEdit&&active&&!expired&&shownPhase==='Road'&&<details className="truck-edit"><summary>Set current road driver &amp; notes</summary><label>Current road driver<select aria-label="Current road driver" value={driver} onChange={e=>setDriver(e.target.value)}><option value="">Choose student</option>{shownIds.filter((sid:string)=>!rosterOnly.includes(sid)).map((sid:string)=><option key={sid} value={sid}>{names(sid)}</option>)}</select></label><label>Route / coaching notes<textarea rows={2} value={roadNotes} maxLength={1000} onChange={e=>setRoadNotes(e.target.value)}/></label><button disabled={busy||!driver} onClick={()=>void saveRoadActivity()}>Save current road activity</button><p className="muted">While parked. Use Record road interval to save the actual driving time and observations.</p></details>}
   {!editing&&<div className="truck-card-actions">
    {canOpen&&<button className="primary" disabled={busy} onClick={open}>{shownPhase==='Yard'?'Manage yard turns':'Record road interval'}</button>}
    {canEdit&&!expired&&<button type="button" disabled={busy} onClick={()=>setEditing(true)}>{prior||shownIds.length?'Edit roster':'Assign truck'}</button>}

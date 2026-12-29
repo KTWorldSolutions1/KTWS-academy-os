@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {instructorDailyCloseout} from '../lib/instructor-closeout.ts';
+import {instructorDailyCloseout,dailyStudentEvidence} from '../lib/instructor-closeout.ts';
 const day='2026-10-15';
 const campus='Greensboro';
 const records=[
@@ -34,3 +34,11 @@ assert.equal(records.find(r=>r.id==='s2').sessions.length,0,'Read-only checks mu
 const fixed=instructorDailyCloseout([...records,{id:'repair',kind:'vehicle-checks',campusId:'g',unitId:'v1',name:'Repaired',status:'Cleared',defectId:'d1',date:day}], 'g',day);
 assert.equal(fixed.vehicleHolds,0);
 console.log('PASS: daily review checks recorded training without inventing attendance, filters campuses, and clears repaired truck reminders.');
+
+const evidence=dailyStudentEvidence([...records,{id:'yard-note',kind:'yard-turns',campusId:'g',date:day,studentId:'s2',employeeId:'i',unitId:'v1',activity:'Straight-line backing',mode:'Driving',status:'Completed',minutes:20,notes:'Synthetic coaching note'},{id:'foreign-turn',kind:'yard-turns',campusId:'t',date:day,studentId:'s3',employeeId:'i',status:'Completed',minutes:30}], 'g',day,'i');
+assert.equal(evidence.students.length,2);
+assert.equal(evidence.students.find(x=>x.student.id==='s2').yardDriving,20);
+assert.equal(evidence.students.find(x=>x.student.id==='s2').totals.attendance,0);
+assert.match(evidence.students.find(x=>x.student.id==='s2').yard[0].notes,/coaching/);
+assert.ok(!JSON.stringify(evidence).includes('foreign-turn'));
+console.log('PASS per-student daily evidence, yard notes, distinct posted attendance and operational minutes, campus isolation');

@@ -27,9 +27,12 @@ export function intervalIssues(s:R,row:any,records:R[]){
 }
 export function historicalEntry(s:R,records:R[],input:any){
  const source=sourceAttendanceSummary(s,records),ref=String(input.source||'').trim(),date=input.date,skill=input.skill;
- if(!source||s.startDate!=='2026-11-02'||!records.some(r=>r.kind==='campuses'&&r.id===s.campusId&&/greensboro/i.test(r.name))||
- !historicalCategories.includes(skill)||!attendanceWeek(date||'').length||date<s.startDate||date>source.asOf||ref.length<20)throw Error('Confirm the original date, category and source including the attendance reference (20 characters minimum).');
- const faculty=records.find(r=>r.id===input.employeeId&&r.kind==='staff'&&r.campusIds?.includes(s.campusId)&&r.accessRole==='Instructor');
+ const original=input.replaceId?activeSessions(s).find((x:any)=>x.id===input.replaceId):undefined;
+ if(input.replaceId&&(!original||original.date!==date||!attended(original)))throw Error('Select an active attended entry on this date.');
+ const cutoff=source?.asOf||'';
+ if((!source&&!original)||!s.campusId||!records.some(r=>r.kind==='campuses'&&r.id===s.campusId)||
+ !historicalCategories.includes(skill)||!attendanceWeek(date||'').length||(!original&&(!s.startDate||date<s.startDate||date>cutoff))||ref.length<20)throw Error('Confirm the original date, category and source including the attendance reference (20 characters minimum).');
+ const faculty=records.find(r=>r.id===input.employeeId&&r.kind==='staff'&&r.campusIds?.includes(s.campusId)&&['Instructor','Campus manager'].includes(r.accessRole));
  if(!faculty)throw Error('Match the instructor to an existing campus instructor.');
  const drive=['Range driving','Public road','Night driving'].includes(skill);
  const phase=['Classroom','Other approved activity'].includes(skill)?'Classroom':['Public road','Night driving','Road observation'].includes(skill)?'Road':'Yard';
@@ -37,14 +40,24 @@ export function historicalEntry(s:R,records:R[],input:any){
  if(timed&&(![input.start,input.end].every(value=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))||input.hours&&Number(input.hours)!==hours))throw Error('Use valid clock times and remove any conflicting duration.');
  if(!Number.isFinite(hours)||hours<=0||hours>12||(!timed&&(drive||phase==='Road'))||timed&&(!input.start||!input.end||input.end<=input.start||!Number.isInteger(Number(input.breakMinutes||0))||Number(input.breakMinutes||0)<0))throw Error('Use actual times for driving or road attendance. Check duration and breaks.');
  if(drive&&!records.some(r=>r.kind==='fleet'&&r.id===input.unitId&&r.campusId===s.campusId))throw Error('Match the training vehicle.');
- if(source.difference+0.00001<hours)throw Error('This would exceed the original cumulative balance. Correct conflicting entries first.');
- const same=activeSessions(s).filter((x:any)=>x.date===date);
+ const available=source&&date<=cutoff?Math.max(0,source.difference)+(original?Number(original.hours):0):original?Number(original.hours):0;
+ if(hours>available+0.00001&&(!original||source&&date<=cutoff))throw Error('This would exceed the original cumulative balance. Correct conflicting entries first.');
+ const same=activeSessions(s).filter((x:any)=>x.date===date&&x.id!==original?.id);
  if(same.some((x:any)=>!attended(x)||!timed||!x.start||!x.end))throw Error('Review the existing attendance or absence before allocating this day.');
  const session={id:crypto.randomUUID(),date,phase,skill,instructor:faculty.name,employeeId:faculty.id,unitId:drive?input.unitId:undefined,
   mode:drive?'Student driving':skill.endsWith('observation')?'Observation':'Instruction',attendance:'Present',studentOperatedVehicle:drive,
   ...(timed?{start:input.start,end:input.end,breakMinutes:Number(input.breakMinutes||0)}:{}),hours,reconciliationSource:ref,notes:ref,
   ...(skill==='Night driving'?{nightDrivingHours:hours,nightDrivingEvidence:ref}:{}),historicalAllocation:true};
- const conflict=intervalIssues(s,session,records);
+ const conflict=intervalIssues(s,original?{...session,correctionOf:original.id}:session,records);
  if(conflict.length)throw Error(conflict.join(', '));
- return session;
+ return {...session,...(original?{historicalReplacementOf:original.id,attendance:original.attendance,mood:original.mood,...(original.missedHours!=null?{missedHours:original.missedHours}:{})}: {})};
+}
+
+/** An activity reclassification keeps the original entry and records a zero-credit void plus the documented replacement. */
+export function historicalCorrection(s:R,records:R[],input:any){
+ const original=activeSessions(s).find((x:any)=>x.id===input.replaceId);
+ if(!original||!attended(original))throw Error('Choose the original attended entry.');
+ const entry=historicalEntry(s,records,{...input,date:original.date});
+ const voidEntry={id:crypto.randomUUID(),date:original.date,phase:original.phase,attendance:'Voided',hours:0,instructor:original.instructor,correctionOf:original.id,correctionReason:entry.reconciliationSource,mode:original.mode};
+ return [voidEntry,entry];
 }

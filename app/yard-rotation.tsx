@@ -84,7 +84,7 @@ export default function YardRotation({role='Owner',signedInId,records,busy,saveM
   setFeedback(ok?'Completed turn time corrected. Original time, reason and reviewer were retained.':'Correction not saved. Check the workspace error.');if(ok)setTimeEdit(null);
  }
  async function finish(rows:R[]){
-  await saveMany(rows.map(r=>({...r,status:'Completed',notes:notes[r.id]||''})));
+  await saveMany(rows.map(r=>({...r,status:'Completed',notes:notes[r.id]??r.notes??''})));
  }
  return <div className="yard-rotation">
   <FieldCrews key={id} campuses={campuses} onCampusChange={next=>{setCampus(next);setEmployee(signedInId||'');setVehicle('');setPupils([]);setRoadCrew(null);setYardCrew(null);setSection('overview');setUpdate('');setTimeEdit(null);}} campus={campus} records={records} role={role} signedInId={signedInId} busy={busy} now={now} selectedTruck={section==='yard'?yardCrew?.unitId:section==='road'?roadCrew?.unitId:undefined} saveMany={saveMany} onYard={crew=>{setYardCrew(crew);setEmployee(crew.employeeId);setVehicle(crew.unitId);setPupils(crew.studentIds.filter((sid:string)=>students.some(s=>s.id===sid&&!alreadyQueued.has(sid)&&!crewStudentIssue(s,records,id,day,'Yard',crew.employeeId,crew.unitId))));setSection('yard');}} onRoad={crew=>{setRoadCrew(crew);setSection('road');}}/>
@@ -104,7 +104,7 @@ export default function YardRotation({role='Owner',signedInId,records,busy,saveM
    {!visibleTurns.some(r=>['Queued','In progress'].includes(r.status))&&<p>No queued or active turns.</p>}
    {visibleTurns.filter(r=>['Queued','In progress'].includes(r.status)).map(r=><article className="yard-turn" key={r.id}>
     <div><strong>{name(r.studentId)} · {r.activity}</strong><p className="muted">{r.status==='Queued'?(r.queuedAt?'Waiting · '+Math.max(0,Math.floor((Date.now()-Date.parse(r.queuedAt))/60000))+' min at refresh':'Waiting'):r.mode+' · in progress · '+Math.max(0,Math.floor((now-Date.parse(r.startedAt))/60000))+'m '+String(Math.max(0,Math.floor((now-Date.parse(r.startedAt))/1000))%60).padStart(2,'0')+'s'} · {name(r.employeeId)} · {name(r.unitId)}</p></div>
-    {r.status==='In progress'&&<label>Coaching note for {name(r.studentId)}<input maxLength={2000} value={notes[r.id]||''} onChange={e=>setNotes({...notes,[r.id]:e.target.value})}/></label>}
+    {r.status==='In progress'&&<label>Coaching note for {name(r.studentId)}<input maxLength={2000} value={notes[r.id]??r.notes??''} onChange={e=>setNotes({...notes,[r.id]:e.target.value})}/></label>}
     <div className="reportactions">
      {r.status==='Queued'?<button className="primary" disabled={busy||r.date!==day} onClick={()=>void saveMany([{...r,status:'In progress'}])}>Start turn</button>:<button className="primary" disabled={busy} onClick={()=>void finish([r])}>End turn</button>}
      {r.mode==='Pre-trip'&&r.status==='Queued'&&visibleTurns.filter(x=>x.status==='Queued'&&x.mode==='Pre-trip'&&x.employeeId===r.employeeId&&x.unitId===r.unitId).length>1&&<button disabled={busy} onClick={()=>void saveMany(visibleTurns.filter(x=>x.status==='Queued'&&x.mode==='Pre-trip'&&x.employeeId===r.employeeId&&x.unitId===r.unitId).map(x=>({...x,status:'In progress'})))}>Start group pre-trip</button>}
@@ -132,7 +132,7 @@ export default function YardRotation({role='Owner',signedInId,records,busy,saveM
    </form>
   </section>
   </div>
-  <div hidden={section!=='road'} className="truck-workspace"><RoadGroupLog key={id+':'+(roadCrew?.id||'manual')+':'+(roadCrew?.revision||0)} crew={roadCrew||undefined} campus={campus} records={records} role={role} signedInId={signedInId} busy={busy} saveMany={saveMany}/></div>
+  <div hidden={section!=='road'} className="truck-workspace"><RoadGroupLog key={id+':'+(roadCrew?.id||'manual')+':'+(roadCrew?.revision||0)} crew={roadCrew?(records.find(r=>r.id===roadCrew.id)||roadCrew):undefined} campus={campus} records={records} role={role} signedInId={signedInId} busy={busy} saveMany={saveMany}/></div>
   <div hidden={section!=='arrivals'} className="truck-workspace"><section className="panel"><div className="sectionhead"><h2>Upcoming arrivals</h2><span>{arrivals.length} scheduled blocks</span></div>{!arrivals.length&&<p>No unimported yard blocks for {day} at {campus.name}.</p>}{arrivals.map(a=><p key={a.id}>{name(a.studentId)} · {a.start}–{a.end} · {a.status}</p>)}</section></div>
   <div hidden={section!=='history'} className="truck-workspace"><section className="panel"><h2>Individual driving today</h2><p>Yard roster, least wheel time first. Observation and pre-trip excluded.</p>{Array.from(new Set([...students.map(x=>x.id),...Object.keys(drivingTotals)])).sort((a,b)=>(drivingTotals[a]||0)-(drivingTotals[b]||0)).map(student=><p key={student}><strong>{name(student)}</strong> · {Math.round((drivingTotals[student]||0)*100)/100} min at the wheel</p>)}
   </section>

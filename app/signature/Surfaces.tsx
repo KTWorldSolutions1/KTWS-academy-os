@@ -1,3 +1,4 @@
+import DailyStudentEvidence from '../daily-student-evidence';
 import {recommendations} from '../../lib/one-insights';
 import ManagementOverride,{ManagementPicker} from '../ManagementOverride';
 import {alternativeTimes} from '../../lib/capacity-window';
@@ -69,6 +70,18 @@ export function Day(p:Context&{teaching:boolean}){
   if(!current||!window.confirm(running?'End this individual turn and save server time?':'Start timing this individual turn?'))return;
   const ok=await p.save([{...current,status:running?'Completed':'In progress',...(running?{notes:current.notes||''}:{})}]);
   say(ok?'Turn saved with server time.':'Turn not saved. Check the warning and refresh.');
+ }
+ if(teaching){
+  const mine=r.filter(x=>x.kind==='field-crews'&&x.campusId===p.campus?.id&&x.date===date&&x.status!=='Ended'&&x.employeeId===p.employeeId);
+  const mineTurns=turns.filter(x=>['In progress','Queued'].includes(x.status));
+  return <>{band(p,'My instruction',title,label(r,p.employeeId)+' · '+date)}
+   <section className="panel"><div className="sectionhead"><h2>My trucks today</h2><button className="primary" onClick={()=>route('yard-rotation')}>Open truck command board</button></div>
+   {!mine.length&&<p>No active or planned truck assigned to you. Use the command board to assign your students.</p>}
+   {mine.map(c=><div className="daily-evidence-line" key={c.id}><strong>{label(r,c.unitId)} · {c.phase} · {c.status}</strong><span>{c.studentIds?.map((sid:string)=>label(r,sid)).join(', ')}</span>{c.roadDriverId&&<p>Current road driver: {label(r,c.roadDriverId)} · {c.roadNotes||''}</p>}{mineTurns.filter(t=>t.unitId===c.unitId).map(t=><p key={t.id}>{label(r,t.studentId)} · {t.activity} · {t.mode} · {t.status} {t.status==='In progress'&&<Timer start={t.startedAt}/>}</p>)}</div>)}
+   <div className="sg-actions sg-quick">{[['courses','Take attendance'],['yard-rotation','Record yard / road training'],['maneuver-grading','Grade maneuvers'],['closeout','Daily training review']].map(([id,name])=>p.can(id)&&<button key={id} onClick={()=>route(id)}>{name} <ArrowUpRight size={16}/></button>)}</div></section>
+   {p.campus&&<DailyStudentEvidence records={r} campus={p.campus.id} day={date} employee={p.employeeId||undefined} onStudent={p.open} compact/>}
+   <details open={!!blocks.length}><summary>My scheduled lessons ({blocks.length})</summary>{blocks.map(b=><div className="sg-line" key={b.id}><button onClick={()=>p.open(b.studentId)}>{label(r,b.studentId)}</button><span>{b.start}–{b.end} · {b.phase} · {b.lessonObjective} · {label(r,b.unitId)}</span></div>)}</details>
+   <details><summary>My tasks ({queue.length})</summary>{queue.map(x=><div className="sg-line" key={x.id}><button onClick={()=>route(x.page,x.key)}>{x.title}</button><span>{x.day||'Undated'} · {x.status}</span></div>)}</details></>;
  }
  return <>
  {band(p,teaching?'My instruction':title,teaching?'02   /   Instruction     •     '+title:'01   /   Campus command',teaching?label(r,p.employeeId)+'   /   '+blocks.length+' assigned blocks':fieldCount+' in field training   /   '+learners.filter(s=>s.status==='Classroom').length+' in classroom')}
