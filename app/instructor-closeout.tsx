@@ -1,4 +1,5 @@
 'use client';
+import DailyStudentEvidence from './daily-student-evidence';
 import InstructionalOutbox from './instructional-outbox';
 import PoliSchoolBridge from './polischool-bridge';
 import {exchangeRoles} from '../lib/polischool-bridge';
@@ -16,8 +17,9 @@ export default function InstructorCloseout({saveMany,busy,records,role,onNavigat
  const summary=instructorDailyCloseout(records,campus?.id||'',date,teacher?.id);
  const manages=['Owner','Campus manager'].includes(role);
  return <section className="panel" aria-label="Daily training review">
-  <div className="sectionhead"><div><p className="eyebrow">END OF DAY • SCHOOL RECORDS</p><h2>Daily Training Review</h2><p className="muted">See which planned lessons have matching attendance entries and which trucks have unresolved safety reports. Nothing here marks a student absent or adds hours.</p></div><ClipboardList size={29}/></div>
+  <div className="sectionhead"><div><p className="eyebrow">END OF DAY • SCHOOL RECORDS</p><h2>Daily Training Review</h2><p className="muted">See each student's booked time, yard turns, progress and notes, then review missing records and safety holds.</p></div><ClipboardList size={29}/></div>
   <div className="formgrid"><label>Campus<select value={campus?.id||''} onChange={e=>{setCampusId(e.target.value);setEmployeeId('');}}>{campuses.map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</select></label><label>Date<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>Instructor<select value={teacher?.id||''} onChange={e=>setEmployeeId(e.target.value)}><option value="">Everyone on this campus</option>{instructors.map(i=><option value={i.id} key={i.id}>{i.name}</option>)}</select></label></div>
+  {campus&&<DailyStudentEvidence records={records} campus={campus.id} day={date} employee={teacher?.id} onStudent={id=>onNavigate('students',id)}/>}
   <div className="closeout-metrics"><div><strong>{summary.planned}</strong><small>Lessons scheduled</small></div><div><strong>{summary.withTrainingEvidence}</strong><small>Matching training logs</small></div><div><strong>{summary.withoutTrainingEvidence}</strong><small>Need a record check</small></div><div><strong>{summary.vehicleHolds}</strong><small>Open truck safety reports</small></div></div>
   <p className="footnote">{summary.notice}</p>
   <div className="sectionhead"><h3>Items to check</h3><span className="badge">{summary.checks.length}</span></div>

@@ -29,7 +29,7 @@ export function crewChange(r:R,old:R|undefined,all:R[],role:string,email:string,
  const owns=(id:string)=>all.some(x=>x.kind==='staff'&&x.id===id&&String(x.email||'').toLowerCase()===email.toLowerCase());
  if(role==='Instructor'&&(!owns(r.employeeId)||old&&!owns(old.employeeId)))return block('Instructors can manage only their own truck assignment.',403);
  if(!Array.isArray(r.studentIds)||r.studentIds.length>60||new Set(r.studentIds).size!==r.studentIds.length||r.studentIds.some((id:any)=>typeof id!=='string'||!all.some(s=>s.id===id&&s.kind==='students'&&campusOf(s,all)===r.campusId)))return block('Select distinct students from this campus.');
- if(r.status==='Ended'&&(!old||old.status!=='Active'||['employeeId','phase','studentIds'].some(k=>JSON.stringify(r[k])!==JSON.stringify(old[k]))))return block('End the saved active assignment without changing its roster.');
+ if(r.status==='Ended'&&(!old||old.status!=='Active'||['employeeId','phase','studentIds','roadDriverId','roadNotes'].some(k=>JSON.stringify(r[k])!==JSON.stringify(old[k]))))return block('End the saved active assignment without changing its roster.');
  if(old?.status==='Active'&&(r.status==='Planned'||r.phase!==old.phase||r.employeeId!==old.employeeId))return block('End the active assignment before changing phase or instructor.',409);
  if(r.status==='Active'){
   if(!r.studentIds.length)return block('Add at least one student to the truck.');
@@ -39,9 +39,10 @@ export function crewChange(r:R,old:R|undefined,all:R[],role:string,email:string,
   if(conflicting)return block('A student, instructor or truck is already assigned to another active truck. End or update that roster first.',409);
  }
  if(all.some(x=>x.kind==='yard-turns'&&x.status==='In progress'&&x.campusId===r.campusId&&((x.unitId===r.unitId&&(r.status!=='Active'||r.phase!=='Yard'||x.employeeId!==r.employeeId||!r.studentIds.includes(x.studentId)))||(r.status==='Active'&&x.unitId!==r.unitId&&(x.employeeId===r.employeeId||r.studentIds.includes(x.studentId))))))return block('Finish conflicting active yard turns before changing this truck assignment.',409);
+ if(r.roadDriverId!==undefined&&(typeof r.roadDriverId!=='string'||r.roadDriverId&&!r.studentIds.includes(r.roadDriverId))||r.roadNotes!==undefined&&(typeof r.roadNotes!=='string'||r.roadNotes.length>1000)||r.phase!=='Road'&&(r.roadDriverId||r.roadNotes))return block('Select a current road driver on this roster and notes of up to 1,000 characters.');
  // Rebuild from authorized operational fields only. This never creates student sessions or attendance.
- const {id,campusId,unitId,date,phase,employeeId,status,studentIds,revision}=r;
+ const {id,campusId,unitId,date,phase,employeeId,status,studentIds,revision,roadDriverId,roadNotes}=r;
  for(const k of Object.keys(r))delete r[k];
- Object.assign(r,{id,kind:crewKind,name:truck.name+' '+phase+' crew',campusId,unitId,date,phase,employeeId,status,studentIds,revision,startedAt:status==='Active'?(old?.status==='Active'?old.startedAt:now):status==='Ended'?old?.startedAt:undefined,endedAt:status==='Ended'?now:undefined,updatedAt:now,updatedBy:email});
+ Object.assign(r,{id,kind:crewKind,name:truck.name+' '+phase+' crew',campusId,unitId,date,phase,employeeId,status,studentIds,revision,...(phase==='Road'?{roadDriverId:roadDriverId||'',roadNotes:roadNotes||''}:{}),startedAt:status==='Active'?(old?.status==='Active'?old.startedAt:now):status==='Ended'?old?.startedAt:undefined,endedAt:status==='Ended'?now:undefined,updatedAt:now,updatedBy:email});
  return null;
 }

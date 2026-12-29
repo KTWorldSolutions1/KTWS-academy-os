@@ -47,11 +47,22 @@ export function yardChange(r:R,old:R|undefined,all:R[],role:string,email:string,
   if(r.status!=='Submitted'||r.id!==['yard-update',r.employeeId,r.campusId,r.date].join(':')||typeof r.notes!=='string'||!r.notes.trim()||r.notes.length>2000)return blocking('Enter an instructor update of up to 2,000 characters.');
   Object.assign(r,{submittedBy:email,submittedAt:now});return null;
  }
- const allowed=!old?['Queued']:old.status==='Queued'?['In progress','Cancelled']:old.status==='In progress'?['Completed','Cancelled']:[];
+ // A quick start requires a matching active truck. It uses the same server timer and safeguards as a queued turn.
+ const direct=!old&&r.status==='In progress';
+ if(direct&&(!all.some(x=>x.kind===crewKind&&x.campusId===r.campusId&&x.date===r.date&&x.status==='Active'&&x.phase==='Yard'&&x.unitId===r.unitId&&x.employeeId===r.employeeId&&x.studentIds?.includes(r.studentId))||all.some(x=>x.kind==='yard-turns'&&x.id!==r.id&&x.campusId===r.campusId&&x.studentId===r.studentId&&['Queued','In progress'].includes(x.status))))return blocking('Start a matching truck assignment and finish or use any existing queued turn first.',409);
+ if(old?.status==='In progress'&&r.status==='In progress'){
+  if(typeof r.notes!=='string'||r.notes.length>2000)return blocking('Enter coaching notes of up to 2,000 characters.');
+  const notes=r.notes;
+  for(const key of Object.keys(r))delete r[key];
+  Object.assign(r,old,{notes,notesUpdatedAt:now,notesUpdatedBy:email});
+  return null;
+ }
+ const allowed=!old?['Queued','In progress']:old.status==='Queued'?['In progress','Cancelled']:old.status==='In progress'?['Completed','Cancelled']:[];
  if(!allowed.includes(r.status))return blocking('Reload the rotation before changing this turn.',409);
  if(!yardActivities.includes(r.activity)||!['Driving','Observing','Pre-trip'].includes(r.mode)||(r.activity==='Pre-trip inspection')!==(r.mode==='Pre-trip'))return blocking('Choose a valid activity and participation type.');
  if(r.endedAt!=null||r.minutes!=null||(!old&&r.startedAt!=null))return blocking('Turn timestamps and minutes are recorded by the server.');
  if(r.status==='Cancelled')return null;
+ if(r.notes!==undefined&&(typeof r.notes!=='string'||r.notes.length>2000))return blocking('Enter coaching notes of up to 2,000 characters.');
  if(r.status!=='Completed'){const hold=transferHold(all,r.studentId,'Yard',r.date);if(hold)return blocking(hold,409);}
  if(r.date!==today()&&r.status!=='Completed')return blocking('New turns and starts must be recorded on the current training day.');
  const student=all.find(x=>x.kind==='students'&&x.id===r.studentId&&campusOf(x,all)===r.campusId);

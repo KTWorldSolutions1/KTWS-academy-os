@@ -77,7 +77,7 @@ console.log('PASS attendance week, correction history, driving subsets, missed t
  assert.match(attendance.attendanceChangeProblem(pending,undefined,'2026-12-28'),/Confirm enrollment/);
 }
 {
- const {historicalEntry}=await import('../lib/historical-allocation.ts');
+ const {historicalEntry,historicalCorrection}=await import('../lib/historical-allocation.ts');
  const student={kind:'students',id:'test',campusId:'north',startDate:'2026-11-02',sessions:[]};
  const records=[{kind:'source-attendance-audits',studentId:'test',campusId:'north',source:'PoliSchool',sourceAttended:8,sourceOffered:8,asOf:'2026-11-02'},
   {kind:'campuses',name:'Greensboro',id:'north'},{kind:'staff',accessRole:'Instructor',campusIds:['north'],name:'Teacher',id:'teacher'},{kind:'fleet',campusId:'north',id:'truck'}];
@@ -91,5 +91,13 @@ console.log('PASS attendance week, correction history, driving subsets, missed t
  const same={...student,sessions:[row]};
  assert.throws(()=>historicalEntry(same,[...records,same],input),/overlap/);
  assert.equal(historicalEntry(student,records,{...input,skill:'Road observation'}).studentOperatedVehicle,false);
- console.log('PASS historical allocation evidence, campus, cumulative ceiling, duplicate and observation');
+ const later={...student,startDate:'2026-12-14'};
+ const otherRecords=records.map(r=>r.kind==='source-attendance-audits'?{...r,asOf:'2026-12-29'}:r);
+ const newer=historicalEntry(later,otherRecords,{...input,date:'2026-12-15',skill:'Classroom'});
+ assert.equal(newer.hours,1.5);
+ const saved={...later,sessions:[newer]};
+ const [voided,replacement]=historicalCorrection(saved,otherRecords,{...input,replaceId:newer.id,skill:'Range instruction',start:'08:00',end:'09:00'});
+ assert.equal(voided.correctionOf,newer.id);assert.equal(voided.hours,0);assert.equal(replacement.phase,'Yard');assert.equal(replacement.hours,1);assert.equal(replacement.historicalReplacementOf,newer.id);
+ assert.throws(()=>historicalCorrection(saved,otherRecords,{...input,replaceId:'unknown'}),/original/);
+ console.log('PASS historical allocation evidence, all cohorts, source ceiling, overlap and audited category correction');
 }

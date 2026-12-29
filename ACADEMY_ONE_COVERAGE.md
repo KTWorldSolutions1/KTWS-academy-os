@@ -275,11 +275,11 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/greensboro-class-a-cadence.ts` · greensboroClassroomTeachingDays, qualifyingClassroomMinutes, classroomBridgeStatus
 - `lib/group-plan.ts` · publishedRotationDays, closureConflict, blockCalendar, studentGroupWindows
 - `lib/growth.ts` · validGrowthDate, contactAvailability, partnershipQueue, validateGrowth, preserveGrowth, possibleDuplicate, referralBundle, linkReferralBundle, growthLinkProblem, sourcePerformance, dueGrowth
-- `lib/historical-allocation.ts` · intervalIssues, historicalEntry
+- `lib/historical-allocation.ts` · intervalIssues, historicalEntry, historicalCorrection
 - `lib/historical-theory.ts` · historicalTheoryFor, historicalFacts, practiceCount, validHistoricalDate, academicReviewIssue, historicalExamIssue
 - `lib/innovation-analytics.ts` · innovationCounts, phaseOf
 - `lib/instructional-outbox.ts` · reviewInstruction, manualDay, comparisonCSV
-- `lib/instructor-closeout.ts` · instructorDailyCloseout
+- `lib/instructor-closeout.ts` · instructorDailyCloseout, dailyStudentEvidence
 - `lib/instructor-day-plan.ts` · instructorDayPlan, instructorWeekPlan
 - `lib/instructor-itinerary.ts` · itinerary
 - `lib/integration-catalog.ts` · integrationCategoryNames, integrationIsReady, integrationClientView

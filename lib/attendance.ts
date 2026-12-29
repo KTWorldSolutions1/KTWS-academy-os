@@ -70,7 +70,7 @@ export function attendanceChangeProblem(student:RecordData,prior:RecordData|unde
  const previous=prior?.sessions||[];
  const added=(student.sessions||[]).slice(previous.length);
  if(!added.length)return null;
- if(['Suspended','On hold','On Hold'].includes(student.status)&&added.some(x=>!x.correctionOf&&attended(x)))return 'Resolve the enrollment hold before recording new training.';
+ if(['Suspended','On hold','On Hold'].includes(student.status)&&added.some(x=>!x.correctionOf&&!(x.historicalAllocation&&x.historicalReplacementOf&&added.some(v=>v.attendance==='Voided'&&v.correctionOf===x.historicalReplacementOf))&&attended(x)))return 'Resolve the enrollment hold before recording new training.';
  if((student.status==='Enrollment pending'||prior?.status==='Enrollment pending')&&added.some(attended))return 'Confirm enrollment before recording attended hours.';
  const ids=new Set(previous.map((r:any)=>r.id).filter(Boolean));
  const current=new Map(activeSessions(prior||{...student,sessions:[]}).filter((r:any)=>r.id).map((r:any)=>[r.id,r] as const));

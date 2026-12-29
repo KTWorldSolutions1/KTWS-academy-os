@@ -10,10 +10,10 @@ type Props={crew?:R;campus:R;records:R[];role:string;signedInId?:string;busy:boo
 export default function RoadGroupLog({crew,campus,records,role,signedInId,busy,saveMany}:Props){
  const clock=fieldClock(new Date().toISOString(),fieldZone(records,campus.id));
  const [date,setDate]=useState(clock.date),[employee,setEmployee]=useState(crew?.employeeId||signedInId||''),[unit,setUnit]=useState(crew?.unitId||'');
- const [group,setGroup]=useState<string[]>(crew?.studentIds||[]),[driver,setDriver]=useState(''),[start,setStart]=useState(''),[end,setEnd]=useState('');
+ const [group,setGroup]=useState<string[]>(crew?.studentIds||[]),[driver,setDriver]=useState(crew?.roadDriverId||''),[start,setStart]=useState(''),[end,setEnd]=useState('');
  const [studentSearch,setStudentSearch]=useState('');
  const [editParticipants,setEditParticipants]=useState(!crew);
- const [notes,setNotes]=useState(''),[attested,setAttested]=useState(false),[message,setMessage]=useState('');
+ const [notes,setNotes]=useState(crew?.roadNotes||''),[attested,setAttested]=useState(false),[message,setMessage]=useState('');
  const instructors=records.filter(r=>yardInstructor(r,campus.id)&&(role!=='Instructor'||r.id===signedInId));
  const trucks=records.filter(r=>r.kind==='fleet'&&r.campusId===campus.id&&(r.status==='Ready'||date<clock.date));
  const campusStudents=records.filter(r=>r.kind==='students'&&campusOf(r,records)===campus.id).sort((a,b)=>a.name.localeCompare(b.name));
@@ -60,7 +60,7 @@ export default function RoadGroupLog({crew,campus,records,role,signedInId,busy,s
   {message&&<p className="notice" role="status">{message}</p>}
   <h3>Saved road intervals · {date}</h3>
   {!saved.length&&<p className="muted">No road intervals entered from this panel.</p>}
-  {saved.map(x=><p key={x.id}><strong>{x.student}</strong> · {x.start}–{x.end} · {x.mode} · {x.hours} h · {x.instructor} · {records.find(r=>r.id===x.unitId)?.name||'Recorded truck'}</p>)}
+  {saved.map(x=><p key={x.id}><strong>{x.student}</strong> · {x.start}–{x.end} · {x.mode} · {x.hours} h · {x.instructor} · {records.find(r=>r.id===x.unitId)?.name||'Recorded truck'}{x.notes?' · '+x.notes:''}</p>)}
   <p className="muted">These entries post to the student’s existing Road training record. Correct them using the existing Attendance correction workflow, not by entering the same time again.</p>
  </section>;
 }

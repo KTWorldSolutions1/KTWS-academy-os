@@ -2,7 +2,7 @@ import {classroomImportIssue,classroomSource,classroomWatchIssue} from '../../..
 import {verifiedEntries} from '../../../lib/verified-time';
 import {campusZone as watchZone} from '../../../lib/academy-one';
 import {decide,authority,decisionFor} from '../../../lib/management';
-import {historicalEntry,intervalIssues} from '../../../lib/historical-allocation';
+import {historicalEntry,historicalCorrection,intervalIssues} from '../../../lib/historical-allocation';
 import {historicalCeilingIssue} from '../../../lib/polischool-audit';
 import {attendanceChangeProblem} from '../../../lib/attendance';
 import {trainingWriter} from '../../../lib/roles';
@@ -483,10 +483,20 @@ if(r.kind==='students'){
    if(!trainingWriter(access.role))return Response.json({error:'Attendance requires instructional write access.'},{status:403});
    const additions=r.sessions.slice(old?.sessions?.length||0);
    for(const x of additions){
+    if(x.historicalReplacementOf&&!x.historicalAllocation)return Response.json({error:'Use the reviewed historical correction workflow.'},{status:403});
     if(x.historicalAllocation){
-     if(!authority(access.role)||!old||old.campusId!==r.campusId||additions.length!==1||x.correctionOf||!x.managementConfirmed)return Response.json({error:'Management must confirm one supported historical allocation per student.'},{status:403});
+     if(!authority(access.role)||!old||old.campusId!==r.campusId||x.correctionOf||!x.managementConfirmed)return Response.json({error:'Management must confirm one supported historical allocation per student.'},{status:403});
      try{
-      const canonical=historicalEntry(old,current,{...x,source:x.reconciliationSource});
+      const replacement=x.historicalReplacementOf;
+      if(replacement?additions.length!==2||additions[1]!==x||additions[0].attendance!=='Voided'||additions[0].correctionOf!==replacement:additions.length!==1)throw Error('Submit a single allocation or the paired original-entry correction.');
+      let canonical;
+      if(replacement){
+       const [voided,entry]=historicalCorrection(old,current,{...x,replaceId:replacement,source:x.reconciliationSource});
+       const v=additions[0],voidId=v.id;
+       for(const key of Object.keys(v))delete v[key];
+       Object.assign(v,voided,{id:voidId,createdAt:now,approvedBy:access.employeeId||access.user.userId});
+       canonical=entry;
+      }else canonical=historicalEntry(old,current,{...x,source:x.reconciliationSource});
       const originalId=x.id;
       for(const key of Object.keys(x))delete x[key];
       Object.assign(x,canonical,{id:originalId,createdAt:now,approvedBy:access.employeeId||access.user.userId,managementConfirmed:true});

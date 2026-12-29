@@ -1,3 +1,5 @@
+import {attendanceTotals} from './attendance.ts';
+import {campusOf} from './enterprise.ts';
 import type {RecordData as R} from './training.ts';
 import {activeSessions} from './training.ts';
 import {completedLessonEvidence,unresolvedVehicleDefects} from './training-dispatch.ts';
@@ -42,4 +44,28 @@ export function instructorDailyCloseout(records:R[],campusId:string,day:string,e
  const order={attention:0,info:1,recorded:2};
  checks.sort((a,b)=>order[a.kind]-order[b.kind]||a.title.localeCompare(b.title));
  return {day,campusId,planned:plans.length,withTrainingEvidence,withoutTrainingEvidence:plans.length-withTrainingEvidence,recordedStudents:recorded.length,vehicleHolds:holds.length,checks,notice:'This is a read-only worklist. A missing entry is not an absence. A planned lesson is not completed ELDT training or FMCSA TPR evidence.'};
+}
+
+// Daily evidence is a read-only view of the existing source records. Operational
+// yard minutes and current road assignments are never added to credited hours.
+export function dailyStudentEvidence(records:R[],campusId:string,day:string,employeeId?:string){
+ const name=(id:string)=>records.find(x=>x.id===id)?.name||'';
+ const instructorNames=records.filter(r=>r.kind==='staff'&&r.id===employeeId).map(r=>String(r.name).trim().toLowerCase());
+ const instructorMatches=(r:any)=>!employeeId||(r.employeeId?r.employeeId===employeeId:instructorNames.includes(String(r.instructor||'').trim().toLowerCase()));
+ const inCampus=(r:R)=>r.campusId===campusId&&r.date===day;
+ const turns=records.filter(r=>r.kind==='yard-turns'&&inCampus(r)&&r.status!=='Cancelled'&&instructorMatches(r));
+ const crews=records.filter(r=>r.kind==='field-crews'&&inCampus(r)&&instructorMatches(r));
+ const plans=records.filter(r=>r.kind==='training-assignments'&&inCampus(r)&&r.status!=='Cancelled'&&instructorMatches(r));
+ const students=records.filter(s=>s.kind==='students'&&campusOf(s,records)===campusId).map(student=>{
+  const sessions=activeSessions(student).filter((x:any)=>x.date===day&&instructorMatches(x));
+  const yard=turns.filter(x=>x.studentId===student.id);
+  const evaluations=(student.evaluations||[]).filter((x:any)=>x.date===day&&instructorMatches(x));
+  const assignments=crews.filter(x=>x.studentIds?.includes(student.id));
+  const planned=plans.filter(x=>x.studentId===student.id);
+  const totals=attendanceTotals({...student,sessions});
+  const minutes=(mode:string)=>Math.round(yard.filter(x=>x.status==='Completed'&&x.mode===mode).reduce((n,x)=>n+Number(x.minutes||0),0)*100)/100;
+  return {student,sessions,yard,evaluations,assignments,planned,totals,yardDriving:minutes('Driving'),yardObservation:minutes('Observing'),preTrip:minutes('Pre-trip')};
+ }).filter(x=>x.sessions.length||x.yard.length||x.evaluations.length||x.assignments.length||x.planned.length).sort((a,b)=>a.student.name.localeCompare(b.student.name));
+ const handoffs=records.filter(r=>r.kind==='yard-handoffs'&&inCampus(r)&&r.status==='Submitted'&&instructorMatches(r));
+ return {students,handoffs,name};
 }
