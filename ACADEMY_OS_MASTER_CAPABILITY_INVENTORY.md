@@ -19,7 +19,7 @@ The directory has 210 indexed entries. They overlap by design. A procedure, an a
 | review schedules | 4 |
 | department triggers | 9 |
 | catalog entries | 18 |
-| jsx sites | 3762 |
+| jsx sites | 3786 |
 | api methods | 61 |
 | table names | 54 |
 | directory entries | 210 |

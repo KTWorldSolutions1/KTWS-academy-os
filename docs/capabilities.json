@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3762,
+  "jsxSites": 3786,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -36432,6 +36432,251 @@
    "status": "Partially implemented"
   },
   {
+   "file": "app/student-daily-log.tsx",
+   "line": 23,
+   "column": 117,
+   "owner": "StudentDailyLog",
+   "type": "h4",
+   "label": "{student.name} · {day}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 26,
+   "column": 428,
+   "owner": "StudentDailyLog",
+   "type": "button",
+   "label": "Edit / split this log",
+   "handler": "{()=>edit(r)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 27,
+   "column": 41,
+   "owner": "StudentDailyLog",
+   "type": "button",
+   "label": "{rows.length?'Add actual activity':'Record actual daily activity'}",
+   "handler": "{()=>{setChosen('new');setRevision(student.revision);setSegments([{...template({phase:student.status,employeeId:checkIn.employeeId}),start:'',end",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 28,
+   "column": 41,
+   "owner": "StudentDailyLog",
+   "type": "button",
+   "label": "Void mistaken check-in",
+   "handler": "{async()=>{const reason=window.prompt('Why was this check-in incorrect?');if(reason?.trim().length>=10){await saveMany!([{...checkIn,status:'Void",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 29,
+   "column": 61,
+   "owner": "StudentDailyLog",
+   "type": "h4",
+   "label": "Edit documented activity and time",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 29,
+   "column": 298,
+   "owner": "StudentDailyLog",
+   "type": "button",
+   "label": "Use scheduled duty windows as draft",
+   "handler": "{schedule}",
+   "disabled": "{!windows.length}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 30,
+   "column": 141,
+   "owner": "StudentDailyLog",
+   "type": "button",
+   "label": "Remove",
+   "handler": "{()=>{setSegments(old=>old.filter((_,n)=>n!==i));setConfirm(false);}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 30,
+   "column": 301,
+   "owner": "StudentDailyLog",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>put(i,'start',e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 30,
+   "column": 399,
+   "owner": "StudentDailyLog",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>put(i,'end',e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 30,
+   "column": 503,
+   "owner": "StudentDailyLog",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>put(i,'breakMinutes',Number(e.target.value))}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 30,
+   "column": 638,
+   "owner": "StudentDailyLog",
+   "type": "select",
+   "label": "{'Activity '+(i+1)}",
+   "handler": "{e=>put(i,'skill',e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 30,
+   "column": 766,
+   "owner": "StudentDailyLog",
+   "type": "option",
+   "label": "{s}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 30,
+   "column": 830,
+   "owner": "StudentDailyLog",
+   "type": "select",
+   "label": "{faculty.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}",
+   "handler": "{e=>put(i,'employeeId',e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 30,
+   "column": 908,
+   "owner": "StudentDailyLog",
+   "type": "option",
+   "label": "Choose instructor",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 30,
+   "column": 967,
+   "owner": "StudentDailyLog",
+   "type": "option",
+   "label": "{t.name}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 30,
+   "column": 1047,
+   "owner": "StudentDailyLog",
+   "type": "select",
+   "label": "{fleet.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}",
+   "handler": "{e=>put(i,'unitId',e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 30,
+   "column": 1117,
+   "owner": "StudentDailyLog",
+   "type": "option",
+   "label": "Required for driving",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 30,
+   "column": 1177,
+   "owner": "StudentDailyLog",
+   "type": "option",
+   "label": "{t.name}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 30,
+   "column": 1365,
+   "owner": "StudentDailyLog",
+   "type": "textarea",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>put(i,'notes',e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 31,
+   "column": 2,
+   "owner": "StudentDailyLog",
+   "type": "button",
+   "label": "+ Add activity interval",
+   "handler": "{()=>{setSegments(old=>[...old,{...template(original||{phase:student.status,employeeId:checkIn?.employeeId}),start:old.at(-1)?.end||'',end:'',bre",
+   "disabled": "{segments.length>=24}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 32,
+   "column": 48,
+   "owner": "StudentDailyLog",
+   "type": "textarea",
+   "label": "\"Document the actual time and source, at least 20 characters\"",
+   "handler": "{e=>{setReason(e.target.value);setConfirm(false);}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 32,
+   "column": 224,
+   "owner": "StudentDailyLog",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>setConfirm(e.target.checked)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 32,
+   "column": 436,
+   "owner": "StudentDailyLog",
+   "type": "button",
+   "label": "Save reviewed daily log",
+   "handler": "{()=>void save()}",
+   "disabled": "{busy||!confirm||reason.trim().length<20}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 32,
+   "column": 573,
+   "owner": "StudentDailyLog",
+   "type": "button",
+   "label": "Cancel",
+   "handler": "{()=>{setChosen('');setMessage('');}}",
+   "status": "Partially implemented"
+  },
+  {
    "file": "app/student-document-center.tsx",
    "line": 133,
    "column": 21,
@@ -46684,6 +46929,11 @@
    "name": "StudentCommunications"
   },
   {
+   "file": "app/student-daily-log.tsx",
+   "line": 8,
+   "name": "StudentDailyLog"
+  },
+  {
    "file": "app/student-document-center.tsx",
    "line": 10,
    "name": "StudentDocumentCenter"
@@ -48847,6 +49097,16 @@
    "file": "lib/student-documents.ts",
    "line": 39,
    "name": "profilePhotoKey"
+  },
+  {
+   "file": "lib/student-duty-log.ts",
+   "line": 8,
+   "name": "dutyWindows"
+  },
+  {
+   "file": "lib/student-duty-log.ts",
+   "line": 17,
+   "name": "dutyChange"
   },
   {
    "file": "lib/student-journey.ts",
