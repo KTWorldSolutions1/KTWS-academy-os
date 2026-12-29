@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3602,
+  "jsxSites": 3607,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -42272,7 +42272,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 47,
+   "line": 68,
    "column": 4,
    "owner": "YardRotation",
    "type": "h2",
@@ -42282,7 +42282,50 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 49,
+   "line": 70,
+   "column": 35,
+   "owner": "YardRotation",
+   "type": "button",
+   "label": "Import Today’s Training Blocks ( {arrivals.length} )",
+   "handler": "{()=>void importBlocks()}",
+   "disabled": "{busy||!employee||!vehicle||!arrivals.length}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 70,
+   "column": 205,
+   "owner": "YardRotation",
+   "type": "button",
+   "label": "Sync Rotation",
+   "handler": "{()=>void saveMany([])}",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 71,
+   "column": 35,
+   "owner": "YardRotation",
+   "type": "input",
+   "label": "\"Search eligible students\"",
+   "handler": "{e=>setStudentSearch(e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 72,
+   "column": 103,
+   "owner": "YardRotation",
+   "type": "button",
+   "label": "+ Add Student · {x.name}",
+   "handler": "{()=>void addStudent(x.id)}",
+   "disabled": "{busy||!employee||!vehicle}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 73,
    "column": 4,
    "owner": "YardRotation",
    "type": "form",
@@ -42292,7 +42335,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 51,
+   "line": 75,
    "column": 24,
    "owner": "YardRotation",
    "type": "select",
@@ -42303,7 +42346,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 51,
+   "line": 75,
    "column": 131,
    "owner": "YardRotation",
    "type": "option",
@@ -42314,7 +42357,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 52,
+   "line": 76,
    "column": 23,
    "owner": "YardRotation",
    "type": "select",
@@ -42325,7 +42368,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 52,
+   "line": 76,
    "column": 172,
    "owner": "YardRotation",
    "type": "option",
@@ -42336,7 +42379,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 52,
+   "line": 76,
    "column": 235,
    "owner": "YardRotation",
    "type": "option",
@@ -42347,7 +42390,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 53,
+   "line": 77,
    "column": 24,
    "owner": "YardRotation",
    "type": "select",
@@ -42358,7 +42401,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 53,
+   "line": 77,
    "column": 98,
    "owner": "YardRotation",
    "type": "option",
@@ -42369,7 +42412,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 53,
+   "line": 77,
    "column": 153,
    "owner": "YardRotation",
    "type": "option",
@@ -42380,7 +42423,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 54,
+   "line": 78,
    "column": 21,
    "owner": "YardRotation",
    "type": "select",
@@ -42391,7 +42434,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 54,
+   "line": 78,
    "column": 111,
    "owner": "YardRotation",
    "type": "option",
@@ -42402,7 +42445,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 55,
+   "line": 79,
    "column": 37,
    "owner": "YardRotation",
    "type": "select",
@@ -42413,7 +42456,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 55,
+   "line": 79,
    "column": 96,
    "owner": "YardRotation",
    "type": "option",
@@ -42424,7 +42467,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 55,
+   "line": 79,
    "column": 120,
    "owner": "YardRotation",
    "type": "option",
@@ -42435,7 +42478,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 57,
+   "line": 81,
    "column": 149,
    "owner": "YardRotation",
    "type": "input",
@@ -42446,7 +42489,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 58,
+   "line": 82,
    "column": 5,
    "owner": "YardRotation",
    "type": "button",
@@ -42458,7 +42501,17 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 62,
+   "line": 86,
+   "column": 59,
+   "owner": "YardRotation",
+   "type": "h2",
+   "label": "Upcoming arrivals",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 88,
    "column": 33,
    "owner": "YardRotation",
    "type": "h2",
@@ -42468,7 +42521,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 62,
+   "line": 88,
    "column": 64,
    "owner": "YardRotation",
    "type": "button",
@@ -42479,7 +42532,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 66,
+   "line": 92,
    "column": 76,
    "owner": "YardRotation",
    "type": "input",
@@ -42489,7 +42542,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 68,
+   "line": 94,
    "column": 27,
    "owner": "YardRotation",
    "type": "button",
@@ -42500,7 +42553,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 68,
+   "line": 94,
    "column": 164,
    "owner": "YardRotation",
    "type": "button",
@@ -42511,7 +42564,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 69,
+   "line": 95,
    "column": 167,
    "owner": "YardRotation",
    "type": "button",
@@ -42522,7 +42575,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 70,
+   "line": 96,
    "column": 204,
    "owner": "YardRotation",
    "type": "button",
@@ -42533,7 +42586,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 71,
+   "line": 97,
    "column": 6,
    "owner": "YardRotation",
    "type": "button",
@@ -42544,7 +42597,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 75,
+   "line": 101,
    "column": 30,
    "owner": "YardRotation",
    "type": "h2",
@@ -42554,7 +42607,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 77,
+   "line": 103,
    "column": 273,
    "owner": "YardRotation",
    "type": "button",
@@ -42564,7 +42617,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 79,
+   "line": 105,
    "column": 30,
    "owner": "YardRotation",
    "type": "h2",
@@ -42574,7 +42627,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 80,
+   "line": 106,
    "column": 4,
    "owner": "YardRotation",
    "type": "form",
@@ -42584,7 +42637,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 81,
+   "line": 107,
    "column": 61,
    "owner": "YardRotation",
    "type": "textarea",
@@ -42595,7 +42648,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 82,
+   "line": 108,
    "column": 5,
    "owner": "YardRotation",
    "type": "button",

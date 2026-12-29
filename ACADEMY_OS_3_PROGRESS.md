@@ -207,3 +207,19 @@ Take Attendance now starts with the daily roster in the authorized campus scope.
 ### Attendance review · 2026-12-27
 
 Daily net entry, weekly review and individual history reuse student sessions. See [attendance field comparison](docs/ATTENDANCE-MAPPING.md) for evidence rules and pending authenticated PoliSchool review. No external write or migration. Release evidence belongs with the attendance-workflow PR.
+
+## 2026-12-29 · Yard Turns P0 recovery checkpoint
+
+Recovered the Yard Turns worktree at production baseline 3ce729b6cb719d491fb71abd5554839307562ccb. Restored dependency access by linking the isolated checkout to the existing nexus-work node_modules. Vite 8.4.6 and the full production build succeeded without changing package manifests or lockfiles.
+
+Current unmerged branch fix/yard-turns-operations adds campus-scoped students from today’s Planned or Confirmed Yard training assignments, scheduled-arrival visibility, import action with source assignment IDs for idempotence, searchable manual Add Student action, and Sync Rotation using the existing saveMany server persistence path. Queue creation records no attendance and no training hours. Regular-yard and approved supplemental students remain eligible through the existing eligibility functions. All active campus vehicles remain dynamically sourced from ready fleet records.
+
+Focused campus-workflows test passed. Browser acceptance is currently running against a local synthetic database. Full npm test was started after refreshing the live-guide review metadata and master capability inventory. No production record was read or changed for this patch. No push, merge or deployment has occurred yet. Remaining: resolve test results; add import/manual persistence and duplicate coverage; verify route-level role and campus constraints; validate multi-truck independent active sessions; commit and PR; pass protected CI; merge and verify Cloudflare production SHA and live Yard Turns browser behavior. Do not call this feature deployed until then.
+
+## 2026-12-29 · Targeted Yard Turns repair
+
+Dependency recovery used the already-installed `nexus-work/node_modules` from this repository. Vite 8.4.6 confirmed. No lockfile or dependency version changes. `npm run build` passed. Regenerated the 96-page user manual and checksum with `node scripts/master-directory.mjs --pdf`; `--check` passed. `node tests/campus-workflows.test.mjs` passed. Added and ran `tests/yard-turns-operations.test.mjs`: Greensboro scoped regular student and confirmed supplemental graduate eligibility, authorized instructor, foreign-campus rejection, duplicate rejection and visible manual/import/sync controls passed. Added the focused test to `npm test`.
+
+The manual repair uses existing `training-assignments`, `yard-turns`, fleet and role policies. Planned/confirmed same-day Yard assignments appear in arrivals. Import writes only queue entries linked by `trainingAssignmentId`; repeat imports are suppressed. Add Student writes a single queue record, never attendance or training hours. Existing supplemental-trained graduate eligibility is retained. Sync invokes the established server-backed refresh.
+
+Browser smoke was attempted with bounded waits. It failed before reaching Yard Turns while waiting for the unrelated Teaching Today region. Do not treat that as a Yard failure or as a passed UI acceptance. Broad `npm test` is running; record final result below. No production deployment yet. The production release must pass PR checks and the established Cloudflare workflow. Multi-truck concurrent sessions, timers, drag/drop and full operational integrations remain outside this immediate patch.
