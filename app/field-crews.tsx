@@ -6,25 +6,25 @@ import {activeSessions,type RecordData as R} from '../lib/training';
 import {yardActivities} from '../lib/yard-rotation';
 import {roadGroupSource} from '../lib/road-group';
 
-type Props={campus:R;records:R[];role:string;signedInId?:string;busy:boolean;saveMany:(rows:R[])=>Promise<boolean>;onYard:(crew:R)=>void;onRoad:(crew:R)=>void;selectedTruck?:string;now:number;campuses?:R[];onCampusChange?:(id:string)=>void};
+type Props={campus:R;records:R[];role:string;signedInId?:string;busy:boolean;saveMany:(rows:R[])=>Promise<boolean>;onYard:(crew:R)=>void;onRoad:(crew:R)=>void;selectedTruck?:string;focusTruck?:string;now:number;campuses?:R[];onCampusChange?:(id:string)=>void};
 export default function FieldCrews(props:Props){
  const {campus,records,busy,saveMany,now}=props;
  const date=fieldClock(new Date(now).toISOString(),fieldZone(records,campus.id)).date;
  const crews=records.filter(r=>r.kind===crewKind&&r.campusId===campus.id&&(r.date===date||r.status==='Active'));
  const turns=records.filter(r=>r.kind==='yard-turns'&&r.campusId===campus.id&&(r.date===date||r.status==='In progress'));
  const trucks=records.filter(r=>r.kind==='fleet'&&r.campusId===campus.id&&(r.status==='Ready'||crews.some(x=>x.unitId===r.id)||turns.some(x=>x.unitId===r.id&&x.status==='In progress')));
- const cards=trucks.map(truck=>({truck,prior:crews.find(c=>c.unitId===truck.id&&c.status==='Active')||crews.find(c=>c.id===crewId(campus.id,truck.id,date)),turns:turns.filter(r=>r.unitId===truck.id)}));
+ const cards=trucks.filter(t=>!props.focusTruck||t.id===props.focusTruck).map(truck=>({truck,prior:crews.find(c=>c.unitId===truck.id&&c.status==='Active')||crews.find(c=>c.id===crewId(campus.id,truck.id,date)),turns:turns.filter(r=>r.unitId===truck.id)}));
  const active=cards.filter(c=>c.prior?.status==='Active'||c.turns.some(r=>r.status==='In progress'));
  const planned=cards.filter(c=>!active.includes(c)&&(c.prior?.status==='Planned'||c.turns.some(r=>r.status==='Queued')));
  const idle=cards.filter(c=>!active.includes(c)&&!planned.includes(c));
  const render=(c:typeof cards[number])=><CrewCard key={c.truck.id+':'+(c.prior?.id||date)+':'+(c.prior?.revision||0)} {...props} truck={c.truck} prior={c.prior} day={date} turns={c.turns}/>;
  return <section className="panel truck-board" aria-label="Truck command board">
-  <div className="truck-board-header"><div><h2>Truck command board</h2><p className="muted">{campus.name} · {date}</p></div><div className="truck-board-controls">{(props.campuses?.length||0)>1&&<label>Training campus<select value={campus.id} onChange={e=>props.onCampusChange?.(e.target.value)}>{props.campuses!.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}<button disabled={busy} onClick={()=>void saveMany([])}>Refresh trucks</button></div></div>
-  <div className="truck-board-stats" aria-label="Truck availability">
+  <div className="truck-board-header"><div><h2>{props.focusTruck?"Selected truck":"Truck command board"}</h2><p className="muted">{campus.name} · {date}</p></div><div className="truck-board-controls">{!props.focusTruck&&(props.campuses?.length||0)>1&&<label>Training campus<select value={campus.id} onChange={e=>props.onCampusChange?.(e.target.value)}>{props.campuses!.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}<button disabled={busy} onClick={()=>void saveMany([])}>Refresh trucks</button></div></div>
+  {!props.focusTruck&&<div className="truck-board-stats" aria-label="Truck availability">
    <div><strong>{active.filter(c=>c.prior?.phase!=='Road').length}</strong><span>On yard</span></div>
    <div><strong>{active.filter(c=>c.prior?.phase==='Road').length}</strong><span>On road</span></div>
    <div><strong>{planned.length+idle.filter(c=>c.truck.status==='Ready').length}</strong><span>Available / planned</span></div>
-  </div>
+  </div>}
   <div className="truck-board-heading"><h3>Active trucks</h3><span>{active.length} operating</span></div>
   {active.length?<div className="field-crew-grid">{active.map(render)}</div>:<p className="muted">No active trucks. Assign an available truck below to get started.</p>}
   {!!planned.length&&<><div className="truck-board-heading"><h3>Planned trucks</h3></div><div className="field-crew-grid">{planned.map(render)}</div></>}
@@ -32,14 +32,14 @@ export default function FieldCrews(props:Props){
   {!trucks.length&&<p>No ready campus trucks. Review Fleet status.</p>}
  </section>;
 }
-function CrewCard({campus,records,role,signedInId,busy,saveMany,onYard,onRoad,truck,prior,day,turns,selectedTruck,now}:Props&{truck:R;prior?:R;day:string;turns:R[]}){
+function CrewCard({campus,records,role,signedInId,busy,saveMany,onYard,onRoad,truck,prior,day,turns,selectedTruck,focusTruck,now}:Props&{truck:R;prior?:R;day:string;turns:R[]}){
  const live=turns.filter(r=>r.status==='In progress');
  const queued=turns.filter(r=>r.status==='Queued').sort((a,b)=>String(a.queuedAt).localeCompare(String(b.queuedAt)));
  const [phase,setPhase]=useState(prior?.phase||'Yard');
  const [employee,setEmployee]=useState(prior?.employeeId||live[0]?.employeeId||queued[0]?.employeeId||signedInId||'');
  const [ids,setIds]=useState<string[]>(prior?.studentIds||Array.from(new Set([...live,...queued].map(r=>r.studentId))));
  const [search,setSearch]=useState(''),[message,setMessage]=useState('');
- const [editing,setEditing]=useState(false);
+ const [editing,setEditing]=useState(!!focusTruck&&prior?.status!=='Active');
  const [student,setStudent]=useState(''),[activity,setActivity]=useState(''),[participation,setParticipation]=useState('Driving'),[note,setNote]=useState('');
  const [coach,setCoach]=useState<Record<string,string>>({});
  const [driver,setDriver]=useState(prior?.roadDriverId||''),[roadNotes,setRoadNotes]=useState(prior?.roadNotes||'');
@@ -99,8 +99,8 @@ function CrewCard({campus,records,role,signedInId,busy,saveMany,onYard,onRoad,tr
   {!!rosterOnly.length&&<p className="truck-eligibility">{rosterOnly.length} roster-only · review eligibility in Edit roster before recording training.</p>}
   {!canEdit&&<p className="muted">Managed by the assigned instructor or campus management.</p>}
   {!editing&&canEdit&&active&&!expired&&shownPhase==='Yard'&&<div className="truck-edit" aria-label={truck.name+' individual training'}>
-   {live.map(r=><div key={r.id}><label>Coaching note · {names(r.studentId)}<textarea rows={2} maxLength={2000} value={coach[r.id]??r.notes??''} onChange={e=>setCoach({...coach,[r.id]:e.target.value})}/></label><div className="reportactions"><button disabled={busy} onClick={()=>void updateTurn(r,false)}>Save note</button><button className="primary" disabled={busy} onClick={()=>void updateTurn(r,true)}>End turn · {names(r.studentId)}</button></div></div>)}
-   {queued.length>0&&<div className="reportactions">{queued.map(r=><button key={r.id} disabled={busy||live.some(x=>x.studentId===r.studentId||x.mode!=='Observing'&&r.mode!=='Observing')} onClick={()=>void saveMany([{...r,status:'In progress'}])}>Start {names(r.studentId)} · {r.activity}</button>)}</div>}
+   {live.map(r=><div key={r.id}><label>Coaching note · {names(r.studentId)}<textarea rows={2} maxLength={2000} value={coach[r.id]??r.notes??''} onChange={e=>setCoach({...coach,[r.id]:e.target.value})}/></label><div className="reportactions"><button disabled={busy} onClick={()=>void updateTurn(r,false)}>Save note</button><button className="primary" disabled={busy} onClick={()=>void updateTurn(r,true)}>End turn · {names(r.studentId)}</button><button disabled={busy} onClick={()=>void saveMany([{...r,status:'Cancelled'}])}>Cancel turn</button></div></div>)}
+   {queued.length>0&&<div className="reportactions">{queued.map(r=><button key={r.id} disabled={busy||live.some(x=>x.studentId===r.studentId||x.mode!=='Observing'&&r.mode!=='Observing')} onClick={()=>void saveMany([{...r,status:'In progress'}])}>Start {names(r.studentId)} · {r.activity}</button>)}{queued.filter(x=>x.mode==='Pre-trip').length>1&&<button disabled={busy||live.some(x=>x.mode==='Driving')} onClick={()=>void saveMany(queued.filter(x=>x.mode==='Pre-trip').map(x=>({...x,status:'In progress'})))}>Start group pre-trip</button>}{queued.map(r=><button key={r.id+':cancel'} disabled={busy} onClick={()=>void saveMany([{...r,status:'Cancelled'}])}>Cancel {names(r.studentId)}</button>)}</div>}
    <details open={!live.length&&!queued.length||undefined}><summary>Start individual yard activity</summary><div className="formgrid">
     <label>Student<select aria-label="Student" value={student} onChange={e=>setStudent(e.target.value)}><option value="">Choose student</option>{shownIds.filter((sid:string)=>!rosterOnly.includes(sid)&&!turns.some(x=>x.studentId===sid&&['Queued','In progress'].includes(x.status))).map((sid:string)=><option key={sid} value={sid}>{names(sid)}</option>)}</select></label>
     <label>Maneuver / activity<select aria-label="Maneuver / activity" value={activity} onChange={e=>setActivity(e.target.value)}><option value="">Choose maneuver</option>{yardActivities.map(a=><option key={a}>{a}</option>)}</select></label>
@@ -109,7 +109,7 @@ function CrewCard({campus,records,role,signedInId,busy,saveMany,onYard,onRoad,tr
   </div>}
   {!editing&&canEdit&&active&&!expired&&shownPhase==='Road'&&<details className="truck-edit"><summary>Set current road driver &amp; notes</summary><label>Current road driver<select aria-label="Current road driver" value={driver} onChange={e=>setDriver(e.target.value)}><option value="">Choose student</option>{shownIds.filter((sid:string)=>!rosterOnly.includes(sid)).map((sid:string)=><option key={sid} value={sid}>{names(sid)}</option>)}</select></label><label>Route / coaching notes<textarea rows={2} value={roadNotes} maxLength={1000} onChange={e=>setRoadNotes(e.target.value)}/></label><button disabled={busy||!driver} onClick={()=>void saveRoadActivity()}>Save current road activity</button><p className="muted">While parked. Use Record road interval to save the actual driving time and observations.</p></details>}
   {!editing&&<div className="truck-card-actions">
-   {canOpen&&<button className="primary" disabled={busy} onClick={open}>{shownPhase==='Yard'?'Manage yard turns':'Record road interval'}</button>}
+   {canOpen&&!focusTruck&&<button className="primary" disabled={busy} onClick={open}>{shownPhase==='Yard'?'Manage yard turns':'Record road interval'}</button>}
    {canEdit&&!expired&&<button type="button" disabled={busy} onClick={()=>setEditing(true)}>{prior||shownIds.length?'Edit roster':'Assign truck'}</button>}
    {canEdit&&active&&<button type="button" disabled={busy} onClick={()=>void save('Ended')}>End truck</button>}
   </div>}

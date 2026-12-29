@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {blockCalendar,publishedRotationDays} from '../lib/group-plan';
+import {blockCalendar,publishedRotationDays,fullDayWindows} from '../lib/group-plan';
 import type {RecordData as R} from '../lib/training';
 
 export default function GroupPlan({day,records,campus}:{day:string,records:R[],campus:string}){
@@ -11,13 +11,13 @@ export default function GroupPlan({day,records,campus}:{day:string,records:R[],c
  <p>Group instruction only. Check clearance and dispatch before operating a vehicle.</p>
  <label>Calendar reminder <select value={minutes} onChange={e=>set(Number(e.target.value))}>{[5,15,30,60].map(n=><option key={n} value={n}>{n} minutes</option>)}</select></label>
  {days.map(d=>{
- const [a,b,c]=Array.isArray(d.coverage)?d.coverage:[];
+ const [a,b,c]=Array.isArray(d.coverage)?d.coverage:[];const [am,pm]=fullDayWindows(records,campus,d.date);
  const link=(start:string,end:string,pending=false)=><a download={'training-'+d.date+'-'+start.replace(':','')+'.ics'} href={'data:text/calendar;charset=utf-8,'+encodeURIComponent(blockCalendar(d.date,start,end,minutes,pending))}>Calendar {start}–{end}</a>;
  return <details key={d.id+day} open={day===d.date}><summary>{d.date} · {(d.blocks||[]).length} blocks · Revision {d.revision}</summary>
  {c&&<p>Incoming classroom · {name(c)||'Check staff roster'}</p>}
- {!!d.fullDay?.length&&<><h3>Full day · Lunch 11:00–12:00</h3>
- {(d.fullDay||[]).map((id:string)=>name(id)&&<details key={id}><summary>{name(id)}</summary>Message draft · {name(id)}, report for yard training on {d.date} from 07:00 to 16:00 ET with lunch from 11:00 to 12:00. </details>)}
- {link('07:00','11:00')} · {link('12:00','16:00')}</>}
+ {!!d.fullDay?.length&&<><h3>Full day · Lunch {am[1]}–{pm[0]}</h3>
+ {(d.fullDay||[]).map((id:string)=>name(id)&&<details key={id}><summary>{name(id)}</summary>Message draft · {name(id)}, report for yard training on {d.date} from 07:00 to 16:00 ET with lunch from {am[1]} to {pm[0]}. </details>)}
+ {link(am[0],am[1])} · {link(pm[0],pm[1])}</>}
  <h3>Supplemental instruction</h3>
  {(d.blocks||[]).map((slot:any,i:number)=><article key={slot.start}>
  <strong>{slot.start}–{slot.end} · {slot.conditional?'Conditional — outstanding exam or remediation only, otherwise reserve':slot.confirmationPending?'Confirm attendance':'Scheduled'}</strong>

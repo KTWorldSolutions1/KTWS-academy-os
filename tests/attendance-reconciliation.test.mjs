@@ -101,3 +101,16 @@ console.log('PASS attendance week, correction history, driving subsets, missed t
  assert.throws(()=>historicalCorrection(saved,otherRecords,{...input,replaceId:'unknown'}),/original/);
  console.log('PASS historical allocation evidence, all cohorts, source ceiling, overlap and audited category correction');
 }
+{
+ const {dutyWindows,dutyChange,dutyId}=await import('../lib/student-duty-log.ts');
+ const {historicalSplitCorrection,checkedInDailyActivities}=await import('../lib/historical-allocation.ts');
+ const date='2026-12-29',campus={id:'gso',kind:'campuses',name:'Greensboro',state:'NC'},s={id:'learner',kind:'students',campusId:'gso',status:'Classroom',startDate:'2026-12-28',sessions:[{id:'original',date,phase:'Classroom',attendance:'Present',hours:8,mode:'Instruction',instructor:'Teacher'}]},faculty={id:'teacher',kind:'staff',name:'Teacher',accessRole:'Instructor',campusIds:['gso']};
+ const records=[campus,s,faculty];assert.deepEqual(dutyWindows(s,records,date).map(w=>[w.start,w.end]),[['07:00','12:00'],['12:00','13:00'],['13:00','16:00']]);
+ const check=dutyChange({id:dutyId('gso','learner',date),studentId:'learner',campusId:'gso',date,status:'Present'},undefined,records,'Instructor','teacher@test.example',date+'T12:05:00Z');
+ assert.equal(check.status,'Present');assert.equal(check.checkedAt,date+'T12:05:00Z');assert.equal(check.sessions,undefined);assert.throws(()=>dutyChange({...check,status:'Voided',reason:'Mistaken check-in'},check,records,'Instructor','x',date+'T12:10:00Z'),/management/);
+ const input={employeeId:'teacher',skill:'Classroom',source:'Documented fictional daily training evidence',start:'07:00',end:'12:00',breakMinutes:0};
+ const split=historicalSplitCorrection(s,records,'original',[input,{...input,skill:'Pre-trip inspection',start:'13:00',end:'16:00'}]);assert.equal(split.length,3);assert.equal(split[0].hours,0);assert.equal(split[1].hours+split[2].hours,8);assert.equal(split[2].phase,'Yard');
+ assert.throws(()=>historicalSplitCorrection(s,records,'original',[input,{...input,start:'10:00',end:'13:00'}]),/overlap/);
+ const empty={...s,sessions:[]},checkedRecords=[campus,empty,faculty,check];const actual=checkedInDailyActivities(empty,checkedRecords,date,[{...input,end:'08:00'}],date+'T14:00:00Z');assert.equal(actual[0].hours,1);assert.throws(()=>checkedInDailyActivities(empty,checkedRecords,date,[input],date+'T14:00:00Z'),/future/);
+ console.log('PASS daily check-in, lunch windows and immutable multi-activity corrections');
+}

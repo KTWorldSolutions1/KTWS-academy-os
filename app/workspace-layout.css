@@ -322,3 +322,7 @@
 .daily-evidence-line{display:flex;flex-direction:column;gap:4px;padding:9px 0;border-bottom:1px solid var(--line,#cbd5e1)}
 .daily-evidence-line p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 .daily-evidence h4{margin:12px 0 4px}
+.truck-focus-head{scroll-margin-top:18px;border-left:4px solid var(--accent,#1475c9);margin-bottom:12px}
+.truck-focus-head .sectionhead h2{margin:0}.truck-focus-head .sectionhead p{margin:4px 0 0}
+.student-duty-log{padding:12px;border:1px solid var(--school-border);border-radius:12px;margin:10px 0}.student-duty-log h4{margin:0}
+.duty-timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}.duty-timeline>div{padding:10px;border-radius:8px;display:grid;gap:4px;background:var(--school-surface-alt,#e7edf3);border-left:4px solid #267bc4}.duty-timeline .duty-lunch{border-color:#a69983;background:var(--school-surface-alt,#efebe7)}.duty-segment{border:1px solid var(--school-border);padding:12px;border-radius:8px;margin:10px 0}.duty-editor{margin-top:12px}.duty-editor textarea{width:100%}

@@ -32,6 +32,12 @@ export function blockCalendar(date:string,start:string,end:string,minutes:number
   'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Academy training','TRIGGER:-PT'+minutes+'M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
 }
 
+/** Greensboro's updated full-day schedule applies from its requested effective date. */
+export function fullDayWindows(records:R[],campusId:string,date:string){
+ const noon=date>='2026-12-29'&&records.some(c=>c.kind==='campuses'&&c.id===campusId&&/greensboro/i.test(c.name));
+ return noon?[['07:00','12:00'],['13:00','16:00']]:[['07:00','11:00'],['12:00','16:00']];
+}
+
 // Publish only the student's own windows. Never expose roster IDs, staff
 // assignments or another student's confirmation status to the portal.
 export function studentGroupWindows(student:R,records:R[],from:string){
@@ -42,7 +48,7 @@ export function studentGroupWindows(student:R,records:R[],from:string){
   if(day.campusId!==student.campusId||day.date<from)continue;
   const date=day.date;
   if(Array.isArray(day.fullDay)&&day.fullDay.includes(student.id)){
-   for(const [start,end] of [['07:00','11:00'],['12:00','16:00']])
+   for(const [start,end] of fullDayWindows(records,student.campusId,date))
     windows.push({date,start,end,label:'Full-day group'});
   }
   for(const slot of Array.isArray(day.blocks)?day.blocks:[]){

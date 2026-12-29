@@ -62,10 +62,11 @@ export function dailyStudentEvidence(records:R[],campusId:string,day:string,empl
   const evaluations=(student.evaluations||[]).filter((x:any)=>x.date===day&&instructorMatches(x));
   const assignments=crews.filter(x=>x.studentIds?.includes(student.id));
   const planned=plans.filter(x=>x.studentId===student.id);
+  const duty=records.find(x=>x.kind==='student-duty-days'&&inCampus(x)&&x.studentId===student.id&&x.status==='Present'&&instructorMatches(x));
   const totals=attendanceTotals({...student,sessions});
   const minutes=(mode:string)=>Math.round(yard.filter(x=>x.status==='Completed'&&x.mode===mode).reduce((n,x)=>n+Number(x.minutes||0),0)*100)/100;
-  return {student,sessions,yard,evaluations,assignments,planned,totals,yardDriving:minutes('Driving'),yardObservation:minutes('Observing'),preTrip:minutes('Pre-trip')};
- }).filter(x=>x.sessions.length||x.yard.length||x.evaluations.length||x.assignments.length||x.planned.length).sort((a,b)=>a.student.name.localeCompare(b.student.name));
+  return {student,sessions,yard,evaluations,assignments,planned,duty,totals,yardDriving:minutes('Driving'),yardObservation:minutes('Observing'),preTrip:minutes('Pre-trip')};
+ }).filter(x=>x.sessions.length||x.yard.length||x.evaluations.length||x.assignments.length||x.planned.length||x.duty).sort((a,b)=>a.student.name.localeCompare(b.student.name));
  const handoffs=records.filter(r=>r.kind==='yard-handoffs'&&inCampus(r)&&r.status==='Submitted'&&instructorMatches(r));
  return {students,handoffs,name};
 }
