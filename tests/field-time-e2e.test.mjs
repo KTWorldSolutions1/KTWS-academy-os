@@ -7,6 +7,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {roadGroupSession} from '../lib/road-group.ts';
 import {crewId,crewKind} from '../lib/field-crew.ts';
 import {fieldClock} from '../lib/field-time.ts';
+import {classroomColumns,exchangeCSV,previewClassroom,instructionalExchange} from '../lib/polischool-bridge.ts';
 const dir=mkdtempSync(join(tmpdir(),'academy-field-time-'));
 process.env.ACADEMY_TEST='true';process.env.PUBLIC_ORIGIN='https://academy.test';process.env.RECORDS_ENCRYPTION_KEY='ab'.repeat(32);process.env.ACADEMY_DATA_DIR=dir;
 const {handle}=await import('../dist-server/index.js');
@@ -40,6 +41,22 @@ try{
  assert.equal(fresh.body.records.find(r=>r.id==='active').status,'In progress');assert.equal(fresh.body.records.find(r=>r.id==='done').timeCorrections.length,1);
  assert.notEqual((await submit(batch)).status,200,'Same stale batch cannot be submitted twice');
  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM audit WHERE record_id='done'").get().n,1);
+ // Reviewed classroom source import preserves the existing canonical attendance ledger.
+ const classroom={...yardStudent,id:'classroom-student',name:'Classroom student',studentNumber:'C-101',status:'Classroom',revision:1};
+ db.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(classroom.id,classroom.kind,JSON.stringify(classroom),timestamp);
+ const source=(await response(await send('/api/records',null,managerCookie))).body.records;
+ const raw=exchangeCSV(classroomColumns,[[classroom.studentNumber,'synthetic-poli-id',date,'Present','07:00','11:00','0','4',ed.email,'Synthetic original classroom register verified']]);
+ const review=previewClassroom(raw,source,campusId,new Date().toISOString());assert.deepEqual(review.errors,[]);
+ assert.equal((await submit(review.updates,edCookie)).status,409);
+ const classroomSaved=await submit(review.updates);assert.equal(classroomSaved.status,200,JSON.stringify(classroomSaved.body));
+ const afterImport=(await response(await send('/api/records',null,managerCookie))).body.records;
+ const entry=afterImport.find(r=>r.id===classroom.id).sessions[0];
+ assert.equal(entry.hours,4);assert.equal(entry.recordedBy,manager.email);
+ assert.equal(previewClassroom(raw,afterImport,campusId,new Date().toISOString()).skipped.length,1);
+ assert.notEqual((await submit(review.updates)).status,200);
+ const exchange=instructionalExchange(afterImport,campusId,date,date);
+ assert.equal(exchange.importedClassroom,1);assert.equal(exchange.fieldCount,4);assert.equal(exchange.turnCount,1);
+ console.log('PASS authenticated classroom source import, instructor denial, server audit, duplicate denial, consolidated field export.');
  // Independent truck assignments use the current campus date and never create student hours.
  const today=fieldClock(new Date().toISOString(),'America/New_York').date;
  const makeCrew=(truck,staff,phase,studentIds,status='Active')=>({id:crewId(campusId,truck.id,today),kind:crewKind,name:truck.name+' crew',campusId,date:today,unitId:truck.id,employeeId:staff.id,phase,studentIds,status});

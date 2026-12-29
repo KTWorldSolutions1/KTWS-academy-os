@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3678,
+  "jsxSites": 3694,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -449,6 +449,8 @@
     "tests/operations.test.mjs",
     "tests/owner-demo.test.mjs",
     "tests/partner-portal.test.mjs",
+    "tests/polischool-bridge-browser.mjs",
+    "tests/polischool-bridge.test.mjs",
     "tests/presentation-readiness.test.mjs",
     "tests/render.test.mjs",
     "tests/road-categories.test.mjs",
@@ -835,9 +837,9 @@
    "actions": [],
    "steps": [
     "Select the campus training day.",
-    "Compare assignments with actual sessions, missing assessments and truck checks. Follow each exception to its source.",
-    "Refresh the daily review and hand off any unresolved items.",
-    "Never fill gaps from scheduled durations."
+    "Compare assignments with actual sessions, missing assessments and truck checks. Follow each exception to its source. Managers can expand PoliSchool instructional exchange, download the school-owned classroom template and preview dated attendance from a verified source. Match student numbers and instructor emails before confirming.",
+    "Refresh the daily review and hand off any unresolved items. In the exchange select the reporting date range and download yard and road attendance, maneuver evidence and combined dated hours. Review before sharing.",
+    "Never fill gaps from scheduled durations or add cumulative source totals. Direct PoliSchool synchronization is not connected; the exports are not a confirmed vendor import format."
    ],
    "href": "https://academy.ktworldsolutions.com/?view=closeout",
    "roles": [
@@ -849,8 +851,8 @@
    ],
    "taskType": "Daily",
    "prerequisite": "Select the campus training day.",
-   "expected": "Refresh the daily review and hand off any unresolved items.",
-   "limitations": "Never fill gaps from scheduled durations.",
+   "expected": "Refresh the daily review and hand off any unresolved items. In the exchange select the reporting date range and download yard and road attendance, maneuver evidence and combined dated hours. Review before sharing.",
+   "limitations": "Never fill gaps from scheduled durations or add cumulative source totals. Direct PoliSchool synchronization is not connected; the exports are not a confirmed vendor import format.",
    "related": [
     "school-transfers",
     "dispatch",
@@ -1641,6 +1643,8 @@
     "tests/notifications.test.mjs",
     "tests/partner-portal.test.mjs",
     "tests/password-change.test.mjs",
+    "tests/polischool-bridge-browser.mjs",
+    "tests/polischool-bridge.test.mjs",
     "tests/render.test.mjs",
     "tests/role-previews.test.mjs",
     "tests/safety-incidents.test.mjs",
@@ -2451,6 +2455,8 @@
     "tests/outreach-attendance.test.mjs",
     "tests/partner-portal.test.mjs",
     "tests/password-change.test.mjs",
+    "tests/polischool-bridge-browser.mjs",
+    "tests/polischool-bridge.test.mjs",
     "tests/render.test.mjs",
     "tests/role-previews.test.mjs",
     "tests/safety-incidents.test.mjs",
@@ -4989,20 +4995,19 @@
   },
   {
    "id": "polischool",
-   "name": "poliSCHOOL admissions",
+   "name": "poliSCHOOL instructional exchange",
    "category": "Admissions & learning",
    "mode": "Vendor API approval",
-   "summary": "Reconcile school admission records and enrollment without duplicate students.",
+   "summary": "Review classroom attendance and consolidate yard and road instruction without duplicate hours.",
    "features": [
-    "Potential cohort import",
-    "Student identifier mapping",
-    "Change/reconciliation log"
+    "Reviewed classroom CSV import",
+    "Field attendance and instructional evidence exports",
+    "Consolidated dated student hours"
    ],
    "configuration": [
-    "Confirm the school’s exact poliSCHOOL product/vendor",
-    "Obtain supported API/export permissions",
-    "Map students and funding statuses",
-    "Review source-of-truth and data processing agreement"
+    "Confirm the vendor-supported attendance export and import/API format",
+    "Match campus, student number, instructor, source record and curriculum categories",
+    "Confirm authorized access, correction rules and delivery receipts"
    ],
    "officialUrl": "https://www.polis.school/",
    "status": "External dependency required"
@@ -17544,7 +17549,7 @@
   },
   {
    "file": "app/instructor-closeout.tsx",
-   "line": 17,
+   "line": 19,
    "column": 91,
    "owner": "InstructorCloseout",
    "type": "h2",
@@ -17554,7 +17559,7 @@
   },
   {
    "file": "app/instructor-closeout.tsx",
-   "line": 18,
+   "line": 20,
    "column": 42,
    "owner": "InstructorCloseout",
    "type": "select",
@@ -17564,7 +17569,7 @@
   },
   {
    "file": "app/instructor-closeout.tsx",
-   "line": 18,
+   "line": 20,
    "column": 153,
    "owner": "InstructorCloseout",
    "type": "option",
@@ -17574,7 +17579,7 @@
   },
   {
    "file": "app/instructor-closeout.tsx",
-   "line": 18,
+   "line": 20,
    "column": 232,
    "owner": "InstructorCloseout",
    "type": "input",
@@ -17584,7 +17589,7 @@
   },
   {
    "file": "app/instructor-closeout.tsx",
-   "line": 18,
+   "line": 20,
    "column": 328,
    "owner": "InstructorCloseout",
    "type": "select",
@@ -17594,7 +17599,7 @@
   },
   {
    "file": "app/instructor-closeout.tsx",
-   "line": 18,
+   "line": 20,
    "column": 404,
    "owner": "InstructorCloseout",
    "type": "option",
@@ -17604,7 +17609,7 @@
   },
   {
    "file": "app/instructor-closeout.tsx",
-   "line": 18,
+   "line": 20,
    "column": 473,
    "owner": "InstructorCloseout",
    "type": "option",
@@ -17614,7 +17619,7 @@
   },
   {
    "file": "app/instructor-closeout.tsx",
-   "line": 21,
+   "line": 23,
    "column": 32,
    "owner": "InstructorCloseout",
    "type": "h3",
@@ -17624,7 +17629,7 @@
   },
   {
    "file": "app/instructor-closeout.tsx",
-   "line": 25,
+   "line": 27,
    "column": 4,
    "owner": "InstructorCloseout",
    "type": "button",
@@ -22555,6 +22560,167 @@
    "label": "Save source attendance snapshots",
    "handler": "{save}",
    "disabled": "{busy||!reviewed||!!errors.length||!rows.length||!asOf}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 22,
+   "column": 37,
+   "owner": "PoliSchoolBridge",
+   "type": "h2",
+   "label": "PoliSchool instructional exchange",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 23,
+   "column": 3,
+   "owner": "PoliSchoolBridge",
+   "type": "details",
+   "label": "{file&&<p>{file}</p>} {preview.errors.map((x,i)=><p key={i} className=\"error\">{x}</p>)} {preview.skipped.map((x,i)=><p key={i} className=\"muted\">",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 23,
+   "column": 12,
+   "owner": "PoliSchoolBridge",
+   "type": "summary",
+   "label": "Import reviewed classroom attendance",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 25,
+   "column": 4,
+   "owner": "PoliSchoolBridge",
+   "type": "button",
+   "label": "Download classroom exchange template",
+   "handler": "{()=>download('classroom-exchange-template.csv',exchangeCSV(classroomColumns,[]))}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 26,
+   "column": 35,
+   "owner": "PoliSchoolBridge",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>void load(e.target.files?.[0])}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 28,
+   "column": 34,
+   "owner": "PoliSchoolBridge",
+   "type": "textarea",
+   "label": "{classroomColumns.join(',')}",
+   "handler": "{e=>{setRaw(e.target.value);setConfirmed('');setMessage('');}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 31,
+   "column": 55,
+   "owner": "PoliSchoolBridge",
+   "type": "table",
+   "label": "Inspect enclosing component",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 32,
+   "column": 37,
+   "owner": "PoliSchoolBridge",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>setConfirmed(e.target.checked?fingerprint:'')}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 33,
+   "column": 4,
+   "owner": "PoliSchoolBridge",
+   "type": "button",
+   "label": "Save verified classroom entries",
+   "handler": "{()=>void save()}",
+   "disabled": "{busy||!approved||!!preview.errors.length||!preview.updates.length}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 36,
+   "column": 3,
+   "owner": "PoliSchoolBridge",
+   "type": "details",
+   "label": "{!data.valid?<p className=\"notice\">Choose a valid date range of at most 93 days.</p>:<> <div className=\"closeout-metrics\"><div><strong>{data.clas",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 36,
+   "column": 12,
+   "owner": "PoliSchoolBridge",
+   "type": "summary",
+   "label": "Field training export and consolidated reports",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 38,
+   "column": 41,
+   "owner": "PoliSchoolBridge",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>setFrom(e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 38,
+   "column": 143,
+   "owner": "PoliSchoolBridge",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>setTo(e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 42,
+   "column": 35,
+   "owner": "PoliSchoolBridge",
+   "type": "button",
+   "label": "Download yard &amp; road attendance",
+   "handler": "{()=>download('field-attendance-'+suffix,data.fieldsCSV)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 42,
+   "column": 167,
+   "owner": "PoliSchoolBridge",
+   "type": "button",
+   "label": "Download maneuver records &amp; notes",
+   "handler": "{()=>download('field-instruction-evidence-'+suffix,data.evidenceCSV)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 42,
+   "column": 313,
+   "owner": "PoliSchoolBridge",
+   "type": "button",
+   "label": "Download combined student hours",
+   "handler": "{()=>download('consolidated-instruction-'+suffix,data.summaryCSV)}",
    "status": "Partially implemented"
   },
   {
@@ -44801,13 +44967,13 @@
   },
   {
    "file": "app/api/records/route.ts",
-   "line": 59,
+   "line": 60,
    "name": "GET",
    "path": "/api/records"
   },
   {
    "file": "app/api/records/route.ts",
-   "line": 60,
+   "line": 61,
    "name": "POST",
    "path": "/api/records"
   },
@@ -45408,7 +45574,7 @@
   },
   {
    "file": "app/instructor-closeout.tsx",
-   "line": 8,
+   "line": 10,
    "name": "InstructorCloseout"
   },
   {
@@ -45520,6 +45686,11 @@
    "file": "app/polischool-audit.tsx",
    "line": 10,
    "name": "PoliSchoolAudit"
+  },
+  {
+   "file": "app/polischool-bridge.tsx",
+   "line": 6,
+   "name": "PoliSchoolBridge"
   },
   {
    "file": "app/production-readiness.tsx",
@@ -47402,6 +47573,31 @@
    "name": "historicalLedger"
   },
   {
+   "file": "lib/polischool-bridge.ts",
+   "line": 53,
+   "name": "previewClassroom"
+  },
+  {
+   "file": "lib/polischool-bridge.ts",
+   "line": 81,
+   "name": "classroomImportIssue"
+  },
+  {
+   "file": "lib/polischool-bridge.ts",
+   "line": 103,
+   "name": "classroomWatchIssue"
+  },
+  {
+   "file": "lib/polischool-bridge.ts",
+   "line": 114,
+   "name": "exchangeCSV"
+  },
+  {
+   "file": "lib/polischool-bridge.ts",
+   "line": 118,
+   "name": "instructionalExchange"
+  },
+  {
    "file": "lib/presentation-demo.ts",
    "line": 190,
    "name": "sceneDurationMs"
@@ -48717,6 +48913,8 @@
   "tests/password-change.test.mjs",
   "tests/payroll-csv.test.mjs",
   "tests/payroll-intervals.test.mjs",
+  "tests/polischool-bridge-browser.mjs",
+  "tests/polischool-bridge.test.mjs",
   "tests/presentation-readiness.test.mjs",
   "tests/quick-clock-tpr.test.mjs",
   "tests/render.test.mjs",

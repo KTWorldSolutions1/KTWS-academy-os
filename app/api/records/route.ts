@@ -1,3 +1,4 @@
+import {classroomImportIssue,classroomSource,classroomWatchIssue} from '../../../lib/polischool-bridge';
 import {verifiedEntries} from '../../../lib/verified-time';
 import {campusZone as watchZone} from '../../../lib/academy-one';
 import {decide,authority,decisionFor} from '../../../lib/management';
@@ -98,6 +99,17 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
     if(list[1].status!==(change||prior).status)throw Error('The training phase must match the reviewed change.');
    }else if(change)list.push(change);
   }catch(e:any){return Response.json({error:e.message},{status:409})}
+ }
+ const classroomRows=list.filter(s=>s.kind==='students'&&Array.isArray(s.sessions)&&s.sessions.slice(current.find(r=>r.id===s.id)?.sessions?.length||0).some((x:any)=>x?.source===classroomSource||x?.externalAttendanceId!==undefined||String(x?.id).startsWith('poli:')));
+ if(classroomRows.some(s=>!campusAllowed(access.role,access.campusIds,s,current)||!canWrite(access.role,s.kind)||!current.some(r=>r.id===s.id&&campusAllowed(access.role,access.campusIds,r,current))))return Response.json({error:'Classroom import outside authorized campus or role.'},{status:403});
+ const importIssue=classroomImportIssue(list,current,access.role,now);if(importIssue)return Response.json({error:importIssue},{status:409});
+ for(const s of classroomRows){
+  const previous=current.find(r=>r.id===s.id);
+  for(const entry of s.sessions.slice(previous?.sessions?.length||0))if(entry?.source===classroomSource){
+   const watches=await db.prepare("SELECT campus,day,student,state,events FROM training_watch WHERE campus=? AND day=? AND student=? AND state!='Excluded'").bind(s.campusId,entry.date,s.id).all();
+   const conflict=classroomWatchIssue(s,entry,current,watches.results,now);if(conflict)return Response.json({error:conflict},{status:409});
+   Object.assign(entry,{createdAt:now,recordedBy:access.user.email});
+  }
  }
  const roadStudents=list.filter(s=>s.kind==='students'&&Array.isArray(s.sessions)&&s.sessions.slice(current.find(r=>r.id===s.id)?.sessions?.length||0).some((x:any)=>x.source===roadGroupSource||x.roadGroupId!==undefined));
  if(roadStudents.some(s=>!campusAllowed(access.role,access.campusIds,s,current)||!canWrite(access.role,s.kind)))return Response.json({error:'Road group outside authorized campus or role.'},{status:403});

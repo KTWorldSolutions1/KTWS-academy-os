@@ -309,6 +309,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/payroll-intervals.ts` · workIntervals, weeklyCampusMinutes
 - `lib/payroll-overtime.ts` · overtimeEstimate
 - `lib/polischool-audit.ts` · parseAttendanceAudit, attendanceAuditProblem, sourceAttendanceSummary, historicalCeilingIssue, historicalLedger
+- `lib/polischool-bridge.ts` · previewClassroom, classroomImportIssue, classroomWatchIssue, exchangeCSV, instructionalExchange
 - `lib/presentation-demo.ts` · sceneDurationMs, demoTimeToScene
 - `lib/process-form.ts` · formIssue, reviewFields, formData, applicationTemplate, applicationFields
 - `lib/provider-health.ts` · connectionState, probe
