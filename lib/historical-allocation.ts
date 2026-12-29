@@ -1,3 +1,5 @@
+import {fieldClock,fieldZone} from './field-time.ts';
+import {dutyKind} from './student-duty-log.ts';
 import {activeSessions,duration,type RecordData as R} from './training.ts';
 import {sourceAttendanceSummary} from './polischool-audit.ts';
 import {attendanceWeek} from './attendance.ts';
@@ -25,13 +27,13 @@ export function intervalIssues(s:R,row:any,records:R[]){
  if(driving&&local.some(x=>['training-assignments','test-bookings'].includes(x.kind)&&x.studentId!==s.id&&x.status!=='Cancelled'&&overlaps(x)&&(x.unitId===row.unitId||row.phase==='Road'&&row.employeeId&&row.employeeId===x.employeeId)))issues.add('Reserved instructor or vehicle');
  return [...issues];
 }
-export function historicalEntry(s:R,records:R[],input:any){
+export function historicalEntry(s:R,records:R[],input:any,checkedIn=false){
  const source=sourceAttendanceSummary(s,records),ref=String(input.source||'').trim(),date=input.date,skill=input.skill;
  const original=input.replaceId?activeSessions(s).find((x:any)=>x.id===input.replaceId):undefined;
  if(input.replaceId&&(!original||original.date!==date||!attended(original)))throw Error('Select an active attended entry on this date.');
  const cutoff=source?.asOf||'';
- if((!source&&!original)||!s.campusId||!records.some(r=>r.kind==='campuses'&&r.id===s.campusId)||
- !historicalCategories.includes(skill)||!attendanceWeek(date||'').length||(!original&&(!s.startDate||date<s.startDate||date>cutoff))||ref.length<20)throw Error('Confirm the original date, category and source including the attendance reference (20 characters minimum).');
+ if((!source&&!original&&!checkedIn)||!s.campusId||!records.some(r=>r.kind==='campuses'&&r.id===s.campusId)||
+ !historicalCategories.includes(skill)||!attendanceWeek(date||'').length||(!original&&(!s.startDate||date<s.startDate||!checkedIn&&date>cutoff))||ref.length<20)throw Error('Confirm the original date, category and source including the attendance reference (20 characters minimum).');
  const faculty=records.find(r=>r.id===input.employeeId&&r.kind==='staff'&&r.campusIds?.includes(s.campusId)&&['Instructor','Campus manager'].includes(r.accessRole));
  if(!faculty)throw Error('Match the instructor to an existing campus instructor.');
  const drive=['Range driving','Public road','Night driving'].includes(skill);
@@ -40,13 +42,13 @@ export function historicalEntry(s:R,records:R[],input:any){
  if(timed&&(![input.start,input.end].every(value=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))||input.hours&&Number(input.hours)!==hours))throw Error('Use valid clock times and remove any conflicting duration.');
  if(!Number.isFinite(hours)||hours<=0||hours>12||(!timed&&(drive||phase==='Road'))||timed&&(!input.start||!input.end||input.end<=input.start||!Number.isInteger(Number(input.breakMinutes||0))||Number(input.breakMinutes||0)<0))throw Error('Use actual times for driving or road attendance. Check duration and breaks.');
  if(drive&&!records.some(r=>r.kind==='fleet'&&r.id===input.unitId&&r.campusId===s.campusId))throw Error('Match the training vehicle.');
- const available=source&&date<=cutoff?Math.max(0,source.difference)+(original?Number(original.hours):0):original?Number(original.hours):0;
+ const available=source&&date<=cutoff?Math.max(0,source.difference)+(original?Number(original.hours):0):original?Number(original.hours):checkedIn?12:0;
  if(hours>available+0.00001&&(!original||source&&date<=cutoff))throw Error('This would exceed the original cumulative balance. Correct conflicting entries first.');
  const same=activeSessions(s).filter((x:any)=>x.date===date&&x.id!==original?.id);
  if(same.some((x:any)=>!attended(x)||!timed||!x.start||!x.end))throw Error('Review the existing attendance or absence before allocating this day.');
  const session={id:crypto.randomUUID(),date,phase,skill,instructor:faculty.name,employeeId:faculty.id,unitId:drive?input.unitId:undefined,
   mode:drive?'Student driving':skill.endsWith('observation')?'Observation':'Instruction',attendance:'Present',studentOperatedVehicle:drive,
-  ...(timed?{start:input.start,end:input.end,breakMinutes:Number(input.breakMinutes||0)}:{}),hours,reconciliationSource:ref,notes:ref,
+  ...(timed?{start:input.start,end:input.end,breakMinutes:Number(input.breakMinutes||0)}:{}),hours,reconciliationSource:ref,notes:String(input.notes||ref).trim().slice(0,2000),
   ...(skill==='Night driving'?{nightDrivingHours:hours,nightDrivingEvidence:ref}:{}),historicalAllocation:true};
  const conflict=intervalIssues(s,original?{...session,correctionOf:original.id}:session,records);
  if(conflict.length)throw Error(conflict.join(', '));
@@ -60,4 +62,33 @@ export function historicalCorrection(s:R,records:R[],input:any){
  const entry=historicalEntry(s,records,{...input,date:original.date});
  const voidEntry={id:crypto.randomUUID(),date:original.date,phase:original.phase,attendance:'Voided',hours:0,instructor:original.instructor,correctionOf:original.id,correctionReason:entry.reconciliationSource,mode:original.mode};
  return [voidEntry,entry];
+}
+
+/** Replace one reviewed attendance segment with actual non-overlapping time/activity rows.
+ * Original evidence and source ceilings remain intact. Lunch is omitted from credited rows. */
+export function historicalSplitCorrection(s:R,records:R[],replaceId:string,inputs:any[]){
+ const original=activeSessions(s).find((x:any)=>x.id===replaceId);
+ if(!original||!attended(original)||!Array.isArray(inputs)||inputs.length<1||inputs.length>24)throw Error('Choose an original attended entry and 1–24 documented segments.');
+ const entries=inputs.map(input=>historicalEntry(s,records,{...input,replaceId,date:original.date}));
+ if(entries.length>1&&entries.some(e=>!e.start||!e.end))throw Error('Each split segment must have actual start and end times.');
+ const sorted=[...entries].sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+ if(sorted.some((e,i)=>i>0&&sorted[i-1].end>e.start))throw Error('Training segments overlap.');
+ const total=entries.reduce((n,e)=>n+Number(e.hours),0),source=sourceAttendanceSummary(s,records);
+ if(total>12||source&&original.date<=source.asOf&&total>Number(original.hours)+Math.max(0,source.difference)+0.00001)throw Error('Split time exceeds the documented source balance or 12-hour daily limit.');
+ const reason=entries.map(e=>e.reconciliationSource).filter((v,i,a)=>a.indexOf(v)===i).join('; ').slice(0,2000);
+ const voidEntry={id:crypto.randomUUID(),date:original.date,phase:original.phase,attendance:'Voided',hours:0,instructor:original.instructor,correctionOf:original.id,correctionReason:reason,mode:original.mode};
+ return [voidEntry,...sorted.map((e,i)=>{if(i===0)return e;const {missedHours,...rest}=e;return {...rest,attendance:'Present'};})];
+}
+
+/** Explicitly posted activity following a recorded presence check-in. Never fills time automatically. */
+export function checkedInDailyActivities(s:R,records:R[],date:string,inputs:any[],now:string){
+ const check=records.find(r=>r.kind===dutyKind&&r.campusId===s.campusId&&r.studentId===s.id&&r.date===date&&r.status==='Present');
+ const clock=fieldClock(now,fieldZone(records,s.campusId));
+ if(!check||date>clock.date||!inputs.length||inputs.length>24||activeSessions(s).some((x:any)=>x.date===date&&!attended(x)))throw Error('A valid presence check-in and reviewed actual activity are required.');
+ if(inputs.some(x=>!x.start||!x.end||date===clock.date&&x.end>clock.time.slice(0,5)))throw Error('Enter completed actual time intervals, not future schedule hours.');
+ const rows=inputs.map(x=>({...historicalEntry(s,records,{...x,date,replaceId:undefined},true),dailyActivity:true})).sort((a,b)=>a.start.localeCompare(b.start));
+ if(rows.some((x,i)=>i>0&&rows[i-1].end>x.start))throw Error('Training segments overlap.');
+ const total=rows.reduce((n,x)=>n+x.hours,0),existing=activeSessions(s).filter((x:any)=>x.date===date&&attended(x)).reduce((n,x)=>n+Number(x.hours),0);
+ const source=sourceAttendanceSummary(s,records);if(existing+total>12||source&&date<=source.asOf&&total>Math.max(0,source.difference)+0.00001)throw Error('Daily activity exceeds the documented balance or 12-hour limit.');
+ return rows;
 }

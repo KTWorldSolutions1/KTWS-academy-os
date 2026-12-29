@@ -1,5 +1,5 @@
 import type {RecordData as R} from './training.ts';
-import {publishedRotationDays,validCalendarDay as validDay} from './group-plan.ts';
+import {publishedRotationDays,fullDayWindows,validCalendarDay as validDay} from './group-plan.ts';
 export type CalendarEntry={id:string;date:string;label:string;category:string;campusId:string;status:string;private?:boolean;description?:string;endDate?:string;startTime?:string;endTime?:string;studentIds?:string[];coverageNote?:string};
 export const ANNOUNCEMENT_LEVELS=['Information','Important','Urgent'] as const;
 export const ANNOUNCEMENT_AUDIENCES=['Students','Staff','Everyone'] as const;
@@ -65,8 +65,9 @@ export function rotationCalendarEntries(records:R[],year:number,month:number):Ca
     label:start+'–'+end+' '+category,category,status,description,studentIds:students.map(s=>s.id),coverageNote});
   };
   const full=studentRows(day.fullDay);
-  if(full.length)for(const [start,end] of [['07:00','11:00'],['12:00','16:00']])add(start,end,'Full-day training','Scheduled',
-    'Regular group: '+full.map(s=>s.name).join(', ')+' · Lunch 11:00–12:00'+classroom+' · Refer to supplemental blocks for proposed instructor coverage.',full,(c?'Incoming classroom: '+c+' · ':'')+'Refer to supplemental blocks for proposed instructor coverage.');
+  const [am,pm]=fullDayWindows(records,day.campusId,day.date);
+  if(full.length)for(const [start,end] of [am,pm])add(start,end,'Full-day training','Scheduled',
+    'Regular group: '+full.map(s=>s.name).join(', ')+' · Lunch '+am[1]+'–'+pm[0]+classroom+' · Refer to supplemental blocks for proposed instructor coverage.',full,(c?'Incoming classroom: '+c+' · ':'')+'Refer to supplemental blocks for proposed instructor coverage.');
   for(const [i,slot] of (Array.isArray(day.blocks)?day.blocks:[]).entries()){
    if(!slot||!safeTime(slot.start)||!safeTime(slot.end)||slot.start>=slot.end||!Array.isArray(slot.studentIds))continue;
    const students=studentRows(slot.studentIds),names=students.map(s=>s.name);

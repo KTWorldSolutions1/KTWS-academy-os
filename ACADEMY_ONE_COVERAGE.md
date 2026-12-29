@@ -273,9 +273,9 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/forecast.ts` · forecast
 - `lib/funding-invoices.ts` · invoiceIssue, invoicePrintable, sponsorshipRoom, linkedInvoiceIssue, chargeLinkIssue
 - `lib/greensboro-class-a-cadence.ts` · greensboroClassroomTeachingDays, qualifyingClassroomMinutes, classroomBridgeStatus
-- `lib/group-plan.ts` · publishedRotationDays, closureConflict, blockCalendar, studentGroupWindows
+- `lib/group-plan.ts` · publishedRotationDays, closureConflict, blockCalendar, fullDayWindows, studentGroupWindows
 - `lib/growth.ts` · validGrowthDate, contactAvailability, partnershipQueue, validateGrowth, preserveGrowth, possibleDuplicate, referralBundle, linkReferralBundle, growthLinkProblem, sourcePerformance, dueGrowth
-- `lib/historical-allocation.ts` · intervalIssues, historicalEntry, historicalCorrection
+- `lib/historical-allocation.ts` · intervalIssues, historicalEntry, historicalCorrection, historicalSplitCorrection, checkedInDailyActivities
 - `lib/historical-theory.ts` · historicalTheoryFor, historicalFacts, practiceCount, validHistoricalDate, academicReviewIssue, historicalExamIssue
 - `lib/innovation-analytics.ts` · innovationCounts, phaseOf
 - `lib/instructional-outbox.ts` · reviewInstruction, manualDay, comparisonCSV
@@ -341,6 +341,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/storage.ts` · database, bucket
 - `lib/stripe-billing.ts` · stripeConfig, verifyStripeSignature, stripePaymentIntent, safeStripeSession, createStripeCheckout
 - `lib/student-documents.ts` · latestEvidence, missingDocumentCategories, requestedDocumentCategories, documentChecklist, safeStudentDocuments, profilePhotoKey
+- `lib/student-duty-log.ts` · dutyWindows, dutyChange
 - `lib/student-journey.ts` · currentJourneyStage, studentJourney
 - `lib/student-lifecycle.ts` · studentLifecycle
 - `lib/student-messaging.ts` · cleanMessageTemplate, expandMessageTemplate, checkBatchRequest

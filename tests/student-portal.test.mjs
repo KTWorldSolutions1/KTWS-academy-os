@@ -105,7 +105,7 @@ try{
  assert.match(windows({...sc,campusId:a.id})[0].label,/Conditional/);
  assert.equal(windows({...sc,campusId:a.id},[{...day,blocks:[{...day.blocks[1],conditional:false,confirmationPending:true}]}])[0].label,'Confirmation pending');
  const portal=await json(send('/api/student/portal',null,active.cookie));assert.equal(portal.status,200,JSON.stringify(portal.body));
- assert.deepEqual(portal.body.student.groupWindows.map(x=>[x.start,x.end]),[['07:00','11:00'],['12:00','16:00']]);
+ assert.deepEqual(portal.body.student.groupWindows.map(x=>[x.start,x.end]),[['07:00','12:00'],['13:00','16:00']]);
  for(const value of [sb.id,sc.id,'PRIVATE STAFF'])assert.ok(!JSON.stringify(portal.body.student.groupWindows).includes(value));
  assert.equal(portal.body.student.name,'Fictional learner');
  // Academy One uses the actual student session, campus and protected approval path.
