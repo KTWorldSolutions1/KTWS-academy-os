@@ -263,3 +263,51 @@
 .field-crew-person small { display:block; }
 .field-crew-picker { max-height:280px; overflow:auto; margin-bottom:12px; }
 .field-crew-picker .field-crew-person { justify-content:flex-start; }
+
+/* Truck command: summary first; edit and record workspaces only when requested. */
+.truck-board-stats { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 20px }
+.truck-board-stats>div { border:1px solid var(--school-border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px }
+.truck-board-stats strong { font-size:1.6rem;line-height:1.2;font-variant-numeric:tabular-nums }
+.truck-board-stats span,.truck-board-heading span,.truck-card-meta,.truck-started { font-size:.86rem;color:var(--school-muted,currentColor) }
+.truck-board-heading { display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 10px }
+.truck-board-heading h3,.truck-card-head h3 { margin:0 }
+.truck-idle { margin:18px 0 0 }
+.truck-idle summary { padding:12px 0;cursor:pointer;font-weight:650 }
+.truck-card { border-top:4px solid #64748b;display:flex;flex-direction:column;gap:12px }
+.truck-card-yard { border-top-color:#7c3aed }
+.truck-card-road { border-top-color:#07836a }
+.truck-card-selected { outline:2px solid #64748b;outline-offset:2px }
+.truck-card-head,.truck-card-meta,.truck-live-turn,.truck-activity-footer { display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap }
+.truck-type { display:block;font-size:.82rem;margin-top:4px;font-weight:600 }
+.truck-status { border-radius:999px;border:1px solid var(--school-border);padding:5px 9px;font-size:.8rem;font-weight:700 }
+.truck-status-active { color:#136b35;background:#dcfce7;border-color:#bbf7d0 }
+.truck-started { margin:0 }
+.truck-activity { border:1px solid var(--school-border);border-radius:9px;padding:10px;display:grid;gap:8px }
+.truck-activity-label { font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.045em;display:block;margin-bottom:3px }
+.truck-live-turn span { display:block;font-size:.84rem }
+.truck-time { font-variant-numeric:tabular-nums;white-space:nowrap;font-size:1.05rem }
+.truck-activity p { margin:0 }
+.truck-activity-footer { font-size:.82rem;border-top:1px solid var(--school-border);padding-top:8px }
+.truck-roster-names { display:flex;flex-wrap:wrap;gap:6px }
+.truck-roster-names>span { border:1px solid var(--school-border);border-radius:6px;padding:5px 8px;max-width:100%;overflow-wrap:anywhere;font-size:.86rem }
+.truck-roster-names small,.truck-eligibility { font-size:.76rem }
+.truck-eligibility { margin:0 }
+.truck-card-actions { display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto }
+.truck-card-actions .primary { flex:1 1 auto }
+.truck-edit { border-top:1px solid var(--school-border);padding-top:12px }
+.truck-edit h4 { margin:0 0 8px }
+.truck-workspace-nav { display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 }
+.truck-workspace[hidden] { display:none!important }
+.truck-workspace>.panel { margin-bottom:12px }
+.truck-overview-hint { margin:12px 0 }
+@media(max-width:560px){.truck-board-stats>div{padding:8px}.truck-board-stats strong{font-size:1.35rem}.truck-board-stats span{font-size:.75rem}.truck-workspace-nav button{flex:1 1 auto}.truck-card-actions button{flex:1 1 auto}}
+.truck-board-header { display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap }
+.truck-board-header h2,.truck-board-header p { margin:0 0 4px }
+.truck-board-controls { display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap }
+.truck-board-controls label { margin:0 }
+.truck-board-controls select { margin:0;min-width:140px }
+.truck-board-stats { margin:12px 0 14px }
+.truck-board-stats>div { padding:8px 12px;flex-direction:row;align-items:center;gap:8px }
+.truck-board-heading { margin:12px 0 8px }
+.truck-card-head h3 { font-size:1.17rem }
+@media(max-width:560px){.truck-board-stats>div{flex-direction:column;align-items:flex-start;padding:8px;gap:2px}.truck-board-controls label{flex:1 1 100%}}
