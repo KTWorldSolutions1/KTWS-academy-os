@@ -306,7 +306,10 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  console.log('PASS mobile allocation request, pending queue and timeline reload');
  await page.setViewportSize({width:1440,height:960});
  await invoices.getByLabel('Invoice queue').selectOption('Draft');
- const billingStudent=await invoices.getByRole('combobox',{name:'Student',exact:true}).inputValue();
+ // Keep the invoice fixture independent from studentSave's s11 cohort tuition fixture.
+ // Record ordering changes as other browser scenarios save and reload profiles.
+ const billingStudent='s7';
+ await invoices.getByRole('combobox',{name:'Student',exact:true}).selectOption(billingStudent);
  const chargeResponse=await ctx.request.post(origin+'/api/billing',{headers:{Origin:origin},data:{action:'create-charge',studentId:billingStudent,category:'Tuition',description:'Fictional invoice comparison',amountCents:2111}});
  assert.equal(chargeResponse.status(),200);
  const linkedCharge=(await chargeResponse.json()).id;
