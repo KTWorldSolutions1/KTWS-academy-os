@@ -469,7 +469,8 @@
     "tests/training-dispatch.test.mjs",
     "tests/training.test.mjs",
     "tests/tuition-baseline.test.mjs",
-    "tests/workspace-parity.test.mjs"
+    "tests/workspace-parity.test.mjs",
+    "tests/yard-turns-operations.test.mjs"
    ],
    "dependencies": "Signed-in role, campus and record access"
   },
@@ -1383,7 +1384,8 @@
     "tests/signature-browser.mjs",
     "tests/staff-availability.test.mjs",
     "tests/staff-credentials.test.mjs",
-    "tests/training-dispatch.test.mjs"
+    "tests/training-dispatch.test.mjs",
+    "tests/yard-turns-operations.test.mjs"
    ],
    "dependencies": "Signed-in role, campus and record access"
   },
@@ -1650,7 +1652,8 @@
     "tests/student-portal.test.mjs",
     "tests/student-profile-avatar.test.mjs",
     "tests/tpr-preflight.test.mjs",
-    "tests/training-dispatch.test.mjs"
+    "tests/training-dispatch.test.mjs",
+    "tests/yard-turns-operations.test.mjs"
    ],
    "dependencies": "Signed-in role, campus and record access"
   },
@@ -2459,7 +2462,8 @@
     "tests/student-portal.test.mjs",
     "tests/student-profile-avatar.test.mjs",
     "tests/tpr-preflight.test.mjs",
-    "tests/training-dispatch.test.mjs"
+    "tests/training-dispatch.test.mjs",
+    "tests/yard-turns-operations.test.mjs"
    ],
    "dependencies": "Signed-in role, campus and record access"
   },
@@ -47920,6 +47924,7 @@
   "tests/tuition-baseline.test.mjs",
   "tests/wioa-portal-access.test.mjs",
   "tests/worker-target.test.mjs",
-  "tests/workspace-parity.test.mjs"
+  "tests/workspace-parity.test.mjs",
+  "tests/yard-turns-operations.test.mjs"
  ]
 }
