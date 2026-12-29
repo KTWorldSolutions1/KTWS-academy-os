@@ -5,10 +5,11 @@ import {activeSessions,instructionHours,today,type RecordData as R} from './trai
 import {instructorCredentialWarnings} from './staff-credentials.ts';
 import {unresolvedVehicleDefects} from './training-dispatch.ts';
 import {trainingManeuvers,reportFriday} from './campus-workflows.ts';
+import {crewKind,crewChange} from './field-crew.ts';
 import {fieldInterval,fieldZone,yardIntervalConflict,roadEvidenceConflictsWithYard} from './field-time.ts';
 
 export const yardActivities=['Pre-trip inspection',...trainingManeuvers,'Shifting'];
-export const yardKinds=['yard-turns','yard-handoffs'];
+export const yardKinds=['yard-turns','yard-handoffs',crewKind];
 export const yardInstructor=(r:R,c:string)=>r.kind==='staff'&&r.status==='Active'&&r.campusIds?.includes(c)&&['Instructor','Campus manager'].includes(r.accessRole);
 const blocking=(message:string,status=400)=>({error:message,status});
 export function supplementalYard(all:R[],studentId:string,campusId:string,date:string){
@@ -34,6 +35,7 @@ function correctYardTime(r:R,old:R|undefined,all:R[],role:string,email:string,no
  return null;
 }
 export function yardChange(r:R,old:R|undefined,all:R[],role:string,email:string,now:string){
+ if(r.kind===crewKind)return crewChange(r,old,all,role,email,now);
  if(r.timeCorrection!==undefined)return correctYardTime(r,old,all,role,email,now);
  if(JSON.stringify(r.timeCorrections||[])!==JSON.stringify(old?.timeCorrections||[]))return blocking('Time correction history is managed by the server.',403);
  const staff=all.find(x=>x.id===r.employeeId&&yardInstructor(x,r.campusId));
@@ -71,6 +73,7 @@ export function yardChange(r:R,old:R|undefined,all:R[],role:string,email:string,
  if(!vehicle||unresolvedVehicleDefects(all,r.unitId).length)return blocking('Choose a ready campus truck with no unresolved defects.',409);
  if(r.status==='Queued'&&all.some(x=>x.kind==='yard-turns'&&x.id!==r.id&&x.date===r.date&&x.studentId===r.studentId&&x.activity===r.activity&&x.mode===r.mode&&['Queued','In progress'].includes(x.status)))return blocking('This student already has this turn queued or in progress. Refresh the board.',409);
  if(r.status==='In progress'){
+  if(all.some(x=>x.kind===crewKind&&x.campusId===r.campusId&&x.status==='Active'&&((x.unitId===r.unitId&&(x.phase!=='Yard'||x.employeeId!==r.employeeId||!x.studentIds?.includes(r.studentId)))||(x.unitId!==r.unitId&&(x.employeeId===r.employeeId||x.studentIds?.includes(r.studentId))))))return blocking('This student, instructor or truck has a different active truck assignment. Update the truck roster first.',409);
   if((staff.expiry&&staff.expiry<r.date)||instructorCredentialWarnings(all,staff.id,r.campusId,r.date).length)return blocking('An instructor credential requires review before starting.',409);
   if(all.some(x=>x.kind==='yard-turns'&&x.id!==r.id&&x.status==='In progress'&&(x.studentId===r.studentId||((r.mode==='Driving'&&x.mode!=='Observing'||x.mode==='Driving'&&r.mode!=='Observing')&&(x.unitId===r.unitId||x.employeeId===r.employeeId)))))return blocking('The student, truck, or instructor already has an active turn.',409);
   Object.assign(r,{startedAt:now});

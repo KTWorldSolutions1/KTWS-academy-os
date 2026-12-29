@@ -3,19 +3,24 @@ import {activeSessions,duration,type RecordData as R} from '../lib/training';
 import {fieldClock,fieldZone} from '../lib/field-time';
 import {roadGroupEligible,roadGroupSession,roadGroupSource} from '../lib/road-group';
 import {yardInstructor} from '../lib/yard-rotation';
+import {campusOf} from '../lib/enterprise';
+import {crewStudentIssue} from '../lib/field-crew';
 
-type Props={campus:R;records:R[];role:string;signedInId?:string;busy:boolean;saveMany:(rows:R[])=>Promise<boolean>};
-export default function RoadGroupLog({campus,records,role,signedInId,busy,saveMany}:Props){
+type Props={crew?:R;campus:R;records:R[];role:string;signedInId?:string;busy:boolean;saveMany:(rows:R[])=>Promise<boolean>};
+export default function RoadGroupLog({crew,campus,records,role,signedInId,busy,saveMany}:Props){
  const clock=fieldClock(new Date().toISOString(),fieldZone(records,campus.id));
- const [date,setDate]=useState(clock.date),[employee,setEmployee]=useState(signedInId||''),[unit,setUnit]=useState('');
- const [group,setGroup]=useState<string[]>([]),[driver,setDriver]=useState(''),[start,setStart]=useState(''),[end,setEnd]=useState('');
+ const [date,setDate]=useState(clock.date),[employee,setEmployee]=useState(crew?.employeeId||signedInId||''),[unit,setUnit]=useState(crew?.unitId||'');
+ const [group,setGroup]=useState<string[]>(crew?.studentIds||[]),[driver,setDriver]=useState(''),[start,setStart]=useState(''),[end,setEnd]=useState('');
+ const [studentSearch,setStudentSearch]=useState('');
  const [notes,setNotes]=useState(''),[attested,setAttested]=useState(false),[message,setMessage]=useState('');
  const instructors=records.filter(r=>yardInstructor(r,campus.id)&&(role!=='Instructor'||r.id===signedInId));
  const trucks=records.filter(r=>r.kind==='fleet'&&r.campusId===campus.id&&(r.status==='Ready'||date<clock.date));
- const eligible=records.filter(r=>roadGroupEligible(r,records,campus.id,date)).sort((a,b)=>a.name.localeCompare(b.name));
+ const campusStudents=records.filter(r=>r.kind==='students'&&campusOf(r,records)===campus.id).sort((a,b)=>a.name.localeCompare(b.name));
+ const eligibility=(s:R)=>crewStudentIssue(s,records,campus.id,date,'Road',employee,unit)||(!roadGroupEligible(s,records,campus.id,date)?'Review student eligibility':'');
+ const eligible=campusStudents.filter(s=>!eligibility(s));
  const chosen=eligible.filter(r=>group.includes(r.id)),staff=instructors.find(r=>r.id===employee),truck=trucks.find(r=>r.id===unit);
  const hours=start&&end?duration(start,end,0):0;
- const canSave=!!staff&&!!truck&&chosen.some(r=>r.id===driver)&&start<end&&hours>0&&hours<=12&&date<=clock.date&&notes.trim()&&attested;
+ const canSave=!!staff&&!!truck&&group.length===chosen.length&&chosen.some(r=>r.id===driver)&&start<end&&hours>0&&hours<=12&&date<=clock.date&&notes.trim()&&attested;
  const reset=()=>{setAttested(false);setMessage('');};
  function roster(studentId:string,checked:boolean){setGroup(old=>checked?[...old,studentId]:old.filter(id=>id!==studentId));if(!checked&&driver===studentId)setDriver('');reset();}
  async function book(){
@@ -26,7 +31,7 @@ export default function RoadGroupLog({campus,records,role,signedInId,busy,saveMa
   else setMessage('Not saved. Review the workspace error and any existing overlapping time. Your inputs are retained.');
  }
  const saved=records.filter(r=>r.kind==='students'&&r.campusId===campus.id).flatMap(s=>activeSessions(s).filter((x:any)=>x.source===roadGroupSource&&x.date===date).map((x:any)=>({student:s.name,...x}))).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
- return <section className="panel" aria-label="Road group logging">
+ return <section className="panel" id="road-group-form" aria-label="Road group logging">
   <div className="sectionhead"><div><h2>Road driving &amp; observation</h2><p className="muted">Record the road truck independently of the yard. Choose the students who actually rode together, then log one completed interval for each actual driver. Others receive observation only.</p></div></div>
   <form onSubmit={e=>{e.preventDefault();void book();}}>
    <div className="formgrid">
@@ -34,7 +39,11 @@ export default function RoadGroupLog({campus,records,role,signedInId,busy,saveMa
     <label>Road instructor<select required value={staff?.id||''} onChange={e=>{setEmployee(e.target.value);reset();}}><option value="">Choose actual instructor</option>{instructors.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
     <label>Road truck<select required value={truck?.id||''} onChange={e=>{setUnit(e.target.value);reset();}}><option value="">Choose actual truck</option>{trucks.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
    </div>
-   <fieldset><legend>Students in the road truck</legend><div className="yard-students">{eligible.map(s=><label className="checkboxlabel" key={s.id}><input type="checkbox" checked={group.includes(s.id)} onChange={e=>roster(s.id,e.target.checked)}/>{s.name}</label>)}</div>{!eligible.length&&<p>No eligible students for this date.</p>}</fieldset>
+   <fieldset><legend>Students in the road truck</legend>
+    <label>Search road students<input value={studentSearch} onChange={e=>setStudentSearch(e.target.value)} placeholder="Name or student number"/></label>
+    <div className="field-crew-picker">{campusStudents.filter(s=>group.includes(s.id)||[s.name,s.studentNumber,s.studentId,s.id].some(x=>String(x||'').toLowerCase().includes(studentSearch.trim().toLowerCase()))).map(s=><label className="field-crew-person" key={s.id}><input type="checkbox" checked={group.includes(s.id)} disabled={!group.includes(s.id)&&!!eligibility(s)} onChange={e=>roster(s.id,e.target.checked)}/><span>{s.name}{eligibility(s)&&<small>{eligibility(s)}</small>}</span></label>)}</div>
+    {group.some(id=>!eligible.some(s=>s.id===id))&&<p className="notice">One or more selected students cannot receive road credit. Review their eligibility or deselect them before saving.</p>}{!eligible.length&&<p>Choose an instructor and truck, then review the student eligibility messages above.</p>}
+   </fieldset>
    <div className="formgrid">
     <label>Actual student driver<select required value={driver} onChange={e=>{setDriver(e.target.value);reset();}}><option value="">Choose the student who drove</option>{chosen.map(s=><option value={s.id} key={s.id}>{s.name}</option>)}</select></label>
     <label>Actual start (campus time)<input required type="time" value={start} onChange={e=>{setStart(e.target.value);reset();}}/></label>

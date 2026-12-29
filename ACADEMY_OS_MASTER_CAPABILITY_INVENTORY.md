@@ -19,7 +19,7 @@ The directory has 210 indexed entries. They overlap by design. A procedure, an a
 | review schedules | 4 |
 | department triggers | 9 |
 | catalog entries | 18 |
-| jsx sites | 3638 |
+| jsx sites | 3658 |
 | api methods | 61 |
 | table names | 54 |
 | directory entries | 210 |
@@ -354,10 +354,10 @@ Queue students, track individual wheel time and submit yard updates
 
 Page access includes Owner, Regional admin, Campus manager, Instructor. Implemented but awaiting authenticated acceptance. Signed-in role, campus and record access.
 
-1. Verify the campus, students, actual instructors and safe available trucks.
-2. Queue yard turns or select Road driving & observation to record one completed interval for the actual driver and riding observers.
-3. Review saved road entries and individual yard minutes. Managers can select a date and Edit actual time with a correction reason.
-4. Keep the original evidence and resolve overlaps before saving. Yard rotation minutes do not create a second attendance credit.
+1. Open the Truck command board. Select Yard or Road and an actual instructor on each truck, use Add Student or Select scheduled students, then Save roster or Start truck. Both active assignments are visible together and persist after refresh.
+2. Select Manage yard turns to load that truck’s eligible roster into the yard queue, or Record road interval to load the road truck and roster. Roster-only students have explicit eligibility messages; confirm supplemental training or review the stage before logging credit.
+3. Start and end actual individual yard turns separately. For road, log one completed interval for the actual driver and riding observers. Truck status and roster alone do not create attendance or training hours.
+4. Review saved road entries and individual yard minutes. Managers can select a date and Edit actual time with a correction reason. End each truck assignment after its training and finish any active yard turns first.
 
 ### Maneuver Grading
 

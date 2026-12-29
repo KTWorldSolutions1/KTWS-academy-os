@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3638,
+  "jsxSites": 3658,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -1055,10 +1055,10 @@
    "summary": "Queue students, track individual wheel time and submit yard updates",
    "actions": [],
    "steps": [
-    "Verify the campus, students, actual instructors and safe available trucks.",
-    "Queue yard turns or select Road driving & observation to record one completed interval for the actual driver and riding observers.",
-    "Review saved road entries and individual yard minutes. Managers can select a date and Edit actual time with a correction reason.",
-    "Keep the original evidence and resolve overlaps before saving. Yard rotation minutes do not create a second attendance credit."
+    "Open the Truck command board. Select Yard or Road and an actual instructor on each truck, use Add Student or Select scheduled students, then Save roster or Start truck. Both active assignments are visible together and persist after refresh.",
+    "Select Manage yard turns to load that truck’s eligible roster into the yard queue, or Record road interval to load the road truck and roster. Roster-only students have explicit eligibility messages; confirm supplemental training or review the stage before logging credit.",
+    "Start and end actual individual yard turns separately. For road, log one completed interval for the actual driver and riding observers. Truck status and roster alone do not create attendance or training hours.",
+    "Review saved road entries and individual yard minutes. Managers can select a date and Edit actual time with a correction reason. End each truck assignment after its training and finish any active yard turns first."
    ],
    "href": "https://academy.ktworldsolutions.com/?view=yard-rotation",
    "roles": [
@@ -1068,9 +1068,9 @@
     "Instructor"
    ],
    "taskType": "Daily",
-   "prerequisite": "Verify the campus, students, actual instructors and safe available trucks.",
-   "expected": "Review saved road entries and individual yard minutes. Managers can select a date and Edit actual time with a correction reason.",
-   "limitations": "Keep the original evidence and resolve overlaps before saving. Yard rotation minutes do not create a second attendance credit.",
+   "prerequisite": "Open the Truck command board. Select Yard or Road and an actual instructor on each truck, use Add Student or Select scheduled students, then Save roster or Start truck. Both active assignments are visible together and persist after refresh.",
+   "expected": "Start and end actual individual yard turns separately. For road, log one completed interval for the actual driver and riding observers. Truck status and roster alone do not create attendance or training hours.",
+   "limitations": "Review saved road entries and individual yard minutes. Managers can select a date and Edit actual time with a correction reason. End each truck assignment after its training and finish any active yard turns first.",
    "related": [
     "closeout",
     "school-transfers",
@@ -14439,6 +14439,206 @@
    "status": "Partially implemented"
   },
   {
+   "file": "app/field-crews.tsx",
+   "line": 14,
+   "column": 37,
+   "owner": "FieldCrews",
+   "type": "h2",
+   "label": "Truck command board",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 14,
+   "column": 258,
+   "owner": "FieldCrews",
+   "type": "button",
+   "label": "Refresh trucks",
+   "handler": "{()=>void saveMany([])}",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 47,
+   "column": 32,
+   "owner": "CrewCard",
+   "type": "h3",
+   "label": "{truck.name}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 52,
+   "column": 24,
+   "owner": "CrewCard",
+   "type": "select",
+   "label": "{truck.name+' training type'}",
+   "handler": "{e=>setPhase(e.target.value)}",
+   "disabled": "{!canEdit||active||expired||busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 52,
+   "column": 169,
+   "owner": "CrewCard",
+   "type": "option",
+   "label": "Yard",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 52,
+   "column": 190,
+   "owner": "CrewCard",
+   "type": "option",
+   "label": "Road",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 53,
+   "column": 30,
+   "owner": "CrewCard",
+   "type": "select",
+   "label": "{truck.name+' instructor'}",
+   "handler": "{e=>setEmployee(e.target.value)}",
+   "disabled": "{!canEdit||active||expired||busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 53,
+   "column": 178,
+   "owner": "CrewCard",
+   "type": "option",
+   "label": "Choose instructor",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 53,
+   "column": 238,
+   "owner": "CrewCard",
+   "type": "option",
+   "label": "{s.name}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 55,
+   "column": 3,
+   "owner": "CrewCard",
+   "type": "h4",
+   "label": "Assigned students ( {ids.length} )",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 57,
+   "column": 291,
+   "owner": "CrewCard",
+   "type": "button",
+   "label": "Remove",
+   "handler": "{()=>toggle(sid)}",
+   "disabled": "{!canEdit||expired||busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 58,
+   "column": 56,
+   "owner": "CrewCard",
+   "type": "button",
+   "label": "{rosterOpen?'Close student selector':'+ Add Student'}",
+   "handler": "{()=>setRosterOpen(!rosterOpen)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 58,
+   "column": 226,
+   "owner": "CrewCard",
+   "type": "button",
+   "label": "Select scheduled students ( {new Set(blocks.map(b=>b.studentId)).size} )",
+   "handler": "{()=>setIds(old=>Array.from(new Set([...old,...blocks.map(b=>b.studentId)].filter(sid=>studentList.some(s=>s.id===sid)))))}",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 59,
+   "column": 51,
+   "owner": "CrewCard",
+   "type": "input",
+   "label": "\"Name or student number\"",
+   "handler": "{e=>setSearch(e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 59,
+   "column": 390,
+   "owner": "CrewCard",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "handler": "{()=>toggle(s.id)}",
+   "disabled": "{busy||!ids.includes(s.id)&&!!other(s.id)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 62,
+   "column": 24,
+   "owner": "CrewCard",
+   "type": "button",
+   "label": "Save roster",
+   "handler": "{()=>void save(active?'Active':'Planned')}",
+   "disabled": "{busy||!employee||!dirty||active&&!ids.length}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 63,
+   "column": 33,
+   "owner": "CrewCard",
+   "type": "button",
+   "label": "Start truck",
+   "handler": "{()=>void save('Active')}",
+   "disabled": "{busy||!ids.length||!employee}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 64,
+   "column": 22,
+   "owner": "CrewCard",
+   "type": "button",
+   "label": "End truck",
+   "handler": "{()=>void save('Ended')}",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 65,
+   "column": 63,
+   "owner": "CrewCard",
+   "type": "button",
+   "label": "{phase==='Yard'?'Manage yard turns':'Record road interval'}",
+   "handler": "{()=>phase==='Yard'?onYard(prior):onRoad(prior)}",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
    "file": "app/financial-documents.tsx",
    "line": 68,
    "column": 98,
@@ -22823,7 +23023,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 30,
+   "line": 35,
    "column": 37,
    "owner": "RoadGroupLog",
    "type": "h2",
@@ -22833,7 +23033,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 31,
+   "line": 36,
    "column": 3,
    "owner": "RoadGroupLog",
    "type": "form",
@@ -22843,7 +23043,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 33,
+   "line": 38,
    "column": 30,
    "owner": "RoadGroupLog",
    "type": "input",
@@ -22854,7 +23054,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 34,
+   "line": 39,
    "column": 27,
    "owner": "RoadGroupLog",
    "type": "select",
@@ -22865,7 +23065,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 34,
+   "line": 39,
    "column": 119,
    "owner": "RoadGroupLog",
    "type": "option",
@@ -22876,7 +23076,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 34,
+   "line": 39,
    "column": 189,
    "owner": "RoadGroupLog",
    "type": "option",
@@ -22887,7 +23087,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 35,
+   "line": 40,
    "column": 22,
    "owner": "RoadGroupLog",
    "type": "select",
@@ -22898,7 +23098,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 35,
+   "line": 40,
    "column": 110,
    "owner": "RoadGroupLog",
    "type": "option",
@@ -22909,7 +23109,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 35,
+   "line": 40,
    "column": 170,
    "owner": "RoadGroupLog",
    "type": "option",
@@ -22920,18 +23120,30 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 37,
-   "column": 149,
+   "line": 43,
+   "column": 32,
+   "owner": "RoadGroupLog",
+   "type": "input",
+   "label": "\"Name or student number\"",
+   "formSubmit": "{e=>{e.preventDefault();void book();}}",
+   "handler": "{e=>setStudentSearch(e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/road-group-log.tsx",
+   "line": 44,
+   "column": 268,
    "owner": "RoadGroupLog",
    "type": "input",
    "label": "Inspect enclosing component",
    "formSubmit": "{e=>{e.preventDefault();void book();}}",
    "handler": "{e=>roster(s.id,e.target.checked)}",
+   "disabled": "{!group.includes(s.id)&&!!eligibility(s)}",
    "status": "Partially implemented"
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 39,
+   "line": 48,
    "column": 33,
    "owner": "RoadGroupLog",
    "type": "select",
@@ -22942,7 +23154,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 39,
+   "line": 48,
    "column": 116,
    "owner": "RoadGroupLog",
    "type": "option",
@@ -22953,7 +23165,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 39,
+   "line": 48,
    "column": 185,
    "owner": "RoadGroupLog",
    "type": "option",
@@ -22964,7 +23176,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 40,
+   "line": 49,
    "column": 38,
    "owner": "RoadGroupLog",
    "type": "input",
@@ -22975,7 +23187,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 41,
+   "line": 50,
    "column": 36,
    "owner": "RoadGroupLog",
    "type": "input",
@@ -22986,7 +23198,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 44,
+   "line": 53,
    "column": 60,
    "owner": "RoadGroupLog",
    "type": "textarea",
@@ -22997,7 +23209,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 45,
+   "line": 54,
    "column": 37,
    "owner": "RoadGroupLog",
    "type": "input",
@@ -23008,7 +23220,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 46,
+   "line": 55,
    "column": 35,
    "owner": "RoadGroupLog",
    "type": "button",
@@ -23020,7 +23232,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 46,
+   "line": 55,
    "column": 116,
    "owner": "RoadGroupLog",
    "type": "button",
@@ -23032,7 +23244,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 49,
+   "line": 58,
    "column": 3,
    "owner": "RoadGroupLog",
    "type": "h3",
@@ -42499,7 +42711,27 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 80,
+   "line": 84,
+   "column": 52,
+   "owner": "YardRotation",
+   "type": "select",
+   "label": "{campuses.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}",
+   "handler": "{e=>{setCampus(e.target.value);setEmployee(signedInId||'');setVehicle('');setPupils([]);setRoadCrew(null);setUpdate('');setTimeEdit(null);}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 84,
+   "column": 238,
+   "owner": "YardRotation",
+   "type": "option",
+   "label": "{x.name}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/yard-rotation.tsx",
+   "line": 88,
    "column": 4,
    "owner": "YardRotation",
    "type": "h2",
@@ -42509,7 +42741,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 82,
+   "line": 90,
    "column": 35,
    "owner": "YardRotation",
    "type": "button",
@@ -42520,7 +42752,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 82,
+   "line": 90,
    "column": 205,
    "owner": "YardRotation",
    "type": "button",
@@ -42531,7 +42763,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 83,
+   "line": 91,
    "column": 35,
    "owner": "YardRotation",
    "type": "input",
@@ -42541,7 +42773,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 84,
+   "line": 92,
    "column": 103,
    "owner": "YardRotation",
    "type": "button",
@@ -42552,7 +42784,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 85,
+   "line": 93,
    "column": 4,
    "owner": "YardRotation",
    "type": "form",
@@ -42562,29 +42794,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 87,
-   "column": 24,
-   "owner": "YardRotation",
-   "type": "select",
-   "label": "{campuses.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}",
-   "formSubmit": "{e=>{e.preventDefault();void queue();}}",
-   "handler": "{e=>{setCampus(e.target.value);setPupils([]);setUpdate('');setTimeEdit(null);}}",
-   "status": "Partially implemented"
-  },
-  {
-   "file": "app/yard-rotation.tsx",
-   "line": 87,
-   "column": 149,
-   "owner": "YardRotation",
-   "type": "option",
-   "label": "{x.name}",
-   "formSubmit": "{e=>{e.preventDefault();void queue();}}",
-   "handler": "",
-   "status": "Partially implemented"
-  },
-  {
-   "file": "app/yard-rotation.tsx",
-   "line": 88,
+   "line": 95,
    "column": 23,
    "owner": "YardRotation",
    "type": "select",
@@ -42595,7 +42805,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 88,
+   "line": 95,
    "column": 172,
    "owner": "YardRotation",
    "type": "option",
@@ -42606,7 +42816,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 88,
+   "line": 95,
    "column": 235,
    "owner": "YardRotation",
    "type": "option",
@@ -42617,7 +42827,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 89,
+   "line": 96,
    "column": 24,
    "owner": "YardRotation",
    "type": "select",
@@ -42628,7 +42838,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 89,
+   "line": 96,
    "column": 98,
    "owner": "YardRotation",
    "type": "option",
@@ -42639,7 +42849,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 89,
+   "line": 96,
    "column": 153,
    "owner": "YardRotation",
    "type": "option",
@@ -42650,7 +42860,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 90,
+   "line": 97,
    "column": 21,
    "owner": "YardRotation",
    "type": "select",
@@ -42661,7 +42871,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 90,
+   "line": 97,
    "column": 111,
    "owner": "YardRotation",
    "type": "option",
@@ -42672,7 +42882,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 91,
+   "line": 98,
    "column": 37,
    "owner": "YardRotation",
    "type": "select",
@@ -42683,7 +42893,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 91,
+   "line": 98,
    "column": 96,
    "owner": "YardRotation",
    "type": "option",
@@ -42694,7 +42904,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 91,
+   "line": 98,
    "column": 120,
    "owner": "YardRotation",
    "type": "option",
@@ -42705,7 +42915,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 93,
+   "line": 100,
    "column": 149,
    "owner": "YardRotation",
    "type": "input",
@@ -42716,7 +42926,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 94,
+   "line": 101,
    "column": 5,
    "owner": "YardRotation",
    "type": "button",
@@ -42728,7 +42938,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 99,
+   "line": 106,
    "column": 59,
    "owner": "YardRotation",
    "type": "h2",
@@ -42738,7 +42948,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 101,
+   "line": 108,
    "column": 33,
    "owner": "YardRotation",
    "type": "h2",
@@ -42748,7 +42958,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 101,
+   "line": 108,
    "column": 64,
    "owner": "YardRotation",
    "type": "button",
@@ -42759,7 +42969,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 105,
+   "line": 112,
    "column": 76,
    "owner": "YardRotation",
    "type": "input",
@@ -42769,7 +42979,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 107,
+   "line": 114,
    "column": 27,
    "owner": "YardRotation",
    "type": "button",
@@ -42780,7 +42990,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 107,
+   "line": 114,
    "column": 164,
    "owner": "YardRotation",
    "type": "button",
@@ -42791,7 +43001,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 108,
+   "line": 115,
    "column": 167,
    "owner": "YardRotation",
    "type": "button",
@@ -42802,7 +43012,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 109,
+   "line": 116,
    "column": 204,
    "owner": "YardRotation",
    "type": "button",
@@ -42813,7 +43023,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 110,
+   "line": 117,
    "column": 6,
    "owner": "YardRotation",
    "type": "button",
@@ -42824,7 +43034,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 114,
+   "line": 121,
    "column": 30,
    "owner": "YardRotation",
    "type": "h2",
@@ -42834,7 +43044,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 116,
+   "line": 123,
    "column": 59,
    "owner": "YardRotation",
    "type": "h2",
@@ -42844,7 +43054,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 117,
+   "line": 124,
    "column": 24,
    "owner": "YardRotation",
    "type": "input",
@@ -42854,7 +43064,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 122,
+   "line": 129,
    "column": 82,
    "owner": "YardRotation",
    "type": "button",
@@ -42864,7 +43074,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 122,
+   "line": 129,
    "column": 193,
    "owner": "YardRotation",
    "type": "button",
@@ -42875,7 +43085,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 123,
+   "line": 130,
    "column": 27,
    "owner": "YardRotation",
    "type": "form",
@@ -42885,7 +43095,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 124,
+   "line": 131,
    "column": 25,
    "owner": "YardRotation",
    "type": "input",
@@ -42896,7 +43106,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 125,
+   "line": 132,
    "column": 23,
    "owner": "YardRotation",
    "type": "input",
@@ -42907,7 +43117,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 126,
+   "line": 133,
    "column": 30,
    "owner": "YardRotation",
    "type": "input",
@@ -42918,7 +43128,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 127,
+   "line": 134,
    "column": 42,
    "owner": "YardRotation",
    "type": "button",
@@ -42930,7 +43140,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 127,
+   "line": 134,
    "column": 171,
    "owner": "YardRotation",
    "type": "button",
@@ -42941,7 +43151,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 128,
+   "line": 135,
    "column": 35,
    "owner": "YardRotation",
    "type": "details",
@@ -42951,7 +43161,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 128,
+   "line": 135,
    "column": 44,
    "owner": "YardRotation",
    "type": "summary",
@@ -42961,7 +43171,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 131,
+   "line": 138,
    "column": 30,
    "owner": "YardRotation",
    "type": "h2",
@@ -42971,7 +43181,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 132,
+   "line": 139,
    "column": 4,
    "owner": "YardRotation",
    "type": "form",
@@ -42981,7 +43191,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 133,
+   "line": 140,
    "column": 61,
    "owner": "YardRotation",
    "type": "textarea",
@@ -42992,7 +43202,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 134,
+   "line": 141,
    "column": 5,
    "owner": "YardRotation",
    "type": "button",
@@ -44920,6 +45130,11 @@
    "name": "ExecutiveFeedbackBoard"
   },
   {
+   "file": "app/field-crews.tsx",
+   "line": 8,
+   "name": "FieldCrews"
+  },
+  {
    "file": "app/financial-documents.tsx",
    "line": 5,
    "name": "setDocumentRequest"
@@ -45141,7 +45356,7 @@
   },
   {
    "file": "app/road-group-log.tsx",
-   "line": 8,
+   "line": 10,
    "name": "RoadGroupLog"
   },
   {
@@ -45526,7 +45741,7 @@
   },
   {
    "file": "app/yard-rotation.tsx",
-   "line": 10,
+   "line": 12,
    "name": "YardRotation"
   },
   {
@@ -46325,6 +46540,16 @@
    "name": "renderTemplate"
   },
   {
+   "file": "lib/field-crew.ts",
+   "line": 12,
+   "name": "crewStudentIssue"
+  },
+  {
+   "file": "lib/field-crew.ts",
+   "line": 20,
+   "name": "crewChange"
+  },
+  {
    "file": "lib/field-time.ts",
    "line": 6,
    "name": "fieldZone"
@@ -47086,22 +47311,22 @@
   },
   {
    "file": "lib/road-group.ts",
-   "line": 10,
+   "line": 11,
    "name": "roadGroupEligible"
   },
   {
    "file": "lib/road-group.ts",
-   "line": 14,
+   "line": 15,
    "name": "roadGroupSession"
   },
   {
    "file": "lib/road-group.ts",
-   "line": 18,
+   "line": 19,
    "name": "roadGroupIssue"
   },
   {
    "file": "lib/road-group.ts",
-   "line": 54,
+   "line": 59,
    "name": "roadGroupWatchIssue"
   },
   {
@@ -47811,22 +48036,22 @@
   },
   {
    "file": "lib/yard-rotation.ts",
-   "line": 14,
+   "line": 15,
    "name": "supplementalYard"
   },
   {
    "file": "lib/yard-rotation.ts",
-   "line": 36,
+   "line": 37,
    "name": "yardChange"
   },
   {
    "file": "lib/yard-rotation.ts",
-   "line": 80,
+   "line": 83,
    "name": "yardWeek"
   },
   {
    "file": "lib/yard-rotation.ts",
-   "line": 92,
+   "line": 95,
    "name": "studentTestingChecks"
   },
   {
