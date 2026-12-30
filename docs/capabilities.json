@@ -40099,47 +40099,7 @@
   {
    "file": "app/training-center.tsx",
    "line": 105,
-   "column": 982,
-   "owner": "TrainingCenter",
-   "type": "h2",
-   "label": "Student daily logs",
-   "handler": "",
-   "status": "Partially implemented"
-  },
-  {
-   "file": "app/training-center.tsx",
-   "line": 105,
-   "column": 1052,
-   "owner": "TrainingCenter",
-   "type": "input",
-   "label": "\"Name or student number\"",
-   "handler": "{e=>search(e.target.value)}",
-   "status": "Partially implemented"
-  },
-  {
-   "file": "app/training-center.tsx",
-   "line": 105,
-   "column": 1420,
-   "owner": "TrainingCenter",
-   "type": "details",
-   "label": "Inspect enclosing component",
-   "handler": "",
-   "status": "Partially implemented"
-  },
-  {
-   "file": "app/training-center.tsx",
-   "line": 105,
-   "column": 1475,
-   "owner": "TrainingCenter",
-   "type": "summary",
-   "label": "Inspect enclosing component",
-   "handler": "",
-   "status": "Partially implemented"
-  },
-  {
-   "file": "app/training-center.tsx",
-   "line": 106,
-   "column": 51,
+   "column": 954,
    "owner": "TrainingCenter",
    "type": "input",
    "label": "Inspect enclosing component",
@@ -40148,8 +40108,8 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 106,
-   "column": 179,
+   "line": 105,
+   "column": 1103,
    "owner": "TrainingCenter",
    "type": "input",
    "label": "\"Instructor name\"",
@@ -40158,12 +40118,52 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 106,
-   "column": 409,
+   "line": 105,
+   "column": 1333,
    "owner": "TrainingCenter",
    "type": "button",
    "label": "\"Dismiss\"",
    "handler": "{()=>setMessage('')}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-center.tsx",
+   "line": 106,
+   "column": 79,
+   "owner": "TrainingCenter",
+   "type": "h2",
+   "label": "Student daily logs",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-center.tsx",
+   "line": 106,
+   "column": 149,
+   "owner": "TrainingCenter",
+   "type": "input",
+   "label": "\"Name or student number\"",
+   "handler": "{e=>search(e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-center.tsx",
+   "line": 106,
+   "column": 517,
+   "owner": "TrainingCenter",
+   "type": "details",
+   "label": "Inspect enclosing component",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-center.tsx",
+   "line": 106,
+   "column": 572,
+   "owner": "TrainingCenter",
+   "type": "summary",
+   "label": "Inspect enclosing component",
+   "handler": "",
    "status": "Partially implemented"
   },
   {
