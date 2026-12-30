@@ -97,6 +97,25 @@ try{
  assert.equal((await submit([{...roadActive,status:'Ended'}],edCookie)).status,409);
  const updated=(await response(await send('/api/records',null,edCookie))).body.records.find(r=>r.id===roadActive.id);
  assert.equal((await submit([{...updated,status:'Ended'}],edCookie)).status,200);
+ // Atomic live handoff, preserving the original yard history and supporting three trucks.
+ const third={...purple,id:'third',name:'Third'};
+ const extraTeacher={...manager,id:'extra',name:'Third instructor',email:'extra@test.example',accessRole:'Instructor'};
+ const thirdStudent={...yardStudent,id:'third-student',name:'Third student'};
+ for(const row of [third,extraTeacher,thirdStudent])db.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(row.id,row.kind,JSON.stringify(row),timestamp);
+ const thirdCrew=await submit([makeCrew(third,extraTeacher,'Yard',[thirdStudent.id])]);assert.equal(thirdCrew.status,200,JSON.stringify(thirdCrew.body));
+ const currentRoster=(await response(await send('/api/records',null,managerCookie))).body.records;
+ const sourceCrew=currentRoster.find(x=>x.id===yardCrew.id),targetCrew=currentRoster.find(x=>x.id===roadCrew.id);
+ const reopened=await submit([{...sourceCrew,status:'Ended'},{...targetCrew,status:'Active',studentIds:[...targetCrew.studentIds,yardStudent.id]}],edCookie);assert.equal(reopened.status,403);
+ const moved=await submit([{...sourceCrew,status:'Ended'},{...targetCrew,status:'Active',studentIds:[...targetCrew.studentIds,yardStudent.id]}]);assert.equal(moved.status,200,JSON.stringify(moved.body));
+ assert.ok(moved.body.records.find(x=>x.id===roadCrew.id).studentJoinedAt[yardStudent.id]);
+ const checks=(await response(await send('/api/records',null,managerCookie))).body.records;
+ assert.equal(checks.find(x=>x.id===yardCrew.id).status,'Ended');
+ assert.equal(checks.find(x=>x.id===thirdCrew.body.records[0].id).status,'Active');
+ assert.equal(checks.find(x=>x.id===yardStudent.id).sessions.length,0);
+ const checkin={id:'student-duty:'+campusId+':'+classroom.id+':'+today,kind:'student-duty-days',name:'Daily presence check-in',campusId,studentId:classroom.id,date:today,status:'Present'};
+ const presence=await submit([checkin]);assert.equal(presence.status,200,JSON.stringify(presence.body));assert.equal(presence.body.records[0].checkedBy,manager.email);
+ assert.equal((await response(await send('/api/records',null,managerCookie))).body.records.find(x=>x.id===classroom.id).sessions.length,1);
+ console.log('PASS manager atomic transfer, separate third truck, and classroom presence without instructional credits.');
  const snapshot=await response(await send('/api/records',null,managerCookie));
  const student=snapshot.body.records.find(x=>x.id===classroom.id);
  const [voided,replacement]=historicalCorrection(student,snapshot.body.records,{replaceId:entry.id,skill:'Range instruction',employeeId:ed.id,start:'07:00',end:'10:00',source:'Synthetic paper record correct activity and time'});

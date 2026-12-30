@@ -4,13 +4,13 @@ import {yardInstructor} from './yard-rotation.ts';
 import {regularFieldStudent,returningStudent} from './returning-training.ts';
 import {campusOf} from './enterprise.ts';
 import {intervalIssues} from './historical-allocation.ts';
-import {crewKind,crewStudentIssue} from './field-crew.ts';
+import {crewKind,crewStudentIssue,supplementalFieldWindows} from './field-crew.ts';
 import {transferHold} from './school-transfers.ts';
 
 export const roadGroupSource='Yard road group';
 export function roadGroupEligible(s:R,records:R[],campusId:string,date:string){
  return s.kind==='students'&&campusOf(s,records)===campusId&&(!s.startDate||s.startDate<=date)&&
-  (regularFieldStudent(s,records,date)||returningStudent(s,records,date)&&records.some(x=>x.kind==='training-assignments'&&x.campusId===campusId&&x.studentId===s.id&&x.date===date&&x.phase==='Road'&&x.status==='Confirmed'&&x.supplemental===true));
+  (regularFieldStudent(s,records,date)||returningStudent(s,records,date)&&supplementalFieldWindows(s,records,campusId,date,'Road').length>0);
 }
 export function roadGroupSession(input:{id:string;groupId:string;date:string;start:string;end:string;driver:boolean;instructor:R;truck:R;notes:string}){
  return {id:input.id,source:roadGroupSource,roadGroupId:input.groupId,date:input.date,start:input.start,end:input.end,breakMinutes:0,hours:duration(input.start,input.end,0),phase:'Road',mode:input.driver?'Student driving':'Observation',studentOperatedVehicle:input.driver,attendance:'Present',skill:input.driver?'Road driving':'Road observation',instructor:input.instructor.name,employeeId:input.instructor.id,unitId:input.truck.id,notes:input.notes};
@@ -44,10 +44,10 @@ export function roadGroupIssue(batch:R[],current:R[],role:string,email:string,no
    if(student.campusId!==campus||!roadGroupEligible(prior,current,campus,anchor.date)||transferHold(current,student.id,'Road',anchor.date))return 'A selected student is not eligible for road training at this campus and date.';
    const eligibility=crewStudentIssue(prior,current,campus,anchor.date,'Road',staff.id,truck.id);
    if(eligibility)return student.name+': '+eligibility;
-   if(returningStudent(prior,current,anchor.date)&&!current.some(x=>x.kind==='training-assignments'&&x.campusId===campus&&x.studentId===student.id&&x.date===anchor.date&&x.phase==='Road'&&x.status==='Confirmed'&&x.supplemental===true&&x.employeeId===staff.id&&x.unitId===truck.id&&x.start<=anchor.start&&anchor.end<=x.end))return student.name+': actual interval must be within the confirmed supplemental road block.';
-   if(current.some(x=>x.kind===crewKind&&x.campusId===campus&&x.date===anchor.date&&x.status==='Active'&&intersects(interval.startedAt,interval.endedAt,x.startedAt,now)&&((x.unitId===truck.id&&(x.phase!=='Road'||x.employeeId!==staff.id||!x.studentIds?.includes(student.id)))||(x.unitId!==truck.id&&(x.employeeId===staff.id||x.studentIds?.includes(student.id))))))return student.name+': conflicts with an active truck assignment.';
+   if(returningStudent(prior,current,anchor.date)&&!supplementalFieldWindows(prior,current,campus,anchor.date,'Road',staff.id,truck.id).some(x=>x.start<=anchor.start&&anchor.end<=x.end))return student.name+': actual interval must be within the confirmed supplemental road block.';
+   if(current.some(x=>x.kind===crewKind&&x.campusId===campus&&x.date===anchor.date&&x.status==='Active'&&intersects(interval.startedAt,interval.endedAt,x.startedAt,now)&&((x.unitId===truck.id&&(x.phase!=='Road'||x.employeeId!==staff.id||!x.studentIds?.includes(student.id)))||(x.unitId!==truck.id&&(x.employeeId===staff.id||x.studentIds?.includes(student.id)&&intersects(interval.startedAt,interval.endedAt,x.studentJoinedAt?.[student.id]||x.startedAt,now))))))return student.name+': conflicts with an active truck assignment.';
    if(['date','start','end','employeeId','unitId'].some(k=>session[k]!==anchor[k])||session.phase!=='Road'||session.attendance!=='Present'||session.instructor!==staff.name||!['Student driving','Observation'].includes(session.mode)||session.studentOperatedVehicle!==(session.mode==='Student driving')||session.breakMinutes!==0||session.hours!==duration(anchor.start,anchor.end,0)||session.nightDrivingHours||session.watchId||session.historicalAllocation||typeof session.notes!=='string'||!session.notes.trim()||session.notes.length>1000)return 'Road group entries require the same actual interval, truck and instructor, with separate driving and observation.';
-   const issues=intervalIssues(student,session,proposed);
+   const issues=intervalIssues(student,session,proposed,group.map(x=>x.student.id));
    if(issues.length)return student.name+': '+issues.join(', ')+'. Review existing attendance and reservations.';
    if(current.some(x=>x.kind==='yard-turns'&&x.campusId===campus&&['Completed','In progress'].includes(x.status)&&intersects(interval.startedAt,interval.endedAt,x.startedAt,x.status==='In progress'?now:x.endedAt)&&(x.studentId===student.id||session.studentOperatedVehicle&&x.mode!=='Observing'&&(x.unitId===truck.id||x.employeeId===staff.id))))return student.name+': overlaps a yard turn for the student, instructor or truck.';
   }

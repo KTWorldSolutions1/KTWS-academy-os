@@ -5,7 +5,7 @@ import {activeSessions,instructionHours,today,type RecordData as R} from './trai
 import {instructorCredentialWarnings} from './staff-credentials.ts';
 import {unresolvedVehicleDefects} from './training-dispatch.ts';
 import {trainingManeuvers,reportFriday} from './campus-workflows.ts';
-import {crewKind,crewChange} from './field-crew.ts';
+import {crewKind,crewChange,supplementalFieldWindows} from './field-crew.ts';
 import {fieldInterval,fieldZone,yardIntervalConflict,roadEvidenceConflictsWithYard} from './field-time.ts';
 
 export const yardActivities=['Pre-trip inspection',...trainingManeuvers,'Shifting'];
@@ -67,8 +67,8 @@ export function yardChange(r:R,old:R|undefined,all:R[],role:string,email:string,
  if(r.date!==today()&&r.status!=='Completed')return blocking('New turns and starts must be recorded on the current training day.');
  const student=all.find(x=>x.kind==='students'&&x.id===r.studentId&&campusOf(x,all)===r.campusId);
  if(student&&returningStudent(student,all,r.date)){
-  const local=new Date(now).toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit'});
-  const assigned=supplementalYard(all,r.studentId,r.campusId,r.date).some(x=>x.employeeId===r.employeeId&&x.unitId===r.unitId&&
+  const local=new Date(now).toLocaleTimeString('en-GB',{timeZone:fieldZone(all,r.campusId),hour:'2-digit',minute:'2-digit'});
+  const assigned=supplementalFieldWindows(student,all,r.campusId,r.date,'Yard',r.employeeId,r.unitId).some(x=>
     local<x.end&&(r.status==='Queued'||x.start<=local));
   if(r.status!=='Completed'&&!assigned)return blocking('Check the confirmed supplemental block, instructor and truck before starting.',409);
  }else if(student&&!['Yard','Road'].includes(student.status))return blocking('Choose a Yard or Road student.');

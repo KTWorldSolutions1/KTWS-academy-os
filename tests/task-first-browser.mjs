@@ -29,7 +29,7 @@ export async function taskFirst(ctx,origin){
  await search.fill('Cameron Lane');
  assert.equal(await roster.locator('.dailycard').count(),1);
  await page.getByLabel('Instructor name',{exact:true}).fill('Fictional Instructor');
- await roster.getByRole('button',{name:'Present',exact:true}).tap();
+ await roster.getByRole('button',{name:'Record completed attendance',exact:true}).tap();
  assert.ok(await save.isDisabled());
  await roster.getByLabel('Start',{exact:true}).fill('08:00');
  await roster.getByLabel('End',{exact:true}).fill('10:00');

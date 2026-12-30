@@ -267,7 +267,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/enrollment-draft.ts` · prepareDraft
 - `lib/enterprise.ts` · campusOf, campusAllowed, graduationReadiness, validateEnterprise, renderTemplate
 - `lib/env.ts` · no named function detected
-- `lib/field-crew.ts` · crewStudentIssue, crewChange
+- `lib/field-crew.ts` · supplementalFieldWindows, crewStudentIssue, crewChange
 - `lib/field-time.ts` · fieldZone, fieldClock, fieldInterval, intersects, yardIntervalConflict, roadEvidenceConflictsWithYard
 - `lib/financial-documents.ts` · accountDocuments, items, financialPDF
 - `lib/fmcsa-tpr-webservice.ts` · validateTrainingForm, trainingBody, signedJwt

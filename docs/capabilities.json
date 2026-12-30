@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3825,
+  "jsxSites": 3828,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -14829,7 +14829,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 92,
+   "line": 101,
    "column": 41,
    "owner": "CrewCard",
    "type": "h3",
@@ -14839,7 +14839,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 102,
+   "line": 111,
    "column": 76,
    "owner": "CrewCard",
    "type": "textarea",
@@ -14849,7 +14849,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 102,
+   "line": 111,
    "column": 242,
    "owner": "CrewCard",
    "type": "button",
@@ -14860,7 +14860,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 102,
+   "line": 111,
    "column": 323,
    "owner": "CrewCard",
    "type": "button",
@@ -14871,7 +14871,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 102,
+   "line": 111,
    "column": 445,
    "owner": "CrewCard",
    "type": "button",
@@ -14882,7 +14882,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 103,
+   "line": 112,
    "column": 68,
    "owner": "CrewCard",
    "type": "button",
@@ -14893,7 +14893,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 103,
+   "line": 112,
    "column": 348,
    "owner": "CrewCard",
    "type": "button",
@@ -14904,7 +14904,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 103,
+   "line": 112,
    "column": 556,
    "owner": "CrewCard",
    "type": "button",
@@ -14915,7 +14915,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 104,
+   "line": 113,
    "column": 4,
    "owner": "CrewCard",
    "type": "details",
@@ -14925,7 +14925,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 104,
+   "line": 113,
    "column": 60,
    "owner": "CrewCard",
    "type": "summary",
@@ -14935,7 +14935,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 105,
+   "line": 114,
    "column": 19,
    "owner": "CrewCard",
    "type": "select",
@@ -14945,7 +14945,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 105,
+   "line": 114,
    "column": 105,
    "owner": "CrewCard",
    "type": "option",
@@ -14955,7 +14955,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 105,
+   "line": 114,
    "column": 301,
    "owner": "CrewCard",
    "type": "option",
@@ -14965,7 +14965,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 106,
+   "line": 115,
    "column": 31,
    "owner": "CrewCard",
    "type": "select",
@@ -14975,7 +14975,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 106,
+   "line": 115,
    "column": 131,
    "owner": "CrewCard",
    "type": "option",
@@ -14985,7 +14985,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 106,
+   "line": 115,
    "column": 195,
    "owner": "CrewCard",
    "type": "option",
@@ -14995,7 +14995,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 107,
+   "line": 116,
    "column": 60,
    "owner": "CrewCard",
    "type": "select",
@@ -15005,7 +15005,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 107,
+   "line": 116,
    "column": 137,
    "owner": "CrewCard",
    "type": "option",
@@ -15015,7 +15015,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 107,
+   "line": 116,
    "column": 161,
    "owner": "CrewCard",
    "type": "option",
@@ -15025,7 +15025,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 108,
+   "line": 117,
    "column": 31,
    "owner": "CrewCard",
    "type": "textarea",
@@ -15035,7 +15035,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 108,
+   "line": 117,
    "column": 127,
    "owner": "CrewCard",
    "type": "button",
@@ -15046,7 +15046,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 110,
+   "line": 119,
    "column": 62,
    "owner": "CrewCard",
    "type": "details",
@@ -15056,8 +15056,8 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 110,
-   "column": 94,
+   "line": 119,
+   "column": 133,
    "owner": "CrewCard",
    "type": "summary",
    "label": "Set current road driver &amp; notes",
@@ -15066,8 +15066,8 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 110,
-   "column": 174,
+   "line": 119,
+   "column": 213,
    "owner": "CrewCard",
    "type": "select",
    "label": "\"Current road driver\"",
@@ -15076,18 +15076,18 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 110,
-   "column": 270,
+   "line": 119,
+   "column": 309,
    "owner": "CrewCard",
    "type": "option",
-   "label": "Choose student",
+   "label": "No current driver / choose student",
    "handler": "",
    "status": "Partially implemented"
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 110,
-   "column": 386,
+   "line": 119,
+   "column": 445,
    "owner": "CrewCard",
    "type": "option",
    "label": "{names(sid)}",
@@ -15096,8 +15096,8 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 110,
-   "column": 485,
+   "line": 119,
+   "column": 544,
    "owner": "CrewCard",
    "type": "textarea",
    "label": "Inspect enclosing component",
@@ -15106,18 +15106,18 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 110,
-   "column": 591,
+   "line": 119,
+   "column": 650,
    "owner": "CrewCard",
    "type": "button",
    "label": "Save current road activity",
    "handler": "{()=>void saveRoadActivity()}",
-   "disabled": "{busy||!driver}",
+   "disabled": "{busy||(!driver&&!prior?.roadDriverId)}",
    "status": "Partially implemented"
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 112,
+   "line": 121,
    "column": 27,
    "owner": "CrewCard",
    "type": "button",
@@ -15128,7 +15128,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 113,
+   "line": 122,
    "column": 24,
    "owner": "CrewCard",
    "type": "button",
@@ -15139,7 +15139,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 114,
+   "line": 123,
    "column": 22,
    "owner": "CrewCard",
    "type": "button",
@@ -15150,7 +15150,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 116,
+   "line": 125,
    "column": 41,
    "owner": "CrewCard",
    "type": "h4",
@@ -15160,7 +15160,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 118,
+   "line": 127,
    "column": 25,
    "owner": "CrewCard",
    "type": "select",
@@ -15171,7 +15171,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 118,
+   "line": 127,
    "column": 170,
    "owner": "CrewCard",
    "type": "option",
@@ -15181,7 +15181,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 118,
+   "line": 127,
    "column": 191,
    "owner": "CrewCard",
    "type": "option",
@@ -15191,7 +15191,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 119,
+   "line": 128,
    "column": 31,
    "owner": "CrewCard",
    "type": "select",
@@ -15202,7 +15202,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 119,
+   "line": 128,
    "column": 179,
    "owner": "CrewCard",
    "type": "option",
@@ -15212,7 +15212,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 119,
+   "line": 128,
    "column": 239,
    "owner": "CrewCard",
    "type": "option",
@@ -15222,7 +15222,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 121,
+   "line": 130,
    "column": 4,
    "owner": "CrewCard",
    "type": "h4",
@@ -15232,7 +15232,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 122,
+   "line": 131,
    "column": 292,
    "owner": "CrewCard",
    "type": "button",
@@ -15243,7 +15243,18 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 123,
+   "line": 132,
+   "column": 24,
+   "owner": "CrewCard",
+   "type": "button",
+   "label": "Select confirmed group arrivals ( {groupIds.length} )",
+   "handler": "{()=>setIds(old=>Array.from(new Set([...old,...groupIds])))}",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 133,
    "column": 22,
    "owner": "CrewCard",
    "type": "button",
@@ -15254,7 +15265,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 124,
+   "line": 134,
    "column": 23,
    "owner": "CrewCard",
    "type": "input",
@@ -15264,29 +15275,29 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 125,
+   "line": 135,
    "column": 235,
    "owner": "CrewCard",
    "type": "input",
    "label": "Inspect enclosing component",
    "handler": "{()=>toggle(s.id)}",
-   "disabled": "{busy||!ids.includes(s.id)&&!!other(s.id)}",
+   "disabled": "{busy||!ids.includes(s.id)&&!canTransfer(s.id)}",
    "status": "Partially implemented"
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 127,
+   "line": 137,
    "column": 5,
    "owner": "CrewCard",
    "type": "button",
    "label": "Save roster",
    "handler": "{()=>void save(active?'Active':'Planned')}",
-   "disabled": "{busy||!employee||!dirty||active&&!ids.length}",
+   "disabled": "{busy||!employee||!dirty||active&&!ids.length||!active&&ids.some(sid=>other(sid))}",
    "status": "Partially implemented"
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 128,
+   "line": 138,
    "column": 25,
    "owner": "CrewCard",
    "type": "button",
@@ -15297,7 +15308,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 129,
+   "line": 139,
    "column": 5,
    "owner": "CrewCard",
    "type": "button",
@@ -39988,7 +39999,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 102,
+   "line": 121,
    "column": 1,
    "owner": "TrainingCenter",
    "type": "select",
@@ -39998,7 +40009,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 103,
+   "line": 122,
    "column": 51,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40008,7 +40019,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 104,
+   "line": 123,
    "column": 24,
    "owner": "TrainingCenter",
    "type": "a",
@@ -40018,7 +40029,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 105,
+   "line": 124,
    "column": 46,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40028,7 +40039,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 105,
+   "line": 124,
    "column": 169,
    "owner": "TrainingCenter",
    "type": "select",
@@ -40038,7 +40049,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 105,
+   "line": 124,
    "column": 248,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40048,7 +40059,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 105,
+   "line": 124,
    "column": 386,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40058,7 +40069,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 105,
+   "line": 124,
    "column": 474,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40068,7 +40079,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 105,
+   "line": 124,
    "column": 593,
    "owner": "TrainingCenter",
    "type": "select",
@@ -40078,7 +40089,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 105,
+   "line": 124,
    "column": 704,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40088,7 +40099,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 105,
+   "line": 124,
    "column": 772,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40098,7 +40109,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 105,
+   "line": 124,
    "column": 954,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40108,7 +40119,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 105,
+   "line": 124,
    "column": 1103,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40118,7 +40129,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 105,
+   "line": 124,
    "column": 1333,
    "owner": "TrainingCenter",
    "type": "button",
@@ -40128,7 +40139,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 106,
+   "line": 125,
    "column": 79,
    "owner": "TrainingCenter",
    "type": "h2",
@@ -40138,7 +40149,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 106,
+   "line": 125,
    "column": 149,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40148,7 +40159,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 106,
+   "line": 125,
    "column": 517,
    "owner": "TrainingCenter",
    "type": "details",
@@ -40158,7 +40169,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 106,
+   "line": 125,
    "column": 572,
    "owner": "TrainingCenter",
    "type": "summary",
@@ -40168,7 +40179,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 113,
+   "line": 132,
    "column": 8,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40178,7 +40189,18 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 114,
+   "line": 133,
+   "column": 91,
+   "owner": "TrainingCenter",
+   "type": "button",
+   "label": "Check in visible students ( {shown.filter(s=>!checkedIn(s)).length} )",
+   "handler": "{()=>void checkInStudents(shown,true)}",
+   "disabled": "{busy||readOnly}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-center.tsx",
+   "line": 134,
    "column": 1,
    "owner": "TrainingCenter",
    "type": "details",
@@ -40188,7 +40210,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 114,
+   "line": 134,
    "column": 10,
    "owner": "TrainingCenter",
    "type": "summary",
@@ -40198,7 +40220,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 116,
+   "line": 136,
    "column": 129,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -40208,7 +40230,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 117,
+   "line": 137,
    "column": 51,
    "owner": "TrainingCenter",
    "type": "select",
@@ -40218,7 +40240,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 117,
+   "line": 137,
    "column": 212,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40228,7 +40250,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 118,
+   "line": 138,
    "column": 26,
    "owner": "TrainingCenter",
    "type": "select",
@@ -40238,7 +40260,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 118,
+   "line": 138,
    "column": 116,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40248,7 +40270,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 118,
+   "line": 138,
    "column": 214,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40258,7 +40280,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 119,
+   "line": 139,
    "column": 22,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40268,7 +40290,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 120,
+   "line": 140,
    "column": 47,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40278,7 +40300,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 121,
+   "line": 141,
    "column": 43,
    "owner": "TrainingCenter",
    "type": "textarea",
@@ -40288,18 +40310,18 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 123,
+   "line": 143,
    "column": 1,
    "owner": "TrainingCenter",
    "type": "button",
-   "label": "Mark roster present",
-   "handler": "{()=>{ if(pending.length&&!window.confirm('Replace unsaved entries for the visible students?'))return; setBulkReady(false);setError('');setMessag",
+   "label": "{!demo&&shown.length>0&&shown.every(currentDay)?'Check in roster now':'Mark roster present'}",
+   "handler": "{()=>{ if(!demo&&shown.every(currentDay)){void checkInStudents(shown,true);return;} if(pending.length&&!window.confirm('Replace unsaved entries f",
    "disabled": "{!!bulkHours||readOnly||busy||!shown.length||!['Classroom','Yard'].includes(location)}",
    "status": "Partially implemented"
   },
   {
    "file": "app/training-center.tsx",
-   "line": 128,
+   "line": 149,
    "column": 1,
    "owner": "TrainingCenter",
    "type": "button",
@@ -40310,7 +40332,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 133,
+   "line": 154,
    "column": 10,
    "owner": "TrainingCenter",
    "type": "button",
@@ -40320,7 +40342,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 134,
+   "line": 155,
    "column": 86,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40331,7 +40353,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 134,
+   "line": 155,
    "column": 304,
    "owner": "TrainingCenter",
    "type": "button",
@@ -40342,7 +40364,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 134,
+   "line": 155,
    "column": 497,
    "owner": "TrainingCenter",
    "type": "button",
@@ -40353,7 +40375,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 135,
+   "line": 156,
    "column": 414,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -40363,19 +40385,30 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 135,
+   "line": 156,
    "column": 797,
    "owner": "TrainingCenter",
    "type": "button",
    "label": "{a}",
-   "handler": "{()=>{if(a!=='Present'){setDraft(s.id,'direct',false);setDraft(s.id,'attendance',a);return;}const windows=dutyWindows(s,records,day),duties=windo",
+   "handler": "{()=>{if(a!=='Present'){setDraft(s.id,'direct',false);setDraft(s.id,'attendance',a);return;}if(!d.attendance&&!demo&&currentDay(s)){void checkInS",
    "disabled": "{busy||readOnly}",
    "status": "Partially implemented"
   },
   {
    "file": "app/training-center.tsx",
-   "line": 135,
-   "column": 1995,
+   "line": 156,
+   "column": 1168,
+   "owner": "TrainingCenter",
+   "type": "button",
+   "label": "Record completed attendance",
+   "handler": "{()=>prepareAttendance(s,old,d)}",
+   "disabled": "{busy||readOnly}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-center.tsx",
+   "line": 156,
+   "column": 1431,
    "owner": "TrainingCenter",
    "type": "details",
    "label": "{s.status==='Road'&&<small>Driven: {drivingTimeSummary(s).studentDrivingHours} h • Observed: {drivingTimeSummary(s).observationHours} h • Unclass",
@@ -40384,8 +40417,8 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 135,
-   "column": 2050,
+   "line": 156,
+   "column": 1486,
    "owner": "TrainingCenter",
    "type": "summary",
    "label": "Time &amp; progress · {d.attendance?(['Absent','Excused'].includes(d.attendance)?'0 h':d.direct?(d.confirmedHours||'—')+' h':d.start&&d.end?durat",
@@ -40394,8 +40427,8 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 135,
-   "column": 2718,
+   "line": 156,
+   "column": 2154,
    "owner": "TrainingCenter",
    "type": "details",
    "label": "Inspect enclosing component",
@@ -40404,8 +40437,8 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 135,
-   "column": 2727,
+   "line": 156,
+   "column": 2163,
    "owner": "TrainingCenter",
    "type": "summary",
    "label": "Change training location",
@@ -40414,8 +40447,8 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 135,
-   "column": 2802,
+   "line": 156,
+   "column": 2238,
    "owner": "TrainingCenter",
    "type": "select",
    "label": "{!phases.includes(s.status as any)&&<option>{s.status}</option>} {phases.map(p=><option key={p}>{p}</option>)}",
@@ -40425,8 +40458,8 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 135,
-   "column": 2992,
+   "line": 156,
+   "column": 2428,
    "owner": "TrainingCenter",
    "type": "option",
    "label": "{s.status}",
@@ -40435,8 +40468,8 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 135,
-   "column": 3035,
+   "line": 156,
+   "column": 2471,
    "owner": "TrainingCenter",
    "type": "option",
    "label": "{p}",
@@ -40445,8 +40478,8 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 135,
-   "column": 3147,
+   "line": 156,
+   "column": 2583,
    "owner": "TrainingCenter",
    "type": "select",
    "label": "{phases.map(p=><option key={p}>{p}</option>)}",
@@ -40456,8 +40489,8 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 135,
-   "column": 3370,
+   "line": 156,
+   "column": 2806,
    "owner": "TrainingCenter",
    "type": "option",
    "label": "Choose location",
@@ -40466,8 +40499,8 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 135,
-   "column": 3426,
+   "line": 156,
+   "column": 2862,
    "owner": "TrainingCenter",
    "type": "option",
    "label": "{p}",
@@ -40476,8 +40509,8 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 135,
-   "column": 3651,
+   "line": 156,
+   "column": 3087,
    "owner": "TrainingCenter",
    "type": "input",
    "label": "Inspect enclosing component",
@@ -40486,7 +40519,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 136,
+   "line": 157,
    "column": 65,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40496,7 +40529,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 136,
+   "line": 157,
    "column": 239,
    "owner": "TrainingCenter",
    "type": "textarea",
@@ -40506,7 +40539,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 137,
+   "line": 158,
    "column": 123,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40516,7 +40549,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 69,
    "owner": "TrainingCenter",
    "type": "button",
@@ -40527,7 +40560,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 363,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40537,7 +40570,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 473,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40547,7 +40580,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 589,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40557,7 +40590,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 736,
    "owner": "TrainingCenter",
    "type": "select",
@@ -40567,7 +40600,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 825,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40577,7 +40610,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 900,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40587,7 +40620,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 933,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40597,7 +40630,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 1002,
    "owner": "TrainingCenter",
    "type": "select",
@@ -40607,7 +40640,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 1082,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40617,7 +40650,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 1169,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40627,7 +40660,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 1291,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40637,7 +40670,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 1746,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40647,7 +40680,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 1956,
    "owner": "TrainingCenter",
    "type": "textarea",
@@ -40657,7 +40690,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 2222,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40668,7 +40701,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 2463,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40678,7 +40711,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 2672,
    "owner": "TrainingCenter",
    "type": "textarea",
@@ -40688,7 +40721,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 138,
+   "line": 159,
    "column": 2858,
    "owner": "TrainingCenter",
    "type": "input",
@@ -40698,7 +40731,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 139,
+   "line": 160,
    "column": 40,
    "owner": "TrainingCenter",
    "type": "select",
@@ -40709,7 +40742,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 139,
+   "line": 160,
    "column": 185,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40719,7 +40752,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 140,
+   "line": 161,
    "column": 11,
    "owner": "TrainingCenter",
    "type": "button",
@@ -40730,7 +40763,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 143,
+   "line": 164,
    "column": 45,
    "owner": "TrainingCenter",
    "type": "button",
@@ -40741,7 +40774,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 143,
+   "line": 164,
    "column": 435,
    "owner": "TrainingCenter",
    "type": "button",
@@ -40751,7 +40784,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 144,
+   "line": 165,
    "column": 33,
    "owner": "TrainingCenter",
    "type": "details",
@@ -40761,7 +40794,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 145,
+   "line": 166,
    "column": 2,
    "owner": "TrainingCenter",
    "type": "summary",
@@ -40771,7 +40804,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 149,
+   "line": 170,
    "column": 10,
    "owner": "TrainingCenter",
    "type": "details",
@@ -40781,7 +40814,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 150,
+   "line": 171,
    "column": 4,
    "owner": "TrainingCenter",
    "type": "summary",
@@ -40791,7 +40824,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 155,
+   "line": 176,
    "column": 11,
    "owner": "TrainingCenter",
    "type": "details",
@@ -40801,7 +40834,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 155,
+   "line": 176,
    "column": 20,
    "owner": "TrainingCenter",
    "type": "summary",
@@ -40811,7 +40844,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 156,
+   "line": 177,
    "column": 1,
    "owner": "TrainingCenter",
    "type": "details",
@@ -40821,7 +40854,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 156,
+   "line": 177,
    "column": 10,
    "owner": "TrainingCenter",
    "type": "summary",
@@ -40831,7 +40864,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 156,
+   "line": 177,
    "column": 1045,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -40841,7 +40874,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 156,
+   "line": 177,
    "column": 1110,
    "owner": "TrainingCenter",
    "type": "table",
@@ -40851,7 +40884,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 157,
+   "line": 178,
    "column": 1,
    "owner": "TrainingCenter",
    "type": "button",
@@ -40861,7 +40894,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 158,
+   "line": 179,
    "column": 79,
    "owner": "TrainingCenter",
    "type": "select",
@@ -40871,7 +40904,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 158,
+   "line": 179,
    "column": 146,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40881,7 +40914,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 158,
+   "line": 179,
    "column": 202,
    "owner": "TrainingCenter",
    "type": "option",
@@ -40891,7 +40924,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 158,
+   "line": 179,
    "column": 295,
    "owner": "TrainingCenter",
    "type": "button",
@@ -40901,7 +40934,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 158,
+   "line": 179,
    "column": 415,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -40911,7 +40944,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 158,
+   "line": 179,
    "column": 649,
    "owner": "TrainingCenter",
    "type": "table",
@@ -40921,7 +40954,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 158,
+   "line": 179,
    "column": 888,
    "owner": "TrainingCenter",
    "type": "button",
@@ -40931,7 +40964,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 159,
+   "line": 180,
    "column": 75,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -40941,7 +40974,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 159,
+   "line": 180,
    "column": 215,
    "owner": "TrainingCenter",
    "type": "table",
@@ -40951,7 +40984,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 159,
+   "line": 180,
    "column": 957,
    "owner": "TrainingCenter",
    "type": "button",
@@ -40961,7 +40994,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 159,
+   "line": 180,
    "column": 1019,
    "owner": "TrainingCenter",
    "type": "button",
@@ -40971,7 +41004,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 159,
+   "line": 180,
    "column": 1198,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -40981,7 +41014,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 159,
+   "line": 180,
    "column": 1241,
    "owner": "TrainingCenter",
    "type": "select",
@@ -40991,7 +41024,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 159,
+   "line": 180,
    "column": 1353,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41001,7 +41034,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 159,
+   "line": 180,
    "column": 2158,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -41011,7 +41044,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 159,
+   "line": 180,
    "column": 2563,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41022,7 +41055,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 160,
+   "line": 181,
    "column": 59,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -41032,7 +41065,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 160,
+   "line": 181,
    "column": 213,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41043,7 +41076,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 160,
+   "line": 181,
    "column": 464,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41053,7 +41086,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 160,
+   "line": 181,
    "column": 966,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -41063,7 +41096,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 160,
+   "line": 181,
    "column": 1058,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41073,7 +41106,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 160,
+   "line": 181,
    "column": 1157,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41083,7 +41116,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 161,
+   "line": 182,
    "column": 190,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -41093,7 +41126,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 161,
+   "line": 182,
    "column": 335,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41103,7 +41136,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 161,
+   "line": 182,
    "column": 639,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -41113,7 +41146,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 161,
+   "line": 182,
    "column": 727,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41123,7 +41156,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 161,
+   "line": 182,
    "column": 1224,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -41133,7 +41166,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 161,
+   "line": 182,
    "column": 1266,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41143,7 +41176,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 162,
+   "line": 183,
    "column": 56,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -41153,7 +41186,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 162,
+   "line": 183,
    "column": 215,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41163,7 +41196,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 162,
+   "line": 183,
    "column": 569,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41173,7 +41206,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 163,
+   "line": 184,
    "column": 53,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -41183,7 +41216,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 163,
+   "line": 184,
    "column": 572,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41193,7 +41226,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 91,
    "owner": "TrainingCenter",
    "type": "h2",
@@ -41203,7 +41236,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 114,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41213,7 +41246,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 262,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -41223,7 +41256,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 285,
    "owner": "TrainingCenter",
    "type": "form",
@@ -41233,7 +41266,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 486,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41244,7 +41277,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 622,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41255,7 +41288,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 810,
    "owner": "TrainingCenter",
    "type": "select",
@@ -41266,7 +41299,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 938,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41277,7 +41310,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 982,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41288,7 +41321,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 1015,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41299,7 +41332,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 1045,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41310,7 +41343,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 1118,
    "owner": "TrainingCenter",
    "type": "select",
@@ -41321,7 +41354,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 1205,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41332,7 +41365,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 1232,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41343,7 +41376,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 1256,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41354,7 +41387,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 1284,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41365,7 +41398,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 1318,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41376,7 +41409,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 1395,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41387,7 +41420,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 1582,
    "owner": "TrainingCenter",
    "type": "textarea",
@@ -41398,7 +41431,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 1781,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41409,7 +41442,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 164,
+   "line": 185,
    "column": 1972,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41421,7 +41454,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 95,
    "owner": "TrainingCenter",
    "type": "h2",
@@ -41431,7 +41464,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 126,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41441,7 +41474,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 206,
    "owner": "TrainingCenter",
    "type": "form",
@@ -41451,7 +41484,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 674,
    "owner": "TrainingCenter",
    "type": "select",
@@ -41462,7 +41495,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 796,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41473,7 +41506,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 887,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41484,7 +41517,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 1038,
    "owner": "TrainingCenter",
    "type": "select",
@@ -41495,7 +41528,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 1135,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41506,7 +41539,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 1156,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41517,7 +41550,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 1185,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41528,7 +41561,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 1250,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41539,7 +41572,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 1417,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41550,7 +41583,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 1590,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41561,7 +41594,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 1748,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41572,7 +41605,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 1891,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41583,7 +41616,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 2216,
    "owner": "TrainingCenter",
    "type": "textarea",
@@ -41594,7 +41627,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 165,
+   "line": 186,
    "column": 2432,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41606,7 +41639,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 94,
    "owner": "TrainingCenter",
    "type": "h2",
@@ -41616,7 +41649,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 165,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41626,7 +41659,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 252,
    "owner": "TrainingCenter",
    "type": "form",
@@ -41636,7 +41669,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 1147,
    "owner": "TrainingCenter",
    "type": "select",
@@ -41647,7 +41680,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 1221,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41658,7 +41691,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 1276,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41669,7 +41702,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 1344,
    "owner": "TrainingCenter",
    "type": "h3",
@@ -41680,7 +41713,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 1555,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41691,7 +41724,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 1779,
    "owner": "TrainingCenter",
    "type": "textarea",
@@ -41702,7 +41735,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 1817,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41714,7 +41747,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 1965,
    "owner": "TrainingCenter",
    "type": "form",
@@ -41724,7 +41757,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 2639,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41735,7 +41768,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 2904,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41746,7 +41779,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 3421,
    "owner": "TrainingCenter",
    "type": "select",
@@ -41757,7 +41790,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 3521,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41768,7 +41801,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 3628,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41779,7 +41812,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 3710,
    "owner": "TrainingCenter",
    "type": "select",
@@ -41790,7 +41823,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 3806,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41801,7 +41834,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 3830,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41812,7 +41845,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 3904,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41823,7 +41856,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 4130,
    "owner": "TrainingCenter",
    "type": "select",
@@ -41834,7 +41867,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 4209,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41845,7 +41878,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 4230,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41856,7 +41889,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 4259,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41867,7 +41900,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 4324,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41878,7 +41911,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 4583,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41889,7 +41922,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 4761,
    "owner": "TrainingCenter",
    "type": "select",
@@ -41900,7 +41933,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 5069,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41911,7 +41944,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 5150,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41922,7 +41955,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 5445,
    "owner": "TrainingCenter",
    "type": "input",
@@ -41933,7 +41966,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 5663,
    "owner": "TrainingCenter",
    "type": "select",
@@ -41944,7 +41977,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 5841,
    "owner": "TrainingCenter",
    "type": "option",
@@ -41955,7 +41988,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 5922,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41966,7 +41999,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 6068,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41977,7 +42010,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 166,
+   "line": 187,
    "column": 6287,
    "owner": "TrainingCenter",
    "type": "button",
@@ -41989,7 +42022,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 89,
    "owner": "TrainingCenter",
    "type": "h2",
@@ -41999,7 +42032,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 109,
    "owner": "TrainingCenter",
    "type": "button",
@@ -42009,7 +42042,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 183,
    "owner": "TrainingCenter",
    "type": "form",
@@ -42019,7 +42052,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 288,
    "owner": "TrainingCenter",
    "type": "input",
@@ -42030,7 +42063,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 421,
    "owner": "TrainingCenter",
    "type": "input",
@@ -42041,7 +42074,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 558,
    "owner": "TrainingCenter",
    "type": "input",
@@ -42052,7 +42085,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 694,
    "owner": "TrainingCenter",
    "type": "select",
@@ -42063,7 +42096,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 790,
    "owner": "TrainingCenter",
    "type": "option",
@@ -42074,7 +42107,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 857,
    "owner": "TrainingCenter",
    "type": "input",
@@ -42085,7 +42118,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 1014,
    "owner": "TrainingCenter",
    "type": "input",
@@ -42096,7 +42129,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 1126,
    "owner": "TrainingCenter",
    "type": "select",
@@ -42107,7 +42140,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 1209,
    "owner": "TrainingCenter",
    "type": "option",
@@ -42118,7 +42151,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 1233,
    "owner": "TrainingCenter",
    "type": "option",
@@ -42129,7 +42162,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 1255,
    "owner": "TrainingCenter",
    "type": "option",
@@ -42140,7 +42173,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 1321,
    "owner": "TrainingCenter",
    "type": "textarea",
@@ -42151,7 +42184,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 1456,
    "owner": "TrainingCenter",
    "type": "select",
@@ -42162,7 +42195,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 1551,
    "owner": "TrainingCenter",
    "type": "option",
@@ -42173,7 +42206,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 1597,
    "owner": "TrainingCenter",
    "type": "option",
@@ -42184,7 +42217,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 167,
+   "line": 188,
    "column": 1665,
    "owner": "TrainingCenter",
    "type": "button",
@@ -42196,7 +42229,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 93,
    "owner": "TrainingCenter",
    "type": "h2",
@@ -42206,7 +42239,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 119,
    "owner": "TrainingCenter",
    "type": "button",
@@ -42216,7 +42249,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 197,
    "owner": "TrainingCenter",
    "type": "form",
@@ -42226,7 +42259,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 968,
    "owner": "TrainingCenter",
    "type": "input",
@@ -42237,7 +42270,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 1090,
    "owner": "TrainingCenter",
    "type": "select",
@@ -42248,7 +42281,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 1200,
    "owner": "TrainingCenter",
    "type": "option",
@@ -42259,7 +42292,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 1255,
    "owner": "TrainingCenter",
    "type": "option",
@@ -42270,7 +42303,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 1360,
    "owner": "TrainingCenter",
    "type": "input",
@@ -42281,7 +42314,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 1497,
    "owner": "TrainingCenter",
    "type": "input",
@@ -42292,7 +42325,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 1629,
    "owner": "TrainingCenter",
    "type": "input",
@@ -42303,7 +42336,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 1761,
    "owner": "TrainingCenter",
    "type": "input",
@@ -42314,7 +42347,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 1891,
    "owner": "TrainingCenter",
    "type": "select",
@@ -42325,7 +42358,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 1999,
    "owner": "TrainingCenter",
    "type": "option",
@@ -42336,7 +42369,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 2060,
    "owner": "TrainingCenter",
    "type": "select",
@@ -42347,7 +42380,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 2155,
    "owner": "TrainingCenter",
    "type": "option",
@@ -42358,7 +42391,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 2235,
    "owner": "TrainingCenter",
    "type": "option",
@@ -42369,7 +42402,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 2329,
    "owner": "TrainingCenter",
    "type": "select",
@@ -42380,7 +42413,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 2424,
    "owner": "TrainingCenter",
    "type": "option",
@@ -42391,7 +42424,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 2450,
    "owner": "TrainingCenter",
    "type": "option",
@@ -42402,7 +42435,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 2475,
    "owner": "TrainingCenter",
    "type": "option",
@@ -42413,7 +42446,7 @@
   },
   {
    "file": "app/training-center.tsx",
-   "line": 168,
+   "line": 189,
    "column": 2524,
    "owner": "TrainingCenter",
    "type": "button",
@@ -48341,12 +48374,17 @@
   },
   {
    "file": "lib/field-crew.ts",
-   "line": 12,
-   "name": "crewStudentIssue"
+   "line": 14,
+   "name": "supplementalFieldWindows"
   },
   {
    "file": "lib/field-crew.ts",
    "line": 20,
+   "name": "crewStudentIssue"
+  },
+  {
+   "file": "lib/field-crew.ts",
+   "line": 28,
    "name": "crewChange"
   },
   {
