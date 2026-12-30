@@ -277,3 +277,10 @@ The existing printable PDF was retained: independently compared the baseline and
 - Connect the complete 24-hour display, including vertical transitions between actual activity, dashed schedule guidance and a clearly separate dotted unrecorded-time rail. Actual recorded status totals retain their existing meaning; the rail never implies off duty, sleeper berth, driving, attendance or training credit.
 - Daily log and printable packet share the same display logic. Fully documented days use only the four duty rows, with no unrecorded rail. Blank printable forms remain blank.
 - No student records modified. Verify targeted, full quality and production release.
+
+
+### December 30 — classroom check-in and flexible truck assignments
+- Separate current-day individual and roster presence from completed-hour submissions; preserve instructor review, actual-time entry, source records and no duplicate credit.
+- Use confirmed published supplemental group windows for both yard and road; conditional or unconfirmed groups and out-of-window road credit remain blocked. Individually confirmed lessons still require the matching truck/instructor/phase or a confirmed published group authorization.
+- Management can transfer students atomically from an active truck into another one after active turns finish; waiting turns for moved students are cancelled on confirmation, remaining students keep operating, and prior logs are unchanged. Track server-authoritative time of joining each active roster to distinguish transfers from simultaneous assignments. Fleet-ready trucks continue to appear dynamically.
+- Build and focused yard/field authenticated API tests passed locally using synthetic records, including an independent third truck. No production attendance, assignments or hour totals altered. Browser/quality/deployment verification follows established release workflow.

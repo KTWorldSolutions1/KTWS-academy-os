@@ -6,7 +6,7 @@ import {supplementalYard,yardActivities,yardInstructor,yardTimeEditors} from '..
 import {fieldClock,fieldZone} from '../lib/field-time';
 import RoadGroupLog from './road-group-log';
 import FieldCrews from './field-crews';
-import {crewStudentIssue} from '../lib/field-crew';
+import {crewStudentIssue,supplementalFieldWindows} from '../lib/field-crew';
 
 type Props={role?:string;signedInId?:string;records:R[];busy:boolean;saveMany:(rows:R[])=>Promise<boolean>;onGrade:(student:string,skill:string)=>void};
 export default function YardRotation({role='Owner',signedInId,records,busy,saveMany,onGrade}:Props){
@@ -20,7 +20,7 @@ export default function YardRotation({role='Owner',signedInId,records,busy,saveM
  const instructors=records.filter(r=>id&&yardInstructor(r,id)&&(role!=='Instructor'||!signedInId||r.id===signedInId));
  const vehicles=records.filter(r=>r.kind==='fleet'&&r.campusId===id&&r.status==='Ready');
  const scheduledIds=new Set(records.filter(r=>r.kind==='training-assignments'&&r.campusId===id&&r.date===day&&r.phase==='Yard'&&['Planned','Confirmed'].includes(r.status)).map(r=>r.studentId));
- const students=records.filter(r=>r.kind==='students'&&campusOf(r,records)===id&&(scheduledIds.has(r.id)||regularFieldStudent(r,records,day)||(returningStudent(r,records,day)&&supplementalYard(records,r.id,id,day).length>0)));
+ const students=records.filter(r=>r.kind==='students'&&campusOf(r,records)===id&&(scheduledIds.has(r.id)||regularFieldStudent(r,records,day)||(returningStudent(r,records,day)&&supplementalFieldWindows(r,records,id,day,'Yard').length>0)));
  const [employeeId,setEmployee]=useState(signedInId||'');
  const [unitId,setVehicle]=useState('');
  const [roadCrew,setRoadCrew]=useState<R|null>(null);
@@ -134,7 +134,7 @@ export default function YardRotation({role='Owner',signedInId,records,busy,saveM
    </form>
   </section>
   </div>
-  <div hidden={section!=='road'} className="truck-workspace"><RoadGroupLog key={id+':'+(roadCrew?.id||'manual')+':'+(roadCrew?.revision||0)} crew={roadCrew?(records.find(r=>r.id===roadCrew.id)||roadCrew):undefined} campus={campus} records={records} role={role} signedInId={signedInId} busy={busy} saveMany={saveMany}/></div>
+  <div hidden={section!=='road'} className="truck-workspace"><RoadGroupLog key={id+':'+(roadCrew?.id||'manual')+':'+(records.find(r=>r.id===roadCrew?.id)?.revision||0)} crew={roadCrew?(records.find(r=>r.id===roadCrew.id)||roadCrew):undefined} campus={campus} records={records} role={role} signedInId={signedInId} busy={busy} saveMany={saveMany}/></div>
   <div hidden={section!=='arrivals'} className="truck-workspace"><section className="panel"><div className="sectionhead"><h2>Upcoming arrivals</h2><span>{arrivals.length} scheduled blocks</span></div>{!arrivals.length&&<p>No unimported yard blocks for {day} at {campus.name}.</p>}{arrivals.map(a=><p key={a.id}>{name(a.studentId)} · {a.start}–{a.end} · {a.status}</p>)}</section></div>
   <div hidden={section!=='history'} className="truck-workspace"><section className="panel"><h2>Individual driving today</h2><p>Yard roster, least wheel time first. Observation and pre-trip excluded.</p>{Array.from(new Set([...students.map(x=>x.id),...Object.keys(drivingTotals)])).sort((a,b)=>(drivingTotals[a]||0)-(drivingTotals[b]||0)).map(student=><p key={student}><strong>{name(student)}</strong> · {Math.round((drivingTotals[student]||0)*100)/100} min at the wheel</p>)}
   </section>

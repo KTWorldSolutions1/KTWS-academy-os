@@ -63,3 +63,18 @@ assert.match(roadGroupWatchIssue(rows,operations,[{state:'Running',campus:'gso',
 const uiRoad=readFileSync(new URL('../app/road-group-log.tsx',import.meta.url),'utf8');
 assert.match(uiRoad,/Save road interval/);assert.match(ui,/Edit actual time/);
 console.log('PASS audited yard time corrections and independent road-group driving/observation, conflicts, role and campus scope.');
+
+
+// Confirmed group windows travel with the student, not a specific truck.
+const {crewStudentIssue,supplementalFieldWindows}=await import('../lib/field-crew.ts');
+const returning={...grad,id:'returning',sessions:[]};
+const published={id:'published',kind:'rotation-days',campusId:'gso',date:fixedDate,status:'Published',blocks:[{start:'12:00',end:'14:00',studentIds:[returning.id]}]};
+const confirmed=[...operations,returning,published];
+assert.equal(crewStudentIssue(returning,confirmed,'gso',fixedDate,'Yard',manager.id,truck.id),'');
+assert.equal(crewStudentIssue(returning,confirmed,'gso',fixedDate,'Road',ed.id,green.id),'');
+assert.deepEqual(supplementalFieldWindows(returning,confirmed,'gso',fixedDate,'Road',ed.id,green.id),[{start:'12:00',end:'14:00'}]);
+const returnedRoad={...returning,sessions:[roadGroupSession({id:'return-drive',groupId:'return-road',date:fixedDate,start:'12:05',end:'12:20',driver:true,instructor:ed,truck:green,notes:'Actual synthetic interval within published group'})]};
+assert.equal(roadGroupIssue([returnedRoad],confirmed,'Campus manager',manager.email,fixedNow),null);
+assert.match(roadGroupIssue([returnedRoad],[...operations,returning,{...published,blocks:[{...published.blocks[0],conditional:true}]}],'Campus manager',manager.email,fixedNow),/not eligible/);
+assert.match(roadGroupIssue([returnedRoad],[...operations,returning,{...published,blocks:[{...published.blocks[0],start:'13:00'}]}],'Campus manager',manager.email,fixedNow),/within the confirmed/);
+console.log('PASS published confirmed group can move between yard and road, conditional/outside-window credit blocked.');

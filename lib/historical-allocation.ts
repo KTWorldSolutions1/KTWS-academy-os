@@ -6,7 +6,7 @@ import {attendanceWeek} from './attendance.ts';
 
 export const historicalCategories=['Classroom','Pre-trip inspection','Range instruction','Range driving','Public road','Night driving','Road observation','Yard observation','Other approved activity'];
 const attended=(x:any)=>['Present','Late','Left early'].includes(x.attendance);
-export function intervalIssues(s:R,row:any,records:R[]){
+export function intervalIssues(s:R,row:any,records:R[],roadParticipants:string[]=[]){
  const local=records.filter(r=>r.campusId===s.campusId),issues=new Set<string>();
  if(local.some(r=>r.kind==='closures'&&r.status==='Confirmed'&&r.startDate<=row.date&&r.endDate>=row.date))issues.add('Confirmed campus closure');
  const driving=row.mode==='Student driving'&&row.studentOperatedVehicle===true;
@@ -24,7 +24,7 @@ export function intervalIssues(s:R,row:any,records:R[]){
    }
   }
  }
- if(driving&&local.some(x=>['training-assignments','test-bookings'].includes(x.kind)&&x.studentId!==s.id&&x.status!=='Cancelled'&&overlaps(x)&&(x.unitId===row.unitId||row.phase==='Road'&&row.employeeId&&row.employeeId===x.employeeId)))issues.add('Reserved instructor or vehicle');
+ if(driving&&local.some(x=>['training-assignments','test-bookings'].includes(x.kind)&&x.studentId!==s.id&&!(x.kind==='training-assignments'&&roadParticipants.includes(x.studentId))&&x.status!=='Cancelled'&&overlaps(x)&&(x.unitId===row.unitId||row.phase==='Road'&&row.employeeId&&row.employeeId===x.employeeId)))issues.add('Reserved instructor or vehicle');
  return [...issues];
 }
 export function historicalEntry(s:R,records:R[],input:any,checkedIn=false){
