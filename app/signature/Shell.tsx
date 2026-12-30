@@ -39,6 +39,8 @@ export default function Shell(p:Props){
  const campuses=p.records.filter(r=>r.kind==='campuses');
  const [url,setUrl]=useState(()=>new URL(location.href)),[drawer,setDrawer]=useState(''),[compact,setCompact]=useState(false);
  const [expandedGroup,setExpandedGroup]=useState<string|undefined>(undefined);
+ const [toolQuery,setToolQuery]=useState('');
+ useEffect(()=>{if(drawer!=='All tools')setToolQuery('')},[drawer]);
  const [theme,themeChange]=useState(()=>readPreference('signature-theme','system'));
  const [guide,setGuide]=useState(()=>readPreference('signature-guide','0')==='1');
  const [now,setNow]=useState(()=>new Date()),[online,setOnline]=useState(navigator.onLine),[sync,setSync]=useState(false);
@@ -57,7 +59,7 @@ export default function Shell(p:Props){
   setPins(ids);
   try{localStorage.setItem(pinsKey,JSON.stringify(ids))}catch{}
  }
- const campus=campuses.find(c=>c.id===activeCampus)||campuses.find(c=>c.id===p.records.find(r=>r.id===params.get('record'))?.campusId)||campuses.find(c=>/greensboro/i.test(c.name))||campuses[0];
+ const campus=campuses.find(c=>c.id===activeCampus)||campuses.find(c=>c.id===p.records.find(r=>r.id===params.get('record'))?.campusId)||campuses.find(c=>c.id===p.campusFilter)||campuses.find(c=>/greensboro/i.test(c.name))||campuses[0];
  const cid=campus?.id;
  const records=p.records.filter(r=>r.kind==='campuses'?r.id===cid:r.kind==='staff'?r.campusIds?.includes(cid):campusOf(r,p.records)===cid);
  useEffect(()=>{
@@ -77,28 +79,31 @@ export default function Shell(p:Props){
  const page=requested==='enterprise'&&enterpriseSectionAllowed(p.role,enterpriseSection)||requested==='teach'&&can('courses')||requested==='command'&&management||requested==='board'&&can('dispatch')||requested==='tool'||requested==='one'?requested:home;
  const section=p.navigation.find(s=>s.pages.some(q=>q.id===p.view));
  const groups=signatureGroups(p.navigation,p.role);
- const activeGroup=page==='enterprise'?enterpriseSection:page==='tool'?groups.find(g=>g.pages.some(q=>q.id===p.view))?.id:undefined;
+ const activeGroup=page==='one'?'tools-training':page==='enterprise'?enterpriseSection:page==='tool'?groups.find(g=>g.pages.some(q=>q.id===p.view))?.id:undefined;
  useEffect(()=>setExpandedGroup(activeGroup),[activeGroup]);
- const title=page==='enterprise'?(enterpriseSection==='research'?'Research findings & reviews':enterpriseSections.find(s=>s.id===enterpriseSection)?.name||'Administration'):page==='one'?'Academy One':page==='command'?'Campus command':page==='teach'?'Instruction':page==='board'?'Rotation board':section?.pages.find(q=>q.id===p.view)?.label||'Workspace';
- function route(target:string,id?:string,nextCampus=page==='tool'?p.campusFilter:cid,day?:string){
+ const title=page==='enterprise'?(enterpriseSection==='research'?'Research findings & reviews':enterpriseSections.find(s=>s.id===enterpriseSection)?.name||'Administration'):page==='one'?'Academy One':page==='command'?'Campus command':page==='teach'?'My instruction':page==='board'?'Training schedule':page==='tool'&&p.view==='yard-rotation'?'Truck command board':page==='tool'&&p.view==='courses'&&params.get('training')==='Daily logs'?'Student daily logs':page==='tool'&&p.view==='courses'&&params.get('training')==='Training Hours'?'Training hours':section?.pages.find(q=>q.id===p.view)?.label||'Workspace';
+ function route(target:string,id?:string,nextCampus=page==='tool'?p.campusFilter:cid,day?:string,training?:string){
+  if(page==='tool'&&p.view==='courses'&&document.querySelector('[data-unsaved-attendance="true"]')&&!window.confirm('Leave this attendance screen and discard unsaved entries?'))return;
   const next=new URL(location.href);
-  for(const key of ['view','record','surface','day','vehicle','section','lead','application','tab','topic','academic','accountability'])next.searchParams.delete(key);
+  for(const key of ['view','record','surface','day','vehicle','section','lead','application','tab','topic','academic','accountability','training'])next.searchParams.delete(key);
   const surface=target==='enterprise'||['teach','board','command','one'].includes(target);
   const scopedCampus=campuses.some(c=>c.id===nextCampus)?nextCampus:surface?cid:nextCampus;
   if(scopedCampus)next.searchParams.set('campus',scopedCampus==='All campuses'?'all':scopedCampus);else next.searchParams.delete('campus');
   if(day)next.searchParams.set('day',day);
+  if(target==='courses'&&training)next.searchParams.set('training',training);
   if(target==='enterprise'&&id&&enterpriseSectionAllowed(p.role,id)){next.searchParams.set('surface','enterprise');next.searchParams.set('section',id==='recruiting'?'enrollment':id);if(id==='recruiting')next.searchParams.set('tab','prospects')}
   else if(['teach','board','command','one'].includes(target))next.searchParams.set('surface',target);
-  else if(can(target)&&p.navigation.some(s=>s.pages.some(q=>q.id===target))){next.searchParams.set('view',target);if(id)next.searchParams.set('record',id);p.jump(target,id,false)}
+  else if(can(target)&&p.navigation.some(s=>s.pages.some(q=>q.id===target))){next.searchParams.set('view',target);if(id)next.searchParams.set('record',id)}
   else return;
-  if(next.href!==location.href)history.pushState(null,'',next);setUrl(next);setDrawer('');p.setQuick(false);window.scrollTo(0,0);
+  if(next.href!==location.href)history.pushState(null,'',next);if(!surface)p.jump(target,id,false);setUrl(next);setDrawer('');p.setQuick(false);window.scrollTo(0,0);
  }
  useEffect(()=>{
   if(page!=='tool')p.setCampus(cid||'All campuses');
   else if(activeCampus==='all')p.setCampus('All campuses');
   else if(activeCampus==='__legacy__')p.setCampus('__legacy__');
   else if(activeCampus&&campuses.some(c=>c.id===activeCampus))p.setCampus(activeCampus);
- },[cid,page,activeCampus]);
+  else if(!activeCampus&&cid&&p.campusFilter==='All campuses')p.setCampus(cid);
+ },[cid,page,activeCampus,p.campusFilter]);
  useEffect(()=>{
   const back=()=>{const next=new URL(location.href);setUrl(next);setDrawer('');p.setQuick(false);const target=next.searchParams.get('view');if(target&&p.navigation.some(s=>s.pages.some(q=>q.id===target))&&can(target))p.jump(target,next.searchParams.get('record')||undefined,false)};
   const update=()=>setOnline(navigator.onLine);
@@ -115,30 +120,33 @@ export default function Shell(p:Props){
  const assigned=staffHome?myDay(records,cid!,p.employeeId,p.role,date):[];
  const inbound=p.role==='Enrollment specialist',desk=p.role==='Front desk';
  const shared={records,campus,date,time,now,can,guide,employeeId:p.employeeId,route,open:setDrawer,busy:p.busy,save:p.save,role:p.role};
- const items=[['overview','Campus command','command'],['courses','My instruction','teach'],['dispatch','Rotation board','board'],['calendar','School calendar','calendar'],['students','Students','students'],['yard-rotation','Yard turns','yard-rotation'],['closeout','Daily review','closeout']].filter(([id])=>can(id)&&(id!=='overview'||management));
+ const items=[['overview','Campus command','command'],['courses','My instruction','teach'],['yard-rotation','Truck command board','yard-rotation'],['closeout','Daily training review','closeout'],['dispatch','Training schedule','board'],['calendar','School calendar','calendar'],['students','Students','students']].filter(([id])=>can(id)&&(id!=='overview'||management));
  const nav=<><button onClick={()=>setDrawer('All tools')} aria-label="All tools"><SlidersHorizontal size={18}/><span>All tools</span></button>
- {can('courses')&&<button onClick={()=>route('courses')} aria-label="Classroom attendance" aria-current={page==='tool'&&p.view==='courses'?'page':undefined}><ClipboardCheck size={18}/><span>Classroom attendance</span></button>}
- <div className="sg-label">Daily work</div><button title="Academy One" aria-label="Academy One" aria-current={page==='one'?'page':undefined} onClick={()=>route('one')}><Radio size={18}/><span>Academy One</span></button>{items.map(([id,label,target],i)=>{
- const Icon=({overview:Building2,courses:BookOpen,dispatch:CalendarDays,calendar:CalendarDays,students:Users,'yard-rotation':Truck,closeout:ShieldCheck} as any)[id];
+ <div className="sg-label">Daily work</div>
+ {items.filter(([, ,target])=>['command','teach'].includes(target)).map(([id,label,target])=>{const Icon=id==='overview'?Building2:BookOpen;return <button key={id} title={label} aria-label={label} aria-current={page===target?'page':undefined} onClick={()=>route(target)}><Icon size={18}/><span>{label}</span></button>})}
+ {can('courses')&&<button onClick={()=>route('courses')} aria-label="Classroom attendance" aria-current={page==='tool'&&p.view==='courses'&&!params.get('training')?'page':undefined}><ClipboardCheck size={18}/><span>Classroom attendance</span></button>}
+ {items.filter(([, ,target])=>!['command','teach'].includes(target)).map(([id,label,target])=>{
+ const Icon=({dispatch:CalendarDays,calendar:CalendarDays,students:Users,'yard-rotation':Truck,closeout:ShieldCheck} as any)[id];
  return <button key={id} title={label} aria-label={label} aria-current={(page===target||page==='tool'&&p.view===target)?'page':undefined} onClick={()=>route(target)}><Icon size={18}/><span>{label}</span></button>})}
+ {can('courses')&&<div className="sg-training-shortcuts"><button onClick={()=>route('courses',undefined,undefined,undefined,'Daily logs')} aria-label="Student daily logs" aria-current={page==='tool'&&p.view==='courses'&&params.get('training')==='Daily logs'?'page':undefined}><FileText size={18}/><span>Student daily logs</span></button><button onClick={()=>route('courses',undefined,undefined,undefined,'Training Hours')} aria-label="Training hours" aria-current={page==='tool'&&p.view==='courses'&&params.get('training')==='Training Hours'?'page':undefined}><Clock3 size={18}/><span>Training hours</span></button></div>}
  {groups.map((g,i)=>{
   const Icon=groupIcons[g.id]||Building2,open=expandedGroup===g.id,active=activeGroup===g.id;
   const openParent=()=>{if(g.enterprise){setExpandedGroup(g.id);g.landing?route(g.landing):route('enterprise',g.id)}else {if(compact)setCompact(false);setExpandedGroup(open?undefined:g.id)}};
   return <div key={g.id} className={g.enterprise?'ent-department sg-nav-group':'sg-nav-group'}>
-   {!g.enterprise&&(i===0||groups[i-1].enterprise)&&<div className="sg-label">Other tools</div>}
+   {(i===0||groups[i-1].category!==g.category)&&<div className="sg-label">{g.category}</div>}
    <div className="sg-nav-group-row">
     <button className="sg-nav-parent" title={g.name} aria-label={g.name} data-active-group={active?'true':undefined} aria-current={g.enterprise&&((page==='enterprise'&&enterpriseSection===g.id&&!g.landing)||(page==='tool'&&p.view===g.landing))?'page':undefined} aria-expanded={!g.enterprise?open:undefined} onClick={openParent}><Icon size={17}/><span>{g.name}</span>{!g.enterprise&&<ChevronRight size={14} className={open?'sg-open-chevron':''}/>}</button>
     {g.enterprise&&<button className="sg-nav-expand" aria-label={(open?'Collapse ':'Expand ')+g.name+' tools'} aria-expanded={open} onClick={()=>{if(compact)setCompact(false);setExpandedGroup(open?undefined:g.id)}}><ChevronRight size={14} className={open?'sg-open-chevron':''}/></button>}
    </div>
    {open&&<div className="sg-nav-children">
-    {g.enterprise&&g.landing&&<button className="ent-working" aria-label={'Open '+(({research:'Research findings & reviews',finance:'Finance review requests',hr:'HR requests & reviews',outreach:'Partner follow-ups'} as Record<string,string>)[g.id]||g.name+' work queue')} aria-current={page==='enterprise'&&enterpriseSection===g.id?'page':undefined} onClick={()=>route('enterprise',g.id)}>{({research:'Research findings & reviews',finance:'Finance review requests',hr:'HR requests & reviews',outreach:'Partner follow-ups'} as Record<string,string>)[g.id]||'Department work queue'}</button>}
-    {g.pages.filter(q=>q.id!==g.landing).map(q=><button className="ent-working" aria-label={'Open '+q.label} aria-current={page==='tool'&&p.view===q.id?'page':undefined} key={q.id} title={q.help} onClick={()=>route(q.id)}>{q.label}</button>)}
+    {g.enterprise&&g.landing&&<button className="ent-working" aria-label={'Open '+(({research:'Research findings & reviews',finance:'Finance review requests',hr:'HR requests & reviews',outreach:'Partner follow-ups',automation:'Management review proposals'} as Record<string,string>)[g.id]||g.name+' work queue')} aria-current={page==='enterprise'&&enterpriseSection===g.id?'page':undefined} onClick={()=>route('enterprise',g.id)}>{({research:'Research findings & reviews',finance:'Finance review requests',hr:'HR requests & reviews',outreach:'Partner follow-ups',automation:'Management review proposals'} as Record<string,string>)[g.id]||'Department work queue'}</button>}
+    {g.id==='tools-training'&&<button aria-label="Digital Log &amp; review" aria-current={page==='one'?'page':undefined} onClick={()=>route('one')}>Digital Log &amp; review</button>}{g.pages.filter(q=>q.id!==g.landing).map(q=><button className="ent-working" aria-label={'Open '+q.label} aria-current={page==='tool'&&p.view===q.id?'page':undefined} key={q.id} title={q.help} onClick={()=>route(q.id)}>{q.label}</button>)}
    </div>}
   </div>
  })}
  </>;
  const changeTheme=(v:string)=>{themeChange(v);writePreference('signature-theme',v)};
- const menu=<><label>Campus<select value={cid||''} onChange={e=>route(page==='tool'?p.view:page,page==='enterprise'?enterpriseSection:undefined,e.target.value)}>{campuses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+ const menu=<><label>Campus<select value={cid||''} onChange={e=>route(page==='tool'?p.view:page,page==='enterprise'?enterpriseSection:undefined,e.target.value,undefined,params.get('training')||undefined)}>{campuses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
  <label>Appearance<select aria-label="Appearance" value={theme} onChange={e=>changeTheme(e.target.value)}><option value="system">Use system</option><option value="light">Signature Light</option><option value="dark">Signature Dark</option><option value="outdoor">Outdoor High Visibility</option></select></label>
  <label>Navigation<select value={guide?'1':'0'} onChange={e=>{setGuide(e.target.value==='1');writePreference('signature-guide',e.target.value)}}><option value="0">Standard Mode</option><option value="1">Guided Mode</option></select></label></>;
  return <div className={'sg sg-shell'+(compact?' narrow':'')} data-theme={theme}>
@@ -150,7 +158,7 @@ export default function Shell(p:Props){
  <button aria-label="Find anything ⌘ K · Command search" className="sg-search" onClick={()=>p.setQuick(true)}><Search size={17}/><span>Find anything</span><kbd>⌘ K</kbd></button>
  <button className="sg-location" onClick={()=>setDrawer('Profile')}><MapPin size={16}/>{page==='tool'?campuses.find(c=>c.id===p.campusFilter)?.name||(p.campusFilter==='__legacy__'?'Unassigned campus':'All campuses'):campus?.name||'Campus'}<ChevronDown size={14}/></button>
  {campus&&<button className="mobile-command" aria-label="Academy One commands" onClick={()=>window.dispatchEvent(new CustomEvent('academy:prompt',{detail:''}))}>⌘</button>}
- <div className="sg-notify"><NotificationCenter/></div>
+ <button className="sg-refresh-tool" title="Refresh saved records" aria-label="Refresh saved records" disabled={sync||p.busy} onClick={async()=>{setSync(true);try{await p.refresh()}finally{setSync(false)}}}><RefreshCw size={17}/></button><div className="sg-notify"><NotificationCenter/></div>
  <button className="sg-profile" aria-label={p.email.slice(0,2).toUpperCase()+' · Profile and appearance'} onClick={()=>setDrawer('Profile')}>{p.email.slice(0,2).toUpperCase()}</button></header>
  {(requested!==page||requested==='tool'&&params.get('view')&&!p.navigation.some(s=>s.pages.some(q=>q.id===params.get('view'))))&&<p role="alert">This destination is unavailable for your role. Open the Live User Guide for available tasks or contact your manager.</p>}
  {p.error&&<p className="error" role="alert">{p.error}</p>}
@@ -199,7 +207,11 @@ export default function Shell(p:Props){
  {student?<Dossier {...shared} student={student}/>:drawer==='Profile'?<><h2>{p.role}</h2><p>{p.email}</p>{menu}
  <button className="sg-link" onClick={()=>route('timeclock')}>My time clock <Clock3 size={16}/></button>
  <div className="sg-actions">{p.role==='Owner'&&<button onClick={p.website}>View website preview</button>}<a href="/account">Change password</a>
- {['Owner','Campus manager','Regional admin','Admin assistant'].includes(p.role)&&<><a href="/employee-onboarding">Employee onboarding</a><a href="/onboarding-demo">Employee onboarding demo</a></>}<button onClick={()=>secureLogout()}>Sign out</button></div><small>Academy OS 3.0 · {location.hostname==='academy.ktworldsolutions.com'?'Signature Edition':'Local Signature preview'}</small></>:drawer==='Navigation'?<><nav>{nav}</nav>{menu}</>:p.navigation.map(s=><details key={s.id}><summary>{s.label}</summary>{s.pages.map(q=><div className="sg-row" key={q.id}><button onClick={()=>route(q.id)}>{q.label}<ArrowUpRight size={16}/></button><button aria-label={'Favorite '+q.label} aria-pressed={pins.includes(q.id)} onClick={()=>pin(q.id)}>{pins.includes(q.id)?'★':'☆'}</button></div>)}</details>)}
+ {['Owner','Campus manager','Regional admin','Admin assistant'].includes(p.role)&&<><a href="/employee-onboarding">Employee onboarding</a><a href="/onboarding-demo">Employee onboarding demo</a></>}<button onClick={()=>secureLogout()}>Sign out</button></div><small>Academy OS 3.0 · {location.hostname==='academy.ktworldsolutions.com'?'Signature Edition':'Local Signature preview'}</small></>:drawer==='Navigation'?<><nav>{nav}</nav>{menu}</>:<><label>Search all tools<input type="search" autoFocus value={toolQuery} onChange={e=>setToolQuery(e.target.value)} placeholder="Name or what you want to do"/></label>
+ {can('courses')&&(!toolQuery||'training hours reconciliation student daily logs'.includes(toolQuery.toLowerCase()))&&<div className="sg-actions"><button onClick={()=>route('courses',undefined,undefined,undefined,'Daily logs')}>Student daily logs</button><button onClick={()=>route('courses',undefined,undefined,undefined,'Training Hours')}>Training hours &amp; reconciliation</button></div>}
+ {(!toolQuery||'digital log academy one'.includes(toolQuery.toLowerCase()))&&<button onClick={()=>route('one')}>Digital Log &amp; Academy One</button>}
+ {p.navigation.map(s=>({...s,pages:s.pages.filter(q=>[q.label,q.help,s.label].join(' ').toLowerCase().includes(toolQuery.trim().toLowerCase()))})).filter(s=>s.pages.length).map(s=><details key={s.id} open={toolQuery.trim()?true:undefined}><summary>{s.label}</summary>{s.pages.map(q=><div className="sg-row" key={q.id}><button onClick={()=>route(q.id)}>{q.label}<ArrowUpRight size={16}/></button><button aria-label={'Favorite '+q.label} aria-pressed={pins.includes(q.id)} onClick={()=>pin(q.id)}>{pins.includes(q.id)?'★':'☆'}</button></div>)}</details>)}
+ {toolQuery.trim()&&<section className="sg-actions">{enterpriseSections.filter(s=>enterpriseSectionAllowed(p.role,s.id)&&s.name.toLowerCase().includes(toolQuery.trim().toLowerCase())).map(s=><button key={s.id} onClick={()=>route('enterprise',s.id)}>{s.name}</button>)}</section>}</>}
  </Dialog>}
  </div>
 }

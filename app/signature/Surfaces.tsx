@@ -49,10 +49,11 @@ export function Day(p:Context&{teaching:boolean}){
  const learners=r.filter(x=>x.kind==='students'&&x.status!=='Withdrawn'&&!returningStudent(x,r,date));
  const fleet=r.filter(x=>x.kind==='fleet');
  const ready=(x:R)=>x.status==='Ready'&&!unresolvedVehicleDefects(r,x.id).length;
- const blocks=blockRows(p,date).filter(x=>!teaching||!!p.employeeId&&x.employeeId===p.employeeId&&x.status!=='Planned');
+ const selfOnly=teaching&&p.role==='Instructor';
+ const blocks=blockRows(p,date).filter(x=>!selfOnly||!!p.employeeId&&x.employeeId===p.employeeId&&x.status!=='Planned');
  const live=blocks.find(x=>x.status==='Confirmed'&&x.start<=time&&x.end>time);
  const next=blocks.find(x=>x.status==='Confirmed'&&x.start>time);
- const turns=r.filter(x=>x.kind==='yard-turns'&&x.date===date&&(!teaching||x.employeeId===p.employeeId));
+ const turns=r.filter(x=>x.kind==='yard-turns'&&x.date===date&&(!selfOnly||x.employeeId===p.employeeId));
  const groups:{title:string;items:R[];href:string}[]=[];
  if(!teaching&&p.campus)recommendations(r,p.role,p.campus.id,p.employeeId,date,(title,items,target)=>groups.push({title,items,href:'/?campus='+encodeURIComponent(p.campus!.id)+'&'+target}));
  const deferred=r.filter(x=>x.kind==='management-decisions'&&x.status==='Deferred'&&x.campusId===p.campus?.id);
@@ -71,20 +72,29 @@ export function Day(p:Context&{teaching:boolean}){
   const ok=await p.save([{...current,status:running?'Completed':'In progress',...(running?{notes:current.notes||''}:{})}]);
   say(ok?'Turn saved with server time.':'Turn not saved. Check the warning and refresh.');
  }
+ const todayCrews=r.filter(x=>x.kind==='field-crews'&&x.campusId===p.campus?.id&&x.date===date&&x.status!=='Ended'&&(!selfOnly||x.employeeId===p.employeeId));
+ const activeCrews=todayCrews.filter(x=>x.status==='Active');
+ const fieldPanel=<section className="sg-workpanel" aria-label="Trucks and training activity"><div className="sg-workpanel-head"><h2>{selfOnly?'My trucks today':'Trucks & training today'}</h2><button className="sg-link" onClick={()=>route('yard-rotation')}>Truck command board <ArrowRight size={16}/></button></div>
+ {!todayCrews.length?<p>No trucks assigned today. Open the Truck Command Board to assign an available truck.</p>:<div className="sg-crew-summary">{todayCrews.map(c=><button key={c.id} className="sg-crew-link" onClick={()=>route('yard-rotation',c.unitId)}><div><b>{label(r,c.unitId)}</b><span className="badge">{c.phase} · {c.status}</span></div><small>{label(r,c.employeeId)} · {c.studentIds?.length||0} students</small><span>{c.studentIds?.map((sid:string)=>label(r,sid)).join(', ')||'No students assigned'}</span>{c.roadDriverId&&<small>Driving: {label(r,c.roadDriverId)}</small>}{turns.filter(t=>t.unitId===c.unitId&&t.status==='In progress').map(t=><small key={t.id}>{label(r,t.studentId)} · {t.activity} · <Timer start={t.startedAt}/></small>)}<span className="sg-crew-cta">Manage {c.phase==='Road'?'road training':'yard turns'} <ArrowRight size={15}/></span></button>)}</div>}</section>;
+ const dutyCount=r.filter(x=>x.kind==='student-duty-days'&&x.date===date&&x.campusId===p.campus?.id&&x.status==='Present').length;
+ const dated=r.filter(x=>x.kind==='students'&&activeSessions(x).some(t=>t.date===date&&['Present','Late','Left early'].includes(t.attendance))).length;
+ const workflow=<section className="sg-workpanel" aria-label="Daily workflows"><h2>Daily workflow</h2><div className="sg-workflow-grid">{[
+  {target:'courses',title:'Attendance',detail:dutyCount+' checked in · '+dated+' with posted attendance',permission:'courses'},
+  {target:'yard-rotation',title:'Yard & road',detail:activeCrews.length+' active '+(activeCrews.length===1?'truck':'trucks'),permission:'yard-rotation'},
+  {target:'board',title:'Training schedule',detail:blocks.length+' scheduled lessons',permission:'dispatch'},
+  {target:'closeout',title:'Daily training review',detail:'Logs, hours, grades and coaching notes',permission:'closeout'},
+  ...(!teaching?[{target:'students',title:'Student records',detail:learners.length+' active students',permission:'students'},{target:'finance',title:'Tuition & balances',detail:'Student accounts and funding',permission:'finance'},{target:'leads',title:'Admissions',detail:'Inquiries and enrollment follow-up',permission:'leads'},{target:'staff',title:'Staff & payroll',detail:'Employee records and schedules',permission:'staff'}]:[])
+ ].filter(a=>p.can(a.permission)).map(a=><button key={a.target} onClick={()=>route(a.target)}><span><b>{a.title}</b><small>{a.detail}</small></span><ArrowRight size={18}/></button>)}</div></section>;
  if(teaching){
-  const mine=r.filter(x=>x.kind==='field-crews'&&x.campusId===p.campus?.id&&x.date===date&&x.status!=='Ended'&&x.employeeId===p.employeeId);
-  const mineTurns=turns.filter(x=>['In progress','Queued'].includes(x.status));
-  return <>{band(p,'My instruction',title,label(r,p.employeeId)+' · '+date)}
-   <section className="panel"><div className="sectionhead"><h2>My trucks today</h2><button className="primary" onClick={()=>route('yard-rotation')}>Open truck command board</button></div>
-   {!mine.length&&<p>No active or planned truck assigned to you. Use the command board to assign your students.</p>}
-   {mine.map(c=><div className="daily-evidence-line" key={c.id}><strong>{label(r,c.unitId)} · {c.phase} · {c.status}</strong><span>{c.studentIds?.map((sid:string)=>label(r,sid)).join(', ')}</span>{c.roadDriverId&&<p>Current road driver: {label(r,c.roadDriverId)} · {c.roadNotes||''}</p>}{mineTurns.filter(t=>t.unitId===c.unitId).map(t=><p key={t.id}>{label(r,t.studentId)} · {t.activity} · {t.mode} · {t.status} {t.status==='In progress'&&<Timer start={t.startedAt}/>}</p>)}</div>)}
-   <div className="sg-actions sg-quick">{[['courses','Take attendance'],['yard-rotation','Record yard / road training'],['maneuver-grading','Grade maneuvers'],['closeout','Daily training review']].map(([id,name])=>p.can(id)&&<button key={id} onClick={()=>route(id)}>{name} <ArrowUpRight size={16}/></button>)}</div></section>
-   {p.campus&&<DailyStudentEvidence records={r} campus={p.campus.id} day={date} employee={p.employeeId||undefined} onStudent={p.open} compact/>}
-   <details open={!!blocks.length}><summary>My scheduled lessons ({blocks.length})</summary>{blocks.map(b=><div className="sg-line" key={b.id}><button onClick={()=>p.open(b.studentId)}>{label(r,b.studentId)}</button><span>{b.start}–{b.end} · {b.phase} · {b.lessonObjective} · {label(r,b.unitId)}</span></div>)}</details>
+  return <>{band(p,'My instruction',title,selfOnly?label(r,p.employeeId)+' · '+date:'Campus instruction · '+date)}
+   {workflow}{fieldPanel}
+   {p.campus&&<details className="sg-workpanel"><summary>Student training recorded today</summary><DailyStudentEvidence records={r} campus={p.campus.id} day={date} employee={selfOnly?p.employeeId||undefined:undefined} onStudent={p.open} compact/></details>}
+   <details open={!!blocks.length}><summary>{selfOnly?'My scheduled lessons':'Campus scheduled lessons'} ({blocks.length})</summary>{blocks.map(b=><div className="sg-line" key={b.id}><button onClick={()=>p.open(b.studentId)}>{label(r,b.studentId)}</button><span>{b.start}–{b.end} · {b.phase} · {b.lessonObjective} · {label(r,b.unitId)}</span></div>)}</details>
    <details><summary>My tasks ({queue.length})</summary>{queue.map(x=><div className="sg-line" key={x.id}><button onClick={()=>route(x.page,x.key)}>{x.title}</button><span>{x.day||'Undated'} · {x.status}</span></div>)}</details></>;
  }
  return <>
- {band(p,teaching?'My instruction':title,teaching?'02   /   Instruction     •     '+title:'01   /   Campus command',teaching?label(r,p.employeeId)+'   /   '+blocks.length+' assigned blocks':fieldCount+' in field training   /   '+learners.filter(s=>s.status==='Classroom').length+' in classroom')}
+ {band(p,title,'Campus command',fieldCount+' in field training · '+learners.filter(s=>s.status==='Classroom').length+' in classroom')}
+ {workflow}{p.can('yard-rotation')&&fieldPanel}
  {!teaching&&p.campus&&<ManagementPicker records={r} role={p.role} save={p.save} busy={p.busy} campus={p.campus.id}/>}
  {!teaching&&deferred.length>0&&<details><summary>Deferred management work · {deferred.length}</summary>
  {deferred.map(d=>{const target=r.find(x=>x.id===d.target);return target?<div key={d.id}><p>{target.name} · {d.field} · {d.followUp}</p>
@@ -157,10 +167,10 @@ export function Board(p:Context&{initialDay?:string}){
   const ok=await p.save([{...row,start:slot,end:String(Number(slot.slice(0,2))+2).padStart(2,'0')+':00'}]);
   setMessage(ok?'Draft moved. No hours credited.':'Draft unchanged. Review the conflict above.');setPending(null);
  }
- return <><div className="sg-boardhead"><div><span className="sg-label">02 / Instruction</span><h1>Rotation board</h1></div>
+ return <><div className="sg-boardhead"><div><h1>Training schedule</h1></div>
  <label>Training date<input type="date" value={day} onChange={e=>{if(validCalendarDay(e.target.value)){setDay(e.target.value);setPending(null)}}}/></label>
  <button className="sg-primary" onClick={()=>p.route('dispatch',undefined,p.campus?.id,day)}>{manager?<><Plus size={17}/> Plan & publish</>:'Daily training plan'}</button></div>
- <div className="sg-row"><p>07:00–16:00 · Lunch 11:00–12:00 · {rosterCount} published group students · {rows.length} individual lesson assignments</p>
+ <div className="sg-row"><p>{rosterCount} published group students · {rows.length} individual lesson assignments</p>
  {p.can('calendar')&&<button className="sg-link" onClick={()=>p.route('calendar',undefined,p.campus?.id,day)}>View school calendar <ArrowRight size={16}/></button>}</div>
  <p>Published group rosters are synchronized with the school calendar. Group time is not attendance or driving credit. {manager?'Move an individual draft by dragging or selecting a two-hour slot.':'Individual lessons show confirmed assignments only.'}</p>
  <div className="sg-board">{[...slots,'Other'].map(slot=>{
