@@ -23,7 +23,7 @@ export function roadGroupIssue(batch:R[],current:R[],role:string,email:string,no
   if(student.sessions!=null&&!Array.isArray(student.sessions))return 'Invalid student training records.';
   for(const session of (student.sessions||[]).slice(prior?.sessions?.length||0)){
    if(session.roadGroupId===undefined&&session.source!==roadGroupSource)continue;
-   if(!prior||typeof session.roadGroupId!=='string'||!session.roadGroupId||session.roadGroupId.length>100||session.source!==roadGroupSource||session.correctionOf)return 'Invalid road-group entry. Use Attendance corrections for previously saved hours.';
+   if(!prior||prior.revision!==student.revision||typeof session.roadGroupId!=='string'||!session.roadGroupId||session.roadGroupId.length>100||session.source!==roadGroupSource||session.correctionOf)return 'Invalid road-group entry. Use Attendance corrections for previously saved hours.';
    const list=groups.get(session.roadGroupId)||[];list.push({student,session});groups.set(session.roadGroupId,list);
   }
  }
@@ -70,4 +70,11 @@ export function roadGroupWatchIssue(batch:R[],current:R[],watches:any[],now:stri
   }
  }
  return null;
+}
+
+/** Confirm the atomic server read-back, not merely a 200 response. */
+export function roadSaveConfirmed(expected:{studentId:string;sessionId:string}[],groupId:string,data:any){
+ const receipt=data?.roadReceipt;
+ return data?.ok===true&&receipt?.groupId===groupId&&Array.isArray(receipt.entries)&&receipt.entries.length===expected.length&&expected.every(e=>
+  receipt.entries.some((r:any)=>r.studentId===e.studentId&&r.sessionId===e.sessionId)&&data.records?.some((s:any)=>s.id===e.studentId&&s.kind==='students'&&s.sessions?.some((x:any)=>x.id===e.sessionId&&x.roadGroupId===groupId)));
 }

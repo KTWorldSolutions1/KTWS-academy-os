@@ -320,7 +320,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/resources.ts` · stockBalance, inventoryProblem, inventoryFields, stockReport
 - `lib/returning-training.ts` · returningStudent, regularFieldStudent
 - `lib/review-draft.ts` · draftId, protectDraft, readDraft
-- `lib/road-group.ts` · roadGroupEligible, roadGroupSession, roadGroupIssue, roadGroupWatchIssue
+- `lib/road-group.ts` · roadGroupEligible, roadGroupSession, roadGroupIssue, roadGroupWatchIssue, roadSaveConfirmed
 - `lib/role-previews.ts` · rolePreviewNavigation, rolePreviewStart, rolePreviewPageAllowed, scopePreviewRecords
 - `lib/roles.ts` · moduleAllowed, trainingWriter, startModule, bulkExportAllowed
 - `lib/roster-import.ts` · parseCsv, previewDmvCsv, previewBasicCohortCsv, previewStudentReconciliationCsv

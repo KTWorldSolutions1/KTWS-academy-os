@@ -8,8 +8,8 @@ import RoadGroupLog from './road-group-log';
 import FieldCrews from './field-crews';
 import {crewStudentIssue,supplementalFieldWindows} from '../lib/field-crew';
 
-type Props={role?:string;signedInId?:string;records:R[];busy:boolean;saveMany:(rows:R[])=>Promise<boolean>;onGrade:(student:string,skill:string)=>void};
-export default function YardRotation({role='Owner',signedInId,records,busy,saveMany,onGrade}:Props){
+type Props={saveError?:string;role?:string;signedInId?:string;records:R[];busy:boolean;saveMany:(rows:R[])=>Promise<boolean>;onGrade:(student:string,skill:string)=>void};
+export default function YardRotation({saveError,role='Owner',signedInId,records,busy,saveMany,onGrade}:Props){
  const [now,setNow]=useState(Date.now());
  useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return ()=>clearInterval(timer);},[]);
  const campuses=records.filter(r=>r.kind==='campuses'&&r.status==='Active');
@@ -134,7 +134,7 @@ export default function YardRotation({role='Owner',signedInId,records,busy,saveM
    </form>
   </section>
   </div>
-  <div hidden={section!=='road'} className="truck-workspace"><RoadGroupLog key={id+':'+(roadCrew?.id||'manual')+':'+(records.find(r=>r.id===roadCrew?.id)?.revision||0)} crew={roadCrew?(records.find(r=>r.id===roadCrew.id)||roadCrew):undefined} campus={campus} records={records} role={role} signedInId={signedInId} busy={busy} saveMany={saveMany}/></div>
+  <div hidden={section!=='road'} className="truck-workspace"><RoadGroupLog saveError={saveError} key={id+':'+(roadCrew?.id||'manual')+':'+(records.find(r=>r.id===roadCrew?.id)?.revision||0)} crew={roadCrew?(records.find(r=>r.id===roadCrew.id)||roadCrew):undefined} campus={campus} records={records} role={role} signedInId={signedInId} busy={busy} saveMany={saveMany}/></div>
   <div hidden={section!=='arrivals'} className="truck-workspace"><section className="panel"><div className="sectionhead"><h2>Upcoming arrivals</h2><span>{arrivals.length} scheduled blocks</span></div>{!arrivals.length&&<p>No unimported yard blocks for {day} at {campus.name}.</p>}{arrivals.map(a=><p key={a.id}>{name(a.studentId)} · {a.start}–{a.end} · {a.status}</p>)}</section></div>
   <div hidden={section!=='history'} className="truck-workspace"><section className="panel"><h2>Individual driving today</h2><p>Yard roster, least wheel time first. Observation and pre-trip excluded.</p>{Array.from(new Set([...students.map(x=>x.id),...Object.keys(drivingTotals)])).sort((a,b)=>(drivingTotals[a]||0)-(drivingTotals[b]||0)).map(student=><p key={student}><strong>{name(student)}</strong> · {Math.round((drivingTotals[student]||0)*100)/100} min at the wheel</p>)}
   </section>

@@ -61,8 +61,18 @@ export function overlappingTrainingSession(student:RecordData){
  return null;
 }
 export function preservedGraduate(r:RecordData,old?:RecordData){
- return !!old&&old.kind==='students'&&r.kind==='students'&&old.status==='Graduated'&&r.status==='Graduated'&&r.id===old.id&&
- ['campusId','classId','program','startDate','finishDate','targetTheory','sessions','evaluations','assessments','theorySignoff','graduationReview','testDate','testResult','examiner'].every(k=>JSON.stringify(old[k])===JSON.stringify(r[k]));
+ if(!old||old.kind!=='students'||r.kind!=='students'||old.status!=='Graduated'||r.status!=='Graduated'||r.id!==old.id)return false;
+ if(!['campusId','classId','program','startDate','finishDate','targetTheory','evaluations','assessments','theorySignoff','graduationReview','testDate','testResult','examiner'].every(k=>JSON.stringify(old[k])===JSON.stringify(r[k])))return false;
+ if(JSON.stringify(old.sessions)===JSON.stringify(r.sessions))return true;
+ // Already-graduated students may append one actual supplemental road interval.
+ // The records endpoint independently validates approved block, actual driver,
+ // instructor, campus, conflicts, authorization and immutable prior history.
+ // This does not approve graduation, theory, TPR or a new graduation transition.
+ const previous=old.sessions||[],next=r.sessions||[];
+ if(!Array.isArray(next)||next.length!==previous.length+1||previous.some((x:any,i:number)=>JSON.stringify(x)!==JSON.stringify(next[i])))return false;
+ const row=next.at(-1);
+ return row?.source==='Yard road group'&&typeof row.roadGroupId==='string'&&!!row.roadGroupId&&row.phase==='Road'&&row.attendance==='Present'&&!row.correctionOf&&!row.historicalAllocation&&
+  ['Student driving','Observation'].includes(row.mode)&&row.studentOperatedVehicle===(row.mode==='Student driving')&&!!row.start&&!!row.end&&Number(row.hours)>0;
 }
 export function validateRecord(r:RecordData,old?:RecordData){
  if(typeof r.id!=='string'||r.id.length>100||typeof r.name!=='string'||!r.name.trim()||r.name.length>200)return 'A valid name and record ID are required.';

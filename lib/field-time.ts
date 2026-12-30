@@ -7,10 +7,13 @@ export function fieldZone(records:R[],campusId:string){
  const campus=records.find(r=>r.kind==='campuses'&&r.id===campusId);
  return campusTimeZone(campus)||campusZone(campus||({name:''} as R));
 }
+const clockFormatters=new Map<string,Intl.DateTimeFormat>();
 export function fieldClock(iso:string,zone:string){
  const value=new Date(iso);
  if(!Number.isFinite(value.getTime()))return {date:'',time:''};
- const pieces=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(value);
+ let formatter=clockFormatters.get(zone);
+ if(!formatter){formatter=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});clockFormatters.set(zone,formatter);}
+ const pieces=formatter.formatToParts(value);
  const get=(key:string)=>pieces.find(p=>p.type===key)?.value||'';
  return {date:[get('year'),get('month'),get('day')].join('-'),time:[get('hour'),get('minute'),get('second')].join(':')};
 }
@@ -39,9 +42,9 @@ export function yardIntervalConflict(records:R[],turn:R,start:string,end:string,
   (x.studentId===turn.studentId||((turn.mode==='Driving'&&x.mode!=='Observing'||x.mode==='Driving'&&turn.mode!=='Observing')&&(x.unitId===turn.unitId||x.employeeId===turn.employeeId))));
 }
 export function roadEvidenceConflictsWithYard(records:R[],turn:R,start:string,end:string,now:string){
- const zone=fieldZone(records,turn.campusId);
+ const zone=fieldZone(records,turn.campusId),firstDay=fieldClock(start,zone).date,lastDay=fieldClock(end,zone).date;
  return records.some(s=>s.kind==='students'&&s.campusId===turn.campusId&&activeSessions(s).some((x:any)=>{
-  if(x.phase!=='Road'||!['Present','Late','Left early'].includes(x.attendance)||!x.start||!x.end)return false;
+  if(x.date<firstDay||x.date>lastDay||x.phase!=='Road'||!['Present','Late','Left early'].includes(x.attendance)||!x.start||!x.end)return false;
   const interval=fieldInterval(x.date,x.start,x.end,zone,now);
   return interval&&intersects(start,end,interval.startedAt,interval.endedAt)&&
    (s.id===turn.studentId||(turn.mode!=='Observing'&&x.mode==='Student driving'&&x.studentOperatedVehicle===true&&(turn.unitId===x.unitId||turn.employeeId===x.employeeId)));
