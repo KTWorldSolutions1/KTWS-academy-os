@@ -272,3 +272,8 @@ The existing printable PDF was retained: independently compared the baseline and
 - Draw recorded attendance/activity intervals and completed campus-scoped yard timers automatically on the 24-hour graph and PDF; do not award duplicate attendance. Contradictory statuses are flagged, and timer evidence can refine broad yard instruction.
 - Display the saved daily duty schedule, published group plan, or applicable weekday timetable on attended days as a dashed guide wherever actual times are missing, including older cohorts. Unverified schedule is never counted as recorded duty or training; no default overnight rest is assumed. Show timer activity, equipment, instructor and notes. No production student data changed.
 - Targeted and release verification through the existing quality and Cloudflare workflows.
+
+### Continuous midnight-to-midnight duty timeline
+- Connect the complete 24-hour display, including vertical transitions between actual activity, dashed schedule guidance and a clearly separate dotted unrecorded-time rail. Actual recorded status totals retain their existing meaning; the rail never implies off duty, sleeper berth, driving, attendance or training credit.
+- Daily log and printable packet share the same display logic. Fully documented days use only the four duty rows, with no unrecorded rail. Blank printable forms remain blank.
+- No student records modified. Verify targeted, full quality and production release.

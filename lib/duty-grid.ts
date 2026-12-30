@@ -109,6 +109,32 @@ export function dutyTransitions(spans:DutySpan[]){
  return spans.slice(1).flatMap((span,i)=>{const prior=spans[i];return prior.end===span.start&&prior.lane!==span.lane?[{minute:span.start,from:prior.lane,to:span.lane}]:[];});
 }
 
+/** A continuous 24-hour presentation. The separate rail for missing status is
+ * not a fifth duty category and cannot add off-duty or instructional credit. */
+export type TimelineSource='recorded'|'plan'|'unknown';
+export type TimelineSpan=DutySpan&{source:TimelineSource};
+export function dutyTimeline(grid:DutyGrid,planned:DutySpan[]=[]):TimelineSpan[]{
+ if(grid.blank)return [];
+ const slots=Array.from({length:1440},()=>({lane:-1,source:'unknown' as TimelineSource}));
+ const apply=(spans:DutySpan[],source:TimelineSource)=>{for(const s of spans){
+  if(![0,1,2,3].includes(s.lane)||!Number.isInteger(s.start)||!Number.isInteger(s.end)||s.start<0||s.end>1440||s.end<=s.start)continue;
+  for(let i=s.start;i<s.end;i++)slots[i]={lane:s.lane,source};
+ }};
+ apply(planned,'plan');apply(grid.spans,'recorded');
+ const trace:TimelineSpan[]=[];
+ for(let start=0;start<1440;){const {lane,source}=slots[start];let end=start+1;
+  while(end<1440&&slots[end].lane===lane&&slots[end].source===source)end++;
+  trace.push({start,end,lane,source});start=end;
+ }
+ return trace;
+}
+export function timelineTransitions(spans:TimelineSpan[]){
+ return spans.slice(1).flatMap((s,i)=>{const prior=spans[i];if(prior.end!==s.start||prior.lane===s.lane)return [];
+  const source:TimelineSource=prior.source==='unknown'||s.source==='unknown'?'unknown':prior.source==='plan'||s.source==='plan'?'plan':'recorded';
+  return [{minute:s.start,from:prior.lane,to:s.lane,source}];
+ });
+}
+
 export const dutyRestKind='student-rest-days';
 export const dutyRestId=(student:string,date:string)=>'rest:'+student+':'+date;
 export function dutyRestRecord(student:R,records:R[],date:string){

@@ -1,7 +1,7 @@
 {
   "revision": [
     "2026-12-29",
-    "Daily log and PDF show saved timed instruction, completed yard timers and reviewed rest as solid lines, with a dashed school schedule guide for missing clocks. Dashed times are not verified activity or credited hours. Managers can review original evidence to fill gaps."
+    "Daily log and PDF now connect the full midnight-to-midnight timeline. Actual duty is solid, scheduled guidance is dashed, and missing clock time follows a distinct dotted unrecorded rail outside the four duty categories. Neither guide nor missing time awards credit; managers can review original evidence to fill gaps."
   ],
   "inventory": {
     "Owner": [
@@ -434,7 +434,7 @@
     "app/driver-playbook.tsx": "732d24601a6a6048",
     "app/driver-practice-lab.tsx": "2960afee0ce7d74c",
     "app/duty-rest-editor.tsx": "16c5a039c21b02c2",
-    "app/duty-status-grid.tsx": "5110ce19ef0f3381",
+    "app/duty-status-grid.tsx": "080858397c9d4535",
     "app/employee-onboarding-cases.tsx": "c4b35f9a77b79b50",
     "app/employee-onboarding-demo.tsx": "84e65234363922f3",
     "app/employee-onboarding-documents.tsx": "f88b1b3183d7054c",
@@ -555,7 +555,7 @@
     "app/weekly-staff-reports.tsx": "d60a34b1af11eb88",
     "app/weight-practice.tsx": "ab36d72eb4c6a56a",
     "app/workspace-error-boundary.tsx": "c592405679d16007",
-    "app/workspace-layout.css": "5008068e25b4eef0",
+    "app/workspace-layout.css": "27324543680fc075",
     "app/workspace.tsx": "19ea46ed26afa75a",
     "app/yard-rotation.tsx": "530b14e31fe9a56f",
     "lib/academy-enterprise.ts": "0c7a185f28507062",
@@ -596,7 +596,7 @@
     "lib/document-review.ts": "b84c9fdb69a73248",
     "lib/driver-practice.ts": "853c88146b9f24b0",
     "lib/driver-training-plan.ts": "a9463962fffb30dd",
-    "lib/duty-grid.ts": "d8d9095dea5a9066",
+    "lib/duty-grid.ts": "bf9d7de261ccdb7d",
     "lib/e-restriction-removal.ts": "789afb22c2e0aa09",
     "lib/employee-onboarding-policy.ts": "2932e4d798688e8f",
     "lib/employment-offers.ts": "5e027dd29dc47360",
@@ -626,7 +626,7 @@
     "lib/learning-diagnostics.ts": "b32f06348f02a0f7",
     "lib/learning-history.ts": "60df459226c2631b",
     "lib/lesson-checkoffs.ts": "359b2c70cc35be9d",
-    "lib/live-guide.ts": "4928f246e11cd551",
+    "lib/live-guide.ts": "462efd67647b9188",
     "lib/login-name.ts": "f9e06e8077349de3",
     "lib/lone-star-program.ts": "87f87d92be8952a8",
     "lib/management.ts": "d687b347d431b9f0",
@@ -642,7 +642,7 @@
     "lib/operator-demo.ts": "0edbcaf649222cf0",
     "lib/outreach.ts": "963520b167e74f66",
     "lib/owner-demo-review.ts": "6d9f9da50b66c1ab",
-    "lib/packet-pdf.ts": "cc8097b98304681c",
+    "lib/packet-pdf.ts": "81830cb4f7c3bca7",
     "lib/paper-training.ts": "c828a2bd08f70b40",
     "lib/payroll-csv.ts": "ccc543277093a4f7",
     "lib/payroll-intervals.ts": "b68e8a9afb9c8888",
