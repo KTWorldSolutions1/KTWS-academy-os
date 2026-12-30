@@ -11,8 +11,8 @@ Review pending follow-ups, resume applications, check funding and confirm handof
 - [Admissions & Enrollment](https://academy.ktworldsolutions.com/?surface=enterprise&section=enrollment) — Open Enrollment 360. Search Applications and resume the matching record or select New and link the existing inquiry. Check training capacity before committing a seat. Select program and class. Review identity, funding, required files and signatures. Resolve checks before authorized enrollment.
 - [Admissions & Enrollment → New Inquiries](https://academy.ktworldsolutions.com/?view=leads) — Record the inquiry, source and contact permission. Set the next follow-up and review the application in Admissions & Enrollment.
 - [School calendar](https://academy.ktworldsolutions.com/?view=calendar) — Review assignments, appointments and closures. Open the source to change a booking. Respond to verified outreach events where offered.
-- [Finance & Funding → Funding Approvals](https://academy.ktworldsolutions.com/?view=sponsorships) — Link agency and student. Record approved amounts, dates and conditions. Review progress and expiry.
-- [Growth Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=catalyst) — Select a topic, distinguish internal records, estimates and recommendations from verified external sources. Record relevance, owner and next action.
+- [Finance & Funding → Funding Approvals](https://academy.ktworldsolutions.com/?view=sponsorships) — Choose the student, add or review a request, and link a same-campus funding agency. Management verifies the official authorization in protected student files.
+- [Growth Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=catalyst) — Select a growth topic to record a finding, distinguishing internal records, estimates and recommendations from verified external sources. Record relevance, owner and next action.
 
 ## Weekly
 

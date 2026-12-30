@@ -60,6 +60,6 @@ for(const role of ['Owner','Regional admin','Campus manager','Enrollment special
  const reachable=[...direct,...groups.flatMap(g=>g.pages.map(q=>q.id))];
  assert.deepEqual(reachable.sort(),permitted.sort(),role+' every authorized page has exactly one sidebar destination');
  assert.equal(new Set(reachable).size,reachable.length);
- if(role==='Owner')assert.equal(groups.find(g=>g.id==='outreach').landing,'growth');
+ if(role==='Owner'){assert.equal(groups.find(g=>g.id==='outreach').landing,'growth');assert.equal(groups.find(g=>g.id==='finance').landing,'finance');assert.equal(groups.find(g=>g.id==='research').name,'Document Center');assert.equal(groups.find(g=>g.id==='research').landing,'school-knowledge');assert.equal(groups.find(g=>g.id==='hr').landing,'staff');}
 }
 console.log('PASS: guarded atomic tuition reconciliation, historical settlement math, receipt preservation, campus isolation, and unique enterprise shortcuts.');

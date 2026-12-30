@@ -13,7 +13,7 @@ export const enterpriseRoles=[...enterpriseAdmissions,'Front desk'];
 export const enterpriseSections=[
  {id:'enrollment',name:'Admissions & Enrollment',tools:['leads','event-intake','classes'],roles:enterpriseRoles},
  {id:'catalyst',name:'Growth Intelligence',tools:['intelligence'],roles:enterpriseAdmissions},
- {id:'research',name:'Research Intelligence',tools:['school-knowledge'],roles:enterpriseAdmissions},
+ {id:'research',name:'Research findings & reviews',tools:['school-knowledge'],roles:enterpriseAdmissions},
  {id:'outreach',name:'Outreach & Partners',tools:['growth','partners','mous','agency','employment-offers'],roles:enterpriseAdmissions},
  {id:'marketing',name:'Marketing Studio',tools:['templates'],roles:enterpriseAdmissions},
  {id:'registrar',name:'Registrar & Records',tools:['students','document-center','rosters','student-id-studio','student-access','audit','student-communications','student-portal-preview'],roles:enterpriseAdmissions},

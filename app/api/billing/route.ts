@@ -4,7 +4,7 @@ import {campusZone} from '../../../lib/academy-one';
 import {canRead,getWorkspaceAccess} from '../../../lib/workspace-access';
 import {database} from '../../../lib/storage';
 import {campusAllowed} from '../../../lib/enterprise';
-import {PAYMENT_ROLES,APPROVAL_ROLES,BILLING_PROVIDERS,calculateStudentLedger,staffBillingChargeRows,chargeIssue,manualPaymentIssue,publicBillingSummary,manualReversalIssue,chargeVoidIssue,billingChargeSelect} from '../../../lib/student-payments';
+import {PAYMENT_ROLES,APPROVAL_ROLES,BILLING_PROVIDERS,calculateStudentLedger,staffBillingChargeRows,chargeIssue,manualPaymentIssue,publicBillingSummary,manualReversalIssue,chargeVoidIssue,billingChargeSelect,studentBalance} from '../../../lib/student-payments';
 import {stripeConfig,createStripeCheckout} from '../../../lib/stripe-billing';
 
 const h={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
@@ -25,20 +25,24 @@ export async function GET(req:Request){
  if(!PAYMENT_ROLES.includes(access.role as any))return reply({error:'Student billing is restricted to finance and enrollment staff'},403);
  const studentId=new URL(req.url).searchParams.get('studentId');
  const purpose=new URL(req.url).searchParams.get('purpose');
- if(purpose==='cohort-tuition'||purpose==='documents'){
-  const docs=purpose==='documents';
+ if(purpose==='cohort-tuition'||purpose==='documents'||purpose==='balances'){
+  const docs=purpose==='documents',balances=purpose==='balances';
   if(docs&&!isManager(access.role))return reply({error:'Manager required'},403);
   const db=database(),funding=canRead(access.role,'sponsorships');
-  const campuses=['Owner','Regional admin'].includes(access.role)?null:access.campusIds;
+  const requested=balances?new URL(req.url).searchParams.get('campus'):null;
+  const authorized=['Owner','Regional admin'].includes(access.role)?null:access.campusIds;
+  if(requested&&(!idOk(requested)||authorized&&!authorized.includes(requested)))return reply({error:'Campus unavailable'},403);
+  const campuses=requested?[requested]:authorized;
   if(campuses&&!campuses.length)return reply({error:'No campus access'},403);
   const scope=(field:string)=>campuses?' AND '+field+' IN ('+campuses.map(()=>'?').join(',')+')':'';
   const query=(sql:string)=>db.prepare(sql).bind(access.scope,...(campuses||[])).all();
   const [r,c,p]=await Promise.all([
-   query("SELECT payload FROM records WHERE owner=? AND kind IN ('students','campuses'"+(funding?",'sponsorships'":"")+")"+scope("CASE WHEN kind='campuses' THEN id ELSE json_extract(payload,'$.campusId') END")),
-   query(billingChargeSelect+" WHERE c.owner=?"+(docs?'':" AND c.category='Tuition'")+scope('c.campus')),
+   query("SELECT payload FROM records WHERE owner=? AND kind IN ('students','campuses'"+(funding&&!balances?",'sponsorships'":"")+")"+scope("CASE WHEN kind='campuses' THEN id ELSE json_extract(payload,'$.campusId') END")),
+   query(billingChargeSelect+" WHERE c.owner=?"+(docs||balances?'':" AND c.category='Tuition'")+scope('c.campus')),
    query('SELECT p.id,p.created,p.received_at,p.verified_at,p.student,p.campus,p.charge_id,p.amount_cents,p.refunded_cents,p.disputed_cents,p.status,v.id IS NOT NULL AS voided FROM billing_payments p LEFT JOIN billing_payment_reversals v ON v.owner=p.owner AND v.payment_id=p.id WHERE p.owner=?'+scope('p.campus'))
   ]);
   const records=r.results.map((x:any)=>JSON.parse(x.payload));
+  if(balances)return reply({accounts:records.filter((s:any)=>s.kind==='students'&&s.campusId).map((s:any)=>studentBalance(s,c.results,p.results))});
   if(docs){
    const accounts=records.filter((s:any)=>s.kind==='students'&&s.campusId).map((s:any)=>{
     const own=(r:any)=>r.student===s.id&&r.campus===s.campusId;

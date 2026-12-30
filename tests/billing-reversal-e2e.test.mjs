@@ -34,6 +34,17 @@ try{
  assert.equal(invite.status,200,JSON.stringify(invite.body));
  const managerLogin=await response(await send('/api/auth/activate',{token:invite.body.link.split('#token=')[1],password:'unique manager billing e2e test password'}));
  assert.equal(managerLogin.status,200,JSON.stringify(managerLogin.body));
+ const balances=async(cookie,query='')=>response(await send('/api/billing?purpose=balances'+query,null,cookie));
+ const ownerBalances=await balances(owner.cookie);
+ assert.equal(ownerBalances.status,200,JSON.stringify(ownerBalances.body));
+ const account=ownerBalances.body.accounts.find(x=>x.studentId===student);
+ assert.deepEqual(account,{studentId:student,campusId:campus,chargeCount:1,totalCents:300000,tuitionCents:300000,receiptCents:10000,historicalCents:0,outstandingCents:290000,pendingCents:0});
+ assert.equal(ownerBalances.body.accounts.find(x=>x.studentId===otherStudent).chargeCount,0);
+ const scopedBalances=await balances(managerLogin.cookie);
+ assert.deepEqual(scopedBalances.body.accounts.map(x=>x.studentId),[student]);
+ assert.equal((await balances(managerLogin.cookie,'&campus='+otherCampus)).status,403);
+ assert.equal((await balances(null)).status,401);
+ console.log('PASS read-only billing roster, posted/empty accounts and campus isolation');
  const bill={id:'bill-one',kind:'funding-invoices',studentId:student,campusId:campus,ledgerChargeId:charge,invoiceNumber:'SAMPLE-1',amount:100,status:'Issued — manually confirmed',name:'Test invoice'};
  db.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(bill.id,bill.kind,JSON.stringify(bill),now);
  const submit=async(row,cookie=owner.cookie)=>response(await send('/api/records',{records:[row]},cookie));
@@ -67,6 +78,7 @@ try{
  assert.equal(read.body.summary.paidCents,0);
  assert.equal(read.body.summary.outstandingCents,300000);
  assert.equal(read.body.payments[0].voided,true);
+ assert.equal((await balances(owner.cookie)).body.accounts.find(x=>x.studentId===student).outstandingCents,300000);
  const dispute=await submit({...approved.body.records[0],status:'Open',reviewNote:'Receipt reversed'});
  assert.equal(dispute.status,200,JSON.stringify(dispute.body));
  const resolution={...dispute.body.records[0],status:'Complete',reviewNote:'Recheck reversal'};

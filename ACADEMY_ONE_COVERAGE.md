@@ -94,7 +94,7 @@ Generative planning is blocked pending a validated provider. The existing OpenAI
 |Settings & Connections|settings|School Details|Role-filtered navigation|
 |Enterprise|enrollment|Admissions & Enrollment|Section permission required|
 |Enterprise|catalyst|Growth Intelligence|Section permission required|
-|Enterprise|research|Research Intelligence|Section permission required|
+|Enterprise|research|Research findings & reviews|Section permission required|
 |Enterprise|outreach|Outreach & Partners|Section permission required|
 |Enterprise|marketing|Marketing Studio|Section permission required|
 |Enterprise|registrar|Registrar & Records|Section permission required|
@@ -347,7 +347,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/student-journey.ts` · currentJourneyStage, studentJourney
 - `lib/student-lifecycle.ts` · studentLifecycle
 - `lib/student-messaging.ts` · cleanMessageTemplate, expandMessageTemplate, checkBatchRequest
-- `lib/student-payments.ts` · moneyCents, dollar, providerValid, creditedPayment, calculateStudentLedger, chargeIssue, manualPaymentIssue, staffBillingChargeRows, publicBillingSummary, manualReversalIssue, chargeVoidIssue
+- `lib/student-payments.ts` · moneyCents, dollar, providerValid, creditedPayment, calculateStudentLedger, studentBalance, chargeIssue, manualPaymentIssue, staffBillingChargeRows, publicBillingSummary, manualReversalIssue, chargeVoidIssue
 - `lib/student-self.ts` · studentSelfView, allowedStudentAccount
 - `lib/student-study.ts` · validateStudentStudyContent, studentStudyLibrary
 - `lib/tpr-identity-match.ts` · tprIdentityIssues

@@ -38,6 +38,16 @@ export function calculateStudentLedger(charges:LedgerCharge[],payments:LedgerPay
  return {charges:entries,total_cents:total,paid_cents:paid,outstanding_cents:entries.reduce((n,c)=>n+c.outstanding_cents,0),
   pending_cents:entries.reduce((n,c)=>n+c.pending_cents,0)};
 }
+/** Read-only roster totals, restricted to the student's current campus. */
+export function studentBalance(student:{id:string;campusId:string},charges:LedgerCharge[],payments:LedgerPayment[]){
+ const own=(r:{student:string;campus:string})=>r.student===student.id&&r.campus===student.campusId;
+ const ledger=calculateStudentLedger(charges.filter(own),payments.filter(own));
+ return {studentId:student.id,campusId:student.campusId,chargeCount:ledger.charges.length,
+  totalCents:ledger.total_cents,tuitionCents:ledger.charges.filter(c=>c.category==='Tuition').reduce((n,c)=>n+c.amount_cents,0),
+  receiptCents:ledger.charges.reduce((n,c)=>n+c.receipt_paid_cents,0),
+  historicalCents:ledger.charges.reduce((n,c)=>n+c.historical_credit_cents,0),
+  outstandingCents:ledger.outstanding_cents,pendingCents:ledger.pending_cents};
+}
 export function chargeIssue(body:any){
  if(!moneyCents(body.amountCents)||body.amountCents<100)return 'Charge amount must be between $1.00 and $100,000.00.';
  if(!CHARGE_TYPES.includes(body.category))return 'Select a supported school charge type.';

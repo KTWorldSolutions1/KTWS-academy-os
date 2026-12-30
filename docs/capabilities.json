@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3829,
+  "jsxSites": 3864,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -1583,7 +1583,7 @@
   {
    "id": "staff",
    "title": "Employees",
-   "path": "People & HR → Employees",
+   "path": "People & HR",
    "group": "Staff & Scheduling",
    "summary": "Staff accounts and roles",
    "actions": [],
@@ -1661,6 +1661,7 @@
     "tests/student-profile-avatar.test.mjs",
     "tests/tpr-preflight.test.mjs",
     "tests/training-dispatch.test.mjs",
+    "tests/tuition-baseline.test.mjs",
     "tests/yard-turns-operations.test.mjs"
    ],
    "dependencies": "Signed-in role, campus and record access"
@@ -2001,22 +2002,21 @@
    "summary": "Agency approvals, amounts and student progress drafts",
    "actions": [],
    "steps": [
-    "Obtain the original funding authorization.",
-    "Link agency and student. Record approved amounts, dates and conditions. Review progress and expiry.",
-    "Confirm the authorization and outstanding coverage.",
-    "Resolve expired, incomplete or mismatched authorizations before invoicing."
+    "Search the student funding register by name or funding source and obtain the original written authorization.",
+    "Choose the student, add or review a request, and link a same-campus funding agency. Management verifies the official authorization in protected student files.",
+    "Review the authorization, amount, coverage dates and expiration.",
+    "A profile funding label or request is not an approval or payment. Resolve missing evidence before invoicing."
    ],
    "href": "https://academy.ktworldsolutions.com/?view=sponsorships",
    "roles": [
     "Owner",
-    "Regional admin",
     "Campus manager",
     "Enrollment specialist"
    ],
    "taskType": "Occasional",
-   "prerequisite": "Obtain the original funding authorization.",
-   "expected": "Confirm the authorization and outstanding coverage.",
-   "limitations": "Resolve expired, incomplete or mismatched authorizations before invoicing.",
+   "prerequisite": "Search the student funding register by name or funding source and obtain the original written authorization.",
+   "expected": "Review the authorization, amount, coverage dates and expiration.",
+   "limitations": "A profile funding label or request is not an approval or payment. Resolve missing evidence before invoicing.",
    "related": [
     "growth",
     "partners",
@@ -2031,7 +2031,8 @@
     "tests/nexus-apex.test.mjs",
     "tests/owner-demo.test.mjs",
     "tests/sponsor-funding.test.mjs",
-    "tests/student-payments.test.mjs"
+    "tests/student-payments.test.mjs",
+    "tests/workspace-parity.test.mjs"
    ],
    "dependencies": "Signed-in role, campus and record access"
   },
@@ -2112,15 +2113,15 @@
   {
    "id": "finance",
    "title": "Tuition & Balances",
-   "path": "Finance & Funding → Tuition & Balances",
+   "path": "Finance & Funding",
    "group": "Tuition & Billing",
-   "summary": "Manual payment records, not a bank connection",
+   "summary": "Search posted student tuition, confirmed receipts, historical credits and outstanding balances",
    "actions": [],
    "steps": [
-    "Open the correct student account.",
-    "Compare charges, credits and manual transactions to source records. Record only verified activity.",
-    "Recheck the outstanding balance and transaction history.",
-    "Investigate discrepancies in Student Payment Center before posting another payment."
+    "Select the correct campus and search for a student by name, number or cohort.",
+    "Review posted tuition, confirmed receipts, historical credits and outstanding balance. Open account for charge and receipt details.",
+    "Compare the posted balance with the source ledger and investigate pending payments.",
+    "Not posted is not paid in full. Legacy manual records are separate; only verified activity belongs in Student Payment Center."
    ],
    "href": "https://academy.ktworldsolutions.com/?view=finance",
    "roles": [
@@ -2131,9 +2132,9 @@
     "Admin assistant"
    ],
    "taskType": "Occasional",
-   "prerequisite": "Open the correct student account.",
-   "expected": "Recheck the outstanding balance and transaction history.",
-   "limitations": "Investigate discrepancies in Student Payment Center before posting another payment.",
+   "prerequisite": "Select the correct campus and search for a student by name, number or cohort.",
+   "expected": "Compare the posted balance with the source ledger and investigate pending payments.",
+   "limitations": "Not posted is not paid in full. Legacy manual records are separate; only verified activity belongs in Student Payment Center.",
    "related": [
     "funding-invoices",
     "student-payments"
@@ -2146,7 +2147,8 @@
     "tests/live-guide-browser.mjs",
     "tests/nexus-apex.test.mjs",
     "tests/simple-navigation.test.mjs",
-    "tests/training.test.mjs"
+    "tests/training.test.mjs",
+    "tests/tuition-baseline.test.mjs"
    ],
    "dependencies": "Signed-in role, campus and record access"
   },
@@ -2224,7 +2226,7 @@
   {
    "id": "school-knowledge",
    "title": "School Document Center",
-   "path": "Research Intelligence → School Document Center",
+   "path": "Document Center",
    "group": "Settings & Connections",
    "summary": "Policies, procedures, approved guides, staff resources and SharePoint/OneDrive links",
    "actions": [],
@@ -2263,7 +2265,8 @@
     "tests/academy-enterprise.test.mjs",
     "tests/nexus-browser.mjs",
     "tests/render.test.mjs",
-    "tests/school-knowledge.test.mjs"
+    "tests/school-knowledge.test.mjs",
+    "tests/tuition-baseline.test.mjs"
    ],
    "dependencies": "Signed-in role, campus and record access"
   },
@@ -2693,8 +2696,8 @@
     "AI opportunities"
    ],
    "steps": [
-    "Identify the territory and opportunity category.",
-    "Select a topic, distinguish internal records, estimates and recommendations from verified external sources. Record relevance, owner and next action.",
+    "Review campus inquiries, follow-ups, partners and referrals before planning new work.",
+    "Select a growth topic to record a finding, distinguishing internal records, estimates and recommendations from verified external sources. Record relevance, owner and next action.",
     "Check linked outreach, partnership or referral work.",
     "Check for an existing conversion first. AI recommendations need independent verification."
    ],
@@ -2707,7 +2710,7 @@
     "Admin assistant"
    ],
    "taskType": "Occasional",
-   "prerequisite": "Identify the territory and opportunity category.",
+   "prerequisite": "Review campus inquiries, follow-ups, partners and referrals before planning new work.",
    "expected": "Check linked outreach, partnership or referral work.",
    "limitations": "Check for an existing conversion first. AI recommendations need independent verification.",
    "related": [
@@ -2727,10 +2730,10 @@
   },
   {
    "id": "dept.research",
-   "title": "Research Intelligence",
-   "path": "Research Intelligence",
+   "title": "Research findings & reviews",
+   "path": "Document Center → Research findings & reviews",
    "group": "Departments",
-   "summary": "Review research intelligence work.",
+   "summary": "Review research findings & reviews work.",
    "actions": [
     "Regulatory research",
     "Market research",
@@ -2781,7 +2784,7 @@
   {
    "id": "dept.outreach",
    "title": "Outreach & Partners",
-   "path": "Outreach & Partners",
+   "path": "Outreach & Partners → Partner follow-ups",
    "group": "Departments",
    "summary": "Review outreach & partners work.",
    "actions": [
@@ -2882,8 +2885,8 @@
     "Shift handoff"
    ],
    "steps": [
-    "Identify the student or records requiring reconciliation.",
-    "Open the linked source, check discrepancies and route approval requests to an independent manager with a reason and deadline.",
+    "Select the campus and find the student in the searchable directory.",
+    "Open the profile or protected student files. For discrepancies, create a record review with a linked student, reason and deadline.",
     "Review the decision and reconcile any separate source changes.",
     "Approval alone does not change attendance, payment or grade records."
    ],
@@ -2896,7 +2899,7 @@
     "Admin assistant"
    ],
    "taskType": "Occasional",
-   "prerequisite": "Identify the student or records requiring reconciliation.",
+   "prerequisite": "Select the campus and find the student in the searchable directory.",
    "expected": "Review the decision and reconcile any separate source changes.",
    "limitations": "Approval alone does not change attendance, payment or grade records.",
    "related": [
@@ -2917,7 +2920,7 @@
   {
    "id": "dept.finance",
    "title": "Finance & Funding",
-   "path": "Finance & Funding",
+   "path": "Finance & Funding → Finance review requests",
    "group": "Departments",
    "summary": "Review finance & funding work.",
    "actions": [
@@ -3017,7 +3020,7 @@
   {
    "id": "dept.hr",
    "title": "People & HR",
-   "path": "People & HR",
+   "path": "People & HR → HR requests & reviews",
    "group": "Departments",
    "summary": "Review people & hr work.",
    "actions": [
@@ -5294,7 +5297,6 @@
    "partners",
    "employment-offers",
    "funding",
-   "sponsorships",
    "agency",
    "mous",
    "finance",
@@ -28884,7 +28886,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 43,
+   "line": 46,
    "column": 68,
    "owner": "field",
    "type": "input",
@@ -28894,7 +28896,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 46,
+   "line": 49,
    "column": 2,
    "owner": "Catalyst",
    "type": "nav",
@@ -28904,7 +28906,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 46,
+   "line": 49,
    "column": 93,
    "owner": "Catalyst",
    "type": "button",
@@ -28914,7 +28916,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 47,
+   "line": 50,
    "column": 69,
    "owner": "Catalyst",
    "type": "h2",
@@ -28924,7 +28926,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 47,
+   "line": 50,
    "column": 111,
    "owner": "Catalyst",
    "type": "input",
@@ -28934,7 +28936,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 53,
+   "line": 56,
    "column": 29,
    "owner": "Catalyst",
    "type": "button",
@@ -28944,7 +28946,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 53,
+   "line": 56,
    "column": 100,
    "owner": "Catalyst",
    "type": "button",
@@ -28954,7 +28956,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 53,
+   "line": 56,
    "column": 162,
    "owner": "Catalyst",
    "type": "button",
@@ -28964,7 +28966,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 53,
+   "line": 56,
    "column": 233,
    "owner": "Catalyst",
    "type": "button",
@@ -28974,8 +28976,68 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 54,
-   "column": 68,
+   "line": 57,
+   "column": 44,
+   "owner": "Catalyst",
+   "type": "h2",
+   "label": "Campus growth activity",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Catalyst.tsx",
+   "line": 57,
+   "column": 413,
+   "owner": "Catalyst",
+   "type": "button",
+   "label": "Manage actual inquiries and follow-ups",
+   "handler": "{()=>go('leads')}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Catalyst.tsx",
+   "line": 57,
+   "column": 528,
+   "owner": "Catalyst",
+   "type": "button",
+   "label": "Manage partners and referrals",
+   "handler": "{()=>go('growth')}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Catalyst.tsx",
+   "line": 57,
+   "column": 641,
+   "owner": "Catalyst",
+   "type": "button",
+   "label": "Open research and briefings",
+   "handler": "{()=>go('intelligence')}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Catalyst.tsx",
+   "line": 57,
+   "column": 725,
+   "owner": "Catalyst",
+   "type": "h3",
+   "label": "Plan your next growth activity",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Catalyst.tsx",
+   "line": 57,
+   "column": 818,
+   "owner": "Catalyst",
+   "type": "button",
+   "label": "Inspect enclosing component",
+   "handler": "{()=>select(c)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Catalyst.tsx",
+   "line": 58,
+   "column": 73,
    "owner": "Catalyst",
    "type": "h2",
    "label": "{channel}",
@@ -28984,8 +29046,8 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 54,
-   "column": 86,
+   "line": 58,
+   "column": 152,
    "owner": "Catalyst",
    "type": "button",
    "label": "New opportunity",
@@ -28994,7 +29056,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 55,
+   "line": 59,
    "column": 55,
    "owner": "Catalyst",
    "type": "button",
@@ -29004,7 +29066,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 65,
+   "line": 69,
    "column": 9,
    "owner": "Catalyst",
    "type": "form",
@@ -29014,7 +29076,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 66,
+   "line": 70,
    "column": 27,
    "owner": "Catalyst",
    "type": "h3",
@@ -29025,7 +29087,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 66,
+   "line": 70,
    "column": 51,
    "owner": "Catalyst",
    "type": "button",
@@ -29036,7 +29098,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 68,
+   "line": 72,
    "column": 25,
    "owner": "Catalyst",
    "type": "select",
@@ -29048,7 +29110,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 68,
+   "line": 72,
    "column": 198,
    "owner": "Catalyst",
    "type": "option",
@@ -29059,7 +29121,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 69,
+   "line": 73,
    "column": 149,
    "owner": "Catalyst",
    "type": "input",
@@ -29070,7 +29132,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 70,
+   "line": 74,
    "column": 33,
    "owner": "Catalyst",
    "type": "select",
@@ -29081,7 +29143,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 70,
+   "line": 74,
    "column": 156,
    "owner": "Catalyst",
    "type": "option",
@@ -29092,7 +29154,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 70,
+   "line": 74,
    "column": 201,
    "owner": "Catalyst",
    "type": "option",
@@ -29103,7 +29165,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 72,
+   "line": 76,
    "column": 29,
    "owner": "Catalyst",
    "type": "select",
@@ -29114,7 +29176,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 72,
+   "line": 76,
    "column": 120,
    "owner": "Catalyst",
    "type": "option",
@@ -29125,7 +29187,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 72,
+   "line": 76,
    "column": 170,
    "owner": "Catalyst",
    "type": "option",
@@ -29136,7 +29198,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 74,
+   "line": 78,
    "column": 14,
    "owner": "Catalyst",
    "type": "select",
@@ -29147,7 +29209,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 74,
+   "line": 78,
    "column": 93,
    "owner": "Catalyst",
    "type": "option",
@@ -29158,7 +29220,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 74,
+   "line": 78,
    "column": 114,
    "owner": "Catalyst",
    "type": "option",
@@ -29169,7 +29231,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 75,
+   "line": 79,
    "column": 31,
    "owner": "Catalyst",
    "type": "textarea",
@@ -29180,7 +29242,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 76,
+   "line": 80,
    "column": 27,
    "owner": "Catalyst",
    "type": "textarea",
@@ -29191,7 +29253,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 77,
+   "line": 81,
    "column": 2,
    "owner": "Catalyst",
    "type": "button",
@@ -29203,8 +29265,18 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 79,
-   "column": 58,
+   "line": 83,
+   "column": 64,
+   "owner": "Catalyst",
+   "type": "h3",
+   "label": "Recorded opportunities",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Catalyst.tsx",
+   "line": 83,
+   "column": 120,
    "owner": "Catalyst",
    "type": "input",
    "label": "\"Title, territory or stage\"",
@@ -29213,7 +29285,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 81,
+   "line": 85,
    "column": 24,
    "owner": "Catalyst",
    "type": "select",
@@ -29223,7 +29295,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 81,
+   "line": 85,
    "column": 167,
    "owner": "Catalyst",
    "type": "option",
@@ -29233,7 +29305,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 82,
+   "line": 86,
    "column": 24,
    "owner": "Catalyst",
    "type": "select",
@@ -29243,7 +29315,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 82,
+   "line": 86,
    "column": 113,
    "owner": "Catalyst",
    "type": "option",
@@ -29253,7 +29325,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 82,
+   "line": 86,
    "column": 138,
    "owner": "Catalyst",
    "type": "option",
@@ -29263,7 +29335,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 82,
+   "line": 86,
    "column": 162,
    "owner": "Catalyst",
    "type": "option",
@@ -29273,7 +29345,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 83,
+   "line": 87,
    "column": 27,
    "owner": "Catalyst",
    "type": "select",
@@ -29283,7 +29355,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 83,
+   "line": 87,
    "column": 152,
    "owner": "Catalyst",
    "type": "option",
@@ -29293,7 +29365,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 85,
+   "line": 89,
    "column": 2,
    "owner": "Catalyst",
    "type": "button",
@@ -29303,7 +29375,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 85,
+   "line": 89,
    "column": 68,
    "owner": "Catalyst",
    "type": "button",
@@ -29313,7 +29385,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 89,
+   "line": 93,
    "column": 2,
    "owner": "Catalyst",
    "type": "h3",
@@ -29323,7 +29395,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 90,
+   "line": 94,
    "column": 42,
    "owner": "Catalyst",
    "type": "a",
@@ -29333,7 +29405,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 93,
+   "line": 97,
    "column": 49,
    "owner": "Catalyst",
    "type": "button",
@@ -29343,7 +29415,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 94,
+   "line": 98,
    "column": 38,
    "owner": "Catalyst",
    "type": "button",
@@ -29354,7 +29426,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 94,
+   "line": 98,
    "column": 189,
    "owner": "Catalyst",
    "type": "button",
@@ -29365,7 +29437,17 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 104,
+   "line": 101,
+   "column": 82,
+   "owner": "Catalyst",
+   "type": "h3",
+   "label": "No recorded {channel.toLowerCase()} opportunities yet",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Catalyst.tsx",
+   "line": 108,
    "column": 10,
    "owner": "Territories",
    "type": "button",
@@ -29375,7 +29457,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 120,
+   "line": 124,
    "column": 9,
    "owner": "Convert",
    "type": "details",
@@ -29385,7 +29467,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 120,
+   "line": 124,
    "column": 18,
    "owner": "Convert",
    "type": "summary",
@@ -29395,7 +29477,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 121,
+   "line": 125,
    "column": 32,
    "owner": "Convert",
    "type": "button",
@@ -29405,7 +29487,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 122,
+   "line": 126,
    "column": 39,
    "owner": "Convert",
    "type": "form",
@@ -29415,7 +29497,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 122,
+   "line": 126,
    "column": 160,
    "owner": "Convert",
    "type": "select",
@@ -29426,7 +29508,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 122,
+   "line": 126,
    "column": 225,
    "owner": "Convert",
    "type": "option",
@@ -29437,7 +29519,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 122,
+   "line": 126,
    "column": 273,
    "owner": "Convert",
    "type": "option",
@@ -29448,7 +29530,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 122,
+   "line": 126,
    "column": 341,
    "owner": "Convert",
    "type": "button",
@@ -29460,7 +29542,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 124,
+   "line": 128,
    "column": 76,
    "owner": "Convert",
    "type": "form",
@@ -29470,7 +29552,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 124,
+   "line": 128,
    "column": 207,
    "owner": "Convert",
    "type": "input",
@@ -29481,7 +29563,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 124,
+   "line": 128,
    "column": 260,
    "owner": "Convert",
    "type": "button",
@@ -29493,7 +29575,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 125,
+   "line": 129,
    "column": 2,
    "owner": "Convert",
    "type": "form",
@@ -29503,7 +29585,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 125,
+   "line": 129,
    "column": 123,
    "owner": "Convert",
    "type": "input",
@@ -29514,7 +29596,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 125,
+   "line": 129,
    "column": 197,
    "owner": "Convert",
    "type": "input",
@@ -29525,7 +29607,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 125,
+   "line": 129,
    "column": 255,
    "owner": "Convert",
    "type": "input",
@@ -29536,7 +29618,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 125,
+   "line": 129,
    "column": 367,
    "owner": "Convert",
    "type": "button",
@@ -29548,7 +29630,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 137,
+   "line": 141,
    "column": 9,
    "owner": "OpportunityAI",
    "type": "form",
@@ -29558,7 +29640,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 138,
+   "line": 142,
    "column": 17,
    "owner": "OpportunityAI",
    "type": "select",
@@ -29569,7 +29651,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 138,
+   "line": 142,
    "column": 41,
    "owner": "OpportunityAI",
    "type": "option",
@@ -29580,7 +29662,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 138,
+   "line": 142,
    "column": 77,
    "owner": "OpportunityAI",
    "type": "option",
@@ -29591,7 +29673,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 138,
+   "line": 142,
    "column": 109,
    "owner": "OpportunityAI",
    "type": "option",
@@ -29602,7 +29684,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 138,
+   "line": 142,
    "column": 144,
    "owner": "OpportunityAI",
    "type": "option",
@@ -29613,7 +29695,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 139,
+   "line": 143,
    "column": 28,
    "owner": "OpportunityAI",
    "type": "textarea",
@@ -29624,7 +29706,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 140,
+   "line": 144,
    "column": 9,
    "owner": "OpportunityAI",
    "type": "input",
@@ -29635,7 +29717,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 141,
+   "line": 145,
    "column": 2,
    "owner": "OpportunityAI",
    "type": "button",
@@ -29647,7 +29729,7 @@
   },
   {
    "file": "app/signature/Catalyst.tsx",
-   "line": 142,
+   "line": 146,
    "column": 63,
    "owner": "OpportunityAI",
    "type": "button",
@@ -30765,27 +30847,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 189,
-   "column": 1170,
-   "owner": "WorkDesk",
-   "type": "details",
-   "label": "Inspect enclosing component",
-   "handler": "",
-   "status": "Partially implemented"
-  },
-  {
-   "file": "app/signature/Enterprise.tsx",
-   "line": 189,
-   "column": 1206,
-   "owner": "WorkDesk",
-   "type": "summary",
-   "label": "Department totals",
-   "handler": "",
-   "status": "Partially implemented"
-  },
-  {
-   "file": "app/signature/Enterprise.tsx",
-   "line": 190,
+   "line": 191,
    "column": 83,
    "owner": "WorkDesk",
    "type": "h3",
@@ -30795,7 +30857,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 190,
+   "line": 191,
    "column": 116,
    "owner": "WorkDesk",
    "type": "button",
@@ -30805,7 +30867,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 190,
+   "line": 191,
    "column": 415,
    "owner": "WorkDesk",
    "type": "button",
@@ -30815,7 +30877,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 191,
+   "line": 192,
    "column": 53,
    "owner": "WorkDesk",
    "type": "h3",
@@ -30825,7 +30887,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 192,
+   "line": 193,
    "column": 136,
    "owner": "WorkDesk",
    "type": "button",
@@ -30835,7 +30897,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 193,
+   "line": 194,
    "column": 55,
    "owner": "WorkDesk",
    "type": "h3",
@@ -30845,7 +30907,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 193,
+   "line": 194,
    "column": 309,
    "owner": "WorkDesk",
    "type": "button",
@@ -30855,7 +30917,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 194,
+   "line": 195,
    "column": 86,
    "owner": "WorkDesk",
    "type": "h3",
@@ -30865,7 +30927,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 194,
+   "line": 195,
    "column": 249,
    "owner": "WorkDesk",
    "type": "button",
@@ -30875,7 +30937,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 194,
+   "line": 195,
    "column": 605,
    "owner": "WorkDesk",
    "type": "button",
@@ -30885,7 +30947,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 195,
+   "line": 196,
    "column": 82,
    "owner": "WorkDesk",
    "type": "h3",
@@ -30895,7 +30957,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 195,
+   "line": 196,
    "column": 111,
    "owner": "WorkDesk",
    "type": "button",
@@ -30905,7 +30967,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 195,
+   "line": 196,
    "column": 531,
    "owner": "WorkDesk",
    "type": "button",
@@ -30915,7 +30977,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 197,
+   "line": 198,
    "column": 83,
    "owner": "WorkDesk",
    "type": "h3",
@@ -30925,7 +30987,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 197,
+   "line": 198,
    "column": 108,
    "owner": "WorkDesk",
    "type": "button",
@@ -30935,7 +30997,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 199,
+   "line": 200,
    "column": 24,
    "owner": "WorkDesk",
    "type": "select",
@@ -30945,7 +31007,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 199,
+   "line": 200,
    "column": 137,
    "owner": "WorkDesk",
    "type": "option",
@@ -30955,7 +31017,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 199,
+   "line": 200,
    "column": 200,
    "owner": "WorkDesk",
    "type": "option",
@@ -30965,7 +31027,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 200,
+   "line": 201,
    "column": 29,
    "owner": "WorkDesk",
    "type": "select",
@@ -30975,7 +31037,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 200,
+   "line": 201,
    "column": 144,
    "owner": "WorkDesk",
    "type": "option",
@@ -30985,7 +31047,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 200,
+   "line": 201,
    "column": 179,
    "owner": "WorkDesk",
    "type": "option",
@@ -30995,7 +31057,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 200,
+   "line": 201,
    "column": 233,
    "owner": "WorkDesk",
    "type": "option",
@@ -31005,7 +31067,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 200,
+   "line": 201,
    "column": 273,
    "owner": "WorkDesk",
    "type": "option",
@@ -31015,7 +31077,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 201,
+   "line": 202,
    "column": 27,
    "owner": "WorkDesk",
    "type": "select",
@@ -31025,7 +31087,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 201,
+   "line": 202,
    "column": 134,
    "owner": "WorkDesk",
    "type": "option",
@@ -31035,7 +31097,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 201,
+   "line": 202,
    "column": 159,
    "owner": "WorkDesk",
    "type": "option",
@@ -31045,7 +31107,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 203,
+   "line": 204,
    "column": 29,
    "owner": "WorkDesk",
    "type": "button",
@@ -31055,7 +31117,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 203,
+   "line": 204,
    "column": 98,
    "owner": "WorkDesk",
    "type": "button",
@@ -31065,7 +31127,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 204,
+   "line": 205,
    "column": 24,
    "owner": "WorkDesk",
    "type": "a",
@@ -31075,7 +31137,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 206,
+   "line": 207,
    "column": 70,
    "owner": "WorkDesk",
    "type": "button",
@@ -31085,7 +31147,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 208,
+   "line": 209,
    "column": 49,
    "owner": "WorkDesk",
    "type": "button",
@@ -31095,7 +31157,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 209,
+   "line": 210,
    "column": 65,
    "owner": "WorkDesk",
    "type": "button",
@@ -31105,7 +31167,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 211,
+   "line": 212,
    "column": 204,
    "owner": "WorkDesk",
    "type": "h3",
@@ -31115,28 +31177,28 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 214,
+   "line": 215,
    "column": 63,
    "owner": "WorkDesk",
    "type": "h3",
-   "label": "{section==='marketing'?'Campaign & content queue':section==='outreach'?'Partner work queue':'Work queue'}",
+   "label": "{section==='marketing'?'Campaign & content queue':section==='outreach'?'Partner follow-ups':({registrar:'Record exceptions & approval requests',f",
    "handler": "",
    "status": "Partially implemented"
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 214,
-   "column": 270,
+   "line": 215,
+   "column": 569,
    "owner": "WorkDesk",
    "type": "button",
-   "label": "New item",
+   "label": "{section==='registrar'?'New record review':'New item'}",
    "handler": "{()=>newItem()}",
    "status": "Partially implemented"
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 215,
-   "column": 43,
+   "line": 216,
+   "column": 62,
    "owner": "WorkDesk",
    "type": "input",
    "label": "\"Find a work item\"",
@@ -31145,8 +31207,8 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 215,
-   "column": 158,
+   "line": 216,
+   "column": 177,
    "owner": "WorkDesk",
    "type": "select",
    "label": "{['All','Open','In review','Complete','Cancelled'].map(t=><option key={t}>{t}</option>)}",
@@ -31155,28 +31217,8 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 215,
-   "column": 279,
-   "owner": "WorkDesk",
-   "type": "option",
-   "label": "{t}",
-   "handler": "",
-   "status": "Partially implemented"
-  },
-  {
-   "file": "app/signature/Enterprise.tsx",
    "line": 216,
-   "column": 149,
-   "owner": "WorkDesk",
-   "type": "select",
-   "label": "{[['Everyone','Assigned to me','Unassigned'],['Any deadline','Due today','Overdue'],['All types',...types]][i].map(t=><option key={t}>{t}</option",
-   "handler": "{e=>{mark([]);savedQueue.change(k,e.target.value)}}",
-   "status": "Partially implemented"
-  },
-  {
-   "file": "app/signature/Enterprise.tsx",
-   "line": 216,
-   "column": 366,
+   "column": 298,
    "owner": "WorkDesk",
    "type": "option",
    "label": "{t}",
@@ -31186,6 +31228,26 @@
   {
    "file": "app/signature/Enterprise.tsx",
    "line": 217,
+   "column": 149,
+   "owner": "WorkDesk",
+   "type": "select",
+   "label": "{[['Everyone','Assigned to me','Unassigned'],['Any deadline','Due today','Overdue'],['All types',...types]][i].map(t=><option key={t}>{t}</option",
+   "handler": "{e=>{mark([]);savedQueue.change(k,e.target.value)}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Enterprise.tsx",
+   "line": 217,
+   "column": 366,
+   "owner": "WorkDesk",
+   "type": "option",
+   "label": "{t}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Enterprise.tsx",
+   "line": 218,
    "column": 2,
    "owner": "WorkDesk",
    "type": "button",
@@ -31195,7 +31257,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 219,
+   "line": 220,
    "column": 99,
    "owner": "WorkDesk",
    "type": "select",
@@ -31205,7 +31267,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 219,
+   "line": 220,
    "column": 161,
    "owner": "WorkDesk",
    "type": "option",
@@ -31215,7 +31277,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 219,
+   "line": 220,
    "column": 350,
    "owner": "WorkDesk",
    "type": "option",
@@ -31225,7 +31287,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 219,
+   "line": 220,
    "column": 418,
    "owner": "WorkDesk",
    "type": "button",
@@ -31236,7 +31298,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 219,
+   "line": 220,
    "column": 541,
    "owner": "WorkDesk",
    "type": "button",
@@ -31246,7 +31308,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 220,
+   "line": 221,
    "column": 113,
    "owner": "WorkDesk",
    "type": "input",
@@ -31256,7 +31318,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 220,
+   "line": 221,
    "column": 375,
    "owner": "WorkDesk",
    "type": "button",
@@ -31266,7 +31328,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 220,
+   "line": 221,
    "column": 473,
    "owner": "WorkDesk",
    "type": "button",
@@ -31277,8 +31339,8 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 221,
-   "column": 45,
+   "line": 222,
+   "column": 62,
    "owner": "WorkDesk",
    "type": "button",
    "label": "Prepare shift handoff",
@@ -31287,7 +31349,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 222,
+   "line": 223,
    "column": 104,
    "owner": "WorkDesk",
    "type": "h3",
@@ -31297,7 +31359,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 222,
+   "line": 223,
    "column": 161,
    "owner": "WorkDesk",
    "type": "button",
@@ -31307,7 +31369,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 222,
+   "line": 223,
    "column": 256,
    "owner": "WorkDesk",
    "type": "select",
@@ -31318,7 +31380,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 222,
+   "line": 223,
    "column": 669,
    "owner": "WorkDesk",
    "type": "option",
@@ -31328,7 +31390,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 222,
+   "line": 223,
    "column": 884,
    "owner": "WorkDesk",
    "type": "select",
@@ -31338,7 +31400,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 222,
+   "line": 223,
    "column": 1010,
    "owner": "WorkDesk",
    "type": "option",
@@ -31348,7 +31410,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 228,
+   "line": 229,
    "column": 87,
    "owner": "WorkDesk",
    "type": "select",
@@ -31358,7 +31420,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 229,
+   "line": 230,
    "column": 2,
    "owner": "WorkDesk",
    "type": "option",
@@ -31368,7 +31430,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 230,
+   "line": 231,
    "column": 444,
    "owner": "WorkDesk",
    "type": "option",
@@ -31378,7 +31440,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 237,
+   "line": 238,
    "column": 25,
    "owner": "WorkDesk",
    "type": "select",
@@ -31388,7 +31450,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 237,
+   "line": 238,
    "column": 107,
    "owner": "WorkDesk",
    "type": "option",
@@ -31398,7 +31460,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 237,
+   "line": 238,
    "column": 169,
    "owner": "WorkDesk",
    "type": "option",
@@ -31408,7 +31470,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 243,
+   "line": 244,
    "column": 22,
    "owner": "WorkDesk",
    "type": "select",
@@ -31418,7 +31480,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 243,
+   "line": 244,
    "column": 104,
    "owner": "WorkDesk",
    "type": "option",
@@ -31428,7 +31490,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 243,
+   "line": 244,
    "column": 225,
    "owner": "WorkDesk",
    "type": "option",
@@ -31438,7 +31500,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 248,
+   "line": 249,
    "column": 199,
    "owner": "WorkDesk",
    "type": "select",
@@ -31449,7 +31511,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 248,
+   "line": 249,
    "column": 308,
    "owner": "WorkDesk",
    "type": "option",
@@ -31459,7 +31521,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 248,
+   "line": 249,
    "column": 453,
    "owner": "WorkDesk",
    "type": "option",
@@ -31469,7 +31531,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 248,
+   "line": 249,
    "column": 651,
    "owner": "WorkDesk",
    "type": "select",
@@ -31480,7 +31542,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 248,
+   "line": 249,
    "column": 794,
    "owner": "WorkDesk",
    "type": "option",
@@ -31490,7 +31552,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 248,
+   "line": 249,
    "column": 867,
    "owner": "WorkDesk",
    "type": "option",
@@ -31500,7 +31562,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 248,
+   "line": 249,
    "column": 1014,
    "owner": "WorkDesk",
    "type": "textarea",
@@ -31510,7 +31572,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 248,
+   "line": 249,
    "column": 1646,
    "owner": "WorkDesk",
    "type": "button",
@@ -31521,17 +31583,97 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 254,
-   "column": 110,
-   "owner": "Enterprise",
-   "type": "h1",
-   "label": "{section.name}",
+   "line": 255,
+   "column": 70,
+   "owner": "RegistrarDirectory",
+   "type": "h2",
+   "label": "Student records directory",
    "handler": "",
    "status": "Partially implemented"
   },
   {
    "file": "app/signature/Enterprise.tsx",
    "line": 255,
+   "column": 239,
+   "owner": "RegistrarDirectory",
+   "type": "button",
+   "label": "Student roster",
+   "handler": "{()=>p.route('students')}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Enterprise.tsx",
+   "line": 256,
+   "column": 51,
+   "owner": "RegistrarDirectory",
+   "type": "input",
+   "label": "\"Name, student number or cohort\"",
+   "handler": "{e=>find(e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Enterprise.tsx",
+   "line": 256,
+   "column": 182,
+   "owner": "RegistrarDirectory",
+   "type": "select",
+   "label": "{statuses.map(s=><option key={s}>{s}</option>)}",
+   "handler": "{e=>filter(e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Enterprise.tsx",
+   "line": 256,
+   "column": 241,
+   "owner": "RegistrarDirectory",
+   "type": "option",
+   "label": "All",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Enterprise.tsx",
+   "line": 256,
+   "column": 278,
+   "owner": "RegistrarDirectory",
+   "type": "option",
+   "label": "{s}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Enterprise.tsx",
+   "line": 257,
+   "column": 250,
+   "owner": "RegistrarDirectory",
+   "type": "button",
+   "label": "Open profile",
+   "handler": "{()=>p.route('students',s.id)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Enterprise.tsx",
+   "line": 257,
+   "column": 360,
+   "owner": "RegistrarDirectory",
+   "type": "button",
+   "label": "Student files",
+   "handler": "{()=>p.route('document-center',s.id)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Enterprise.tsx",
+   "line": 264,
+   "column": 110,
+   "owner": "Enterprise",
+   "type": "h1",
+   "label": "{section.id==='research'?'Research findings & reviews':section.name}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/signature/Enterprise.tsx",
+   "line": 265,
    "column": 79,
    "owner": "Enterprise",
    "type": "button",
@@ -31541,7 +31683,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 255,
+   "line": 265,
    "column": 200,
    "owner": "Enterprise",
    "type": "button",
@@ -31551,28 +31693,8 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 257,
-   "column": 234,
-   "owner": "Enterprise",
-   "type": "details",
-   "label": "{tools.length>0&&<section className=\"ent-tool-panel\" aria-label={section.name+' tools'}><div className=\"ent-tools\">{tools.map(q=>q&&<button key={",
-   "handler": "",
-   "status": "Partially implemented"
-  },
-  {
-   "file": "app/signature/Enterprise.tsx",
-   "line": 257,
-   "column": 243,
-   "owner": "Enterprise",
-   "type": "summary",
-   "label": "Related tools · {section.name}",
-   "handler": "",
-   "status": "Partially implemented"
-  },
-  {
-   "file": "app/signature/Enterprise.tsx",
-   "line": 257,
-   "column": 458,
+   "line": 267,
+   "column": 158,
    "owner": "Enterprise",
    "type": "button",
    "label": "Inspect enclosing component",
@@ -32898,7 +33020,7 @@
    "column": 31,
    "owner": "Shell",
    "type": "button",
-   "label": "{'Open '+g.name+' work queue'}",
+   "label": "{'Open '+(({research:'Research findings & reviews',finance:'Finance review requests',hr:'HR requests & reviews',outreach:'Partner follow-ups'} as",
    "handler": "{()=>route('enterprise',g.id)}",
    "status": "Partially implemented"
   },
@@ -34127,7 +34249,37 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 46,
+   "line": 52,
+   "column": 48,
+   "owner": "SponsorApprovals",
+   "type": "h2",
+   "label": "Funding Approvals",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/sponsor-approvals.tsx",
+   "line": 52,
+   "column": 310,
+   "owner": "SponsorApprovals",
+   "type": "button",
+   "label": "Funding agencies",
+   "handler": "{()=>onNavigate('funding')}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/sponsor-approvals.tsx",
+   "line": 52,
+   "column": 412,
+   "owner": "SponsorApprovals",
+   "type": "button",
+   "label": "Tuition & Balances",
+   "handler": "{()=>onNavigate('finance')}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/sponsor-approvals.tsx",
+   "line": 53,
    "column": 123,
    "owner": "SponsorApprovals",
    "type": "h2",
@@ -34137,28 +34289,38 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 47,
-   "column": 42,
+   "line": 54,
+   "column": 50,
    "owner": "SponsorApprovals",
-   "type": "select",
-   "label": "{!students.length&&<option value=\"\">No students available</option>} {students.map(s=><option key={s.id} value={s.id}>{s.name} — {records.find(c=>",
-   "handler": "{e=>{setStudentId(e.target.value);setEditing(null);setReport(null);}}",
+   "type": "input",
+   "label": "\"Name, student number or funding source\"",
+   "handler": "{e=>{setSearch(e.target.value);setStudentId('');setEditing(null);setReport(null);}}",
    "status": "Partially implemented"
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 47,
-   "column": 173,
+   "line": 54,
+   "column": 241,
+   "owner": "SponsorApprovals",
+   "type": "select",
+   "label": "{students.map(s=><option key={s.id} value={s.id}>{s.name} — {records.find(c=>c.id===s.campusId)?.name||'Campus'}</option>)}",
+   "handler": "{e=>{setStudentId(e.target.value);setSearch('');setEditing(null);setReport(null);}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/sponsor-approvals.tsx",
+   "line": 54,
+   "column": 367,
    "owner": "SponsorApprovals",
    "type": "option",
-   "label": "No students available",
+   "label": "All students",
    "handler": "",
    "status": "Partially implemented"
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 47,
-   "column": 238,
+   "line": 54,
+   "column": 422,
    "owner": "SponsorApprovals",
    "type": "option",
    "label": "{s.name} — {records.find(c=>c.id===s.campusId)?.name||'Campus'}",
@@ -34167,18 +34329,79 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 48,
-   "column": 2,
+   "line": 55,
+   "column": 43,
    "owner": "SponsorApprovals",
    "type": "button",
    "label": "Add funding request",
-   "handler": "{newAward}",
+   "handler": "{()=>newAward()}",
    "disabled": "{busy||!selected}",
    "status": "Partially implemented"
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 50,
+   "line": 55,
+   "column": 184,
+   "owner": "SponsorApprovals",
+   "type": "button",
+   "label": "Manage funding agencies",
+   "handler": "{()=>onNavigate('funding')}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/sponsor-approvals.tsx",
+   "line": 55,
+   "column": 311,
+   "owner": "SponsorApprovals",
+   "type": "button",
+   "label": "Review authorization files",
+   "handler": "{()=>onNavigate('document-center',selected.id)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/sponsor-approvals.tsx",
+   "line": 55,
+   "column": 462,
+   "owner": "SponsorApprovals",
+   "type": "button",
+   "label": "Open student account",
+   "handler": "{()=>onNavigate('student-payments',selected.id)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/sponsor-approvals.tsx",
+   "line": 58,
+   "column": 29,
+   "owner": "SponsorApprovals",
+   "type": "h3",
+   "label": "Student funding register",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/sponsor-approvals.tsx",
+   "line": 58,
+   "column": 722,
+   "owner": "SponsorApprovals",
+   "type": "button",
+   "label": "View funding",
+   "handler": "{()=>{setStudentId(s.id);setSearch('');setEditing(null);setReport(null);}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/sponsor-approvals.tsx",
+   "line": 58,
+   "column": 868,
+   "owner": "SponsorApprovals",
+   "type": "button",
+   "label": "Add request",
+   "handler": "{()=>newAward(s)}",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/sponsor-approvals.tsx",
+   "line": 59,
    "column": 39,
    "owner": "SponsorApprovals",
    "type": "h3",
@@ -34188,7 +34411,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 51,
+   "line": 60,
    "column": 17,
    "owner": "SponsorApprovals",
    "type": "select",
@@ -34199,7 +34422,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 51,
+   "line": 60,
    "column": 272,
    "owner": "SponsorApprovals",
    "type": "option",
@@ -34209,7 +34432,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 52,
+   "line": 61,
    "column": 36,
    "owner": "SponsorApprovals",
    "type": "select",
@@ -34219,7 +34442,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 52,
+   "line": 61,
    "column": 116,
    "owner": "SponsorApprovals",
    "type": "option",
@@ -34229,7 +34452,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 52,
+   "line": 61,
    "column": 216,
    "owner": "SponsorApprovals",
    "type": "option",
@@ -34239,7 +34462,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 53,
+   "line": 62,
    "column": 25,
    "owner": "SponsorApprovals",
    "type": "select",
@@ -34249,7 +34472,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 53,
+   "line": 62,
    "column": 160,
    "owner": "SponsorApprovals",
    "type": "option",
@@ -34259,7 +34482,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 54,
+   "line": 63,
    "column": 32,
    "owner": "SponsorApprovals",
    "type": "input",
@@ -34269,7 +34492,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 55,
+   "line": 64,
    "column": 24,
    "owner": "SponsorApprovals",
    "type": "input",
@@ -34279,7 +34502,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 56,
+   "line": 65,
    "column": 31,
    "owner": "SponsorApprovals",
    "type": "input",
@@ -34289,7 +34512,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 57,
+   "line": 66,
    "column": 29,
    "owner": "SponsorApprovals",
    "type": "input",
@@ -34299,7 +34522,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 58,
+   "line": 67,
    "column": 25,
    "owner": "SponsorApprovals",
    "type": "input",
@@ -34309,7 +34532,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 59,
+   "line": 68,
    "column": 23,
    "owner": "SponsorApprovals",
    "type": "input",
@@ -34319,7 +34542,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 60,
+   "line": 69,
    "column": 35,
    "owner": "SponsorApprovals",
    "type": "input",
@@ -34329,7 +34552,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 61,
+   "line": 70,
    "column": 34,
    "owner": "SponsorApprovals",
    "type": "select",
@@ -34340,7 +34563,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 61,
+   "line": 70,
    "column": 170,
    "owner": "SponsorApprovals",
    "type": "option",
@@ -34350,7 +34573,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 61,
+   "line": 70,
    "column": 300,
    "owner": "SponsorApprovals",
    "type": "option",
@@ -34360,7 +34583,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 62,
+   "line": 71,
    "column": 27,
    "owner": "SponsorApprovals",
    "type": "textarea",
@@ -34370,7 +34593,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 62,
+   "line": 71,
    "column": 396,
    "owner": "SponsorApprovals",
    "type": "textarea",
@@ -34380,7 +34603,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 63,
+   "line": 72,
    "column": 33,
    "owner": "SponsorApprovals",
    "type": "button",
@@ -34391,7 +34614,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 63,
+   "line": 72,
    "column": 120,
    "owner": "SponsorApprovals",
    "type": "button",
@@ -34401,7 +34624,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 64,
+   "line": 73,
    "column": 29,
    "owner": "SponsorApprovals",
    "type": "h3",
@@ -34411,8 +34634,8 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 64,
-   "column": 635,
+   "line": 73,
+   "column": 686,
    "owner": "SponsorApprovals",
    "type": "button",
    "label": "Review",
@@ -34422,8 +34645,8 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 64,
-   "column": 736,
+   "line": 73,
+   "column": 788,
    "owner": "SponsorApprovals",
    "type": "button",
    "label": "Progress draft",
@@ -34432,7 +34655,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 65,
+   "line": 74,
    "column": 73,
    "owner": "SponsorApprovals",
    "type": "h3",
@@ -34442,7 +34665,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 65,
+   "line": 74,
    "column": 351,
    "owner": "SponsorApprovals",
    "type": "input",
@@ -34452,7 +34675,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 65,
+   "line": 74,
    "column": 487,
    "owner": "SponsorApprovals",
    "type": "input",
@@ -34462,7 +34685,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 65,
+   "line": 74,
    "column": 650,
    "owner": "SponsorApprovals",
    "type": "textarea",
@@ -34472,7 +34695,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 65,
+   "line": 74,
    "column": 715,
    "owner": "SponsorApprovals",
    "type": "input",
@@ -34482,7 +34705,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 65,
+   "line": 74,
    "column": 966,
    "owner": "SponsorApprovals",
    "type": "button",
@@ -42550,6 +42773,136 @@
    "status": "Partially implemented"
   },
   {
+   "file": "app/tuition-balances.tsx",
+   "line": 29,
+   "column": 75,
+   "owner": "TuitionBalances",
+   "type": "h2",
+   "label": "Tuition & Balances",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/tuition-balances.tsx",
+   "line": 29,
+   "column": 308,
+   "owner": "TuitionBalances",
+   "type": "button",
+   "label": "Refresh balances",
+   "handler": "{()=>reload(n=>n+1)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/tuition-balances.tsx",
+   "line": 31,
+   "column": 50,
+   "owner": "TuitionBalances",
+   "type": "input",
+   "label": "\"Name, student number, cohort or funding\"",
+   "handler": "{e=>setSearch(e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/tuition-balances.tsx",
+   "line": 31,
+   "column": 196,
+   "owner": "TuitionBalances",
+   "type": "select",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>setFilter(e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/tuition-balances.tsx",
+   "line": 31,
+   "column": 259,
+   "owner": "TuitionBalances",
+   "type": "option",
+   "label": "All",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/tuition-balances.tsx",
+   "line": 31,
+   "column": 279,
+   "owner": "TuitionBalances",
+   "type": "option",
+   "label": "Balance due",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/tuition-balances.tsx",
+   "line": 31,
+   "column": 307,
+   "owner": "TuitionBalances",
+   "type": "option",
+   "label": "Settled",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/tuition-balances.tsx",
+   "line": 31,
+   "column": 331,
+   "owner": "TuitionBalances",
+   "type": "option",
+   "label": "Not posted",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/tuition-balances.tsx",
+   "line": 31,
+   "column": 358,
+   "owner": "TuitionBalances",
+   "type": "option",
+   "label": "Unavailable",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/tuition-balances.tsx",
+   "line": 33,
+   "column": 34,
+   "owner": "TuitionBalances",
+   "type": "table",
+   "label": "Inspect enclosing component",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/tuition-balances.tsx",
+   "line": 33,
+   "column": 855,
+   "owner": "TuitionBalances",
+   "type": "button",
+   "label": "Open account",
+   "handler": "{()=>onNavigate('student-payments',s.id)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/tuition-balances.tsx",
+   "line": 36,
+   "column": 20,
+   "owner": "TuitionBalances",
+   "type": "details",
+   "label": "{legacy.map(r=><div className=\"reportrow\" key={r.id}><div><b>{r.name}</b><small>{r.status} · {typeof r.amount==='number'?dollar(Math.round(r.amou",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/tuition-balances.tsx",
+   "line": 36,
+   "column": 47,
+   "owner": "TuitionBalances",
+   "type": "summary",
+   "label": "Legacy manual finance records ( {legacy.length} ) — not included in posted balances",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
    "file": "app/tuition-summary.tsx",
    "line": 41,
    "column": 56,
@@ -42923,7 +43276,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 268,
+   "line": 269,
    "column": 59,
    "owner": "Academy",
    "type": "button",
@@ -42933,7 +43286,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 268,
+   "line": 269,
    "column": 97,
    "owner": "Academy",
    "type": "a",
@@ -42943,7 +43296,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 271,
    "column": 41,
    "owner": "Academy",
    "type": "nav",
@@ -42953,7 +43306,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 271,
    "column": 83,
    "owner": "Academy",
    "type": "button",
@@ -42963,7 +43316,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 271,
    "column": 251,
    "owner": "Academy",
    "type": "h1",
@@ -42973,7 +43326,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 271,
    "column": 437,
    "owner": "Academy",
    "type": "button",
@@ -42983,7 +43336,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 270,
+   "line": 271,
    "column": 801,
    "owner": "Academy",
    "type": "h2",
@@ -42993,7 +43346,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 273,
    "column": 71,
    "owner": "Academy",
    "type": "button",
@@ -43003,7 +43356,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 273,
    "column": 384,
    "owner": "Academy",
    "type": "button",
@@ -43013,7 +43366,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 273,
    "column": 714,
    "owner": "Academy",
    "type": "select",
@@ -43023,7 +43376,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 273,
    "column": 878,
    "owner": "Academy",
    "type": "option",
@@ -43033,7 +43386,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 273,
    "column": 940,
    "owner": "Academy",
    "type": "option",
@@ -43043,7 +43396,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 273,
    "column": 1046,
    "owner": "Academy",
    "type": "button",
@@ -43053,7 +43406,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 273,
    "column": 1422,
    "owner": "Academy",
    "type": "details",
@@ -43063,7 +43416,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 273,
    "column": 1466,
    "owner": "Academy",
    "type": "summary",
@@ -43073,7 +43426,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 273,
    "column": 1850,
    "owner": "Academy",
    "type": "button",
@@ -43083,7 +43436,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 273,
    "column": 1984,
    "owner": "Academy",
    "type": "button",
@@ -43093,7 +43446,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 273,
    "column": 2403,
    "owner": "Academy",
    "type": "nav",
@@ -43103,7 +43456,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 272,
+   "line": 273,
    "column": 2507,
    "owner": "Academy",
    "type": "button",
@@ -43113,7 +43466,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 382,
    "owner": "Academy",
    "type": "button",
@@ -43123,7 +43476,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 620,
    "owner": "Academy",
    "type": "a",
@@ -43133,7 +43486,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 679,
    "owner": "Academy",
    "type": "button",
@@ -43143,7 +43496,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 274,
+   "line": 275,
    "column": 779,
    "owner": "Academy",
    "type": "button",
@@ -43153,7 +43506,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
+   "line": 276,
    "column": 135,
    "owner": "Academy",
    "type": "h1",
@@ -43163,8 +43516,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 275,
-   "column": 478,
+   "line": 276,
+   "column": 488,
    "owner": "Academy",
    "type": "button",
    "label": "Add {view==='campuses'?'campus':view==='students'?'student':view==='leads'?'lead':'record'}",
@@ -43173,7 +43526,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 276,
+   "line": 277,
    "column": 144,
    "owner": "Academy",
    "type": "button",
@@ -43183,7 +43536,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
+   "line": 278,
    "column": 41,
    "owner": "Academy",
    "type": "select",
@@ -43193,7 +43546,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
+   "line": 278,
    "column": 334,
    "owner": "Academy",
    "type": "option",
@@ -43203,7 +43556,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
+   "line": 278,
    "column": 413,
    "owner": "Academy",
    "type": "option",
@@ -43213,7 +43566,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
+   "line": 278,
    "column": 464,
    "owner": "Academy",
    "type": "option",
@@ -43223,7 +43576,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
+   "line": 278,
    "column": 1088,
    "owner": "Academy",
    "type": "h2",
@@ -43233,7 +43586,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
+   "line": 278,
    "column": 2275,
    "owner": "Academy",
    "type": "button",
@@ -43243,7 +43596,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
+   "line": 278,
    "column": 2357,
    "owner": "Academy",
    "type": "h3",
@@ -43253,7 +43606,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
+   "line": 278,
    "column": 2966,
    "owner": "Academy",
    "type": "details",
@@ -43263,7 +43616,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
+   "line": 278,
    "column": 3004,
    "owner": "Academy",
    "type": "summary",
@@ -43273,8 +43626,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 7303,
+   "line": 278,
+   "column": 7491,
    "owner": "Academy",
    "type": "details",
    "label": "Inspect enclosing component",
@@ -43283,8 +43636,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 7339,
+   "line": 278,
+   "column": 7527,
    "owner": "Academy",
    "type": "summary",
    "label": "TPR connection status and instructions",
@@ -43293,8 +43646,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 9477,
+   "line": 278,
+   "column": 9665,
    "owner": "Academy",
    "type": "h2",
    "label": "Daily Campus Intelligence",
@@ -43303,8 +43656,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 9618,
+   "line": 278,
+   "column": 9806,
    "owner": "Academy",
    "type": "button",
    "label": "Open Campus Intelligence",
@@ -43313,8 +43666,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 10923,
+   "line": 278,
+   "column": 11111,
    "owner": "Academy",
    "type": "details",
    "label": "Inspect enclosing component",
@@ -43323,8 +43676,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 10954,
+   "line": 278,
+   "column": 11142,
    "owner": "Academy",
    "type": "summary",
    "label": "Inspect enclosing component",
@@ -43333,8 +43686,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 11199,
+   "line": 278,
+   "column": 11387,
    "owner": "Academy",
    "type": "h2",
    "label": "Student support signals",
@@ -43343,8 +43696,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 11622,
+   "line": 278,
+   "column": 11810,
    "owner": "Academy",
    "type": "button",
    "label": "Review",
@@ -43353,8 +43706,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 12091,
+   "line": 278,
+   "column": 12279,
    "owner": "Academy",
    "type": "h2",
    "label": "The student journey",
@@ -43363,8 +43716,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 12125,
+   "line": 278,
+   "column": 12313,
    "owner": "Academy",
    "type": "button",
    "label": "View students",
@@ -43373,8 +43726,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 12348,
+   "line": 278,
+   "column": 12536,
    "owner": "Academy",
    "type": "button",
    "label": "Inspect enclosing component",
@@ -43383,8 +43736,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 12571,
+   "line": 278,
+   "column": 12759,
    "owner": "Academy",
    "type": "h3",
    "label": "Training in motion",
@@ -43393,8 +43746,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 12689,
+   "line": 278,
+   "column": 12877,
    "owner": "Academy",
    "type": "button",
    "label": "Inspect enclosing component",
@@ -43403,8 +43756,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 13566,
+   "line": 278,
+   "column": 13754,
    "owner": "Academy",
    "type": "button",
    "label": "Add student",
@@ -43413,8 +43766,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 13832,
+   "line": 278,
+   "column": 14020,
    "owner": "Academy",
    "type": "h2",
    "label": "Your next best actions.",
@@ -43423,8 +43776,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 14107,
+   "line": 278,
+   "column": 14295,
    "owner": "Academy",
    "type": "button",
    "label": "Review all {alerts.length} flags",
@@ -43433,8 +43786,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 14335,
+   "line": 278,
+   "column": 14523,
    "owner": "Academy",
    "type": "h2",
    "label": "Team priorities",
@@ -43443,8 +43796,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 14359,
+   "line": 278,
+   "column": 14547,
    "owner": "Academy",
    "type": "button",
    "label": "All assignments",
@@ -43453,8 +43806,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 14484,
+   "line": 278,
+   "column": 14672,
    "owner": "Academy",
    "type": "button",
    "label": "{'Complete '+r.name}",
@@ -43463,8 +43816,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 14614,
+   "line": 278,
+   "column": 14802,
    "owner": "Academy",
    "type": "button",
    "label": "Inspect enclosing component",
@@ -43473,8 +43826,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 14983,
+   "line": 278,
+   "column": 15171,
    "owner": "Academy",
    "type": "h2",
    "label": "Fleet readiness",
@@ -43483,8 +43836,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 15007,
+   "line": 278,
+   "column": 15195,
    "owner": "Academy",
    "type": "button",
    "label": "View fleet",
@@ -43493,8 +43846,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 15110,
+   "line": 278,
+   "column": 15298,
    "owner": "Academy",
    "type": "button",
    "label": "Inspect enclosing component",
@@ -43503,8 +43856,8 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 277,
-   "column": 15855,
+   "line": 278,
+   "column": 16043,
    "owner": "Academy",
    "type": "h2",
    "label": "School attention center — {alerts.length} active flags",
@@ -43513,7 +43866,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 279,
+   "line": 280,
    "column": 33,
    "owner": "Academy",
    "type": "button",
@@ -43523,7 +43876,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 279,
+   "line": 280,
    "column": 122,
    "owner": "Academy",
    "type": "button",
@@ -43533,7 +43886,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 279,
+   "line": 280,
    "column": 211,
    "owner": "Academy",
    "type": "button",
@@ -43543,7 +43896,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 280,
+   "line": 281,
    "column": 314,
    "owner": "Academy",
    "type": "button",
@@ -43553,7 +43906,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 282,
+   "line": 283,
    "column": 555,
    "owner": "Academy",
    "type": "button",
@@ -43563,7 +43916,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 282,
+   "line": 283,
    "column": 1179,
    "owner": "Academy",
    "type": "input",
@@ -43573,7 +43926,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 282,
+   "line": 283,
    "column": 1329,
    "owner": "Academy",
    "type": "select",
@@ -43583,7 +43936,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 282,
+   "line": 283,
    "column": 1419,
    "owner": "Academy",
    "type": "option",
@@ -43593,7 +43946,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 282,
+   "line": 283,
    "column": 1475,
    "owner": "Academy",
    "type": "option",
@@ -43603,7 +43956,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 282,
+   "line": 283,
    "column": 1709,
    "owner": "Academy",
    "type": "h3",
@@ -43613,7 +43966,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 282,
+   "line": 283,
    "column": 1814,
    "owner": "Academy",
    "type": "button",
@@ -43623,7 +43976,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 282,
+   "line": 283,
    "column": 2217,
    "owner": "Academy",
    "type": "button",
@@ -43633,7 +43986,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 282,
+   "line": 283,
    "column": 2890,
    "owner": "Academy",
    "type": "h3",
@@ -43643,7 +43996,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 282,
+   "line": 283,
    "column": 3025,
    "owner": "Academy",
    "type": "button",
@@ -43653,7 +44006,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 283,
+   "line": 284,
    "column": 17,
    "owner": "Academy",
    "type": "details",
@@ -43663,7 +44016,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 283,
+   "line": 284,
    "column": 50,
    "owner": "Academy",
    "type": "summary",
@@ -43673,7 +44026,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 228,
    "owner": "Academy",
    "type": "button",
@@ -43683,7 +44036,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 313,
    "owner": "Academy",
    "type": "h2",
@@ -43693,7 +44046,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 888,
    "owner": "Academy",
    "type": "button",
@@ -43703,7 +44056,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 1587,
    "owner": "Academy",
    "type": "button",
@@ -43713,7 +44066,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 2726,
    "owner": "Academy",
    "type": "button",
@@ -43723,7 +44076,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 2817,
    "owner": "Academy",
    "type": "button",
@@ -43733,7 +44086,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 3028,
    "owner": "Academy",
    "type": "h3",
@@ -43743,7 +44096,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 3391,
    "owner": "Academy",
    "type": "h3",
@@ -43753,7 +44106,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 3727,
    "owner": "Academy",
    "type": "h3",
@@ -43763,7 +44116,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 4265,
    "owner": "Academy",
    "type": "button",
@@ -43773,7 +44126,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 4655,
    "owner": "Academy",
    "type": "form",
@@ -43783,7 +44136,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 5024,
    "owner": "Academy",
    "type": "select",
@@ -43794,7 +44147,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 5047,
    "owner": "Academy",
    "type": "option",
@@ -43805,7 +44158,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 5077,
    "owner": "Academy",
    "type": "option",
@@ -43816,7 +44169,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 5104,
    "owner": "Academy",
    "type": "option",
@@ -43827,7 +44180,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 5133,
    "owner": "Academy",
    "type": "option",
@@ -43838,7 +44191,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 5161,
    "owner": "Academy",
    "type": "option",
@@ -43849,7 +44202,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 5223,
    "owner": "Academy",
    "type": "textarea",
@@ -43860,7 +44213,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 5312,
    "owner": "Academy",
    "type": "button",
@@ -43872,7 +44225,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 5658,
    "owner": "Academy",
    "type": "h3",
@@ -43882,7 +44235,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 5809,
    "owner": "Academy",
    "type": "button",
@@ -43892,7 +44245,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 6228,
    "owner": "Academy",
    "type": "h3",
@@ -43902,7 +44255,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 6521,
    "owner": "Academy",
    "type": "button",
@@ -43913,7 +44266,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 6789,
    "owner": "Academy",
    "type": "form",
@@ -43923,7 +44276,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 7334,
    "owner": "Academy",
    "type": "input",
@@ -43934,7 +44287,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 7418,
    "owner": "Academy",
    "type": "button",
@@ -43946,7 +44299,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 289,
+   "line": 290,
    "column": 7555,
    "owner": "Academy",
    "type": "a",
@@ -43956,7 +44309,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 290,
+   "line": 291,
    "column": 89,
    "owner": "Academy",
    "type": "h2",
@@ -43966,7 +44319,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 290,
+   "line": 291,
    "column": 197,
    "owner": "Academy",
    "type": "button",
@@ -43977,7 +44330,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 290,
+   "line": 291,
    "column": 292,
    "owner": "Academy",
    "type": "form",
@@ -43987,7 +44340,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 290,
+   "line": 291,
    "column": 934,
    "owner": "Academy",
    "type": "input",
@@ -43998,7 +44351,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 290,
+   "line": 291,
    "column": 1059,
    "owner": "Academy",
    "type": "select",
@@ -44009,7 +44362,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 290,
+   "line": 291,
    "column": 1211,
    "owner": "Academy",
    "type": "option",
@@ -44020,7 +44373,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 293,
+   "line": 294,
    "column": 45,
    "owner": "Academy",
    "type": "input",
@@ -44031,7 +44384,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 294,
+   "line": 295,
    "column": 14,
    "owner": "Academy",
    "type": "input",
@@ -44042,7 +44395,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 295,
+   "line": 296,
    "column": 24,
    "owner": "Academy",
    "type": "textarea",
@@ -44053,7 +44406,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 296,
+   "line": 297,
    "column": 26,
    "owner": "Academy",
    "type": "input",
@@ -44064,7 +44417,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 297,
+   "line": 298,
    "column": 26,
    "owner": "Academy",
    "type": "input",
@@ -44075,7 +44428,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 298,
+   "line": 299,
    "column": 8,
    "owner": "Academy",
    "type": "input",
@@ -44086,7 +44439,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 182,
    "owner": "Academy",
    "type": "select",
@@ -44097,7 +44450,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 283,
    "owner": "Academy",
    "type": "option",
@@ -44108,7 +44461,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 386,
    "owner": "Academy",
    "type": "option",
@@ -44119,7 +44472,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 461,
    "owner": "Academy",
    "type": "select",
@@ -44130,7 +44483,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 843,
    "owner": "Academy",
    "type": "option",
@@ -44141,7 +44494,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 927,
    "owner": "Academy",
    "type": "option",
@@ -44152,7 +44505,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 1022,
    "owner": "Academy",
    "type": "select",
@@ -44163,7 +44516,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 1102,
    "owner": "Academy",
    "type": "option",
@@ -44174,7 +44527,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 1243,
    "owner": "Academy",
    "type": "option",
@@ -44185,7 +44538,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 1313,
    "owner": "Academy",
    "type": "select",
@@ -44196,7 +44549,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 1393,
    "owner": "Academy",
    "type": "option",
@@ -44207,7 +44560,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 1431,
    "owner": "Academy",
    "type": "option",
@@ -44218,7 +44571,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 1492,
    "owner": "Academy",
    "type": "option",
@@ -44229,7 +44582,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 1575,
    "owner": "Academy",
    "type": "select",
@@ -44240,7 +44593,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 1655,
    "owner": "Academy",
    "type": "option",
@@ -44251,7 +44604,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 1735,
    "owner": "Academy",
    "type": "option",
@@ -44262,7 +44615,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 1792,
    "owner": "Academy",
    "type": "select",
@@ -44273,7 +44626,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 1872,
    "owner": "Academy",
    "type": "option",
@@ -44284,7 +44637,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 2003,
    "owner": "Academy",
    "type": "option",
@@ -44295,7 +44648,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 2043,
    "owner": "Academy",
    "type": "input",
@@ -44306,7 +44659,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 299,
+   "line": 300,
    "column": 3191,
    "owner": "Academy",
    "type": "button",
@@ -44318,7 +44671,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 302,
+   "line": 303,
    "column": 115,
    "owner": "Academy",
    "type": "button",
@@ -45624,6 +45977,10 @@
    "path": "/api/tpr/submit"
   },
   {
+   "file": "app/tuition-balances.tsx",
+   "path": "/api/billing"
+  },
+  {
    "file": "app/tuition-summary.tsx",
    "path": "/api/billing"
   },
@@ -46109,7 +46466,7 @@
   },
   {
    "file": "app/api/billing/route.ts",
-   "line": 80,
+   "line": 84,
    "name": "POST",
    "path": "/api/billing"
   },
@@ -47245,7 +47602,7 @@
   },
   {
    "file": "app/signature/Enterprise.tsx",
-   "line": 250,
+   "line": 260,
    "name": "Enterprise"
   },
   {
@@ -47320,7 +47677,7 @@
   },
   {
    "file": "app/sponsor-approvals.tsx",
-   "line": 11,
+   "line": 12,
    "name": "SponsorApprovals"
   },
   {
@@ -47479,6 +47836,11 @@
    "name": "TrainingPacket"
   },
   {
+   "file": "app/tuition-balances.tsx",
+   "line": 7,
+   "name": "TuitionBalances"
+  },
+  {
    "file": "app/tuition-summary.tsx",
    "line": 7,
    "name": "useTuition"
@@ -47520,7 +47882,7 @@
   },
   {
    "file": "app/workspace.tsx",
-   "line": 165,
+   "line": 166,
    "name": "Academy"
   },
   {
@@ -48785,17 +49147,17 @@
   },
   {
    "file": "lib/live-guide.ts",
-   "line": 122,
+   "line": 123,
    "name": "helpIntent"
   },
   {
    "file": "lib/live-guide.ts",
-   "line": 131,
+   "line": 132,
    "name": "findArticles"
   },
   {
    "file": "lib/live-guide.ts",
-   "line": 145,
+   "line": 146,
    "name": "frequency"
   },
   {
@@ -49735,32 +50097,37 @@
   },
   {
    "file": "lib/student-payments.ts",
-   "line": 41,
+   "line": 42,
+   "name": "studentBalance"
+  },
+  {
+   "file": "lib/student-payments.ts",
+   "line": 51,
    "name": "chargeIssue"
   },
   {
    "file": "lib/student-payments.ts",
-   "line": 48,
+   "line": 58,
    "name": "manualPaymentIssue"
   },
   {
    "file": "lib/student-payments.ts",
-   "line": 55,
+   "line": 65,
    "name": "staffBillingChargeRows"
   },
   {
    "file": "lib/student-payments.ts",
-   "line": 60,
+   "line": 70,
    "name": "publicBillingSummary"
   },
   {
    "file": "lib/student-payments.ts",
-   "line": 68,
+   "line": 78,
    "name": "manualReversalIssue"
   },
   {
    "file": "lib/student-payments.ts",
-   "line": 78,
+   "line": 88,
    "name": "chargeVoidIssue"
   },
   {

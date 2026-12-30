@@ -79,7 +79,7 @@ export default function Shell(p:Props){
  const groups=signatureGroups(p.navigation,p.role);
  const activeGroup=page==='enterprise'?enterpriseSection:page==='tool'?groups.find(g=>g.pages.some(q=>q.id===p.view))?.id:undefined;
  useEffect(()=>setExpandedGroup(activeGroup),[activeGroup]);
- const title=page==='enterprise'?enterpriseSections.find(s=>s.id===enterpriseSection)?.name||'Administration':page==='one'?'Academy One':page==='command'?'Campus command':page==='teach'?'Instruction':page==='board'?'Rotation board':section?.pages.find(q=>q.id===p.view)?.label||'Workspace';
+ const title=page==='enterprise'?(enterpriseSection==='research'?'Research findings & reviews':enterpriseSections.find(s=>s.id===enterpriseSection)?.name||'Administration'):page==='one'?'Academy One':page==='command'?'Campus command':page==='teach'?'Instruction':page==='board'?'Rotation board':section?.pages.find(q=>q.id===p.view)?.label||'Workspace';
  function route(target:string,id?:string,nextCampus=page==='tool'?p.campusFilter:cid,day?:string){
   const next=new URL(location.href);
   for(const key of ['view','record','surface','day','vehicle','section','lead','application','tab','topic','academic','accountability'])next.searchParams.delete(key);
@@ -131,7 +131,7 @@ export default function Shell(p:Props){
     {g.enterprise&&<button className="sg-nav-expand" aria-label={(open?'Collapse ':'Expand ')+g.name+' tools'} aria-expanded={open} onClick={()=>{if(compact)setCompact(false);setExpandedGroup(open?undefined:g.id)}}><ChevronRight size={14} className={open?'sg-open-chevron':''}/></button>}
    </div>
    {open&&<div className="sg-nav-children">
-    {g.enterprise&&g.landing&&<button className="ent-working" aria-label={'Open '+g.name+' work queue'} aria-current={page==='enterprise'&&enterpriseSection===g.id?'page':undefined} onClick={()=>route('enterprise',g.id)}>Department work queue</button>}
+    {g.enterprise&&g.landing&&<button className="ent-working" aria-label={'Open '+(({research:'Research findings & reviews',finance:'Finance review requests',hr:'HR requests & reviews',outreach:'Partner follow-ups'} as Record<string,string>)[g.id]||g.name+' work queue')} aria-current={page==='enterprise'&&enterpriseSection===g.id?'page':undefined} onClick={()=>route('enterprise',g.id)}>{({research:'Research findings & reviews',finance:'Finance review requests',hr:'HR requests & reviews',outreach:'Partner follow-ups'} as Record<string,string>)[g.id]||'Department work queue'}</button>}
     {g.pages.filter(q=>q.id!==g.landing).map(q=><button className="ent-working" aria-label={'Open '+q.label} aria-current={page==='tool'&&p.view===q.id?'page':undefined} key={q.id} title={q.help} onClick={()=>route(q.id)}>{q.label}</button>)}
    </div>}
   </div>
