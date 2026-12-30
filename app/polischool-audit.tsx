@@ -1,4 +1,5 @@
 'use client';
+import PaperTrainingImport,{PaperTrainingSummary} from './paper-training';
 import {useState} from 'react';
 import type {RecordData as R} from '../lib/training';
 import {activeSessions,instructionHours,recordedTrainingHours,today} from '../lib/training';
@@ -68,6 +69,7 @@ export default function PoliSchoolAudit({records,saveMany,busy,role}:{role?:stri
   else report('Draft creation failed. Refresh before retrying.');
  }
  return <section className="panel source-audit">
+ <PaperTrainingImport records={records} role={role||""} saveMany={saveMany} busy={busy}/>
  {students.length>0&&<details open><summary>Daily hours allocation &amp; corrections · all cohorts</summary>
  <div className="formgrid"><label>Cohort<select value={group} onChange={e=>setGroup(e.target.value)}><option>All cohorts</option>{cohorts.map(x=><option key={x}>{x}</option>)}</select></label><label>Find student<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Name or student number"/></label></div><label><input type="checkbox" checked={graduatesOnly} onChange={e=>setGraduatesOnly(e.target.checked)}/> Graduates and ceremony-recognized students</label><p>{cohort.length} matching student records. Existing paid or graduated status is never changed here. Source totals are comparison evidence, not new attendance.</p>
  {manager&&<button type="button" disabled={busy||!reviewRequests.length||reviewRequests.length>60} onClick={createReviewRequests}>Create missing-road evidence drafts ({reviewRequests.length})</button>}
@@ -86,6 +88,7 @@ export default function PoliSchoolAudit({records,saveMany,busy,role}:{role?:stri
  const cls=records.find(c=>c.kind==='classes'&&c.id===s.classId&&c.campusId===s.campusId&&c.startDate===s.startDate);
  const snap=snapshots.find(r=>r.studentId===s.id&&r.campusId===s.campusId&&r.asOf===v?.asOf);
  return <details className="daily-evidence-student" key={s.id}><summary><strong>{s.name} · {s.studentNumber} · {s.startDate||s.cohort||'Unassigned'}</strong><span>{s.status} · {v?v.difference+' h unreconciled':'No source comparison'}</span></summary>
+ <PaperTrainingSummary student={s} records={records}/>
  {v?<><p>PoliSchool through {v.asOf} · {v.credited} h credited · {v.recordedThroughDate} h dated · <strong>{v.difference<0?'Excess — review '+(-v.difference)+' h':v.difference+' h pending allocation'}</strong></p>
  <p>Classroom {t.classroom} · Pre-trip {t.preTrip} · Remaining yard {t.range} · Road driving {t.road} · Observation {t.observation} · Unclassified road {t.roadUnclassified} · Other approved (included) {t.other}</p>
  <p>Highway observation only {round(road.observationHours)} h · Highway driving {round(road.studentDrivingHours)} h. Yard observation is not highway observation.</p>

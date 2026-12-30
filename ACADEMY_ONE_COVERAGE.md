@@ -305,6 +305,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/outreach.ts` · candidate, extractOutreach, eventLinks, discoverOutreach, writeOutreach, saveCandidate, runOutreachDiscovery
 - `lib/owner-demo-review.ts` · validateOwnerReview, chapterDetail, exportReviewCsv
 - `lib/packet-pdf.ts` · packetPDF
+- `lib/paper-training.ts` · paperTrainingTotal, paperTrainingFor, paperTrainingProblem, paperTrainingRecord, paperTrainingComparison
 - `lib/payroll-csv.ts` · payrollCsvCell
 - `lib/payroll-intervals.ts` · workIntervals, weeklyCampusMinutes
 - `lib/payroll-overtime.ts` · overtimeEstimate
