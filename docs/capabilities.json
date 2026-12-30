@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3808,
+  "jsxSites": 3825,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -11868,6 +11868,168 @@
    "owner": "DriverPracticeLab",
    "type": "summary",
    "label": "{term} — explain it before revealing the answer",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-rest-editor.tsx",
+   "line": 14,
+   "column": 13,
+   "owner": "DutyRestEditor",
+   "type": "button",
+   "label": "{saved?'Edit off-duty / sleeper berth':'Record off-duty / sleeper berth'}",
+   "handler": "{open}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-rest-editor.tsx",
+   "line": 15,
+   "column": 4,
+   "owner": "DutyRestEditor",
+   "type": "h4",
+   "label": "Document actual non-training status",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-rest-editor.tsx",
+   "line": 16,
+   "column": 88,
+   "owner": "DutyRestEditor",
+   "type": "select",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>change(i,'status',e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-rest-editor.tsx",
+   "line": 16,
+   "column": 163,
+   "owner": "DutyRestEditor",
+   "type": "option",
+   "label": "Off Duty",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-rest-editor.tsx",
+   "line": 16,
+   "column": 188,
+   "owner": "DutyRestEditor",
+   "type": "option",
+   "label": "Sleeper Berth",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-rest-editor.tsx",
+   "line": 17,
+   "column": 22,
+   "owner": "DutyRestEditor",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>change(i,'start',e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-rest-editor.tsx",
+   "line": 17,
+   "column": 140,
+   "owner": "DutyRestEditor",
+   "type": "input",
+   "label": "\"HH:MM\"",
+   "handler": "{e=>change(i,'end',e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-rest-editor.tsx",
+   "line": 17,
+   "column": 249,
+   "owner": "DutyRestEditor",
+   "type": "button",
+   "label": "Remove interval",
+   "handler": "{()=>{setIntervals(old=>old.filter((_,n)=>n!==i));setConfirm(false);}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-rest-editor.tsx",
+   "line": 18,
+   "column": 4,
+   "owner": "DutyRestEditor",
+   "type": "button",
+   "label": "Add rest interval",
+   "handler": "{()=>{setIntervals(old=>[...old,{status:'Off Duty',start:'',end:''}]);setConfirm(false);}}",
+   "disabled": "{intervals.length>=24}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-rest-editor.tsx",
+   "line": 19,
+   "column": 38,
+   "owner": "DutyRestEditor",
+   "type": "textarea",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>{setReference(e.target.value);setConfirm(false);}}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-rest-editor.tsx",
+   "line": 20,
+   "column": 11,
+   "owner": "DutyRestEditor",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>setConfirm(e.target.checked)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-rest-editor.tsx",
+   "line": 21,
+   "column": 35,
+   "owner": "DutyRestEditor",
+   "type": "button",
+   "label": "Save reviewed rest log",
+   "handler": "{()=>void save()}",
+   "disabled": "{busy||!confirm||reference.trim().length<20}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-rest-editor.tsx",
+   "line": 21,
+   "column": 174,
+   "owner": "DutyRestEditor",
+   "type": "button",
+   "label": "Cancel",
+   "handler": "{()=>setEditing(false)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-status-grid.tsx",
+   "line": 10,
+   "column": 43,
+   "owner": "DutyStatusGrid",
+   "type": "h4",
+   "label": "DRIVER'S DAILY LOG",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-status-grid.tsx",
+   "line": 27,
+   "column": 22,
+   "owner": "DutyStatusGrid",
+   "type": "details",
+   "label": "Inspect enclosing component",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/duty-status-grid.tsx",
+   "line": 27,
+   "column": 66,
+   "owner": "DutyStatusGrid",
+   "type": "summary",
+   "label": "Planned schedule (not recorded duty)",
    "handler": "",
    "status": "Partially implemented"
   },
@@ -36657,7 +36819,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 23,
+   "line": 27,
    "column": 117,
    "owner": "StudentDailyLog",
    "type": "h4",
@@ -36667,7 +36829,17 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 26,
+   "line": 31,
+   "column": 2,
+   "owner": "StudentDailyLog",
+   "type": "h4",
+   "label": "Training activities and instructor notes",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 32,
    "column": 428,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -36677,7 +36849,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 27,
+   "line": 33,
    "column": 41,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -36688,7 +36860,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 28,
+   "line": 34,
    "column": 41,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -36699,7 +36871,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 29,
+   "line": 35,
    "column": 61,
    "owner": "StudentDailyLog",
    "type": "h4",
@@ -36709,7 +36881,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 29,
+   "line": 35,
    "column": 298,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -36720,7 +36892,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 30,
+   "line": 36,
    "column": 141,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -36730,7 +36902,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 30,
+   "line": 36,
    "column": 301,
    "owner": "StudentDailyLog",
    "type": "input",
@@ -36740,7 +36912,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 30,
+   "line": 36,
    "column": 399,
    "owner": "StudentDailyLog",
    "type": "input",
@@ -36750,7 +36922,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 30,
+   "line": 36,
    "column": 503,
    "owner": "StudentDailyLog",
    "type": "input",
@@ -36760,7 +36932,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 30,
+   "line": 36,
    "column": 638,
    "owner": "StudentDailyLog",
    "type": "select",
@@ -36770,7 +36942,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 30,
+   "line": 36,
    "column": 766,
    "owner": "StudentDailyLog",
    "type": "option",
@@ -36780,7 +36952,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 30,
+   "line": 36,
    "column": 830,
    "owner": "StudentDailyLog",
    "type": "select",
@@ -36790,7 +36962,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 30,
+   "line": 36,
    "column": 908,
    "owner": "StudentDailyLog",
    "type": "option",
@@ -36800,7 +36972,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 30,
+   "line": 36,
    "column": 967,
    "owner": "StudentDailyLog",
    "type": "option",
@@ -36810,7 +36982,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 30,
+   "line": 36,
    "column": 1047,
    "owner": "StudentDailyLog",
    "type": "select",
@@ -36820,7 +36992,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 30,
+   "line": 36,
    "column": 1117,
    "owner": "StudentDailyLog",
    "type": "option",
@@ -36830,7 +37002,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 30,
+   "line": 36,
    "column": 1177,
    "owner": "StudentDailyLog",
    "type": "option",
@@ -36840,7 +37012,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 30,
+   "line": 36,
    "column": 1365,
    "owner": "StudentDailyLog",
    "type": "textarea",
@@ -36850,7 +37022,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 31,
+   "line": 37,
    "column": 2,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -36861,7 +37033,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 32,
+   "line": 38,
    "column": 48,
    "owner": "StudentDailyLog",
    "type": "textarea",
@@ -36871,7 +37043,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 32,
+   "line": 38,
    "column": 224,
    "owner": "StudentDailyLog",
    "type": "input",
@@ -36881,7 +37053,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 32,
+   "line": 38,
    "column": 436,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -36892,7 +37064,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 32,
+   "line": 38,
    "column": 573,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -42253,7 +42425,7 @@
   },
   {
    "file": "app/training-packet.tsx",
-   "line": 31,
+   "line": 32,
    "column": 11,
    "owner": "PacketActions",
    "type": "button",
@@ -42264,7 +42436,7 @@
   },
   {
    "file": "app/training-packet.tsx",
-   "line": 32,
+   "line": 33,
    "column": 2,
    "owner": "PacketActions",
    "type": "button",
@@ -42275,7 +42447,7 @@
   },
   {
    "file": "app/training-packet.tsx",
-   "line": 46,
+   "line": 47,
    "column": 9,
    "owner": "TrainingPacket",
    "type": "details",
@@ -42285,7 +42457,7 @@
   },
   {
    "file": "app/training-packet.tsx",
-   "line": 46,
+   "line": 47,
    "column": 46,
    "owner": "TrainingPacket",
    "type": "summary",
@@ -42295,7 +42467,7 @@
   },
   {
    "file": "app/training-packet.tsx",
-   "line": 47,
+   "line": 48,
    "column": 22,
    "owner": "TrainingPacket",
    "type": "select",
@@ -42305,7 +42477,7 @@
   },
   {
    "file": "app/training-packet.tsx",
-   "line": 47,
+   "line": 48,
    "column": 144,
    "owner": "TrainingPacket",
    "type": "option",
@@ -42315,7 +42487,7 @@
   },
   {
    "file": "app/training-packet.tsx",
-   "line": 48,
+   "line": 49,
    "column": 31,
    "owner": "TrainingPacket",
    "type": "input",
@@ -42325,7 +42497,7 @@
   },
   {
    "file": "app/training-packet.tsx",
-   "line": 48,
+   "line": 49,
    "column": 122,
    "owner": "TrainingPacket",
    "type": "input",
@@ -46127,13 +46299,13 @@
   },
   {
    "file": "app/api/records/route.ts",
-   "line": 62,
+   "line": 63,
    "name": "GET",
    "path": "/api/records"
   },
   {
    "file": "app/api/records/route.ts",
-   "line": 63,
+   "line": 64,
    "name": "POST",
    "path": "/api/records"
   },
@@ -46621,6 +46793,16 @@
    "file": "app/driver-practice-lab.tsx",
    "line": 9,
    "name": "DriverPracticeLab"
+  },
+  {
+   "file": "app/duty-rest-editor.tsx",
+   "line": 4,
+   "name": "DutyRestEditor"
+  },
+  {
+   "file": "app/duty-status-grid.tsx",
+   "line": 2,
+   "name": "DutyStatusGrid"
   },
   {
    "file": "app/employee-onboarding-cases.tsx",
@@ -47164,7 +47346,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 8,
+   "line": 12,
    "name": "StudentDailyLog"
   },
   {
@@ -47244,12 +47426,12 @@
   },
   {
    "file": "app/training-packet.tsx",
-   "line": 6,
+   "line": 7,
    "name": "PacketActions"
   },
   {
    "file": "app/training-packet.tsx",
-   "line": 34,
+   "line": 35,
    "name": "TrainingPacket"
   },
   {
@@ -48003,6 +48185,41 @@
    "name": "validateDailyReview"
   },
   {
+   "file": "lib/duty-grid.ts",
+   "line": 15,
+   "name": "dutyGrid"
+  },
+  {
+   "file": "lib/duty-grid.ts",
+   "line": 50,
+   "name": "dutyDuration"
+  },
+  {
+   "file": "lib/duty-grid.ts",
+   "line": 52,
+   "name": "plannedDutySpans"
+  },
+  {
+   "file": "lib/duty-grid.ts",
+   "line": 55,
+   "name": "dutyTransitions"
+  },
+  {
+   "file": "lib/duty-grid.ts",
+   "line": 61,
+   "name": "dutyRestRecord"
+  },
+  {
+   "file": "lib/duty-grid.ts",
+   "line": 64,
+   "name": "recordedRest"
+  },
+  {
+   "file": "lib/duty-grid.ts",
+   "line": 69,
+   "name": "dutyRestChange"
+  },
+  {
    "file": "lib/e-restriction-removal.ts",
    "line": 55,
    "name": "eRestrictionReadiness"
@@ -48744,7 +48961,7 @@
   },
   {
    "file": "lib/packet-pdf.ts",
-   "line": 3,
+   "line": 4,
    "name": "packetPDF"
   },
   {
@@ -49549,7 +49766,7 @@
   },
   {
    "file": "lib/training-statements.ts",
-   "line": 35,
+   "line": 36,
    "name": "statements"
   },
   {
@@ -49664,27 +49881,27 @@
   },
   {
    "file": "lib/workspace-access.ts",
-   "line": 11,
+   "line": 12,
    "name": "getWorkspaceAccess"
   },
   {
    "file": "lib/workspace-access.ts",
-   "line": 12,
+   "line": 13,
    "name": "canWrite"
   },
   {
    "file": "lib/workspace-access.ts",
-   "line": 13,
+   "line": 14,
    "name": "canRead"
   },
   {
    "file": "lib/workspace-access.ts",
-   "line": 21,
+   "line": 22,
    "name": "projectRecord"
   },
   {
    "file": "lib/workspace-access.ts",
-   "line": 67,
+   "line": 69,
    "name": "uniqueActiveEmployee"
   },
   {

@@ -320,6 +320,24 @@ try{
   await page.locator('.dailycard .entry-times[open]').getByText(/32 h classroom instruction recorded/).waitFor();
   assert.equal(await page.getByText(/No reported classroom hours saved/).count(),0);
  }
+ if(id==='jm'){
+  await page.getByLabel('Training workspace').selectOption('Daily logs');
+  await page.getByLabel('Find student').fill('Morgan Hayes');
+  const learner=page.locator('.daily-evidence-student').filter({hasText:'Morgan Hayes'});
+  await learner.locator(':scope > summary').click();
+  const Log=learner.locator('.duty-grid-section');
+  await Log.getByText("DRIVER'S DAILY LOG",{exact:true}).waitFor();
+  for(const name of ['1. Off Duty','2. Sleeper Berth','3. Driving','4. On Duty (Not Driving)'])await Log.getByText(name,{exact:true}).first().waitFor();
+  await learner.getByRole('button',{name:'Record off-duty / sleeper berth'}).click();
+  await learner.getByRole('button',{name:'Add rest interval'}).click();
+  assert.equal(await learner.getByRole('button',{name:'Save reviewed rest log'}).isDisabled(),true);
+  await learner.getByRole('button',{name:'Cancel',exact:true}).click();
+  await learner.getByText('Print daily log & history',{exact:true}).click();
+  const [download]=await Promise.all([page.waitForEvent('download',{timeout:10000}),learner.getByRole('button',{name:'Download PDF'}).click()]);
+  assert.equal(await download.failure(),null);assert.equal(download.suggestedFilename(),'training-log.pdf');
+  await snap('driver-daily-log',1366,844);
+  console.log('PASS four-row driver log, non-training review controls and printable PDF download');
+ }
  assert.deepEqual(await saved(),before);
  if(id==='ar'){
   const result=await post(ctx,'/api/academy-one',{action:'accountability',op:'list',campusId});

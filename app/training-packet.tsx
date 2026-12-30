@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {statements,type Sheet} from '../lib/training-statements';
 import {attendanceWeek} from '../lib/attendance';
+import {dutyGrid} from '../lib/duty-grid';
 import type {RecordData as R} from '../lib/training';
 
 export function PacketActions({create,name}:{create:()=>Sheet[];name:string}){
@@ -34,7 +35,7 @@ export function PacketActions({create,name}:{create:()=>Sheet[];name:string}){
 export function TrainingPacket({students,records,day,bulk=false}:{students:R[];records:R[];day:string;bulk?:boolean}){
  const [mode,choose]=useState(bulk?'Week':'Day'),[start,from]=useState(day),[end,to]=useState(day);
  function create(){
-  if(mode==='Blank'||mode==='Example')return [{title:mode==='Blank'?'Blank training log':'FICTIONAL EXAMPLE | NO TRAINING CREDIT',bars:[],lines:mode==='Blank'?['Student / ID ______________________   Date ____________   Campus / cohort __________________',
+  if(mode==='Blank'||mode==='Example')return [{title:mode==='Blank'?'Blank training log':'FICTIONAL EXAMPLE | NO TRAINING CREDIT',duty:mode==='Blank'?dutyGrid([],true):dutyGrid([{start:'08:00',end:'09:00',hours:1,attendance:'Present',phase:'Classroom',mode:'Instruction'}]),lines:mode==='Blank'?['Student / ID ______________________   Date ____________   Campus / cohort __________________',
    'Instructor _________________________  Vehicle ___________   Breaks ___________',...Array(12).fill('Start ______ End ______ Activity ___________________________ Hours ______ Notes ______________'),
    'Classroom _____ Pre-trip _____ Range _____ Road driving _____ Observation _____ Total _____']:
    ['Example Learner | Classroom 08:00-09:00 | 1 h | Driving 0 h | Illustrative only']}];

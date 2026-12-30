@@ -376,3 +376,30 @@ console.log('PASS recruitment plan offsets, assignment campus, duplicate and boo
  assert.equal((await PDFDocument.load(await packetPDF(pages))).getPageCount(),2);
  console.log('PASS full day capacity, recalculation, DMV holds, vehicle conflict and two-student PDF');
 }
+
+{
+ const {dutyGrid,dutyTransitions,dutyRestChange,dutyRestKind,dutyRestId,recordedRest,plannedDutySpans,dutyLabels}=await import('../lib/duty-grid.ts');
+ const sample=(start,end,hours,mode,phase='Yard',extra={})=>({attendance:'Present',start,end,hours,mode,phase,...extra});
+ const rows=[sample('07:00','08:00',1,'Instruction'),sample('08:00','09:00',1,'Student driving','Road',{studentOperatedVehicle:true}),sample('09:00','12:00',3,'Observation','Road'),sample('13:00','16:00',3,'Instruction','Classroom')];
+ const rest=[{start:720,end:780,lane:0}];
+ const graph=dutyGrid(rows,false,rest);
+ assert.deepEqual(dutyLabels,['Off Duty','Sleeper Berth','Driving','On Duty (Not Driving)']);
+ assert.deepEqual(graph.minutes,[60,0,60,420]);assert.equal(graph.unknown,900);
+ assert.equal(dutyTransitions(graph.spans).length,4);
+ assert.deepEqual(dutyGrid([sample('07:00','16:00',8,'Instruction','Classroom',{breakMinutes:60})]).minutes,[0,0,0,0]);
+ assert.deepEqual(dutyGrid([sample('07:00','08:00',1,'Student driving','Road')]).minutes,[0,0,0,0]);
+ assert.deepEqual(dutyGrid([sample('07:00','08:00',1,'Instruction'),sample('07:30','08:30',1,'Instruction')]).minutes,[0,0,0,60]);
+ assert.deepEqual(dutyGrid([{attendance:'Excused',start:'07:00',end:'16:00',hours:0}]).minutes,[0,0,0,0]);
+ assert.deepEqual(plannedDutySpans([{start:'12:00',end:'13:00',activity:'Lunch / off duty'}]),rest);
+ const date='2026-12-28',student={id:'grid-student',campusId:'c1',kind:'students',name:'Synthetic',startDate:'2026-12-01',sessions:rows.map(r=>({...r,date}))},campus={id:'c1',kind:'campuses',name:'Greensboro'},records=[student,campus];
+ const input={id:dutyRestId(student.id,date),kind:dutyRestKind,campusId:'c1',studentId:student.id,date,confirm:true,reference:'Original synthetic log checked',intervals:[{start:'12:00',end:'13:00',status:'Off Duty'},{start:'21:00',end:'24:00',status:'Sleeper Berth'}]};
+ const now='2026-12-29T22:00:00Z';
+ const saved=dutyRestChange(input,undefined,records,'Campus manager','test',now);
+ assert.deepEqual(recordedRest(student,[saved],date),[...rest,{start:1260,end:1440,lane:1}]);
+ assert.deepEqual(dutyGrid(rows,false,recordedRest(student,[saved],date)).minutes,[60,180,60,420]);
+ assert.throws(()=>dutyRestChange(input,undefined,records,'Instructor','test',now));
+ assert.throws(()=>dutyRestChange({...input,campusId:'wrong'},undefined,records,'Campus manager','test',now));
+ assert.throws(()=>dutyRestChange({...input,confirm:false},undefined,records,'Campus manager','test',now));
+ assert.throws(()=>dutyRestChange({...input,intervals:[{start:'11:00',end:'13:00',status:'Off Duty'}]},undefined,records,'Campus manager','test',now));
+ console.log('PASS federal-style duty graph: four lanes, status transitions, unknown gaps, break/overlap handling, reviewed rest and school-hour separation.');
+}
