@@ -11,7 +11,9 @@ const baseline=JSON.parse(readFileSync(new URL('./pre-signature.json',import.met
 for(const [role,pages] of Object.entries(baseline.roles)){
  const ids=availableSchoolSections(role).flatMap(s=>s.pages.map(p=>p.id));
  // Explicit management request: instructors gain the campus rotation calendar only.
- const expected=role==='Instructor'?[...pages,'calendar']:pages;
+ // Regional admin could previously navigate to a sponsor page whose records the server denies.
+ const expected=role==='Instructor'?[...pages,'calendar']:role==='Regional admin'?pages.filter(p=>p!=='sponsorships'):pages;
+ if(role==='Regional admin')assert.match(readFileSync(new URL('../lib/workspace-access.ts',import.meta.url),'utf8'),/if\(kind==='sponsorships'\)return \['Owner','Campus manager','Enrollment specialist'\]\.includes\(role\)/);
  assert.deepEqual(ids.sort(),expected.sort(),role);
 }
 const worker=readFileSync(new URL('../cloudflare/worker.ts',import.meta.url),'utf8');

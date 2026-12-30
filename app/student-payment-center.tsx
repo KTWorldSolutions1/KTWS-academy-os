@@ -24,7 +24,7 @@ export default function StudentPaymentCenter({records,role,demo,busy,saveMany,in
   }catch{setError('Account search unavailable. Check permissions.')}
  }
  useEffect(()=>{if(request&&!demo&&bulkExportAllowed(role))void searchAll()},[request,role,demo]);
- const students=records.filter(r=>r.kind==='students'&&r.status!=='Withdrawn').sort((a,b)=>a.name.localeCompare(b.name));
+ const students=records.filter(r=>r.kind==='students').sort((a,b)=>a.name.localeCompare(b.name));
  const campuses=records.filter(r=>r.kind==='campuses');
  const [studentId,setStudentId]=useState(initialStudentId||''),[ledger,setLedger]=useState<Ledger|null>(null),[loading,setLoading]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const [amount,setAmount]=useState('3000.00'),[category,setCategory]=useState<string>('Tuition'),[description,setDescription]=useState('Class A CDL tuition'),[due,setDue]=useState(today()),[chargeId,setChargeId]=useState('');

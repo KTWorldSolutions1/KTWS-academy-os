@@ -33,6 +33,8 @@ export async function nexusBrowser(page,ctx,origin,campusId){
  await page.getByRole('heading',{name:'Live recruiting pipeline'}).waitFor();
  await page.locator('.sg-side').getByRole('button',{name:'Growth Intelligence',exact:true}).click();
  const hub=page.locator('.catalyst');
+ await hub.getByRole('heading',{name:'Campus growth activity'}).waitFor();
+ assert.equal(await hub.getByLabel('Find opportunities').count(),0,'No filters before an opportunity exists');
  await hub.getByLabel('Compare active campuses').check();
  await hub.getByText('Mansfield',{exact:true}).first().waitFor();
  await page.setViewportSize({width:390,height:844});

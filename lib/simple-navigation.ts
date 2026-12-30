@@ -66,7 +66,7 @@ export const schoolSections:SchoolSection[]=[
   {id:'mous',label:'Agreements',help:'Partnership documents and terms'}
  ]},
  {id:'payments',label:'Tuition & Billing',help:'Student balances, invoices, funding and payment records',pages:[
-  {id:'finance',label:'Tuition & Balances',help:'Manual payment records, not a bank connection'},
+  {id:'finance',label:'Tuition & Balances',help:'Search posted student tuition, confirmed receipts, historical credits and outstanding balances'},
   {id:'funding-invoices',label:'Funding Invoices',help:'Draft school invoices for WIOA, WRLP and authorized funding'},
   {id:'student-payments',label:'Student Payment Center',help:'Stripe, cash, WIOA, WRLP and reconciled tuition balances'}
  ]},

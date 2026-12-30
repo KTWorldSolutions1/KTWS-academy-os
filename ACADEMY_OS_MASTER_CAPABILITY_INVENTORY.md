@@ -19,7 +19,7 @@ The directory has 210 indexed entries. They overlap by design. A procedure, an a
 | review schedules | 4 |
 | department triggers | 9 |
 | catalog entries | 18 |
-| jsx sites | 3829 |
+| jsx sites | 3864 |
 | api methods | 61 |
 | table names | 54 |
 | directory entries | 210 |
@@ -491,7 +491,7 @@ Page access includes Owner, Regional admin, Campus manager, Admin assistant, Fro
 
 ### Employees
 
-[People & HR → Employees](https://academy.ktworldsolutions.com/?view=staff) · Occasional · Staff & Scheduling
+[People & HR](https://academy.ktworldsolutions.com/?view=staff) · Occasional · Staff & Scheduling
 
 Staff accounts and roles
 
@@ -612,12 +612,12 @@ Page access includes Owner, Regional admin, Campus manager, Enrollment specialis
 
 Agency approvals, amounts and student progress drafts
 
-Page access includes Owner, Regional admin, Campus manager, Enrollment specialist. Implemented but awaiting authenticated acceptance. Signed-in role, campus and record access.
+Page access includes Owner, Campus manager, Enrollment specialist. Implemented but awaiting authenticated acceptance. Signed-in role, campus and record access.
 
-1. Obtain the original funding authorization.
-2. Link agency and student. Record approved amounts, dates and conditions. Review progress and expiry.
-3. Confirm the authorization and outstanding coverage.
-4. Resolve expired, incomplete or mismatched authorizations before invoicing.
+1. Search the student funding register by name or funding source and obtain the original written authorization.
+2. Choose the student, add or review a request, and link a same-campus funding agency. Management verifies the official authorization in protected student files.
+3. Review the authorization, amount, coverage dates and expiration.
+4. A profile funding label or request is not an approval or payment. Resolve missing evidence before invoicing.
 
 ### Agency Access
 
@@ -647,16 +647,16 @@ Page access includes Owner, Regional admin, Campus manager, Admin assistant. Imp
 
 ### Tuition & Balances
 
-[Finance & Funding → Tuition & Balances](https://academy.ktworldsolutions.com/?view=finance) · Occasional · Tuition & Billing
+[Finance & Funding](https://academy.ktworldsolutions.com/?view=finance) · Occasional · Tuition & Billing
 
-Manual payment records, not a bank connection
+Search posted student tuition, confirmed receipts, historical credits and outstanding balances
 
 Page access includes Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant. Implemented but awaiting authenticated acceptance. Signed-in role, campus and record access.
 
-1. Open the correct student account.
-2. Compare charges, credits and manual transactions to source records. Record only verified activity.
-3. Recheck the outstanding balance and transaction history.
-4. Investigate discrepancies in Student Payment Center before posting another payment.
+1. Select the correct campus and search for a student by name, number or cohort.
+2. Review posted tuition, confirmed receipts, historical credits and outstanding balance. Open account for charge and receipt details.
+3. Compare the posted balance with the source ledger and investigate pending payments.
+4. Not posted is not paid in full. Legacy manual records are separate; only verified activity belongs in Student Payment Center.
 
 ### Funding Invoices
 
@@ -686,7 +686,7 @@ Page access includes Owner, Regional admin, Campus manager, Enrollment specialis
 
 ### School Document Center
 
-[Research Intelligence → School Document Center](https://academy.ktworldsolutions.com/?view=school-knowledge) · Occasional · Settings & Connections
+[Document Center](https://academy.ktworldsolutions.com/?view=school-knowledge) · Occasional · Settings & Connections
 
 Policies, procedures, approved guides, staff resources and SharePoint/OneDrive links
 
@@ -822,18 +822,18 @@ Review growth intelligence work.
 
 Page access includes Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant. Implemented but awaiting authenticated acceptance. Signed-in role, campus and record access.
 
-1. Identify the territory and opportunity category.
-2. Select a topic, distinguish internal records, estimates and recommendations from verified external sources. Record relevance, owner and next action.
+1. Review campus inquiries, follow-ups, partners and referrals before planning new work.
+2. Select a growth topic to record a finding, distinguishing internal records, estimates and recommendations from verified external sources. Record relevance, owner and next action.
 3. Check linked outreach, partnership or referral work.
 4. Check for an existing conversion first. AI recommendations need independent verification.
 
 Available work types include Market & labor demand, Community outreach, Funding & grants, Strategic partnerships, Territories, Employers & carriers, Marketing campaigns, Enrollment & revenue, AI opportunities.
 
-### Research Intelligence
+### Research findings & reviews
 
-[Research Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Advanced · Departments
+[Document Center → Research findings & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Advanced · Departments
 
-Review research intelligence work.
+Review research findings & reviews work.
 
 Page access includes Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant. Implemented but awaiting authenticated acceptance. Signed-in role, campus and record access.
 
@@ -846,7 +846,7 @@ Available work types include Regulatory research, Market research, Funding resea
 
 ### Outreach & Partners
 
-[Outreach & Partners](https://academy.ktworldsolutions.com/?surface=enterprise&section=outreach) · Occasional · Departments
+[Outreach & Partners → Partner follow-ups](https://academy.ktworldsolutions.com/?surface=enterprise&section=outreach) · Occasional · Departments
 
 Review outreach & partners work.
 
@@ -882,8 +882,8 @@ Review registrar & records work.
 
 Page access includes Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant. Implemented but awaiting authenticated acceptance. Signed-in role, campus and record access.
 
-1. Identify the student or records requiring reconciliation.
-2. Open the linked source, check discrepancies and route approval requests to an independent manager with a reason and deadline.
+1. Select the campus and find the student in the searchable directory.
+2. Open the profile or protected student files. For discrepancies, create a record review with a linked student, reason and deadline.
 3. Review the decision and reconcile any separate source changes.
 4. Approval alone does not change attendance, payment or grade records.
 
@@ -891,7 +891,7 @@ Available work types include Duplicate review, Record reconciliation, Migration 
 
 ### Finance & Funding
 
-[Finance & Funding](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Occasional · Departments
+[Finance & Funding → Finance review requests](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Occasional · Departments
 
 Review finance & funding work.
 
@@ -921,7 +921,7 @@ Available work types include Correspondence, Desk checklist, Visitor check-in, I
 
 ### People & HR
 
-[People & HR](https://academy.ktworldsolutions.com/?surface=enterprise&section=hr) · Occasional · Departments
+[People & HR → HR requests & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=hr) · Occasional · Departments
 
 Review people & hr work.
 
@@ -1014,22 +1014,22 @@ Use the linked department procedure above. Choose the named work type only if of
 - Marketing campaigns · [Growth Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=catalyst) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
 - Enrollment & revenue · [Growth Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=catalyst) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
 - AI opportunities · [Growth Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=catalyst) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Regulatory research · [Research Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Market research · [Research Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Funding research · [Research Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Community opportunity · [Research Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- State DMV requirements · [Research Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Recruitment event · [Research Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Competitor tuition · [Research Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Employer demand · [Research Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Referral partner · [Research Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Labor market · [Research Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Industry growth · [Research Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Shift handoff · [Research Intelligence](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Partner follow-up · [Outreach & Partners](https://academy.ktworldsolutions.com/?surface=enterprise&section=outreach) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Referral review · [Outreach & Partners](https://academy.ktworldsolutions.com/?surface=enterprise&section=outreach) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Meeting plan · [Outreach & Partners](https://academy.ktworldsolutions.com/?surface=enterprise&section=outreach) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Shift handoff · [Outreach & Partners](https://academy.ktworldsolutions.com/?surface=enterprise&section=outreach) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Regulatory research · [Document Center → Research findings & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Market research · [Document Center → Research findings & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Funding research · [Document Center → Research findings & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Community opportunity · [Document Center → Research findings & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- State DMV requirements · [Document Center → Research findings & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Recruitment event · [Document Center → Research findings & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Competitor tuition · [Document Center → Research findings & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Employer demand · [Document Center → Research findings & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Referral partner · [Document Center → Research findings & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Labor market · [Document Center → Research findings & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Industry growth · [Document Center → Research findings & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Shift handoff · [Document Center → Research findings & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=research) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Partner follow-up · [Outreach & Partners → Partner follow-ups](https://academy.ktworldsolutions.com/?surface=enterprise&section=outreach) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Referral review · [Outreach & Partners → Partner follow-ups](https://academy.ktworldsolutions.com/?surface=enterprise&section=outreach) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Meeting plan · [Outreach & Partners → Partner follow-ups](https://academy.ktworldsolutions.com/?surface=enterprise&section=outreach) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Shift handoff · [Outreach & Partners → Partner follow-ups](https://academy.ktworldsolutions.com/?surface=enterprise&section=outreach) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
 - Campaign · [Marketing Studio](https://academy.ktworldsolutions.com/?surface=enterprise&section=marketing) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
 - Content draft · [Marketing Studio](https://academy.ktworldsolutions.com/?surface=enterprise&section=marketing) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
 - Reputation review · [Marketing Studio](https://academy.ktworldsolutions.com/?surface=enterprise&section=marketing) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
@@ -1039,13 +1039,13 @@ Use the linked department procedure above. Choose the named work type only if of
 - Migration review · [Registrar & Records](https://academy.ktworldsolutions.com/?surface=enterprise&section=registrar) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
 - Approval request · [Registrar & Records](https://academy.ktworldsolutions.com/?surface=enterprise&section=registrar) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
 - Shift handoff · [Registrar & Records](https://academy.ktworldsolutions.com/?surface=enterprise&section=registrar) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Sponsor allocation · [Finance & Funding](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
-- Tuition quote · [Finance & Funding](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Budget proposal · [Finance & Funding](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Expense review · [Finance & Funding](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Enrollment forecast · [Finance & Funding](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
-- Purchase order · [Finance & Funding](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
-- Shift handoff · [Finance & Funding](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Sponsor allocation · [Finance & Funding → Finance review requests](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
+- Tuition quote · [Finance & Funding → Finance review requests](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Budget proposal · [Finance & Funding → Finance review requests](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Expense review · [Finance & Funding → Finance review requests](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Enrollment forecast · [Finance & Funding → Finance review requests](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
+- Purchase order · [Finance & Funding → Finance review requests](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
+- Shift handoff · [Finance & Funding → Finance review requests](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
 - Correspondence · [Front Office](https://academy.ktworldsolutions.com/?surface=enterprise&section=office) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
 - Desk checklist · [Front Office](https://academy.ktworldsolutions.com/?surface=enterprise&section=office) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant, Front desk · Implemented but awaiting authenticated acceptance
 - Visitor check-in · [Front Office](https://academy.ktworldsolutions.com/?surface=enterprise&section=office) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant, Front desk · Implemented but awaiting authenticated acceptance
@@ -1056,11 +1056,11 @@ Use the linked department procedure above. Choose the named work type only if of
 - Supply request · [Front Office](https://academy.ktworldsolutions.com/?surface=enterprise&section=office) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant, Front desk · Implemented but awaiting authenticated acceptance
 - Student support request · [Front Office](https://academy.ktworldsolutions.com/?surface=enterprise&section=office) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant · Implemented but awaiting authenticated acceptance
 - Shift handoff · [Front Office](https://academy.ktworldsolutions.com/?surface=enterprise&section=office) · Owner, Regional admin, Campus manager, Enrollment specialist, Admin assistant, Front desk · Implemented but awaiting authenticated acceptance
-- Leave request · [People & HR](https://academy.ktworldsolutions.com/?surface=enterprise&section=hr) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
-- Hiring review · [People & HR](https://academy.ktworldsolutions.com/?surface=enterprise&section=hr) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
-- Credential follow-up · [People & HR](https://academy.ktworldsolutions.com/?surface=enterprise&section=hr) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
-- Staff feedback · [People & HR](https://academy.ktworldsolutions.com/?surface=enterprise&section=hr) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
-- Shift handoff · [People & HR](https://academy.ktworldsolutions.com/?surface=enterprise&section=hr) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
+- Leave request · [People & HR → HR requests & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=hr) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
+- Hiring review · [People & HR → HR requests & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=hr) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
+- Credential follow-up · [People & HR → HR requests & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=hr) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
+- Staff feedback · [People & HR → HR requests & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=hr) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
+- Shift handoff · [People & HR → HR requests & reviews](https://academy.ktworldsolutions.com/?surface=enterprise&section=hr) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
 - Automation proposal · [Executive & Automation](https://academy.ktworldsolutions.com/?surface=enterprise&section=automation) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
 - Inventory item · [Executive & Automation](https://academy.ktworldsolutions.com/?surface=enterprise&section=automation) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance
 - Quality review · [Executive & Automation](https://academy.ktworldsolutions.com/?surface=enterprise&section=automation) · Owner, Regional admin, Campus manager · Implemented but awaiting authenticated acceptance

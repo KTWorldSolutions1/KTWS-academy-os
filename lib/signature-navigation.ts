@@ -11,13 +11,14 @@ export function signatureGroups(navigation:SchoolSection[],role:string):Signatur
  const take=(ids:string[])=>ids.flatMap(id=>{
   const page=available.get(id);
   if(!page||used.has(id))return [];
-  used.add(id);return [page];
+  used.add(id);return [id==='finance'?{...page,help:'Search posted student tuition, receipts, historical credits and outstanding balances'}:page];
  });
  const groups:SignatureGroup[]=enterpriseSections.filter(s=>s.roles.includes(role)).map(s=>{
   const pages=take(s.tools);
   // Open the actual relationship/referral/event tool, not a generic work queue.
-  const landing=s.id==='outreach'?pages.find(p=>p.id==='growth')?.id||pages.find(p=>p.id==='partners')?.id:undefined;
-  return {id:s.id,name:s.name,enterprise:true,pages,landing};
+  const preferred:Record<string,string[]>= {outreach:['growth','partners'],research:['school-knowledge'],finance:['finance','student-payments'],hr:['staff']};
+  const landing=preferred[s.id]?.find(id=>pages.some(p=>p.id===id));
+  return {id:s.id,name:s.id==='research'?'Document Center':s.name,enterprise:true,pages,landing};
  });
  // The remaining instructional, compliance, settings and role-specific tools
  // must stay reachable without permission changes or duplicated sidebar links.

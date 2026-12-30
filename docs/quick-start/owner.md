@@ -11,7 +11,7 @@ Check exceptions by campus, decide escalations and review weekly results.
 - [Campus command](https://academy.ktworldsolutions.com/?surface=command) — Open Management Override, choose a record and change, enter reason, notes and supporting reference or deferred work, confirm, then save.
 - [Executive & Automation → Active Alerts & Resolutions](https://academy.ktworldsolutions.com/?view=attention) — Open a flag, inspect the source and correct the underlying record with evidence.
 - [Executive & Automation → Weekly Report](https://academy.ktworldsolutions.com/?view=manager-brief) — Review the leadership summary against attendance, funding and follow-ups.
-- [Finance & Funding](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) — Review the outstanding amount and existing allocations. Submit a proposed allocation for separate manager review. Investigate reversals or disputes before approving.
+- [Finance & Funding → Finance review requests](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) — Review the outstanding amount and existing allocations. Submit a proposed allocation for separate manager review. Investigate reversals or disputes before approving.
 - [Executive & Automation → School Numbers](https://academy.ktworldsolutions.com/?view=insights) — Compare inquiries, attendance and progression. Check the underlying student list.
 - [Registrar & Records → Change History](https://academy.ktworldsolutions.com/?view=audit) — Review change entries, responsible account and revisions. Compare to the source document.
 

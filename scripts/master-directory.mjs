@@ -122,6 +122,10 @@ const sample=readFileSync('docs/guide-sample.png');
 const contentHash=digest(JSON.stringify([intro,manuals,pages,detail,digest(sample)]));
 const pdfPath='docs/Master-User-Manual.pdf';
 if(process.argv.includes('--pdf')){
+ if(process.env.ACADEMY_MANUAL_RENDERER==='reportlab'){
+  execFileSync('python',['scripts/manual-reportlab.py',pdfPath],{input:JSON.stringify({manuals,pages:pages.map(p=>({id:p.id,title:p.title,taskType:p.taskType,rows:procedure(p)})),detail,sample:'docs/guide-sample.png'}),stdio:['pipe','inherit','inherit']});
+  writeFileSync('docs/manual.sha256',contentHash+' '+digest(readFileSync(pdfPath))+'\n');
+ }else{
  const {chromium}=await import('playwright');
  const browser=await chromium.launch({executablePath:process.env.ACADEMY_BROWSER_EXECUTABLE});
  try{
@@ -140,6 +144,7 @@ if(process.argv.includes('--pdf')){
  writeFileSync(pdfPath,bytes);
  writeFileSync('docs/manual.sha256',contentHash+' '+digest(bytes)+'\n');
  }finally{await browser.close()}
+ }
 }
 if(process.argv.includes('--check')||process.argv.includes('--pdf')){
  const bytes=readFileSync(pdfPath);

@@ -9,11 +9,11 @@ Open [Academy OS](https://academy.ktworldsolutions.com/). Use your own private a
 Match authorizations, invoices and receipts. Escalate discrepancies.
 
 - [Finance & Funding → Funding Agencies](https://academy.ktworldsolutions.com/?view=funding) — Check the existing agency contact, eligibility requirements and billing process.
-- [Finance & Funding → Funding Approvals](https://academy.ktworldsolutions.com/?view=sponsorships) — Link agency and student. Record approved amounts, dates and conditions. Review progress and expiry.
+- [Finance & Funding → Funding Approvals](https://academy.ktworldsolutions.com/?view=sponsorships) — Choose the student, add or review a request, and link a same-campus funding agency. Management verifies the official authorization in protected student files.
 - [Finance & Funding → Funding Invoices](https://academy.ktworldsolutions.com/?view=funding-invoices) — Choose the sponsor and student, enter the unique invoice number, covered amount and due date. Link the matching charge where required and save a draft.
 - [Finance & Funding → Student Payment Center](https://academy.ktworldsolutions.com/?view=student-payments) — Review historical credit, confirmed payments, refunds and disputes separately. Link the receipt to the right charge. Route corrections for authorized review.
-- [Finance & Funding](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) — Review the outstanding amount and existing allocations. Submit a proposed allocation for separate manager review. Investigate reversals or disputes before approving.
-- [Finance & Funding → Tuition & Balances](https://academy.ktworldsolutions.com/?view=finance) — Compare charges, credits and manual transactions to source records. Record only verified activity.
+- [Finance & Funding → Finance review requests](https://academy.ktworldsolutions.com/?surface=enterprise&section=finance) — Review the outstanding amount and existing allocations. Submit a proposed allocation for separate manager review. Investigate reversals or disputes before approving.
+- [Finance & Funding](https://academy.ktworldsolutions.com/?view=finance) — Review posted tuition, confirmed receipts, historical credits and outstanding balance. Open account for charge and receipt details.
 
 ## Weekly
 

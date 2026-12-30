@@ -567,7 +567,7 @@ try{
    await (await import('./nexus-browser.mjs')).nexusBrowser(page,ctx,origin,campusId);
    for(const section of enterpriseSections){
     await page.goto(origin+'/?surface=enterprise&section='+section.id+'&campus='+campusId);
-    await page.locator('.ent').getByRole('heading',{name:section.name,exact:true}).waitFor();
+    await page.locator('.ent').getByRole('heading',{name:section.id==='research'?'Research findings & reviews':section.name,exact:true,level:1}).waitFor();
     assert.equal(await page.locator('.sg-shell').count(),1);
     assert.equal(await page.locator('.sg-side .ent-department').count(),10);
     await page.locator('.sg-side .sg-nav-children button').first().waitFor();
@@ -575,6 +575,22 @@ try{
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Department fits the desktop canvas');
     assert.equal(await page.locator('.sg-side').getByText('Departments',{exact:true}).count(),0);
    }
+   await page.locator('.sg-side').getByRole('button',{name:'Document Center',exact:true}).click();
+   await page.waitForURL(/view=school-knowledge/);
+   await page.locator('.sg-side').getByRole('button',{name:'Registrar & Records',exact:true}).click();
+   await page.getByRole('heading',{name:'Student records directory'}).waitFor();
+   await page.getByLabel('Find a student').fill('no-such-test-student');
+   await page.getByText('No students match these filters.').waitFor();
+   await page.locator('.sg-side').getByRole('button',{name:'Finance & Funding',exact:true}).click();
+   await page.waitForURL(/view=finance/);
+   await page.getByLabel('Search students').waitFor();
+   await page.getByText(/students · Includes graduates/).waitFor();
+   await page.getByRole('button',{name:'Open account',exact:true}).first().waitFor();
+   await page.locator('.sg-side').getByRole('button',{name:'Open Funding Approvals',exact:true}).click();
+   await page.getByRole('heading',{name:'Student funding register'}).waitFor();
+   await page.getByLabel('Search students').fill('no-such-test-student');
+   await page.getByText('No students match this search. Try another name or clear the filter.').waitFor();
+   console.log('PASS department destinations, registrar search, posted balances and sponsor register');
    await page.goto(origin+'/?surface=enterprise&section=finance&campus='+campusId);
    await page.locator('.ent').getByRole('button',{name:'New item'}).click();
    const editor=page.locator('#enterprise-work-editor');

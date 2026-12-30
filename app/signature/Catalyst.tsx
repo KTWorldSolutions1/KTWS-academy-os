@@ -11,11 +11,11 @@ import ResearchEvent from './ResearchEvent';
 
 type Props={account:string;campus:R;records:R[];allRecords?:R[];topic?:string;onTopic?:(id:string)=>void;role:string;date:string;busy:boolean;route:(page:string,id?:string)=>void;save:(rows:R[])=>Promise<boolean>};
 const destinations=[
- ['research','Research Intelligence'],['calendar','School calendar'],['funding','Funding authorizations'],
+ ['intelligence','Research and briefings'],['calendar','School calendar'],['funding','Funding agencies'],
  ['growth','Outreach & Partners'],['event-intake','Recruiting events'],['employment-offers','Employer offers'],
- ['marketing','Marketing Studio'],['finance','Finance & Funding'],['research','Review sources']
+ ['marketing','Marketing Studio'],['finance','Tuition & Balances'],['intelligence','Review sources & briefings']
 ];
-const department=(key:string)=>['research','marketing','finance','enrollment','registrar','automation'].includes(key);
+const department=(key:string)=>['research','marketing','enrollment','registrar','automation'].includes(key);
 const money=(n:number)=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
 export default function Catalyst(p:Props){
  const channel=channels[growthRoutes.indexOf(p.topic||'')]||'';
@@ -25,12 +25,15 @@ export default function Catalyst(p:Props){
  const campus=p.campus.id,rows=p.records,all=p.allRecords||rows;
  const opportunities=rows.filter(r=>r.kind==='enterprise-work'&&r.section==='catalyst'&&r.campusId===campus);
  const view=useView(viewKey(p.account,p.role,campus,'catalyst',p.topic||''),{columns:['Planning','Compact','Research'],stage:['All','Open','In review','Complete','Cancelled'],order:['Default','Due first','Title']});
- const shown=opportunities.filter(x=>(view.options.stage==='All'||x.status===view.options.stage)&&(!channel||x.workType===channel)&&(x.name+' '+x.territory+' '+x.status).toLowerCase().includes(search.toLowerCase()));
+ const channelOpportunities=opportunities.filter(x=>!channel||x.workType===channel);
+ const shown=channelOpportunities.filter(x=>(view.options.stage==='All'||x.status===view.options.stage)&&(x.name+' '+x.territory+' '+x.status).toLowerCase().includes(search.toLowerCase()));
  if(view.options.order==='Due first')shown.sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999')));
  if(view.options.order==='Title')shown.sort((a,b)=>a.name.localeCompare(b.name));
  const staff=rows.filter(r=>r.kind==='staff'&&r.status==='Active'&&r.campusIds?.includes(campus)&&enterpriseAdmissions.includes(r.accessRole));
  const linked=rows.filter(r=>['students','leads','partners','appointments'].includes(r.kind)||r.kind==='enterprise-work'&&['marketing','research','finance'].includes(r.section));
  const go=(id:string)=>department(id)?p.route('enterprise',id):p.route(id);
+ const channelDescriptions=['Review verified local employer demand and labor market findings.','Plan community events and referral outreach.','Record grant and agency funding opportunities.','Identify and develop partner relationships.','Track recruitment activity by geographic area.','Identify employers and carrier relationships.','Review campaign attribution and plan new campaigns.','Build enrollment and tuition projections from explicit assumptions.','Review and record AI-assisted recommendations; verify before acting.'];
+ const leads=rows.filter(x=>x.kind==='leads'),partners=rows.filter(x=>x.kind==='partners'),referrals=rows.filter(x=>x.kind==='referrals'),followups=leads.filter(x=>!['Enrolled','Closed','Cancelled','Lost'].includes(x.status)&&x.followUp&&x.followUp<=p.date);
  const [target,label]=destinations[channels.indexOf(channel)]||[];
  function start(type:string){
   say('');select(type);
@@ -51,7 +54,8 @@ export default function Catalyst(p:Props){
  })}
  <p>Enrollment counts require a linked student beyond the draft stage. Work below applies to {p.campus.name}.</p>
  <div className="ent-tools"><button onClick={()=>go('enrollment')}>Admissions & Enrollment</button><button onClick={()=>go('registrar')}>Student records</button><button onClick={()=>go('calendar')}>Campus calendar</button>{manager&&<button onClick={()=>go('automation')}>Executive reporting</button>}</div></section>}
- {channel&&<section className="ent-panel"><div className="ent-row"><h2>{channel}</h2><button className="ent-primary" onClick={()=>start(channel)}>New opportunity</button>
+ {!channel&&<section className="ent-panel"><h2>Campus growth activity</h2><div className="ent-grid ent-metrics">{[['Inquiries',leads.length],['Inquiry follow-ups due',followups.length],['Partners',partners.length],['Recorded referrals',referrals.length]].map(([label,count])=><div key={label}><small>{label}</small><strong>{count}</strong></div>)}</div><div className="ent-tools">{moduleAllowed(p.role,'leads')&&<button onClick={()=>go('leads')}>Manage actual inquiries and follow-ups</button>}{moduleAllowed(p.role,'growth')&&<button onClick={()=>go('growth')}>Manage partners and referrals</button>}{moduleAllowed(p.role,'intelligence')&&<button onClick={()=>go('intelligence')}>Open research and briefings</button>}</div><h3>Plan your next growth activity</h3><div className="ent-action-grid">{channels.map((c,i)=><button key={c} onClick={()=>select(c)}><span><b>{c}</b><small>{channelDescriptions[i]}</small></span></button>)}</div></section>}
+ {channel&&<section className="ent-panel"><div className="ent-row"><div><h2>{channel}</h2><p>{channelDescriptions[channels.indexOf(channel)]}</p></div><button className="ent-primary" onClick={()=>start(channel)}>New opportunity</button>
  {(department(target)||moduleAllowed(p.role,target))&&<button onClick={()=>go(target)}>{label}</button>}</div>
  {channel===channels[3]&&<PartnerScores {...p}/>}
  {channel===channels[4]&&<Territories rows={opportunities} filter={find}/>}
@@ -76,7 +80,7 @@ export default function Catalyst(p:Props){
  <label>Recommended action<textarea required maxLength={800} value={edit.action} onChange={e=>set({...edit,action:e.target.value})}/></label>
  <button className="ent-primary" disabled={p.busy}>Save opportunity</button></form>}
  <p role="status">{notice}</p>
- <section className="ent-panel"><label>Find opportunities<input value={search} onChange={e=>find(e.target.value)} placeholder="Title, territory or stage"/></label>
+ {channelOpportunities.length>0?<section className="ent-panel"><h3>Recorded opportunities</h3><label>Find opportunities<input value={search} onChange={e=>find(e.target.value)} placeholder="Title, territory or stage"/></label>
  <div className="ent-fields">
  <label>Filter by stage<select value={view.options.stage} onChange={e=>view.change('stage',e.target.value)}>{['All','Open','In review','Complete','Cancelled'].map(v=><option key={v}>{v}</option>)}</select></label>
  <label>Visible columns<select value={view.options.columns} onChange={e=>view.change('columns',e.target.value)}><option>Planning</option><option>Compact</option><option>Research</option></select></label>
@@ -84,8 +88,8 @@ export default function Catalyst(p:Props){
  </div>
  <button onClick={()=>view.save()}>Save filters and order</button> <button onClick={()=>{find('');view.save(true)}}>Reset view</button>
  <p role="status">{view.message} Showing {shown.length} matching opportunities. Search text stays temporary.</p>
- {!shown.length&&<p>No matching campus opportunities. {channel?'Use New opportunity to record a finding.':'Choose a growth topic to add one.'}</p>}
- <OpportunityGrid key={JSON.stringify([search,view.options.stage])} rows={shown} campus={campus} related={rows} columns={view.options.columns}>{r=><article key={r.id}>
+ {!shown.length&&<p>No recorded opportunities match these filters. Reset view to see all records.</p>}
+ {shown.length>0&&<OpportunityGrid key={JSON.stringify([search,view.options.stage])} rows={shown} campus={campus} related={rows} columns={view.options.columns}>{r=><article key={r.id}>
  <h3>{r.name}</h3><small>{r.workType} · {r.territory} · {r.origin} · {r.status==='Complete'?(r.origin===origins[1]?'Source verified':'Reviewed'):r.status} · {r.createdAt}</small>
  {r.origin===origins[1]&&r.sourceUrl&&<p><a href={r.sourceUrl} rel="noopener noreferrer" target="_blank">Original source</a> · Discovered {r.sourceDate} {r.publishedDate&&' · Published '+r.publishedDate}</p>}
  <p>{r.details}</p><p>{r.action} · {staff.find(s=>s.id===r.assignedTo)?.name||'Unassigned'} · Due {r.due}</p>
@@ -94,7 +98,7 @@ export default function Catalyst(p:Props){
  {manager&&r.status==='In review'&&<><button disabled={p.busy} onClick={()=>save({...r,status:'Complete'})}>{r.origin===origins[1]?'I verified the source':'Approve for follow-up'}</button><button disabled={p.busy} onClick={()=>save({...r,status:'Cancelled'})}>Decline</button></>}
  {r.status!=='Cancelled'&&<Convert {...p} item={r} staff={staff}/>}
  {manager&&r.workType===channels[1]&&r.origin===origins[1]&&r.status==='Complete'&&<ResearchEvent item={r} day={p.date} calendar={()=>go('calendar')}/>}
- </article>}</OpportunityGrid></section></div>;
+ </article>}</OpportunityGrid>}</section>:channel?<section className="ent-panel"><h3>No recorded {channel.toLowerCase()} opportunities yet</h3><p>Use New opportunity to record an actual finding, its source and follow-up action. This is separate from the live campus activity above.</p></section>:null}</div>;
 }
 
 function Territories({rows,filter}:{rows:R[];filter:(s:string)=>void}){
