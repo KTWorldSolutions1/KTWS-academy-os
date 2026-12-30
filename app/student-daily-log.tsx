@@ -3,7 +3,7 @@ import {activeSessions,duration,type RecordData as R} from '../lib/training';
 import {historicalCategories,historicalSplitCorrection,checkedInDailyActivities} from '../lib/historical-allocation';
 import {dutyWindows,dutyKind} from '../lib/student-duty-log';
 import {fieldClock,fieldZone} from '../lib/field-time';
-import {dutyGrid,plannedDutySpans,recordedRest} from '../lib/duty-grid';
+import {dutyGrid,dutyScheduleGuide,recordedRest,yardDutySpans,dutyDuration} from '../lib/duty-grid';
 import DutyStatusGrid from './duty-status-grid';
 import DutyRestEditor from './duty-rest-editor';
 import {TrainingPacket} from './training-packet';
@@ -18,6 +18,8 @@ export default function StudentDailyLog({student,records,day,role,saveMany,busy=
  useEffect(()=>{if(checkIn?.status!=='Present'||clock.date!==day)return;const id=setInterval(()=>setNow(Date.now()),15000);return ()=>clearInterval(id);},[checkIn?.status,clock.date,day]);
  const faculty=records.filter(r=>r.kind==='staff'&&r.campusIds?.includes(student.campusId)&&['Instructor','Campus manager'].includes(r.accessRole));
  const fleet=records.filter(r=>r.kind==='fleet'&&r.campusId===student.campusId);
+ const yard=yardDutySpans(student,records,day);
+ const guide=dutyScheduleGuide(student,records,day);
  const original=rows.find((r:any)=>r.id===chosen),newLog=chosen==='new';
  const template=(r:any)=>({start:r.start||'',end:r.end||'',breakMinutes:r.breakMinutes||0,skill:category(r),employeeId:r.employeeId||faculty.find(t=>t.name===r.instructor)?.id||'',unitId:r.unitId||'',notes:r.notes||''});
  function edit(r:any){setChosen(r.id);setRevision(student.revision);setSegments([template(r)]);setReason('');setConfirm(false);setMessage('');}
@@ -25,11 +27,12 @@ export default function StudentDailyLog({student,records,day,role,saveMany,busy=
  function schedule(){if(!original&&!newLog)return;setSegments(windows.filter((w:any)=>w.activity.startsWith('On duty')).map((w:any)=>({...template(original||{phase:student.status,employeeId:checkIn?.employeeId}),start:w.start,end:w.end,breakMinutes:0})));setConfirm(false);}
  async function save(){if(!manager||!confirm||!original&&!newLog||student.revision!==revision)return setMessage('Record changed or confirmation is missing. Reopen the original entry.');try{const input=segments.map(x=>({...x,source:reason}));const additions=newLog?checkedInDailyActivities(student,records,day,input,new Date().toISOString()):historicalSplitCorrection(student,records,chosen,input);if(!window.confirm('Save these documented actual training segments?' ))return;const ok=await saveMany!([{...student,sessions:[...(student.sessions||[]),...additions.map((x:any)=>x.historicalAllocation?{...x,managementConfirmed:true}:x)]}]);if(ok){setMessage('Daily log saved. Original entry retained in history.');setChosen('');setSegments([]);setConfirm(false);}else setMessage('Not saved. Review the workspace warning.');}catch(e:any){setMessage(e.message);}}
  return <section className="student-duty-log" aria-label={'Daily log · '+student.name}><div className="sectionhead"><h4>{student.name} · {day}</h4><span>{checkIn?.status==='Present'?'Checked in '+fieldClock(checkIn.checkedAt,fieldZone(records,student.campusId)).time.slice(0,5):rows.length?'Attendance recorded':'Not checked in'}</span></div>
- <DutyStatusGrid grid={dutyGrid(rows,false,recordedRest(student,records,day))} planned={plannedDutySpans(windows)} student={student.name+" · "+(student.studentNumber||"ID not recorded")} date={day} campus={records.find(r=>r.kind==='campuses'&&r.id===student.campusId)?.name||"Campus not recorded"} vehicle={[...new Set(rows.filter((r:any)=>r.unitId).map((r:any)=>fleet.find(t=>t.id===r.unitId)?.name||r.unitId))].join(", ")}/>
+ <DutyStatusGrid grid={dutyGrid(rows,false,recordedRest(student,records,day),yard)} planned={guide} student={student.name+" · "+(student.studentNumber||"ID not recorded")} date={day} campus={records.find(r=>r.kind==='campuses'&&r.id===student.campusId)?.name||"Campus not recorded"} vehicle={[...new Set([...rows,...yard].filter((r:any)=>r.unitId).map((r:any)=>fleet.find(t=>t.id===r.unitId)?.name||r.unitId))].join(", ")}/>
  {manager&&<DutyRestEditor student={student} records={records} day={day} saveMany={saveMany!} busy={busy}/>}
  <TrainingPacket students={[student]} records={records} day={day}/>
  <h4>Training activities and instructor notes</h4>
  {!rows.length&&<p>No saved training intervals for this date.</p>}{rows.map((r:any,i:number)=><div className="daily-evidence-line" key={r.id||i}><strong>{r.start&&r.end?r.start+'–'+r.end:'Times not recorded'} · {r.phase} · {r.skill||r.mode||'Training'}</strong><span>{r.attendance} · {r.hours} h · {r.instructor} {r.breakMinutes?`· ${r.breakMinutes} min break`:''}</span>{r.notes&&<p>{r.notes}</p>}{manager&&r.id&&attended(r)&&<button onClick={()=>edit(r)}>Edit / split this log</button>}</div>)}
+ {yard.length>0&&<><h4>Completed yard rotations (timer evidence, not extra attendance)</h4>{yard.map(t=><div key={t.id} className="daily-evidence-line"><strong>{dutyDuration(t.start)}–{dutyDuration(t.end)} · {t.activity} · {t.mode}</strong><span>{faculty.find(r=>r.id===t.employeeId)?.name||'Instructor not identified'} · {fleet.find(r=>r.id===t.unitId)?.name||'Vehicle not identified'}</span>{t.notes&&<p>{t.notes}</p>}</div>)}</>}
  {checkIn?.status==='Present'&&manager&&<button disabled={busy} onClick={()=>{setChosen('new');setRevision(student.revision);setSegments([{...template({phase:student.status,employeeId:checkIn.employeeId}),start:'',end:'',breakMinutes:0,notes:''}]);setReason('');setConfirm(false);}}>{rows.length?'Add actual activity':'Record actual daily activity'}</button>}
  {checkIn?.status==='Present'&&manager&&<button disabled={busy} onClick={async()=>{const reason=window.prompt('Why was this check-in incorrect?');if(reason?.trim().length>=10){await saveMany!([{...checkIn,status:'Voided',reason}]);}}}>Void mistaken check-in</button>}
  {(original||newLog)&&manager&&<div className="duty-editor"><h4>Edit documented activity and time</h4><p>{original?'Replacing '+original.hours+' h.':'Record completed activity only.'} Add rows to separate actual yard, road, pre-trip and observation. Leave lunch and off-duty time between rows.</p><button type="button" disabled={!windows.length} onClick={schedule}>Use scheduled duty windows as draft</button>

@@ -12005,7 +12005,7 @@
   },
   {
    "file": "app/duty-status-grid.tsx",
-   "line": 10,
+   "line": 13,
    "column": 43,
    "owner": "DutyStatusGrid",
    "type": "h4",
@@ -12015,22 +12015,12 @@
   },
   {
    "file": "app/duty-status-grid.tsx",
-   "line": 27,
-   "column": 22,
+   "line": 15,
+   "column": 121,
    "owner": "DutyStatusGrid",
-   "type": "details",
+   "type": "input",
    "label": "Inspect enclosing component",
-   "handler": "",
-   "status": "Partially implemented"
-  },
-  {
-   "file": "app/duty-status-grid.tsx",
-   "line": 27,
-   "column": 66,
-   "owner": "DutyStatusGrid",
-   "type": "summary",
-   "label": "Planned schedule (not recorded duty)",
-   "handler": "",
+   "handler": "{e=>setShowGuide(e.target.checked)}",
    "status": "Partially implemented"
   },
   {
@@ -36819,7 +36809,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 27,
+   "line": 29,
    "column": 117,
    "owner": "StudentDailyLog",
    "type": "h4",
@@ -36829,7 +36819,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 31,
+   "line": 33,
    "column": 2,
    "owner": "StudentDailyLog",
    "type": "h4",
@@ -36839,7 +36829,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 32,
+   "line": 34,
    "column": 428,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -36849,7 +36839,17 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 33,
+   "line": 35,
+   "column": 20,
+   "owner": "StudentDailyLog",
+   "type": "h4",
+   "label": "Completed yard rotations (timer evidence, not extra attendance)",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/student-daily-log.tsx",
+   "line": 36,
    "column": 41,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -36860,7 +36860,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 34,
+   "line": 37,
    "column": 41,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -36871,7 +36871,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 35,
+   "line": 38,
    "column": 61,
    "owner": "StudentDailyLog",
    "type": "h4",
@@ -36881,7 +36881,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 35,
+   "line": 38,
    "column": 298,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -36892,7 +36892,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 36,
+   "line": 39,
    "column": 141,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -36902,7 +36902,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 36,
+   "line": 39,
    "column": 301,
    "owner": "StudentDailyLog",
    "type": "input",
@@ -36912,7 +36912,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 36,
+   "line": 39,
    "column": 399,
    "owner": "StudentDailyLog",
    "type": "input",
@@ -36922,7 +36922,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 36,
+   "line": 39,
    "column": 503,
    "owner": "StudentDailyLog",
    "type": "input",
@@ -36932,7 +36932,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 36,
+   "line": 39,
    "column": 638,
    "owner": "StudentDailyLog",
    "type": "select",
@@ -36942,7 +36942,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 36,
+   "line": 39,
    "column": 766,
    "owner": "StudentDailyLog",
    "type": "option",
@@ -36952,7 +36952,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 36,
+   "line": 39,
    "column": 830,
    "owner": "StudentDailyLog",
    "type": "select",
@@ -36962,7 +36962,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 36,
+   "line": 39,
    "column": 908,
    "owner": "StudentDailyLog",
    "type": "option",
@@ -36972,7 +36972,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 36,
+   "line": 39,
    "column": 967,
    "owner": "StudentDailyLog",
    "type": "option",
@@ -36982,7 +36982,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 36,
+   "line": 39,
    "column": 1047,
    "owner": "StudentDailyLog",
    "type": "select",
@@ -36992,7 +36992,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 36,
+   "line": 39,
    "column": 1117,
    "owner": "StudentDailyLog",
    "type": "option",
@@ -37002,7 +37002,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 36,
+   "line": 39,
    "column": 1177,
    "owner": "StudentDailyLog",
    "type": "option",
@@ -37012,7 +37012,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 36,
+   "line": 39,
    "column": 1365,
    "owner": "StudentDailyLog",
    "type": "textarea",
@@ -37022,7 +37022,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 37,
+   "line": 40,
    "column": 2,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -37033,7 +37033,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 38,
+   "line": 41,
    "column": 48,
    "owner": "StudentDailyLog",
    "type": "textarea",
@@ -37043,7 +37043,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 38,
+   "line": 41,
    "column": 224,
    "owner": "StudentDailyLog",
    "type": "input",
@@ -37053,7 +37053,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 38,
+   "line": 41,
    "column": 436,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -37064,7 +37064,7 @@
   },
   {
    "file": "app/student-daily-log.tsx",
-   "line": 38,
+   "line": 41,
    "column": 573,
    "owner": "StudentDailyLog",
    "type": "button",
@@ -46801,7 +46801,7 @@
   },
   {
    "file": "app/duty-status-grid.tsx",
-   "line": 2,
+   "line": 3,
    "name": "DutyStatusGrid"
   },
   {
@@ -48186,37 +48186,52 @@
   },
   {
    "file": "lib/duty-grid.ts",
-   "line": 15,
+   "line": 18,
    "name": "dutyGrid"
   },
   {
    "file": "lib/duty-grid.ts",
-   "line": 50,
+   "line": 66,
    "name": "dutyDuration"
   },
   {
    "file": "lib/duty-grid.ts",
-   "line": 52,
+   "line": 68,
    "name": "plannedDutySpans"
   },
   {
    "file": "lib/duty-grid.ts",
-   "line": 55,
+   "line": 73,
+   "name": "yardDutySpans"
+  },
+  {
+   "file": "lib/duty-grid.ts",
+   "line": 84,
+   "name": "dutyScheduleGuide"
+  },
+  {
+   "file": "lib/duty-grid.ts",
+   "line": 100,
+   "name": "unrecordedSchedule"
+  },
+  {
+   "file": "lib/duty-grid.ts",
+   "line": 108,
    "name": "dutyTransitions"
   },
   {
    "file": "lib/duty-grid.ts",
-   "line": 61,
+   "line": 114,
    "name": "dutyRestRecord"
   },
   {
    "file": "lib/duty-grid.ts",
-   "line": 64,
+   "line": 117,
    "name": "recordedRest"
   },
   {
    "file": "lib/duty-grid.ts",
-   "line": 69,
+   "line": 122,
    "name": "dutyRestChange"
   },
   {
@@ -49766,7 +49781,7 @@
   },
   {
    "file": "lib/training-statements.ts",
-   "line": 36,
+   "line": 38,
    "name": "statements"
   },
   {
