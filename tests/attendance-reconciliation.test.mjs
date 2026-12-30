@@ -114,3 +114,19 @@ console.log('PASS attendance week, correction history, driving subsets, missed t
  const empty={...s,sessions:[]},checkedRecords=[campus,empty,faculty,check];const actual=checkedInDailyActivities(empty,checkedRecords,date,[{...input,end:'08:00'}],date+'T14:00:00Z');assert.equal(actual[0].hours,1);assert.throws(()=>checkedInDailyActivities(empty,checkedRecords,date,[input],date+'T14:00:00Z'),/future/);
  console.log('PASS daily check-in, lunch windows and immutable multi-activity corrections');
 }
+
+{
+ const {historicalDraftKind,historicalDraftInput,historicalDraftProblem,draftPosted}=await import('../lib/historical-allocation.ts');
+ const student={id:'draft-student',kind:'students',campusId:'nc',name:'Test student',status:'Road',sessions:[]};
+ const records=[student,{id:'staff-nc',kind:'staff',campusIds:['nc'],accessRole:'Instructor'},{id:'unit-nc',kind:'fleet',campusId:'nc'}];
+ const draft={id:'draft1',kind:historicalDraftKind,campusId:'nc',studentId:student.id,name:'Historical activity evidence draft',status:'Pending evidence review',input:{skill:'Public road',date:'2026-12-10',employeeId:'staff-nc',unitId:'unit-nc',start:'08:00',end:'09:00',confirmed:true}};
+ assert.equal(historicalDraftProblem(draft,undefined,records,'2026-12-29'),null);
+ assert.equal(historicalDraftInput(draft.input).confirmed,undefined);
+ assert.ok(historicalDraftProblem(draft,draft,records,'2026-12-29'));
+ assert.ok(historicalDraftProblem({...draft,campusId:'other'},undefined,records,'2026-12-29'));
+ assert.ok(historicalDraftProblem({...draft,status:'Approved'},undefined,records,'2026-12-29'));
+ assert.ok(historicalDraftProblem({...draft,input:{...draft.input,date:'2027-01-01'}},undefined,records,'2026-12-29'));
+ assert.equal(draftPosted(student,draft),false);
+ assert.equal(draftPosted({...student,sessions:[{id:'draft-entry:draft1',historicalAllocation:true}]},draft),true);
+ console.log('PASS evidence drafts never credit hours, pending only, campus isolation, posted detection');
+}

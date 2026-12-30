@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3786,
+  "jsxSites": 3792,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -22671,17 +22671,17 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 37,
+   "line": 71,
    "column": 22,
    "owner": "PoliSchoolAudit",
    "type": "details",
-   "label": "{cohort.map(s=>{ const v=historicalLedger(s,records),history=historicalTheoryFor(s,records),facts=historicalFacts(s,records); const allLogs=activ",
+   "label": "{manager&&<button type=\"button\" disabled={busy||!reviewRequests.length||reviewRequests.length>60} onClick={createReviewRequests}>Create missing-r",
    "handler": "",
    "status": "Partially implemented"
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 37,
+   "line": 71,
    "column": 36,
    "owner": "PoliSchoolAudit",
    "type": "summary",
@@ -22691,7 +22691,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 38,
+   "line": 72,
    "column": 41,
    "owner": "PoliSchoolAudit",
    "type": "select",
@@ -22701,7 +22701,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 38,
+   "line": 72,
    "column": 102,
    "owner": "PoliSchoolAudit",
    "type": "option",
@@ -22711,7 +22711,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 38,
+   "line": 72,
    "column": 146,
    "owner": "PoliSchoolAudit",
    "type": "option",
@@ -22721,7 +22721,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 38,
+   "line": 72,
    "column": 212,
    "owner": "PoliSchoolAudit",
    "type": "input",
@@ -22731,7 +22731,28 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 51,
+   "line": 72,
+   "column": 345,
+   "owner": "PoliSchoolAudit",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>setGraduatesOnly(e.target.checked)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-audit.tsx",
+   "line": 73,
+   "column": 12,
+   "owner": "PoliSchoolAudit",
+   "type": "button",
+   "label": "Create missing-road evidence drafts ( {reviewRequests.length} )",
+   "handler": "{createReviewRequests}",
+   "disabled": "{busy||!reviewRequests.length||reviewRequests.length>60}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-audit.tsx",
+   "line": 88,
    "column": 9,
    "owner": "PoliSchoolAudit",
    "type": "details",
@@ -22741,7 +22762,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 51,
+   "line": 88,
    "column": 64,
    "owner": "PoliSchoolAudit",
    "type": "summary",
@@ -22751,7 +22772,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 58,
+   "line": 96,
    "column": 2,
    "owner": "PoliSchoolAudit",
    "type": "details",
@@ -22761,7 +22782,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 58,
+   "line": 96,
    "column": 11,
    "owner": "PoliSchoolAudit",
    "type": "summary",
@@ -22771,7 +22792,38 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 59,
+   "line": 97,
+   "column": 12,
+   "owner": "PoliSchoolAudit",
+   "type": "details",
+   "label": "{pending.length===0?<p>No saved drafts.</p>:pending.map(r=><div className=\"sg-line\" key={r.id}><span>{r.input?.date||'Date pending'} · {r.input?.",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-audit.tsx",
+   "line": 97,
+   "column": 21,
+   "owner": "PoliSchoolAudit",
+   "type": "summary",
+   "label": "Saved evidence drafts ( {pending.filter(x=>!draftPosted(s,x)).length} not posted)",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-audit.tsx",
+   "line": 99,
+   "column": 258,
+   "owner": "PoliSchoolAudit",
+   "type": "button",
+   "label": "Load draft",
+   "handler": "{()=>loadDraft(s,r)}",
+   "disabled": "{busy||draftPosted(s,r)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-audit.tsx",
+   "line": 101,
    "column": 120,
    "owner": "PoliSchoolAudit",
    "type": "details",
@@ -22781,7 +22833,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 59,
+   "line": 101,
    "column": 129,
    "owner": "PoliSchoolAudit",
    "type": "summary",
@@ -22791,7 +22843,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 60,
+   "line": 102,
    "column": 15,
    "owner": "PoliSchoolAudit",
    "type": "select",
@@ -22801,7 +22853,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 60,
+   "line": 102,
    "column": 920,
    "owner": "PoliSchoolAudit",
    "type": "option",
@@ -22812,7 +22864,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 60,
+   "line": 102,
    "column": 1110,
    "owner": "PoliSchoolAudit",
    "type": "option",
@@ -22822,7 +22874,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 61,
+   "line": 103,
    "column": 22,
    "owner": "PoliSchoolAudit",
    "type": "input",
@@ -22833,7 +22885,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 62,
+   "line": 104,
    "column": 17,
    "owner": "PoliSchoolAudit",
    "type": "select",
@@ -22843,7 +22895,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 62,
+   "line": 104,
    "column": 113,
    "owner": "PoliSchoolAudit",
    "type": "option",
@@ -22853,7 +22905,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 62,
+   "line": 104,
    "column": 174,
    "owner": "PoliSchoolAudit",
    "type": "option",
@@ -22863,7 +22915,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 63,
+   "line": 105,
    "column": 28,
    "owner": "PoliSchoolAudit",
    "type": "select",
@@ -22873,7 +22925,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 63,
+   "line": 105,
    "column": 112,
    "owner": "PoliSchoolAudit",
    "type": "option",
@@ -22883,7 +22935,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 63,
+   "line": 105,
    "column": 279,
    "owner": "PoliSchoolAudit",
    "type": "option",
@@ -22893,7 +22945,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 64,
+   "line": 106,
    "column": 25,
    "owner": "PoliSchoolAudit",
    "type": "select",
@@ -22903,7 +22955,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 64,
+   "line": 106,
    "column": 101,
    "owner": "PoliSchoolAudit",
    "type": "option",
@@ -22913,7 +22965,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 64,
+   "line": 106,
    "column": 214,
    "owner": "PoliSchoolAudit",
    "type": "option",
@@ -22923,7 +22975,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 65,
+   "line": 107,
    "column": 150,
    "owner": "PoliSchoolAudit",
    "type": "input",
@@ -22933,7 +22985,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 66,
+   "line": 108,
    "column": 118,
    "owner": "PoliSchoolAudit",
    "type": "textarea",
@@ -22943,7 +22995,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 67,
+   "line": 109,
    "column": 9,
    "owner": "PoliSchoolAudit",
    "type": "input",
@@ -22953,8 +23005,19 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 68,
+   "line": 110,
    "column": 128,
+   "owner": "PoliSchoolAudit",
+   "type": "button",
+   "label": "Save evidence draft",
+   "handler": "{()=>saveDraft(s,draft)}",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/polischool-audit.tsx",
+   "line": 110,
+   "column": 227,
    "owner": "PoliSchoolAudit",
    "type": "button",
    "label": "Clear row",
@@ -22963,7 +23026,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 70,
+   "line": 112,
    "column": 1,
    "owner": "PoliSchoolAudit",
    "type": "details",
@@ -22973,7 +23036,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 70,
+   "line": 112,
    "column": 10,
    "owner": "PoliSchoolAudit",
    "type": "summary",
@@ -22983,7 +23046,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 72,
+   "line": 114,
    "column": 27,
    "owner": "PoliSchoolAudit",
    "type": "button",
@@ -22994,7 +23057,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 73,
+   "line": 115,
    "column": 2,
    "owner": "PoliSchoolAudit",
    "type": "h3",
@@ -23004,7 +23067,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 73,
+   "line": 115,
    "column": 363,
    "owner": "PoliSchoolAudit",
    "type": "table",
@@ -23014,8 +23077,8 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 73,
-   "column": 1257,
+   "line": 115,
+   "column": 1395,
    "owner": "PoliSchoolAudit",
    "type": "details",
    "label": "Inspect enclosing component",
@@ -23024,8 +23087,8 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 73,
-   "column": 1266,
+   "line": 115,
+   "column": 1404,
    "owner": "PoliSchoolAudit",
    "type": "summary",
    "label": "{a.asOf} · paper/category review",
@@ -23034,8 +23097,8 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 73,
-   "column": 1443,
+   "line": 115,
+   "column": 1581,
    "owner": "PoliSchoolAudit",
    "type": "details",
    "label": "{errors.map(e=><p className=\"error\" key={e}>{e}</p>)} {rows.length>0&&<p>{rows.length} matched student records · {rows.map(x=>x.student.name).joi",
@@ -23044,8 +23107,8 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 73,
-   "column": 1452,
+   "line": 115,
+   "column": 1590,
    "owner": "PoliSchoolAudit",
    "type": "summary",
    "label": "Save reviewed PoliSchool source evidence",
@@ -23054,8 +23117,8 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 73,
-   "column": 1688,
+   "line": 115,
+   "column": 1970,
    "owner": "PoliSchoolAudit",
    "type": "input",
    "label": "Inspect enclosing component",
@@ -23064,8 +23127,8 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 73,
-   "column": 1817,
+   "line": 115,
+   "column": 2099,
    "owner": "PoliSchoolAudit",
    "type": "textarea",
    "label": "\"Example Student | 120 | 128 | Verified attendance report; paper category review pending\"",
@@ -23074,8 +23137,8 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 73,
-   "column": 2207,
+   "line": 115,
+   "column": 2489,
    "owner": "PoliSchoolAudit",
    "type": "input",
    "label": "Inspect enclosing component",
@@ -23084,8 +23147,8 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 73,
-   "column": 2395,
+   "line": 115,
+   "column": 2677,
    "owner": "PoliSchoolAudit",
    "type": "button",
    "label": "Save source attendance snapshots",
@@ -43194,7 +43257,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 282,
-   "column": 2881,
+   "column": 2890,
    "owner": "Academy",
    "type": "h3",
    "label": "{loaded?'Start your '+currentTitle.toLowerCase():'Loading records…'}",
@@ -43204,7 +43267,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 282,
-   "column": 3016,
+   "column": 3025,
    "owner": "Academy",
    "type": "button",
    "label": "Add record",
@@ -46625,7 +46688,7 @@
   },
   {
    "file": "app/polischool-audit.tsx",
-   "line": 10,
+   "line": 12,
    "name": "PoliSchoolAudit"
   },
   {
@@ -48084,6 +48147,21 @@
    "name": "checkedInDailyActivities"
   },
   {
+   "file": "lib/historical-allocation.ts",
+   "line": 100,
+   "name": "historicalDraftInput"
+  },
+  {
+   "file": "lib/historical-allocation.ts",
+   "line": 106,
+   "name": "historicalDraftProblem"
+  },
+  {
+   "file": "lib/historical-allocation.ts",
+   "line": 119,
+   "name": "draftPosted"
+  },
+  {
    "file": "lib/historical-theory.ts",
    "line": 3,
    "name": "historicalTheoryFor"
@@ -48525,22 +48603,27 @@
   },
   {
    "file": "lib/polischool-audit.ts",
-   "line": 18,
+   "line": 23,
    "name": "attendanceAuditProblem"
   },
   {
    "file": "lib/polischool-audit.ts",
-   "line": 31,
+   "line": 37,
    "name": "sourceAttendanceSummary"
   },
   {
    "file": "lib/polischool-audit.ts",
-   "line": 41,
+   "line": 48,
+   "name": "studentRosterHourLabel"
+  },
+  {
+   "file": "lib/polischool-audit.ts",
+   "line": 54,
    "name": "historicalCeilingIssue"
   },
   {
    "file": "lib/polischool-audit.ts",
-   "line": 50,
+   "line": 63,
    "name": "historicalLedger"
   },
   {
@@ -49385,27 +49468,27 @@
   },
   {
    "file": "lib/workspace-access.ts",
-   "line": 9,
+   "line": 10,
    "name": "getWorkspaceAccess"
   },
   {
    "file": "lib/workspace-access.ts",
-   "line": 10,
+   "line": 11,
    "name": "canWrite"
   },
   {
    "file": "lib/workspace-access.ts",
-   "line": 11,
+   "line": 12,
    "name": "canRead"
   },
   {
    "file": "lib/workspace-access.ts",
-   "line": 19,
+   "line": 20,
    "name": "projectRecord"
   },
   {
    "file": "lib/workspace-access.ts",
-   "line": 64,
+   "line": 65,
    "name": "uniqueActiveEmployee"
   },
   {
