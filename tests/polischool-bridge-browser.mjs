@@ -87,6 +87,7 @@ try{
  page.once('dialog',d=>d.accept());
  await roadCard.getByRole('button',{name:'Switch Activity → Yard',exact:true}).click();
  await roadCard.getByText('Yard training',{exact:true}).waitFor();
+ await roadCard.getByText('Start individual yard activity',{exact:true}).click();
  await roadCard.getByLabel('Maneuver / activity').waitFor();
  await roadCard.getByRole('button',{name:'Manage yard turns'}).click();
  await page.getByRole('heading',{name:'Green · Yard operations'}).waitFor();
