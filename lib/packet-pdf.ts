@@ -1,6 +1,6 @@
 import {PDFDocument,StandardFonts,rgb} from 'pdf-lib';
 import type {Sheet} from './training-statements.ts';
-import {dutyDuration,dutyLabels,dutyTransitions} from './duty-grid.ts';
+import {dutyDuration,dutyLabels,dutyTimeline,timelineTransitions,type TimelineSource} from './duty-grid.ts';
 export async function packetPDF(sheets:Sheet[]){
  const doc=await PDFDocument.create(),font=await doc.embedFont(StandardFonts.Helvetica),bold=await doc.embedFont(StandardFonts.HelveticaBold);
  const supported=new Set(font.getCharacterSet());
@@ -18,30 +18,34 @@ export async function packetPDF(sheets:Sheet[]){
   };
   add();
   const graph=()=>{
-   const grid=sheet.duty!;if(y<265)add();y-=8;
+   const grid=sheet.duty!;if(y<285)add();y-=8;
    const left=146,width=396,right=left+width,step=width/24,top=y-32,h=19,black=rgb(0,0,0);
    const label=(v:string,x:number,yy:number,size=8,strong=false)=>page.drawText(v,{x,y:yy,size,font:strong?bold:font,color:black});
    const line=(x:number,a:number,end:number,b:number,w=.5)=>page.drawLine({start:{x,y:a},end:{x:end,y:b},thickness:w,color:black});
-   const gx=(minute:number)=>left+minute*step/60,gy=(lane:number)=>top-(lane+.5)*h;
+   const gx=(minute:number)=>left+minute*step/60,gy=(lane:number)=>lane===-1?top-4*h-15:top-(lane+.5)*h;
    label("DRIVER'S DAILY LOG | ONE CALENDAR DAY (24 HOURS)",36,y,11,true);
-   for(let i=0;i<=24;i++){const hour=i===0||i===24?'M':i===12?'N':String(i%12);label(hour,gx(i*60)-font.widthOfTextAtSize(hour,7)/2,top+5,7);line(gx(i*60),top,gx(i*60),top-4*h);}
+   for(let i=0;i<=24;i++){const hour=i===0||i===24?'12A':i===12?'12P':String(i%12);label(hour,gx(i*60)-font.widthOfTextAtSize(hour,7)/2,top+5,7);line(gx(i*60),top,gx(i*60),top-4*h);}
    label('TOTAL',right+7,top+5,7,true);
    line(576,top,576,top-4*h);
    for(let j=0;j<=4;j++){line(left,top-h*j,576,top-h*j);if(j<4){label((j+1)+'. '+dutyLabels[j],36,gy(j)-3,8);label(grid.blank?'_____':dutyDuration(grid.minutes[j]),right+5,gy(j)-3,8,true);
     for(let i=0;i<96;i++)if(i%4!==0)line(gx(i*15),top-h*j,gx(i*15),top-h*j-(i%2===0?6:3),.35);
    }}
-   const guide=sheet.planned||[];
-   const dashed=(x:number,a:number,end:number,b:number)=>page.drawLine({start:{x,y:a},end:{x:end,y:b},thickness:1.5,color:rgb(.38,.38,.38),dashArray:[3,2]});
-   for(const span of guide)dashed(gx(span.start),gy(span.lane),gx(span.end),gy(span.lane));
-   for(const t of dutyTransitions(guide))dashed(gx(t.minute),gy(t.from),gx(t.minute),gy(t.to));
-   for(const span of grid.spans)line(gx(span.start),gy(span.lane),gx(span.end),gy(span.lane),2.1);
-   for(const t of dutyTransitions(grid.spans))line(gx(t.minute),gy(t.from),gx(t.minute),gy(t.to),2.1);
-   const remark=top-4*h-11;
+   const guide=sheet.planned||[],timeline=dutyTimeline(grid,guide),missingMinutes=timeline.filter(s=>s.source==='unknown').reduce((sum,s)=>sum+s.end-s.start,0),missing=missingMinutes>0;
+   if(missing){label('Time not recorded',36,gy(-1)-3,8);label(dutyDuration(missingMinutes),right+5,gy(-1)-3,8,true);
+    line(left,gy(-1)+8,right,gy(-1)+8,.35);line(left,gy(-1)-8,right,gy(-1)-8,.35);
+   }
+   const trace=(source:TimelineSource,x:number,a:number,end:number,b:number)=>{
+    if(source==='recorded')return line(x,a,end,b,2.1);
+    page.drawLine({start:{x,y:a},end:{x:end,y:b},thickness:1.5,color:source==='unknown'?rgb(.47,.34,.19):rgb(.38,.38,.38),dashArray:source==='unknown'?[1,2.5]:[3,2]});
+   };
+   for(const s of timeline)trace(s.source,gx(s.start),gy(s.lane),gx(s.end),gy(s.lane));
+   for(const t of timelineTransitions(timeline))trace(t.source,gx(t.minute),gy(t.from),gx(t.minute),gy(t.to));
+   const remark=top-4*h-(missing?35:11);
    label('Remarks',36,remark-10,8,true);line(left,remark,right,remark);line(left,remark-18,right,remark-18);
    for(let i=0;i<=96;i++)line(gx(i*15),remark,gx(i*15),remark-(i%4===0?18:i%2===0?6:3),.35);
    y=remark-33;
-   if(!grid.blank){label('Recorded: '+dutyDuration(1440-grid.unknown)+' | Unrecorded or unclassified: '+dutyDuration(grid.unknown),36,y,9,true);y-=12;label('M = midnight; N = noon. Gaps are unknown, not off duty.',36,y,8);y-=14;}
-   else {label('Midnight (M) to midnight (M); N = noon. School training record.',36,y,8);y-=14;}
+   if(!grid.blank){label('Recorded: '+dutyDuration(1440-grid.unknown)+' | Unrecorded or unclassified: '+dutyDuration(grid.unknown),36,y,9,true);y-=12;label('12A = midnight; 12P = noon. Dotted line = unknown time, not a duty status.',36,y,8);y-=14;}
+   else {label('Midnight (12A) to midnight (12A); 12P = noon. School training record.',36,y,8);y-=14;}
    if(guide.length){label('DASHED = scheduled guide only, not verified or credited duty time.',36,y,8,true);y-=14;}
    if(grid.issues){label('Review incomplete, conflicting or break-containing activity intervals below.',36,y,8);y-=14;}
   };

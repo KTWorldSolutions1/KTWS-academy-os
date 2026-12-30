@@ -433,3 +433,27 @@ console.log('PASS recruitment plan offsets, assignment campus, duplicate and boo
  assert.equal(statements([{...s,sessions:[]}],records,date,date).length,1);
  console.log('PASS recorded yard timer and dashed school schedule on daily graph and PDF; no invented statuses, duplicate credit or closure time.');
 }
+
+{
+ const {dutyGrid,dutyTimeline,timelineTransitions}=await import('../lib/duty-grid.ts');
+ const actual={attendance:'Present',start:'08:00',end:'09:00',hours:1,phase:'Road',mode:'Student driving',studentOperatedVehicle:true};
+ const graph=dutyGrid([actual]),guide=[{start:420,end:720,lane:3},{start:720,end:780,lane:0},{start:780,end:960,lane:3}];
+ const timeline=dutyTimeline(graph,guide);
+ assert.deepEqual(timeline,[
+  {start:0,end:420,lane:-1,source:'unknown'},{start:420,end:480,lane:3,source:'plan'},
+  {start:480,end:540,lane:2,source:'recorded'},{start:540,end:720,lane:3,source:'plan'},
+  {start:720,end:780,lane:0,source:'plan'},{start:780,end:960,lane:3,source:'plan'},
+  {start:960,end:1440,lane:-1,source:'unknown'}
+ ]);
+ assert.equal(timelineTransitions(timeline).length,6);
+ assert.equal(timelineTransitions(timeline)[1].source,'plan');
+ assert.equal(timelineTransitions(timeline)[0].source,'unknown');
+ assert.deepEqual(graph.minutes,[0,0,60,0]);assert.equal(graph.unknown,1380);
+ assert.deepEqual(dutyTimeline(dutyGrid([])),[{start:0,end:1440,lane:-1,source:'unknown'}]);
+ assert.deepEqual(dutyTimeline(dutyGrid([],true)),[]);
+ const full=dutyGrid([actual],false,[{start:0,end:480,lane:0},{start:540,end:1440,lane:0}]);
+ const solid=dutyTimeline(full,guide);assert.equal(solid[0].start,0);assert.equal(solid.at(-1).end,1440);
+ assert.ok(solid.every(x=>x.source==='recorded'));assert.ok(timelineTransitions(solid).every(x=>x.source==='recorded'));
+ assert.equal(full.unknown,0);assert.equal(full.minutes.reduce((a,b)=>a+b,0),1440);
+ console.log('PASS continuous 24-hour log on recorded rows, with separate schedule and unrecorded rail and blank template preserved.');
+}

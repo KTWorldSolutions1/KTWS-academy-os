@@ -12005,7 +12005,7 @@
   },
   {
    "file": "app/duty-status-grid.tsx",
-   "line": 13,
+   "line": 15,
    "column": 43,
    "owner": "DutyStatusGrid",
    "type": "h4",
@@ -12015,7 +12015,7 @@
   },
   {
    "file": "app/duty-status-grid.tsx",
-   "line": 15,
+   "line": 17,
    "column": 121,
    "owner": "DutyStatusGrid",
    "type": "input",
@@ -48221,17 +48221,27 @@
   },
   {
    "file": "lib/duty-grid.ts",
-   "line": 114,
+   "line": 116,
+   "name": "dutyTimeline"
+  },
+  {
+   "file": "lib/duty-grid.ts",
+   "line": 131,
+   "name": "timelineTransitions"
+  },
+  {
+   "file": "lib/duty-grid.ts",
+   "line": 140,
    "name": "dutyRestRecord"
   },
   {
    "file": "lib/duty-grid.ts",
-   "line": 117,
+   "line": 143,
    "name": "recordedRest"
   },
   {
    "file": "lib/duty-grid.ts",
-   "line": 122,
+   "line": 148,
    "name": "dutyRestChange"
   },
   {

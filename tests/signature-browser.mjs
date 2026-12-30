@@ -331,6 +331,9 @@ try{
   for(const name of ['1. Off Duty','2. Sleeper Berth','3. Driving','4. On Duty (Not Driving)'])await Log.getByText(name,{exact:true}).first().waitFor();
   await Log.getByText('School schedule guide (not verified)',{exact:true}).waitFor();
   assert.ok(await Log.locator('.duty-grid-plan line').count()>0);
+  assert.ok(await Log.locator('.duty-grid-unknown line').count()>0);
+  const edges=await Log.locator('.duty-grid-unknown line').evaluateAll(lines=>lines.map(l=>[Number(l.getAttribute('x1')),Number(l.getAttribute('x2'))]));
+  assert.ok(edges.some(([a])=>a===154));assert.ok(edges.some(([,b])=>b===874));
   await Log.getByRole('checkbox',{name:/School schedule guide/}).uncheck();
   assert.equal(await Log.locator('.duty-grid-plan line').count(),0);
   await Log.getByRole('checkbox',{name:/School schedule guide/}).check();
