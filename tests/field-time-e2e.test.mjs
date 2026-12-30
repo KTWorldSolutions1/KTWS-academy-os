@@ -36,7 +36,7 @@ try{
  const submit=(records,cookie=managerCookie)=>send('/api/records',{records},cookie).then(response);
  const correction={...done,revision:1,timeCorrection:{start:'09:00',end:'09:25',reason:'Synthetic paper log correction'}};
  assert.equal((await submit([correction],edCookie)).status,403);
- const corrected=await submit([correction]);assert.equal(corrected.status,200,JSON.stringify(corrected.body));assert.equal(corrected.body.records[0].minutes,25);assert.equal(corrected.body.records[0].timeCorrections[0].before.minutes,20);
+ const corrected=await submit([correction]);assert.equal(corrected.status,200,JSON.stringify(corrected.body));assert.deepEqual(corrected.body.saveReceipt.entries,[{id:done.id,revision:2}]);assert.equal(corrected.body.records[0].minutes,25);assert.equal(corrected.body.records[0].timeCorrections[0].before.minutes,20);
  const batch=roadStudents.map((s,i)=>({...s,revision:1,sessions:[roadGroupSession({id:'interval-'+i,groupId:'trip-1',date,start:'12:05',end:'12:20',driver:i===0,instructor:ed,truck:green,notes:'Confirmed synthetic interval'})]}));
  const saved=await submit(batch);assert.equal(saved.status,200,JSON.stringify(saved.body));
  assert.ok(roadSaveConfirmed(batch.map(s=>({studentId:s.id,sessionId:s.sessions[0].id})),'trip-1',saved.body));

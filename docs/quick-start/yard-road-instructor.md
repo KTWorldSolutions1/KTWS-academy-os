@@ -9,10 +9,10 @@ Open [Academy OS](https://academy.ktworldsolutions.com/). Use your own private a
 Check assignments, inspect the vehicle and record individual turns separately.
 
 - [Rotation board](https://academy.ktworldsolutions.com/?surface=board) — Review the draft blocks, instructor coverage and truck availability. Authorized managers adjust assignments and publish after resolving conflicts.
-- [Training & Compliance → Daily Training Plan](https://academy.ktworldsolutions.com/?view=dispatch) — Assign the student, phase, instructor, vehicle and time. Resolve conflicts before confirming.
+- [More training tools → Daily Training Plan](https://academy.ktworldsolutions.com/?view=dispatch) — Assign the student, phase, instructor, vehicle and time. Resolve conflicts before confirming.
 - [Yard turns](https://academy.ktworldsolutions.com/?view=yard-rotation) — Select Assign truck or Edit roster to choose Yard or Road, instructor and students. Select scheduled students when available, then Save roster or Start truck.
 - [Academy One](https://academy.ktworldsolutions.com/?surface=one) — In Digital log choose the student and your confirmed block. Check the instructor and vehicle. Select the activity, start, pause or switch as needed. Break is off duty. Refresh to recover the timer.
-- [Training & Compliance → Maneuver Grading](https://academy.ktworldsolutions.com/?view=maneuver-grading) — Select the student and skill. Rate each criterion, record errors and sign the supported result.
+- [More training tools → Maneuver Grading](https://academy.ktworldsolutions.com/?view=maneuver-grading) — Select the student and skill. Rate each criterion, record errors and sign the supported result.
 - [Daily review](https://academy.ktworldsolutions.com/?view=closeout) — Expand each student’s daily record for classroom attendance, yard turns, maneuver grades, actual road driving and observation, notes and assigned trucks. Posted attendance and operational timer minutes remain separate. Compare assignments with actual sessions, missing assessments and truck checks. Follow each exception to its source. Managers can expand PoliSchool instructional exchange, download the school-owned classroom template and preview dated attendance from a verified source. Match student numbers and instructor emails before confirming.
 
 ## Weekly

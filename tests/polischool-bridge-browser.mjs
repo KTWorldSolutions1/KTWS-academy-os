@@ -54,13 +54,17 @@ try{
  await page.goto(origin+'/?view=yard-rotation');
  const board=page.getByRole('region',{name:'Truck command board'});await board.waitFor();
  const yardCard=board.getByRole('article',{name:'Purple truck'}),roadCard=board.getByRole('article',{name:'Green truck'});
+ await yardCard.getByText('Start individual yard activity',{exact:true}).click();
  await yardCard.getByLabel('Student',{exact:true}).selectOption(yard.id);
  await yardCard.getByLabel('Maneuver / activity').selectOption('Straight-line backing');
  await yardCard.getByLabel('Coaching notes',{exact:true}).fill('Synthetic yard coaching');
  await yardCard.getByRole('button',{name:'Start student turn'}).click();
  await yardCard.getByLabel('Coaching note · Example yard student').fill('Corrected synthetic coaching');
- await yardCard.getByRole('button',{name:'Save note',exact:true}).click();
- await yardCard.getByText('Coaching note saved.').waitFor();
+ let noteReloads=0;const watchNote=route=>{if(route.request().method()==='GET')noteReloads++;return route.continue()};
+ await page.route('**/api/records',watchNote);
+ const [notePost]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/records')&&r.request().method()==='POST'),yardCard.getByRole('button',{name:'Save note',exact:true}).click()]);
+ assert.equal(notePost.status(),200);assert.ok((await notePost.json()).saveReceipt.entries.length);
+ await yardCard.getByText('Coaching note saved.').waitFor();assert.equal(noteReloads,0);await page.unroute('**/api/records',watchNote);
  assert.equal(await yardCard.getByRole('button',{name:'Switch Activity → Road'}).isDisabled(),true);
  if(!await roadCard.getByLabel('Current road driver').isVisible())await roadCard.getByText('Set current road driver & notes').click();
  await roadCard.getByLabel('Current road driver').selectOption(road.id);
@@ -99,6 +103,21 @@ try{
  assert.equal(greenCrew.roadDriverId,'');
  assert.equal(switched.find(r=>r.id===returning.id).sessions.length,0);
  assert.equal(switched.find(r=>r.kind==='field-crews'&&r.unitId==='purple').status,'Active');
+ await page.goto(origin+'/?surface=command&campus='+campusId);
+ const liveTrucks=page.getByRole('region',{name:'Trucks and training activity'});
+ await liveTrucks.getByRole('button').filter({hasText:'Green'}).click();
+ await page.getByRole('heading',{name:'Green · Road operations'}).waitFor();
+ await page.getByRole('button',{name:'← All trucks'}).click();
+ await board.getByRole('article',{name:'Purple truck'}).waitFor();
+ await page.locator('.sg-side').getByRole('button',{name:'Training hours',exact:true}).click();
+ await page.getByRole('region',{name:'Training hours and reconciliation'}).waitFor();
+ await page.locator('.sg-side').getByRole('button',{name:'Student daily logs',exact:true}).click();
+ await page.getByRole('heading',{name:'Student daily logs',exact:true,level:2}).waitFor();
+ await page.goBack();await page.getByRole('region',{name:'Training hours and reconciliation'}).waitFor();
+ await page.goto(origin+'/?view=yard-rotation&campus='+campusId);
+ await board.waitFor();
+ console.log('PASS dashboard truck drilldown and direct student logs/hours destinations, including Back navigation.');
+
 
  await yardCard.getByRole('button',{name:'Manage yard turns'}).click();
  await page.getByRole('region',{name:'Selected truck workspace'}).getByRole('heading',{name:'Purple · Yard operations'}).waitFor();

@@ -472,3 +472,24 @@ body:has(.sg-shell) .accountbar{display:none}
 .sg-management form,.sg-management label{display:grid;gap:6px;min-width:0}
 .sg-management label:has(input[type=checkbox]){display:flex;align-items:center}
 .sg-management :is(textarea,select,input:not([type=checkbox]),button){min-width:0;max-width:100%;min-height:44px;font-size:16px}
+
+/* One compact, task-first overview; actual records stay in their existing workspaces. */
+.sg .sg-workpanel{border:1px solid var(--rule);background:var(--sheet);padding:16px;margin:14px 0;border-radius:4px}
+.sg .sg-workpanel h2{font-size:19px;line-height:1.25;margin:0 0 10px}
+.sg .sg-workpanel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sg .sg-workflow-grid,.sg .sg-crew-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.sg .sg-workflow-grid>button,.sg .sg-crew-link{width:100%;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);padding:12px;border-radius:4px}
+.sg .sg-workflow-grid button span{min-width:0;display:grid;gap:3px}
+.sg .sg-workflow-grid button small,.sg .sg-crew-link small{display:block;color:var(--mute);font-size:12px}
+.sg .sg-workflow-grid>button:hover,.sg .sg-crew-link:hover{background:var(--tint);border-color:var(--blue)}
+.sg .sg-crew-link{display:grid;justify-content:stretch;align-content:start}
+.sg .sg-crew-link>div{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.sg .sg-crew-cta{color:var(--blue);display:flex;align-items:center;gap:7px;font-size:13px}
+.sg .sg-side nav .sg-training-shortcuts button{padding-block:7px;min-height:36px}
+.sg .sg-side nav .sg-training-shortcuts button span{font-size:13px}
+.sg .sg-side nav .sg-label{margin-block:12px 4px}
+.sg .sg-side .sg-logo{min-height:72px}
+.sg .sg-logo img{width:138px}
+@media(max-width:600px){.sg .sg-workflow-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sg .sg-workflow-grid>button{align-items:flex-start;padding:10px;min-height:86px}.sg .sg-workflow-grid>button svg{width:15px;flex-shrink:0}.sg .sg-workpanel{padding:12px}}
+.sg .sg-bar .sg-refresh-tool{min-width:34px;justify-content:center}
+@media(max-width:600px){.sg .sg-bar .sg-refresh-tool{min-width:32px;padding:2px;gap:0}.sg .sg-bar{gap:5px}.sg .sg-bar .sg-crumb{min-width:0;overflow:hidden}.sg .sg-bar .sg-crumb b{overflow:hidden;text-overflow:ellipsis}}

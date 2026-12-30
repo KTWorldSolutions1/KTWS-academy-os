@@ -179,7 +179,7 @@ try{
   await page.getByText('Loading payment history…').waitFor({state:'hidden'});
   assert.equal(await page.getByText(/Payment history unavailable/).count(),0);
   await page.keyboard.press('Escape');
-  await page.locator('.sg-side').getByLabel('Rotation board').click();
+  await page.locator('.sg-side').getByLabel('Training schedule').click();
   await page.locator('.sg-board').waitFor();await pair('board');
   await page.locator('.group-plan').getByText(/Conditional — outstanding/).waitFor();
   const board=page.locator('.sg-board');
@@ -271,6 +271,10 @@ try{
  const expected=availableSchoolSections(id==='jm'?'Campus manager':'Instructor').flatMap(s=>s.pages.map(q=>q.label));
  const tools=page.getByRole('dialog',{name:'All tools'});
  assert.deepEqual(await tools.locator('details button:not([aria-pressed])').allTextContents(),expected);
+ await tools.getByLabel('Search all tools').fill('training hours');
+ await tools.getByRole('button',{name:'Training hours & reconciliation'}).waitFor();
+ await tools.getByLabel('Search all tools').fill('');
+
  await tools.locator('summary').first().click();
  await tools.getByRole('button',{name:'Favorite '+expected[0],exact:true}).click();
  await page.keyboard.press('Escape');

@@ -680,17 +680,30 @@ if(r.kind==='students'){
  // A concurrent correction must abort the entire records batch. Events is NOT NULL.
  if(posting)stmts.push(db.prepare("UPDATE training_watch SET events=CASE WHEN revision=? AND state='Verified' THEN events ELSE NULL END, revision=revision+1 WHERE id=?").bind(posting.revision,posting.id));
  for(const r of updates){const old=current.find(x=>x.id===r.id),rev=old?Number(old.revision)+1:1;r.revision=rev;const snapshot=JSON.stringify(r);stmts.push(db.prepare('INSERT INTO records (id,owner,kind,payload,revision,updated) VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,revision=excluded.revision,updated=excluded.updated WHERE records.owner=excluded.owner AND records.revision=?').bind(r.id,access.scope,r.kind,snapshot,rev,now,old?.revision||0));stmts.push(db.prepare('INSERT INTO audit (id,owner,record_id,action,at,payload,revision,actor,snapshot) VALUES (?,?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),access.scope,r.id,old?'Updated':'Created',now,JSON.stringify({name:r.name,kind:r.kind}),rev,access.user.email,snapshot));}await db.batch(stmts);
- let roadReceipt:any;
- if(body.studentEdit||roadStudents.length){
-  const written=await db.prepare('SELECT id,revision,payload FROM records WHERE owner=? AND id IN ('+list.map(()=>'?').join(',')+')').bind(access.scope,...list.map(r=>r.id)).all();
-  for(const item of list){
-   const actual=written.results.find((x:any)=>x.id===item.id),expected=updates.find(x=>x.id===item.id);
-   if(!expected||!actual||actual.revision!==expected.revision||actual.payload!==JSON.stringify(expected))
-    return Response.json({error:'Could not verify the stored revision. Refresh and check the saved intervals before retrying.'},{status:409});
+ // Every write has the same read-back guarantee, including roster, attendance,
+ // approvals, notes and settings. Verify only updated rows (D1 parameter limit).
+ for(let i=0;i<updates.length;i+=60){
+  const chunk=updates.slice(i,i+60);
+  const written=await db.prepare('SELECT id,revision,payload FROM records WHERE owner=? AND id IN ('+chunk.map(()=>'?').join(',')+')').bind(access.scope,...chunk.map(r=>r.id)).all();
+  const actualById=new Map(written.results.map((r:any)=>[r.id,r]));
+  for(const expected of chunk){
+   const actual:any=actualById.get(expected.id);
+   if(!actual||actual.revision!==expected.revision||actual.payload!==JSON.stringify(expected))
+    return Response.json({error:'The stored revision could not be confirmed. Refresh records before retrying.'},{status:409});
   }
-  if(roadStudents.length)roadReceipt={groupId:list[0].sessions.at(-1).roadGroupId,entries:list.map(s=>({studentId:s.id,sessionId:s.sessions.at(-1).id}))};
  }
- return Response.json({ok:true,...(roadReceipt?{roadReceipt}:{}),records:updates.filter(r=>canRead(access.role,r.kind)&&(r.kind!=='management-decisions'||authority(access.role)||JSON.parse(r.payload).field==='School graduation')&&campusAllowed(access.role,access.campusIds,r,merged())).map(r=>projectRecord(r,access.role))});
+ const after=merged();
+ const readable=(r:R,all:R[])=>canRead(access.role,r.kind)&&(r.kind!=='management-decisions'||authority(access.role)||r.field==='School graduation')&&
+  (r.kind!=='enterprise-work'||permittedWork(access.role,r,access.employeeId))&&
+  (r.kind==='school-knowledge'?canViewSchoolKnowledge(access.role,r)&&(r.campusId==='__school__'||campusAllowed(access.role,access.campusIds,r,all)):campusAllowed(access.role,access.campusIds,r,all));
+ // Apply the GET permission model to any data returned after a save; if a
+ // previously visible row is no longer visible, remove it from local state.
+ const visible=updates.filter(r=>readable(r,after)),removedIds=updates.filter(r=>!readable(r,after)&&current.some(old=>old.id===r.id&&readable(old,current))).map(r=>r.id);
+ const receipt=list.map(r=>({id:r.id,revision:updates.find(x=>x.id===r.id)?.revision}));
+ if(receipt.some(r=>!Number.isSafeInteger(r.revision)))return Response.json({error:'The requested save could not be confirmed. Refresh before retrying.'},{status:409});
+ const roadReceipt=roadStudents.length?{groupId:list[0].sessions.at(-1).roadGroupId,entries:list.map(s=>({studentId:s.id,sessionId:s.sessions.at(-1).id}))}:undefined;
+ return Response.json({ok:true,saveReceipt:{entries:receipt},...(roadReceipt?{roadReceipt}:{}),records:visible.map(r=>projectRecord(r,access.role)),removedIds});
+
  }catch(e:any){if(String(e?.message).includes('active training conflict'))return Response.json({error:'Finish conflicting Academy One activity before starting this yard turn.'},{status:409});console.error('Record save failed',e);if(String(e?.message).includes('UNIQUE'))return Response.json({error:'A record changed during saving. Reload and retry; no partial changes were saved.'},{status:409});return Response.json({error:'Save failed. Your input has been kept.'},{status:503});}
 }
 

@@ -19,7 +19,7 @@ The directory has 210 indexed entries. They overlap by design. A procedure, an a
 | review schedules | 4 |
 | department triggers | 9 |
 | catalog entries | 18 |
-| jsx sites | 3864 |
+| jsx sites | 3880 |
 | api methods | 61 |
 | table names | 54 |
 | directory entries | 210 |
@@ -36,7 +36,7 @@ The first procedure step describes preparation. The third describes review and t
 
 ### Today
 
-[Executive & Automation → Today](https://academy.ktworldsolutions.com/?view=overview) · Daily · Dashboard & Reports
+[Reports & operations → Today](https://academy.ktworldsolutions.com/?view=overview) · Daily · Dashboard & Reports
 
 Your school at a glance
 
@@ -49,7 +49,7 @@ Page access includes Owner, Regional admin, Campus manager, Enrollment specialis
 
 ### Innovation Studio & Safe Playground
 
-[Executive & Automation → Innovation Studio & Safe Playground](https://academy.ktworldsolutions.com/?view=innovation-studio) · Advanced · Dashboard & Reports
+[Reports & operations → Innovation Studio & Safe Playground](https://academy.ktworldsolutions.com/?view=innovation-studio) · Advanced · Dashboard & Reports
 
 Test the time clock safely and review school-wide workflow opportunities without changing live data
 
@@ -62,7 +62,7 @@ Page access includes Owner, Regional admin, Campus manager. Implemented but awai
 
 ### Active Alerts & Resolutions
 
-[Executive & Automation → Active Alerts & Resolutions](https://academy.ktworldsolutions.com/?view=attention) · Daily · Dashboard & Reports
+[Reports & operations](https://academy.ktworldsolutions.com/?view=attention) · Daily · Dashboard & Reports
 
 See why each school flag remains open and exactly how to resolve it
 
@@ -101,7 +101,7 @@ Page access includes Owner. Implemented but awaiting authenticated acceptance. S
 
 ### Friday Staff Reports
 
-[Executive & Automation → Friday Staff Reports](https://academy.ktworldsolutions.com/?view=weekly-staff-reports) · Occasional · Dashboard & Reports
+[Reports & operations → Friday Staff Reports](https://academy.ktworldsolutions.com/?view=weekly-staff-reports) · Occasional · Dashboard & Reports
 
 Submit required weekly reports and review Monday actions
 
@@ -114,7 +114,7 @@ Page access includes Owner, Regional admin, Campus manager, Enrollment specialis
 
 ### Weekly Report
 
-[Executive & Automation → Weekly Report](https://academy.ktworldsolutions.com/?view=manager-brief) · Occasional · Dashboard & Reports
+[Reports & operations → Weekly Report](https://academy.ktworldsolutions.com/?view=manager-brief) · Occasional · Dashboard & Reports
 
 A summary for school leaders
 
@@ -127,7 +127,7 @@ Page access includes Owner, Regional admin, Campus manager. Implemented but awai
 
 ### School Numbers
 
-[Executive & Automation → School Numbers](https://academy.ktworldsolutions.com/?view=insights) · Advanced · Dashboard & Reports
+[Reports & operations → School Numbers](https://academy.ktworldsolutions.com/?view=insights) · Advanced · Dashboard & Reports
 
 Compare student progress, inquiries, and campuses
 
@@ -296,7 +296,7 @@ Page access includes Owner, Regional admin, Campus manager, Admin assistant, Ins
 
 ### Inter-school transfers
 
-[Training & Compliance → Inter-school transfers](https://academy.ktworldsolutions.com/?view=school-transfers) · Occasional · Classes & Training
+[More training tools → Inter-school transfers](https://academy.ktworldsolutions.com/?view=school-transfers) · Occasional · Classes & Training
 
 Review originating school handoff, prior credit, road capacity and training release
 
@@ -309,7 +309,7 @@ Page access includes Owner, Regional admin, Campus manager. Implemented but awai
 
 ### Daily Training Plan
 
-[Training & Compliance → Daily Training Plan](https://academy.ktworldsolutions.com/?view=dispatch) · Daily · Classes & Training
+[More training tools → Daily Training Plan](https://academy.ktworldsolutions.com/?view=dispatch) · Daily · Classes & Training
 
 Assign students, instructors, trucks and training areas
 
@@ -335,7 +335,7 @@ Page access includes Owner, Regional admin, Campus manager, Admin assistant, Ins
 
 ### Testing Scheduler
 
-[Training & Compliance → Testing Scheduler](https://academy.ktworldsolutions.com/?view=testing-scheduler) · Occasional · Classes & Training
+[More training tools → Testing Scheduler](https://academy.ktworldsolutions.com/?view=testing-scheduler) · Occasional · Classes & Training
 
 Review readiness and book skills tests
 
@@ -361,7 +361,7 @@ Page access includes Owner, Regional admin, Campus manager, Instructor. Implemen
 
 ### Maneuver Grading
 
-[Training & Compliance → Maneuver Grading](https://academy.ktworldsolutions.com/?view=maneuver-grading) · Occasional · Classes & Training
+[More training tools → Maneuver Grading](https://academy.ktworldsolutions.com/?view=maneuver-grading) · Occasional · Classes & Training
 
 Grade straight-line backing, offset backing and the 90° alley dock
 
@@ -374,7 +374,7 @@ Page access includes Owner, Regional admin, Campus manager, Instructor. Implemen
 
 ### Lesson Checkoffs
 
-[Training & Compliance → Lesson Checkoffs](https://academy.ktworldsolutions.com/?view=lesson-checkoffs) · Occasional · Classes & Training
+[More training tools → Lesson Checkoffs](https://academy.ktworldsolutions.com/?view=lesson-checkoffs) · Occasional · Classes & Training
 
 Approved lessons and student progress
 
@@ -387,7 +387,7 @@ Page access includes Owner, Regional admin, Campus manager, Admin assistant, Ins
 
 ### Instructor Schedule & Lesson Plans
 
-[Training & Compliance → Instructor Schedule & Lesson Plans](https://academy.ktworldsolutions.com/?view=driver-playbook) · Occasional · Classes & Training
+[More training tools → Instructor Schedule & Lesson Plans](https://academy.ktworldsolutions.com/?view=driver-playbook) · Occasional · Classes & Training
 
 Open your daily lesson plan, full Class A theory coverage, practice blocks, assessments and training evidence; never show an unexplained blank canvas
 
@@ -400,7 +400,7 @@ Page access includes Owner, Regional admin, Campus manager, Admin assistant, Ins
 
 ### Knowledge Checks & Retakes
 
-[Training & Compliance → Knowledge Checks & Retakes](https://academy.ktworldsolutions.com/?view=learning-diagnostics) · Occasional · Classes & Training
+[More training tools → Knowledge Checks & Retakes](https://academy.ktworldsolutions.com/?view=learning-diagnostics) · Occasional · Classes & Training
 
 Quizzes, weak topics and instructor-led practice
 
@@ -426,7 +426,7 @@ Page access includes Owner, Regional admin, Campus manager, Enrollment specialis
 
 ### Trucks & Equipment
 
-[Training & Compliance → Trucks & Equipment](https://academy.ktworldsolutions.com/?view=fleet) · Daily · Classes & Training
+[More training tools → Trucks & Equipment](https://academy.ktworldsolutions.com/?view=fleet) · Daily · Classes & Training
 
 Training vehicles and maintenance
 
@@ -439,7 +439,7 @@ Page access includes Owner, Regional admin, Campus manager, Admin assistant. Imp
 
 ### FMCSA / ELDT Reporting
 
-[Training & Compliance → FMCSA / ELDT Reporting](https://academy.ktworldsolutions.com/?view=tpr) · Advanced · Classes & Training
+[More training tools → FMCSA / ELDT Reporting](https://academy.ktworldsolutions.com/?view=tpr) · Advanced · Classes & Training
 
 Track federally required training and verified submissions
 
@@ -699,7 +699,7 @@ Page access includes Owner, Regional admin, Campus manager, Enrollment specialis
 
 ### Get Started
 
-[Settings & Connections → Get Started](https://academy.ktworldsolutions.com/?view=setup) · Configuration · Settings & Connections
+[School settings → Get Started](https://academy.ktworldsolutions.com/?view=setup) · Configuration · Settings & Connections
 
 Complete the school setup checklist
 
@@ -712,7 +712,7 @@ Page access includes Owner. Implemented but awaiting authenticated acceptance. S
 
 ### Pilot User Access
 
-[Settings & Connections → Pilot User Access](https://academy.ktworldsolutions.com/?view=pilot-access) · Configuration · Settings & Connections
+[School settings → Pilot User Access](https://academy.ktworldsolutions.com/?view=pilot-access) · Configuration · Settings & Connections
 
 Owner creates staff logins and pilot access
 
@@ -725,7 +725,7 @@ Page access includes Owner. Implemented but awaiting authenticated acceptance. S
 
 ### Integrations & Connections
 
-[Settings & Connections → Integrations & Connections](https://academy.ktworldsolutions.com/?view=integrations) · Configuration · Settings & Connections
+[School settings → Integrations & Connections](https://academy.ktworldsolutions.com/?view=integrations) · Configuration · Settings & Connections
 
 Configure Microsoft, school systems, messaging, payments and career links
 
@@ -738,7 +738,7 @@ Page access includes Owner, Regional admin, Campus manager. Configuration requir
 
 ### Campus Locations
 
-[Settings & Connections → Campus Locations](https://academy.ktworldsolutions.com/?view=campuses) · Configuration · Settings & Connections
+[School settings → Campus Locations](https://academy.ktworldsolutions.com/?view=campuses) · Configuration · Settings & Connections
 
 Greensboro, Mansfield and Dallas
 
@@ -764,7 +764,7 @@ Page access includes Owner. Implemented but awaiting authenticated acceptance. S
 
 ### School Readiness
 
-[Settings & Connections → School Readiness](https://academy.ktworldsolutions.com/?view=compliance) · Advanced · Settings & Connections
+[School settings → School Readiness](https://academy.ktworldsolutions.com/?view=compliance) · Advanced · Settings & Connections
 
 Review missing items and approvals
 
@@ -790,7 +790,7 @@ Page access includes Owner, Regional admin, Campus manager. Implemented but awai
 
 ### School Details
 
-[Settings & Connections → School Details](https://academy.ktworldsolutions.com/?view=settings) · Configuration · Settings & Connections
+[School settings → School Details](https://academy.ktworldsolutions.com/?view=settings) · Configuration · Settings & Connections
 
 Basic information and programs
 
@@ -1198,7 +1198,7 @@ Sign in using the authorized individual account. Open Live User Guide · Student
 
 ## Connections
 
-Owners should inspect [Settings & Connections → Integrations & Connections](https://academy.ktworldsolutions.com/?view=integrations). Confirm provider approval, complete secure setup and check an authorized connection result before relying on any delivery. Never put credentials in a note.
+Owners should inspect [School settings → Integrations & Connections](https://academy.ktworldsolutions.com/?view=integrations). Confirm provider approval, complete secure setup and check an authorized connection result before relying on any delivery. Never put credentials in a note.
 
 ### Cloudflare D1
 
