@@ -1,7 +1,7 @@
 {
   "revision": [
     "2026-12-30",
-    "Morning Present and Check in visible students save presence without instructor review or training credit. Record completed attendance separately. In Truck command board, managers may move assigned students into another operating truck after finishing active turns, and published confirmed supplemental groups can use either Yard or Road within their training window. Actual driving and observation are still separate, reviewed intervals."
+    "On an active truck select Switch Activity → Yard or Road. Confirm the truck is parked and complete actual road intervals or active yard turns before switching. The instructor and student roster remain assigned, waiting yard turns remain queued and no credit is added."
   ],
   "inventory": {
     "Owner": [
@@ -444,7 +444,7 @@
     "app/enterprise-center.tsx": "1cd2edc4b17b65ba",
     "app/event-intake.tsx": "132f9a249a5d0861",
     "app/executive-feedback-board.tsx": "1fb49d88a691e8a2",
-    "app/field-crews.tsx": "c8edd258ba6fc8b5",
+    "app/field-crews.tsx": "62d98c91139372de",
     "app/financial-documents.tsx": "47b511c96ac1aad3",
     "app/funding-invoices.tsx": "aaa45d7250924256",
     "app/globals.css": "5c51343df9112111",
@@ -604,7 +604,7 @@
     "lib/enrollment-draft.ts": "25bedc4028e2be20",
     "lib/enterprise.ts": "a73169504c2a157c",
     "lib/env.ts": "4a4b2dd73b5ddd6a",
-    "lib/field-crew.ts": "b6aec12508545381",
+    "lib/field-crew.ts": "47bd840499b91dd4",
     "lib/field-time.ts": "30c43017c5f36e23",
     "lib/financial-documents.ts": "87d54a65471e8615",
     "lib/fmcsa-tpr-webservice.ts": "35c7b3c77cabf5c8",
@@ -626,7 +626,7 @@
     "lib/learning-diagnostics.ts": "b32f06348f02a0f7",
     "lib/learning-history.ts": "60df459226c2631b",
     "lib/lesson-checkoffs.ts": "359b2c70cc35be9d",
-    "lib/live-guide.ts": "e729377a303527b9",
+    "lib/live-guide.ts": "7ae04da6650fb871",
     "lib/login-name.ts": "f9e06e8077349de3",
     "lib/lone-star-program.ts": "87f87d92be8952a8",
     "lib/management.ts": "d687b347d431b9f0",

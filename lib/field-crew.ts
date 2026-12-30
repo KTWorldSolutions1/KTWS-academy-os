@@ -38,7 +38,10 @@ export function crewChange(r:R,old:R|undefined,all:R[],role:string,email:string,
  if(role==='Instructor'&&(!owns(r.employeeId)||old&&!owns(old.employeeId)))return block('Instructors can manage only their own truck assignment.',403);
  if(!Array.isArray(r.studentIds)||r.studentIds.length>60||new Set(r.studentIds).size!==r.studentIds.length||r.studentIds.some((id:any)=>typeof id!=='string'||!all.some(s=>s.id===id&&s.kind==='students'&&campusOf(s,all)===r.campusId)))return block('Select distinct students from this campus.');
  if(r.status==='Ended'&&(!old||old.status!=='Active'||['employeeId','phase','studentIds','roadDriverId','roadNotes'].some(k=>JSON.stringify(r[k])!==JSON.stringify(old[k]))))return block('End the saved active assignment without changing its roster.');
- if(old?.status==='Active'&&(r.status==='Planned'||r.phase!==old.phase||r.employeeId!==old.employeeId))return block('End the active assignment before changing phase or instructor.',409);
+ const switching=old?.status==='Active'&&r.status==='Active'&&r.phase!==old.phase;
+ if(r.switchActivity!==undefined&&(!switching||r.switchActivity!==true))return block('Use Switch Activity only on an active assignment changing training type.',409);
+ if(switching&&(r.switchActivity!==true||r.employeeId!==old.employeeId||JSON.stringify(r.studentIds)!==JSON.stringify(old.studentIds)||r.roadDriverId||r.roadNotes))return block('Confirm Switch Activity without changing the instructor or roster. Complete the current activity first.',409);
+ if(old?.status==='Active'&&(r.status==='Planned'||r.employeeId!==old.employeeId||r.phase!==old.phase&&!switching))return block('End the active assignment before changing instructor or assignment status.',409);
  if(r.status==='Active'){
   if(!r.studentIds.length)return block('Add at least one student to the truck.');
   if(truck.status!=='Ready'||unresolvedVehicleDefects(all,truck.id).length)return block('Truck is not ready or has unresolved defects.',409);
@@ -52,8 +55,14 @@ export function crewChange(r:R,old:R|undefined,all:R[],role:string,email:string,
  const joined:Record<string,string>={};
  if(r.status==='Active')for(const sid of r.studentIds)joined[sid]=old?.status==='Active'&&old.studentIds.includes(sid)?old.studentJoinedAt?.[sid]||old.startedAt:now;
  // Rebuild from authorized operational fields only. This never creates student sessions or attendance.
+ // A mode switch is a server-timed operational event, never training credit.
+ const activitySwitches=[...(old?.activitySwitches||[])];
+ if(switching){
+  if(activitySwitches.length>=200)return block('Too many activity switches for this truck today. Contact campus management.',409);
+  activitySwitches.push({from:old.phase,to:r.phase,previousStartedAt:old.startedAt,at:now,by:email,employeeId:old.employeeId,studentIds:[...old.studentIds],...(old.phase==='Road'?{roadDriverId:old.roadDriverId||'',roadNotes:old.roadNotes||''}:{})});
+ }
  const {id,campusId,unitId,date,phase,employeeId,status,studentIds,revision,roadDriverId,roadNotes}=r;
  for(const k of Object.keys(r))delete r[k];
- Object.assign(r,{id,kind:crewKind,name:truck.name+' '+phase+' crew',campusId,unitId,date,phase,employeeId,status,studentIds,revision,...(phase==='Road'?{roadDriverId:roadDriverId||'',roadNotes:roadNotes||''}:{}),startedAt:status==='Active'?(old?.status==='Active'?old.startedAt:now):status==='Ended'?old?.startedAt:undefined,endedAt:status==='Ended'?now:undefined,studentJoinedAt:joined,updatedAt:now,updatedBy:email});
+ Object.assign(r,{id,kind:crewKind,name:truck.name+' '+phase+' crew',campusId,unitId,date,phase,employeeId,status,studentIds,revision,...(phase==='Road'?{roadDriverId:roadDriverId||'',roadNotes:roadNotes||''}:{}),startedAt:status==='Active'?(old?.status==='Active'&&!switching?old.startedAt:now):status==='Ended'?old?.startedAt:undefined,endedAt:status==='Ended'?now:undefined,studentJoinedAt:joined,activitySwitches,updatedAt:now,updatedBy:email});
  return null;
 }

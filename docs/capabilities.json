@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3828,
+  "jsxSites": 3829,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -14829,7 +14829,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 101,
+   "line": 112,
    "column": 41,
    "owner": "CrewCard",
    "type": "h3",
@@ -14839,7 +14839,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 111,
+   "line": 122,
    "column": 76,
    "owner": "CrewCard",
    "type": "textarea",
@@ -14849,7 +14849,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 111,
+   "line": 122,
    "column": 242,
    "owner": "CrewCard",
    "type": "button",
@@ -14860,7 +14860,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 111,
+   "line": 122,
    "column": 323,
    "owner": "CrewCard",
    "type": "button",
@@ -14871,7 +14871,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 111,
+   "line": 122,
    "column": 445,
    "owner": "CrewCard",
    "type": "button",
@@ -14882,7 +14882,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 112,
+   "line": 123,
    "column": 68,
    "owner": "CrewCard",
    "type": "button",
@@ -14893,7 +14893,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 112,
+   "line": 123,
    "column": 348,
    "owner": "CrewCard",
    "type": "button",
@@ -14904,7 +14904,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 112,
+   "line": 123,
    "column": 556,
    "owner": "CrewCard",
    "type": "button",
@@ -14915,7 +14915,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 113,
+   "line": 124,
    "column": 4,
    "owner": "CrewCard",
    "type": "details",
@@ -14925,7 +14925,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 113,
+   "line": 124,
    "column": 60,
    "owner": "CrewCard",
    "type": "summary",
@@ -14935,7 +14935,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 114,
+   "line": 125,
    "column": 19,
    "owner": "CrewCard",
    "type": "select",
@@ -14945,7 +14945,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 114,
+   "line": 125,
    "column": 105,
    "owner": "CrewCard",
    "type": "option",
@@ -14955,7 +14955,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 114,
+   "line": 125,
    "column": 301,
    "owner": "CrewCard",
    "type": "option",
@@ -14965,7 +14965,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 115,
+   "line": 126,
    "column": 31,
    "owner": "CrewCard",
    "type": "select",
@@ -14975,7 +14975,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 115,
+   "line": 126,
    "column": 131,
    "owner": "CrewCard",
    "type": "option",
@@ -14985,7 +14985,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 115,
+   "line": 126,
    "column": 195,
    "owner": "CrewCard",
    "type": "option",
@@ -14995,7 +14995,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 116,
+   "line": 127,
    "column": 60,
    "owner": "CrewCard",
    "type": "select",
@@ -15005,7 +15005,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 116,
+   "line": 127,
    "column": 137,
    "owner": "CrewCard",
    "type": "option",
@@ -15015,7 +15015,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 116,
+   "line": 127,
    "column": 161,
    "owner": "CrewCard",
    "type": "option",
@@ -15025,7 +15025,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 117,
+   "line": 128,
    "column": 31,
    "owner": "CrewCard",
    "type": "textarea",
@@ -15035,7 +15035,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 117,
+   "line": 128,
    "column": 127,
    "owner": "CrewCard",
    "type": "button",
@@ -15046,7 +15046,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 119,
+   "line": 130,
    "column": 62,
    "owner": "CrewCard",
    "type": "details",
@@ -15056,7 +15056,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 119,
+   "line": 130,
    "column": 133,
    "owner": "CrewCard",
    "type": "summary",
@@ -15066,7 +15066,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 119,
+   "line": 130,
    "column": 213,
    "owner": "CrewCard",
    "type": "select",
@@ -15076,7 +15076,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 119,
+   "line": 130,
    "column": 309,
    "owner": "CrewCard",
    "type": "option",
@@ -15086,7 +15086,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 119,
+   "line": 130,
    "column": 445,
    "owner": "CrewCard",
    "type": "option",
@@ -15096,7 +15096,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 119,
+   "line": 130,
    "column": 544,
    "owner": "CrewCard",
    "type": "textarea",
@@ -15106,7 +15106,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 119,
+   "line": 130,
    "column": 650,
    "owner": "CrewCard",
    "type": "button",
@@ -15117,7 +15117,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 121,
+   "line": 132,
    "column": 27,
    "owner": "CrewCard",
    "type": "button",
@@ -15128,7 +15128,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 122,
+   "line": 133,
    "column": 24,
    "owner": "CrewCard",
    "type": "button",
@@ -15139,7 +15139,18 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 123,
+   "line": 134,
+   "column": 32,
+   "owner": "CrewCard",
+   "type": "button",
+   "label": "Switch Activity → {shownPhase==='Yard'?'Road':'Yard'}",
+   "handler": "{()=>void switchActivity()}",
+   "disabled": "{busy||live.length>0}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/field-crews.tsx",
+   "line": 135,
    "column": 22,
    "owner": "CrewCard",
    "type": "button",
@@ -15150,7 +15161,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 125,
+   "line": 138,
    "column": 41,
    "owner": "CrewCard",
    "type": "h4",
@@ -15160,7 +15171,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 127,
+   "line": 140,
    "column": 25,
    "owner": "CrewCard",
    "type": "select",
@@ -15171,7 +15182,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 127,
+   "line": 140,
    "column": 170,
    "owner": "CrewCard",
    "type": "option",
@@ -15181,7 +15192,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 127,
+   "line": 140,
    "column": 191,
    "owner": "CrewCard",
    "type": "option",
@@ -15191,7 +15202,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 128,
+   "line": 141,
    "column": 31,
    "owner": "CrewCard",
    "type": "select",
@@ -15202,7 +15213,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 128,
+   "line": 141,
    "column": 179,
    "owner": "CrewCard",
    "type": "option",
@@ -15212,7 +15223,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 128,
+   "line": 141,
    "column": 239,
    "owner": "CrewCard",
    "type": "option",
@@ -15222,7 +15233,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 130,
+   "line": 143,
    "column": 4,
    "owner": "CrewCard",
    "type": "h4",
@@ -15232,7 +15243,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 131,
+   "line": 144,
    "column": 292,
    "owner": "CrewCard",
    "type": "button",
@@ -15243,7 +15254,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 132,
+   "line": 145,
    "column": 24,
    "owner": "CrewCard",
    "type": "button",
@@ -15254,7 +15265,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 133,
+   "line": 146,
    "column": 22,
    "owner": "CrewCard",
    "type": "button",
@@ -15265,7 +15276,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 134,
+   "line": 147,
    "column": 23,
    "owner": "CrewCard",
    "type": "input",
@@ -15275,7 +15286,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 135,
+   "line": 148,
    "column": 235,
    "owner": "CrewCard",
    "type": "input",
@@ -15286,7 +15297,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 137,
+   "line": 150,
    "column": 5,
    "owner": "CrewCard",
    "type": "button",
@@ -15297,7 +15308,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 138,
+   "line": 151,
    "column": 25,
    "owner": "CrewCard",
    "type": "button",
@@ -15308,7 +15319,7 @@
   },
   {
    "file": "app/field-crews.tsx",
-   "line": 139,
+   "line": 152,
    "column": 5,
    "owner": "CrewCard",
    "type": "button",

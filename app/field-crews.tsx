@@ -95,12 +95,23 @@ function CrewCard({campus,records,role,signedInId,busy,saveMany,onYard,onRoad,tr
   if(!prior||!active)return;
   setMessage(await saveMany([{...prior,roadDriverId:driver,roadNotes:roadNotes}])?'Current road activity saved. No time credited until the actual interval is recorded.':'Not saved. Review the warning.');
  }
+ async function switchActivity(){
+  if(!prior||!active||expired||!canEdit||busy||live.length)return;
+  const next=shownPhase==='Yard'?'Road':'Yard';
+  const warning=shownPhase==='Road'?'Confirm the truck is parked and completed road driving and observation intervals have been recorded. The current driver is cleared.':'Confirm yard activities have ended.'+(queued.length?' Waiting yard turns will remain queued for later.':'');
+  if(!window.confirm('Switch '+truck.name+' to '+next+' training? '+warning+' The instructor and roster stay assigned; no hours are added.'))return;
+  const updated={...prior,phase:next,roadDriverId:'',roadNotes:'',switchActivity:true};
+  if(await saveMany([updated])){
+   if(focusTruck)(next==='Yard'?onYard:onRoad)(updated);
+   setMessage(truck.name+' switched to '+next.toLowerCase()+' training.');
+  }else setMessage('Activity was not switched. Review the warning and refresh.');
+ }
  function open(){const record=prior||row('Planned');shownPhase==='Yard'?onYard(record):onRoad(record);}
  const elapsed=(r:R)=>{const seconds=Math.max(0,Math.floor((now-Date.parse(r.startedAt))/1000));return Number.isFinite(seconds)?(seconds>=3600?Math.floor(seconds/3600)+'h '+Math.floor(seconds%3600/60)+'m':Math.floor(seconds/60)+'m '+String(seconds%60).padStart(2,'0')+'s'):'—';};
  return <article className={'field-crew-card truck-card '+(shownPhase==='Road'?'truck-card-road':'truck-card-yard')+(selectedTruck===truck.id?' truck-card-selected':'')} aria-label={truck.name+' truck'}>
   <div className="truck-card-head"><div><h3>{truck.name}</h3><span className="truck-type">{shownPhase==='Road'?'Road training':'Yard training'}</span></div><span className={'truck-status '+(running?'truck-status-active':'')}>{status}</span></div>
   <div className="truck-card-meta"><span><strong>{shownEmployee?names(shownEmployee):'No instructor assigned'}</strong></span><span>{shownIds.length} student{shownIds.length===1?'':'s'}</span></div>
-  {running&&active&&<p className="truck-started">Truck started at {fieldClock(prior!.startedAt,fieldZone(records,campus.id)).time.slice(0,5)}{expired?' · '+crewDate:''}</p>}
+  {running&&active&&<p className="truck-started">Activity started at {fieldClock(prior!.startedAt,fieldZone(records,campus.id)).time.slice(0,5)}{expired?' · '+crewDate:''}</p>}
   {(running||status==='Planned')&&<div className="truck-activity">
    {shownPhase==='Yard'?<><span className="truck-activity-label">Yard turns</span>{live.length?live.map(r=><div key={r.id} className="truck-live-turn"><div><strong>{names(r.studentId)}</strong><span>{r.activity} · {r.mode}{r.date!==day?' · Prior day — review':''}</span></div><strong className="truck-time">{elapsed(r)}</strong></div>):<p>{queued.length?'Waiting to start':'No turn in progress'}</p>}<div className="truck-activity-footer"><span>{queued.length} waiting · {finished} completed</span>{queued[0]&&<span>Next: {names(queued[0].studentId)}</span>}</div></>:<><span className="truck-activity-label">Road log</span>{lastRoad?<><strong>{lastRoad.student}</strong><p>Last recorded driver · {lastRoad.start}–{lastRoad.end}</p></>:<p>No driving interval recorded today</p>}{prior?.roadDriverId&&<p><strong>Current road driver:</strong> {names(prior.roadDriverId)}{prior.roadNotes&&<> · {prior.roadNotes}</>}</p>}<div className="truck-activity-footer">{roadEntries.length} completed driving intervals</div></>}
   </div>}
@@ -120,7 +131,9 @@ function CrewCard({campus,records,role,signedInId,busy,saveMany,onYard,onRoad,tr
   {!editing&&<div className="truck-card-actions">
    {canOpen&&!focusTruck&&<button className="primary" disabled={busy} onClick={open}>{shownPhase==='Yard'?'Manage yard turns':'Record road interval'}</button>}
    {canEdit&&!expired&&<button type="button" disabled={busy} onClick={()=>setEditing(true)}>{prior||shownIds.length?'Edit roster':'Assign truck'}</button>}
+   {canEdit&&active&&!expired&&<button type="button" disabled={busy||live.length>0} title={live.length?'Finish active yard turns first':undefined} onClick={()=>void switchActivity()}>Switch Activity → {shownPhase==='Yard'?'Road':'Yard'}</button>}
    {canEdit&&active&&<button type="button" disabled={busy} onClick={()=>void save('Ended')}>End truck</button>}
+   {canEdit&&active&&shownPhase==='Yard'&&live.length>0&&<small className="muted">End active turns before switching activity.</small>}
   </div>}
   {editing&&<div className="truck-edit"><h4>{active?'Edit student roster':'Truck assignment'}</h4>
    <div className="formgrid">

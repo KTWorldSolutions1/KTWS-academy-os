@@ -61,6 +61,7 @@ try{
  await yardCard.getByLabel('Coaching note · Example yard student').fill('Corrected synthetic coaching');
  await yardCard.getByRole('button',{name:'Save note',exact:true}).click();
  await yardCard.getByText('Coaching note saved.').waitFor();
+ assert.equal(await yardCard.getByRole('button',{name:'Switch Activity → Road'}).isDisabled(),true);
  if(!await roadCard.getByLabel('Current road driver').isVisible())await roadCard.getByText('Set current road driver & notes').click();
  await roadCard.getByLabel('Current road driver').selectOption(road.id);
  await roadCard.getByLabel('Route / coaching notes').fill('Synthetic road route note');
@@ -79,6 +80,26 @@ try{
  assert.equal(transferred.find(r=>r.kind==='field-crews'&&r.unitId==='purple').status,'Active');
  assert.equal(transferred.find(r=>r.kind==='field-crews'&&r.unitId==='green').studentIds.length,2);
  assert.equal(transferred.find(r=>r.id===returning.id).sessions.length,0);
+ page.once('dialog',d=>d.accept());
+ await roadCard.getByRole('button',{name:'Switch Activity → Yard',exact:true}).click();
+ await roadCard.getByText('Yard training',{exact:true}).waitFor();
+ await roadCard.getByLabel('Maneuver / activity').waitFor();
+ await roadCard.getByRole('button',{name:'Manage yard turns'}).click();
+ await page.getByRole('heading',{name:'Green · Yard operations'}).waitFor();
+ page.once('dialog',d=>d.accept());
+ await roadCard.getByRole('button',{name:'Switch Activity → Road',exact:true}).click();
+ await page.getByRole('heading',{name:'Green · Road operations'}).waitFor();
+ await page.getByRole('button',{name:'← All trucks'}).click();
+ await roadCard.getByText('Road training',{exact:true}).waitFor();
+ const switched=(await (await ctx.request.get(origin+'/api/records')).json()).records;
+ const greenCrew=switched.find(r=>r.kind==='field-crews'&&r.unitId==='green');
+ assert.equal(greenCrew.activitySwitches.length,2);
+ assert.deepEqual(greenCrew.studentIds,transferred.find(r=>r.id===greenCrew.id).studentIds);
+ assert.equal(greenCrew.employeeId,transferred.find(r=>r.id===greenCrew.id).employeeId);
+ assert.equal(greenCrew.roadDriverId,'');
+ assert.equal(switched.find(r=>r.id===returning.id).sessions.length,0);
+ assert.equal(switched.find(r=>r.kind==='field-crews'&&r.unitId==='purple').status,'Active');
+
  await yardCard.getByRole('button',{name:'Manage yard turns'}).click();
  await page.getByRole('region',{name:'Selected truck workspace'}).getByRole('heading',{name:'Purple · Yard operations'}).waitFor();
  assert.equal(await board.getByRole('article',{name:'Green truck'}).count(),0);
