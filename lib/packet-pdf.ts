@@ -30,6 +30,10 @@ export async function packetPDF(sheets:Sheet[]){
    for(let j=0;j<=4;j++){line(left,top-h*j,576,top-h*j);if(j<4){label((j+1)+'. '+dutyLabels[j],36,gy(j)-3,8);label(grid.blank?'_____':dutyDuration(grid.minutes[j]),right+5,gy(j)-3,8,true);
     for(let i=0;i<96;i++)if(i%4!==0)line(gx(i*15),top-h*j,gx(i*15),top-h*j-(i%2===0?6:3),.35);
    }}
+   const guide=sheet.planned||[];
+   const dashed=(x:number,a:number,end:number,b:number)=>page.drawLine({start:{x,y:a},end:{x:end,y:b},thickness:1.5,color:rgb(.38,.38,.38),dashArray:[3,2]});
+   for(const span of guide)dashed(gx(span.start),gy(span.lane),gx(span.end),gy(span.lane));
+   for(const t of dutyTransitions(guide))dashed(gx(t.minute),gy(t.from),gx(t.minute),gy(t.to));
    for(const span of grid.spans)line(gx(span.start),gy(span.lane),gx(span.end),gy(span.lane),2.1);
    for(const t of dutyTransitions(grid.spans))line(gx(t.minute),gy(t.from),gx(t.minute),gy(t.to),2.1);
    const remark=top-4*h-11;
@@ -38,6 +42,7 @@ export async function packetPDF(sheets:Sheet[]){
    y=remark-33;
    if(!grid.blank){label('Recorded: '+dutyDuration(1440-grid.unknown)+' | Unrecorded or unclassified: '+dutyDuration(grid.unknown),36,y,9,true);y-=12;label('M = midnight; N = noon. Gaps are unknown, not off duty.',36,y,8);y-=14;}
    else {label('Midnight (M) to midnight (M); N = noon. School training record.',36,y,8);y-=14;}
+   if(guide.length){label('DASHED = scheduled guide only, not verified or credited duty time.',36,y,8,true);y-=14;}
    if(grid.issues){label('Review incomplete, conflicting or break-containing activity intervals below.',36,y,8);y-=14;}
   };
   for(const [index,raw] of sheet.lines.entries()){

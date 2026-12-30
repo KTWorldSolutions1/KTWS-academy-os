@@ -403,3 +403,33 @@ console.log('PASS recruitment plan offsets, assignment campus, duplicate and boo
  assert.throws(()=>dutyRestChange({...input,intervals:[{start:'11:00',end:'13:00',status:'Off Duty'}]},undefined,records,'Campus manager','test',now));
  console.log('PASS federal-style duty graph: four lanes, status transitions, unknown gaps, break/overlap handling, reviewed rest and school-hour separation.');
 }
+
+{
+ const {dutyGrid,dutyScheduleGuide,yardDutySpans,unrecordedSchedule,dutyRestChange,dutyRestId,dutyRestKind}=await import('../lib/duty-grid.ts');
+ const {dailyStatement,statements}=await import('../lib/training-statements.ts');
+ const date='2026-12-29',c={kind:'campuses',id:'g',name:'Greensboro'},s={kind:'students',id:'past',campusId:'g',name:'Training fixture',status:'Graduated',startDate:'2026-11-02',sessions:[{id:'untimed',date,attendance:'Present',hours:8,phase:'Yard',mode:'Instruction'}]};
+ const rows=s.sessions,guide=[{start:420,end:720,lane:3},{start:720,end:780,lane:0},{start:780,end:960,lane:3}];
+ assert.deepEqual(dutyScheduleGuide(s,[c],date),guide);
+ assert.deepEqual(dutyScheduleGuide({...s,sessions:rows.map(r=>({...r,date:'2026-12-28'}))},[c],'2026-12-28'),[{start:420,end:660,lane:3},{start:660,end:720,lane:0},{start:720,end:960,lane:3}]);
+ assert.deepEqual(dutyScheduleGuide({...s,sessions:rows.map(r=>({...r,attendance:'Excused'}))},[c],date),[]);
+ assert.deepEqual(dutyScheduleGuide(s,[c,{kind:'closures',campusId:'g',status:'Confirmed',startDate:date,endDate:date}],date),[]);
+ assert.deepEqual(dutyScheduleGuide({...s,sessions:rows.map(r=>({...r,date:'2026-12-27'}))},[c],'2026-12-27'),[]);
+ assert.deepEqual(dutyGrid(rows).minutes,[0,0,0,0]);
+ const turn={kind:'yard-turns',id:'t1',campusId:'g',studentId:'past',date,status:'Completed',mode:'Driving',activity:'Straight backing',startedAt:'2026-12-29T13:00:00Z',endedAt:'2026-12-29T14:00:00Z',unitId:'purple',notes:'Synthetic turn'};
+ const records=[c,s,turn,{...turn,id:'active',status:'In progress'},{...turn,id:'other',studentId:'different'},{...turn,id:'foreign',campusId:'other'}];
+ const yard=yardDutySpans(s,records,date);
+ assert.equal(yard.length,1);assert.deepEqual([yard[0].start,yard[0].end,yard[0].lane],[480,540,2]);
+ const grid=dutyGrid(rows,false,[],yard);
+ assert.deepEqual(grid.minutes,[0,0,60,0]);assert.equal(grid.unknown,1380);
+ assert.deepEqual(unrecordedSchedule(guide,grid.spans),[{start:420,end:480,lane:3},{start:540,end:720,lane:3},{start:720,end:780,lane:0},{start:780,end:960,lane:3}]);
+ assert.deepEqual(dutyGrid([{...rows[0],start:'07:00',end:'16:00',breakMinutes:60}],false,[],yard).minutes,[0,0,60,0]);
+ assert.deepEqual(dutyGrid([{...rows[0],start:'08:00',end:'09:00',hours:1,mode:'Observation'}],false,[],yard).minutes,[0,0,0,0]);
+ assert.deepEqual(dutyGrid(rows,false,[],[...yard,{...yard[0],id:'duplicate'}]).minutes,[0,0,0,0]);
+ assert.throws(()=>dutyRestChange({id:dutyRestId(s.id,date),kind:dutyRestKind,campusId:'g',studentId:s.id,date,confirm:true,reference:'Actual synthetic original records',intervals:[{start:'08:00',end:'09:00',status:'Off Duty'}]},undefined,records,'Campus manager','test','2026-12-29T22:00:00Z'),/completed yard activity/);
+ const statement=dailyStatement(s,records,date);
+ assert.deepEqual(statement.duty.minutes,grid.minutes);assert.deepEqual(statement.planned,unrecordedSchedule(guide,grid.spans));
+ assert.ok(statement.lines.some(l=>l.includes('Attendance 8 h')));
+ assert.ok(statement.lines.some(l=>l.includes('Straight backing')));
+ assert.equal(statements([{...s,sessions:[]}],records,date,date).length,1);
+ console.log('PASS recorded yard timer and dashed school schedule on daily graph and PDF; no invented statuses, duplicate credit or closure time.');
+}

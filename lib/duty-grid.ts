@@ -4,16 +4,20 @@
 import {activeSessions,type RecordData as R} from './training.ts';
 import {fieldClock,fieldZone} from './field-time.ts';
 import {attendanceWeek} from './attendance.ts';
+import {dutyKind,dutyWindows} from './student-duty-log.ts';
+import {fullDayWindows,studentGroupWindows} from './group-plan.ts';
 export const dutyLabels=['Off Duty','Sleeper Berth','Driving','On Duty (Not Driving)'] as const;
 export type DutySpan={start:number;end:number;lane:number};
-export type DutyGrid={spans:DutySpan[];minutes:number[];unknown:number;issues:number;blank?:boolean};
+export type DutyGrid={spans:DutySpan[];minutes:number[];unknown:number;issues:number;blank?:boolean;yardMinutes?:number};
+export type YardDutySpan=DutySpan&{id:string;activity:string;mode:string;unitId?:string;notes?:string;employeeId?:string};
 function minute(value:unknown,end=false){
  if(end&&value==='24:00')return 1440;
  if(typeof value!=='string'||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))return -1;
  return Number(value.slice(0,2))*60+Number(value.slice(3));
 }
-export function dutyGrid(rows:any[],blank=false,rest:DutySpan[]=[]):DutyGrid{
+export function dutyGrid(rows:any[],blank=false,rest:DutySpan[]=[],yard:YardDutySpan[]=[]):DutyGrid{
  const slots=Array<number>(1440).fill(-1);
+ const genericYard=Array<boolean>(1440).fill(false),yardSeen=Array<boolean>(1440).fill(false);
  let issues=0;
  for(const row of rows){
   if(!['Present','Late','Left early'].includes(row.attendance))continue;
@@ -27,8 +31,20 @@ export function dutyGrid(rows:any[],blank=false,rest:DutySpan[]=[]):DutyGrid{
   if(lane<0||!fullyTimed)issues++;
   let conflict=false;
   for(let i=start;i<end;i++){
-   if(slots[i]!==-1){slots[i]=-2;conflict=true;}
-   else slots[i]=fullyTimed?lane:-2;
+   if(slots[i]!==-1){slots[i]=-2;genericYard[i]=false;conflict=true;}
+   else {slots[i]=fullyTimed?lane:-2;genericYard[i]=lane===3&&row.phase==='Yard'&&row.mode==='Instruction';}
+  }
+  if(conflict)issues++;
+ }
+ // Completed yard turns are precise activity evidence, not additional credited attendance.
+ // Only refine broad yard instruction; contradictory explicit statuses remain unknown.
+ for(const span of yard){
+  if(![2,3].includes(span.lane)||!Number.isInteger(span.start)||!Number.isInteger(span.end)||span.start<0||span.end>1440||span.end<=span.start)continue;
+  let conflict=false;
+  for(let i=span.start;i<span.end;i++){
+   if(yardSeen[i]||(slots[i]===-2||slots[i]>=0&&slots[i]!==span.lane)&&!genericYard[i]){slots[i]=-2;conflict=true;}
+   else slots[i]=span.lane;
+   genericYard[i]=false;yardSeen[i]=true;
   }
   if(conflict)issues++;
  }
@@ -45,12 +61,49 @@ export function dutyGrid(rows:any[],blank=false,rest:DutySpan[]=[]):DutyGrid{
   if(lane>=0){spans.push({start,end,lane});minutes[lane]+=end-start;}
   start=end;
  }
- return {spans,minutes,unknown:1440-minutes.reduce((a,b)=>a+b,0),issues,blank};
+ return {spans,minutes,unknown:1440-minutes.reduce((a,b)=>a+b,0),issues,blank,yardMinutes:yardSeen.reduce((n,v,i)=>n+(v&&slots[i]>=0?1:0),0)};
 }
 export function dutyDuration(minutes:number){return Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0');}
-/** Schedule preview only: never used in the recorded graph or printed totals. */
+/** Schedule preview only: never used in recorded or printed actual totals. */
 export function plannedDutySpans(windows:any[]):DutySpan[]{
  return windows.flatMap(w=>{const start=minute(w.start),end=minute(w.end,true);return start>=0&&end>start?[{start,end,lane:String(w.activity).startsWith('Lunch')?0:3}]:[];});
+}
+/** Complete operational timers only. Minute-resolution graph uses whole elapsed minutes.
+ * Queued, active, cancelled or cross-date windows are never inferred. */
+export function yardDutySpans(student:R,records:R[],day:string):YardDutySpan[]{
+ const zone=fieldZone(records,student.campusId);
+ return records.filter(r=>r.kind==='yard-turns'&&r.status==='Completed'&&r.studentId===student.id&&r.campusId===student.campusId&&r.date===day&&['Driving','Observing','Pre-trip'].includes(r.mode)).flatMap(r=>{
+  const a=Date.parse(r.startedAt),b=Date.parse(r.endedAt);
+  if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a||b-a>12*3600000)return [];
+  const from=fieldClock(new Date(Math.ceil(a/60000)*60000).toISOString(),zone),to=fieldClock(new Date(Math.floor(b/60000)*60000).toISOString(),zone);
+  const start=minute(from.time.slice(0,5)),end=minute(to.time.slice(0,5),true);
+  if(from.date!==day||to.date!==day||start<0||end<=start||end-start!==Math.floor(b/60000)-Math.ceil(a/60000))return [];
+  return [{start,end,lane:r.mode==='Driving'?2:3,id:r.id,activity:r.activity,mode:r.mode,unitId:r.unitId,employeeId:r.employeeId,notes:r.notes}];
+ }).sort((a,b)=>a.start-b.start);
+}
+export function dutyScheduleGuide(student:R,records:R[],day:string):DutySpan[]{
+ if(!attendanceWeek(day).length||student.startDate&&day<student.startDate||records.some(r=>r.kind==='closures'&&r.status==='Confirmed'&&r.campusId===student.campusId&&r.startDate<=day&&day<=r.endDate))return [];
+ const rows=activeSessions(student).filter(r=>r.date===day);
+ const check=records.find(r=>r.kind===dutyKind&&r.studentId===student.id&&r.date===day&&r.campusId===student.campusId);
+ if(rows.some(r=>['Absent','Excused'].includes(r.attendance))&&!rows.some(r=>['Present','Late','Left early'].includes(r.attendance)))return [];
+ if(check?.status==='Present')return plannedDutySpans(check.windows||[]);
+ const published=studentGroupWindows(student,records,day).filter(w=>w.date===day);
+ if(published.length)return plannedDutySpans(dutyWindows(student,records,day));
+ // The normal weekday timetable is a guide for attended days with missing clocks,
+ // including historical graduates. Never create an attendance or an off-duty assertion.
+ const dow=new Date(day+'T12:00:00Z').getUTCDay();
+ if(dow===0||dow===6||!rows.some(r=>['Present','Late','Left early'].includes(r.attendance)&&Number(r.hours)>0))return [];
+ const [am,pm]=fullDayWindows(records,student.campusId,day);
+ return plannedDutySpans([{start:am[0],end:am[1],activity:'On duty (scheduled)'},{start:am[1],end:pm[0],activity:'Lunch / off duty'},{start:pm[0],end:pm[1],activity:'On duty (scheduled)'}]);
+}
+/** Display schedule only where no actual solid status was recorded. */
+export function unrecordedSchedule(planned:DutySpan[],actual:DutySpan[]):DutySpan[]{
+ const slots=Array<number>(1440).fill(-1);
+ for(const s of planned)for(let i=s.start;i<s.end;i++)slots[i]=s.lane;
+ for(const s of actual)for(let i=s.start;i<s.end;i++)slots[i]=-1;
+ const out:DutySpan[]=[];
+ for(let start=0;start<1440;){const lane=slots[start];let end=start+1;while(end<1440&&slots[end]===lane)end++;if(lane>=0)out.push({start,end,lane});start=end;}
+ return out;
 }
 export function dutyTransitions(spans:DutySpan[]){
  return spans.slice(1).flatMap((span,i)=>{const prior=spans[i];return prior.end===span.start&&prior.lane!==span.lane?[{minute:span.start,from:prior.lane,to:span.lane}]:[];});
@@ -78,5 +131,6 @@ export function dutyRestChange(r:R,old:R|undefined,records:R[],role:string,actor
  }).sort((a:any,b:any)=>a.start.localeCompare(b.start));
  if(rows.some((x:any,i:number)=>i>0&&rows[i-1].end>x.start))throw Error('Rest intervals overlap.');
  if(rows.some((x:any)=>activeSessions(student).some((s:any)=>s.date===r.date&&['Present','Late','Left early'].includes(s.attendance)&&s.start&&s.end&&s.start<x.end&&x.start<s.end)))throw Error('Rest overlaps a recorded training window. First split the training into its actual segments.');
+ if(rows.some((x:any)=>yardDutySpans(student,records,r.date).some(t=>minute(x.start)<t.end&&t.start<minute(x.end,true))))throw Error('Rest overlaps a completed yard activity. Review its original times first.');
  return {id:r.id,kind:dutyRestKind,name:'Reviewed non-training duty status',status:'Reviewed',studentId:r.studentId,campusId:r.campusId,date:r.date,intervals:rows,reference,reviewedAt:now,reviewedBy:actor,revision:r.revision};
 }

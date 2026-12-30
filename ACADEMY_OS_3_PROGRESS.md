@@ -267,3 +267,8 @@ The existing printable PDF was retained: independently compared the baseline and
 - Replace training-activity lanes with a 24-hour duty-status graph: Off Duty, Sleeper Berth, Driving, On Duty (Not Driving), quarter-hour ticks, totals, remarks and signature fields. Same presentation in student daily log and printable daily/cohort logs, including blank and fictional example forms.
 - Only explicit recorded times populate the graph; planned schedule is clearly separate. Unclassified, overlapping and unsited break time remains unknown, and existing credit is unchanged. Reviewed off-duty/sleeper intervals are separate non-credit, role/campus-scoped records with source and audited revisions. Design follows the FMCSA public driver log example for school training, not a certified federal ELD/RODS.
 - Release checks and deployment to be verified through established workflow.
+
+### Daily duty timeline visibility (December 29, 2026)
+- Draw recorded attendance/activity intervals and completed campus-scoped yard timers automatically on the 24-hour graph and PDF; do not award duplicate attendance. Contradictory statuses are flagged, and timer evidence can refine broad yard instruction.
+- Display the saved daily duty schedule, published group plan, or applicable weekday timetable on attended days as a dashed guide wherever actual times are missing, including older cohorts. Unverified schedule is never counted as recorded duty or training; no default overnight rest is assumed. Show timer activity, equipment, instructor and notes. No production student data changed.
+- Targeted and release verification through the existing quality and Cloudflare workflows.

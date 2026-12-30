@@ -259,7 +259,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/document-review.ts` · reviewDocument
 - `lib/driver-practice.ts` · scheduleBudget, practiceClock, dispatchFeedback, practiceWorksheet
 - `lib/driver-training-plan.ts` · dayFromDate, reviewProgress, validateDailyReview
-- `lib/duty-grid.ts` · dutyGrid, dutyDuration, plannedDutySpans, dutyTransitions, dutyRestRecord, recordedRest, dutyRestChange
+- `lib/duty-grid.ts` · dutyGrid, dutyDuration, plannedDutySpans, yardDutySpans, dutyScheduleGuide, unrecordedSchedule, dutyTransitions, dutyRestRecord, recordedRest, dutyRestChange
 - `lib/e-restriction-removal.ts` · eRestrictionReadiness, eRestrictionCompletion
 - `lib/employee-onboarding-policy.ts` · canReviewOnboarding, canFinalizeOnboarding, canReadOnboardingFile, allowedOnboardingTransition, onboardingCompletionBlockers, onboardingProductionEnabled
 - `lib/employment-offers.ts` · validateEmploymentOffer, offerEvidenceStatus, employmentOfferPipeline
