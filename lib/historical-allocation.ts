@@ -92,3 +92,30 @@ export function checkedInDailyActivities(s:R,records:R[],date:string,inputs:any[
  const source=sourceAttendanceSummary(s,records);if(existing+total>12||source&&date<=source.asOf&&total>Math.max(0,source.difference)+0.00001)throw Error('Daily activity exceeds the documented balance or 12-hour limit.');
  return rows;
 }
+
+
+/** Drafts are management work items, never attendance evidence. They can be incomplete
+ * and are immutable; only the existing reviewed allocation write may create credit. */
+export const historicalDraftKind='historical-training-drafts';
+export function historicalDraftInput(value:any){
+ const input:any={};
+ for(const key of ['date','skill','employeeId','unitId','start','end','replaceId','source','notes'])if(typeof value?.[key]==='string')input[key]=value[key].slice(0,key==='source'||key==='notes'?2000:150);
+ for(const key of ['breakMinutes','hours'])if(value?.[key]!==undefined&&value[key]!==''&&Number.isFinite(Number(value[key])))input[key]=Number(value[key]);
+ return input;
+}
+export function historicalDraftProblem(record:R,old:R|undefined,records:R[],lastDay:string){
+ if(record.kind!==historicalDraftKind)return null;
+ if(old)return 'Saved evidence drafts are immutable. Save a new draft revision.';
+ const student=records.find(r=>r.kind==='students'&&r.id===record.studentId&&r.campusId===record.campusId);
+ if(!student||!student.campusId||record.status!=='Pending evidence review'||!record.input||typeof record.input!=='object'||Array.isArray(record.input))return 'Choose a student in this campus and a pending evidence draft.';
+ const input=historicalDraftInput(record.input);
+ if(input.date&&(!attendanceWeek(input.date).length||input.date>lastDay))return 'Draft dates must be actual historical dates.';
+ if(input.skill&&!historicalCategories.includes(input.skill))return 'Choose a valid activity category.';
+ if(input.replaceId&&!activeSessions(student).some(x=>x.id===input.replaceId))return 'Choose an active original entry.';
+ if(input.employeeId&&!records.some(r=>r.kind==='staff'&&r.id===input.employeeId&&r.campusIds?.includes(student.campusId)&&['Instructor','Campus manager'].includes(r.accessRole)))return 'Choose a campus instructor.';
+ if(input.unitId&&!records.some(r=>r.kind==='fleet'&&r.id===input.unitId&&r.campusId===student.campusId))return 'Choose a campus vehicle.';
+ return null;
+}
+export function draftPosted(student:R,draft:R){
+ return (student.sessions||[]).some((x:any)=>x.id==='draft-entry:'+draft.id&&x.historicalAllocation===true);
+}

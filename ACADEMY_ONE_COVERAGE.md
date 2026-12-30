@@ -275,7 +275,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/greensboro-class-a-cadence.ts` · greensboroClassroomTeachingDays, qualifyingClassroomMinutes, classroomBridgeStatus
 - `lib/group-plan.ts` · publishedRotationDays, closureConflict, blockCalendar, fullDayWindows, studentGroupWindows
 - `lib/growth.ts` · validGrowthDate, contactAvailability, partnershipQueue, validateGrowth, preserveGrowth, possibleDuplicate, referralBundle, linkReferralBundle, growthLinkProblem, sourcePerformance, dueGrowth
-- `lib/historical-allocation.ts` · intervalIssues, historicalEntry, historicalCorrection, historicalSplitCorrection, checkedInDailyActivities
+- `lib/historical-allocation.ts` · intervalIssues, historicalEntry, historicalCorrection, historicalSplitCorrection, checkedInDailyActivities, historicalDraftInput, historicalDraftProblem, draftPosted
 - `lib/historical-theory.ts` · historicalTheoryFor, historicalFacts, practiceCount, validHistoricalDate, academicReviewIssue, historicalExamIssue
 - `lib/innovation-analytics.ts` · innovationCounts, phaseOf
 - `lib/instructional-outbox.ts` · reviewInstruction, manualDay, comparisonCSV
@@ -308,7 +308,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/payroll-csv.ts` · payrollCsvCell
 - `lib/payroll-intervals.ts` · workIntervals, weeklyCampusMinutes
 - `lib/payroll-overtime.ts` · overtimeEstimate
-- `lib/polischool-audit.ts` · parseAttendanceAudit, attendanceAuditProblem, sourceAttendanceSummary, historicalCeilingIssue, historicalLedger
+- `lib/polischool-audit.ts` · parseAttendanceAudit, attendanceAuditProblem, sourceAttendanceSummary, studentRosterHourLabel, historicalCeilingIssue, historicalLedger
 - `lib/polischool-bridge.ts` · previewClassroom, classroomImportIssue, classroomWatchIssue, exchangeCSV, instructionalExchange
 - `lib/presentation-demo.ts` · sceneDurationMs, demoTimeToScene
 - `lib/process-form.ts` · formIssue, reviewFields, formData, applicationTemplate, applicationFields
