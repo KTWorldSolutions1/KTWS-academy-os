@@ -218,7 +218,7 @@ try{
   await page.getByLabel('Close notifications').click();
  }else{
   await page.getByLabel('Profile and appearance').click();await page.getByLabel('Appearance',{exact:true}).selectOption('outdoor');await page.keyboard.press('Escape');await snap('outdoor',390,844);
-  await page.locator('.sg-quick button').first().click();
+  await page.getByRole('region',{name:'Daily workflows'}).getByRole('button',{name:/^Attendance/}).click();
   await page.locator('.sg-tool').waitFor();
   await snap('attendance-check',390,844);
   await page.goBack();await page.locator('.sg-band').waitFor();
