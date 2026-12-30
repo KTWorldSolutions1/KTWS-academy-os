@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {DatabaseSync} from 'node:sqlite';
-import {roadGroupSession} from '../lib/road-group.ts';
+import {roadGroupSession,roadSaveConfirmed} from '../lib/road-group.ts';
 import {crewId,crewKind} from '../lib/field-crew.ts';
 import {historicalCorrection,historicalEntry} from '../lib/historical-allocation.ts';
 import {paperTrainingComparison,paperTrainingKind} from '../lib/paper-training.ts';
@@ -39,6 +39,8 @@ try{
  const corrected=await submit([correction]);assert.equal(corrected.status,200,JSON.stringify(corrected.body));assert.equal(corrected.body.records[0].minutes,25);assert.equal(corrected.body.records[0].timeCorrections[0].before.minutes,20);
  const batch=roadStudents.map((s,i)=>({...s,revision:1,sessions:[roadGroupSession({id:'interval-'+i,groupId:'trip-1',date,start:'12:05',end:'12:20',driver:i===0,instructor:ed,truck:green,notes:'Confirmed synthetic interval'})]}));
  const saved=await submit(batch);assert.equal(saved.status,200,JSON.stringify(saved.body));
+ assert.ok(roadSaveConfirmed(batch.map(s=>({studentId:s.id,sessionId:s.sessions[0].id})),'trip-1',saved.body));
+ assert.equal(roadSaveConfirmed(batch.map(s=>({studentId:s.id,sessionId:s.sessions[0].id})),'trip-1',{...saved.body,roadReceipt:null}),false);
  const fresh=await response(await send('/api/records',null,managerCookie));assert.equal(fresh.status,200);const roster=fresh.body.records.filter(r=>r.kind==='students'&&r.id.startsWith('road-'));
  assert.equal(roster.length,4);assert.equal(roster.filter(s=>s.sessions[0].studentOperatedVehicle).length,1);assert.equal(roster.filter(s=>s.sessions[0].mode==='Observation').length,3);assert.ok(roster.every(s=>s.sessions[0].hours===.25));
  assert.equal(fresh.body.records.find(r=>r.id==='active').status,'In progress');assert.equal(fresh.body.records.find(r=>r.id==='done').timeCorrections.length,1);
@@ -60,6 +62,26 @@ try{
  const exchange=instructionalExchange(afterImport,campusId,date,date);
  assert.equal(exchange.importedClassroom,1);assert.equal(exchange.fieldCount,4);assert.equal(exchange.turnCount,1);
  console.log('PASS authenticated classroom source import, instructor denial, server audit, duplicate denial, consolidated field export.');
+ // Returning graduate: compact append must not reopen graduation or change enrollment.
+ const legacyClass={id:'legacy-class',kind:'classes',campusId,name:'Legacy class',capacity:1,status:'Active'};
+ const graduate={...yardStudent,id:'returning-graduate',name:'Returning graduate',classId:legacyClass.id,status:'Graduated',targetTheory:50};
+ const passenger={...yardStudent,id:'passenger',name:'Passenger',classId:legacyClass.id,status:'Road'};
+ const supplemental={id:'supplemental-day',kind:'rotation-days',campusId,date,status:'Published',blocks:[{start:'12:45',end:'14:45',studentIds:[graduate.id]}]};
+ for(const row of [legacyClass,graduate,passenger,supplemental])db.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(row.id,row.kind,JSON.stringify(row),timestamp);
+ const compactEntries=[graduate,passenger].map((s,i)=>({studentId:s.id,revision:1,session:roadGroupSession({id:'compact-'+i,groupId:'supplemental-1',date,start:'13:00',end:'13:20',driver:i===0,instructor:ed,truck:green,notes:'Verified synthetic supplemental road instruction'})}));
+ const compact=body=>send('/api/records',{roadInterval:body},edCookie).then(response);
+ const compactBody={confirmed:true,groupId:'supplemental-1',entries:compactEntries};
+ const compactSaved=await compact(compactBody);assert.equal(compactSaved.status,200,JSON.stringify(compactSaved.body));
+ assert.ok(roadSaveConfirmed(compactEntries.map(e=>({studentId:e.studentId,sessionId:e.session.id})),'supplemental-1',compactSaved.body));
+ const persisted=(await response(await send('/api/records',null,managerCookie))).body.records;
+ assert.equal(persisted.find(r=>r.id===graduate.id).status,'Graduated');
+ assert.equal(persisted.find(r=>r.id===graduate.id).sessions[0].mode,'Student driving');
+ assert.equal(persisted.find(r=>r.id===passenger.id).sessions[0].mode,'Observation');
+ assert.equal(persisted.find(r=>r.id===legacyClass.id).revision,1);
+ assert.notEqual((await compact(compactBody)).status,200);
+ assert.equal((await compact({...compactBody,entries:compactEntries.map(e=>({...e,revision:2}))})).status,409);
+ console.log('PASS compact instructor road save, verified receipt, graduate preservation, and stale/duplicate denial.');
+
  // Independent truck assignments use the current campus date and never create student hours.
  const today=fieldClock(new Date().toISOString(),'America/New_York').date;
  const makeCrew=(truck,staff,phase,studentIds,status='Active')=>({id:crewId(campusId,truck.id,today),kind:crewKind,name:truck.name+' crew',campusId,date:today,unitId:truck.id,employeeId:staff.id,phase,studentIds,status});
