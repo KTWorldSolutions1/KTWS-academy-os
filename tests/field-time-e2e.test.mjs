@@ -112,6 +112,38 @@ try{
  assert.equal(checks.find(x=>x.id===yardCrew.id).status,'Ended');
  assert.equal(checks.find(x=>x.id===thirdCrew.body.records[0].id).status,'Active');
  assert.equal(checks.find(x=>x.id===yardStudent.id).sessions.length,0);
+ // Switching modes stays on the same active assignment and preserves actual student evidence.
+ const greenBefore=checks.find(x=>x.id===roadCrew.id);
+ const toYard={...greenBefore,phase:'Yard',roadDriverId:'',roadNotes:'',switchActivity:true};
+ assert.equal((await submit([{...toYard,switchActivity:undefined}],edCookie)).status,409);
+ assert.equal((await submit([{...toYard,studentIds:[yardStudent.id]}],edCookie)).status,409);
+ assert.equal((await submit([{...toYard,employeeId:manager.id}])).status,409);
+ const switched=await submit([toYard],edCookie);assert.equal(switched.status,200,JSON.stringify(switched.body));
+ const greenYard=switched.body.records[0];
+ assert.equal(greenYard.status,'Active');assert.equal(greenYard.phase,'Yard');
+ assert.deepEqual(greenYard.studentIds,greenBefore.studentIds);assert.equal(greenYard.employeeId,greenBefore.employeeId);
+ assert.deepEqual(greenYard.studentJoinedAt,greenBefore.studentJoinedAt);
+ assert.equal(greenYard.activitySwitches.at(-1).from,'Road');assert.equal(greenYard.activitySwitches.at(-1).to,'Yard');
+ assert.equal(greenYard.startedAt,greenYard.activitySwitches.at(-1).at);
+ assert.equal(greenYard.switchActivity,undefined);
+ assert.equal((await submit([toYard],edCookie)).status,409);
+ const greenTurn={...quick,id:'green-yard-turn',unitId:green.id,employeeId:ed.id};
+ const greenLive=await submit([greenTurn],edCookie);assert.equal(greenLive.status,200,JSON.stringify(greenLive.body));
+ const toRoad={...greenYard,phase:'Road',roadDriverId:'',roadNotes:'',switchActivity:true};
+ assert.equal((await submit([toRoad],edCookie)).status,409);
+ await new Promise(r=>setTimeout(r,15));
+ const endedGreen=await submit([{...greenLive.body.records[0],status:'Completed'}],edCookie);
+ assert.equal(endedGreen.status,200,JSON.stringify(endedGreen.body));
+ const switchedBack=await submit([toRoad],edCookie);assert.equal(switchedBack.status,200,JSON.stringify(switchedBack.body));
+ assert.equal(switchedBack.body.records[0].phase,'Road');
+ assert.equal(switchedBack.body.records[0].activitySwitches.length,2);
+ const afterSwitch=(await response(await send('/api/records',null,managerCookie))).body.records;
+ assert.equal(afterSwitch.find(x=>x.id===thirdCrew.body.records[0].id).status,'Active');
+ assert.equal(afterSwitch.find(x=>x.id===greenTurn.id).status,'Completed');
+ assert.deepEqual(afterSwitch.find(x=>x.id===yardStudent.id).sessions,checks.find(x=>x.id===yardStudent.id).sessions);
+ assert.ok(roadStudents.every(s=>JSON.stringify(afterSwitch.find(x=>x.id===s.id).sessions)===JSON.stringify(checks.find(x=>x.id===s.id).sessions)));
+ console.log('PASS explicit Yard/Road switch, active-turn and stale-write protection, roster and student history preservation.');
+
  const checkin={id:'student-duty:'+campusId+':'+classroom.id+':'+today,kind:'student-duty-days',name:'Daily presence check-in',campusId,studentId:classroom.id,date:today,status:'Present'};
  const presence=await submit([checkin]);assert.equal(presence.status,200,JSON.stringify(presence.body));assert.equal(presence.body.records[0].checkedBy,manager.email);
  assert.equal((await response(await send('/api/records',null,managerCookie))).body.records.find(x=>x.id===classroom.id).sessions.length,1);
