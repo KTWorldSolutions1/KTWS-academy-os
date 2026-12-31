@@ -456,6 +456,7 @@
     "tests/road-categories.test.mjs",
     "tests/role-previews.test.mjs",
     "tests/scenario-rules.test.mjs",
+    "tests/school-closure.test.mjs",
     "tests/school-transfers.test.mjs",
     "tests/session-overlaps.test.mjs",
     "tests/signature-browser.mjs",
@@ -50128,6 +50129,16 @@
    "name": "calendarEntries"
   },
   {
+   "file": "lib/school-closure.ts",
+   "line": 10,
+   "name": "closureTrainingEntryProblem"
+  },
+  {
+   "file": "lib/school-closure.ts",
+   "line": 25,
+   "name": "closureScheduleChanges"
+  },
+  {
    "file": "lib/school-knowledge.ts",
    "line": 7,
    "name": "validateSchoolKnowledge"
@@ -51213,6 +51224,7 @@
   "tests/roster-import.test.mjs",
   "tests/safety-incidents.test.mjs",
   "tests/scenario-rules.test.mjs",
+  "tests/school-closure.test.mjs",
   "tests/school-knowledge.test.mjs",
   "tests/school-transfers.test.mjs",
   "tests/sensitive-read-access.test.mjs",
