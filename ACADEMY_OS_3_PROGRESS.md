@@ -223,3 +223,13 @@ Dependency recovery used the already-installed `nexus-work/node_modules` from th
 The manual repair uses existing `training-assignments`, `yard-turns`, fleet and role policies. Planned/confirmed same-day Yard assignments appear in arrivals. Import writes only queue entries linked by `trainingAssignmentId`; repeat imports are suppressed. Add Student writes a single queue record, never attendance or training hours. Existing supplemental-trained graduate eligibility is retained. Sync invokes the established server-backed refresh.
 
 Browser smoke was attempted with bounded waits. It failed before reaching Yard Turns while waiting for the unrelated Teaching Today region. Do not treat that as a Yard failure or as a passed UI acceptance. Broad `npm test` is running; record final result below. No production deployment yet. The production release must pass PR checks and the established Cloudflare workflow. Multi-truck concurrent sessions, timers, drag/drop and full operational integrations remain outside this immediate patch.
+
+## 2026-12-31 · Project Stability production checkpoint
+
+Production health reports bd0ffe9b17b4079bada9a534d06898ed050129c7. PR #169 is merged. Its automatic release deployed that exact SHA, but stable asset verification initially failed on a transient/mixed signature CSS asset. A new read-only check against a local production-SHA build passed 6 assets, 17 routes and 5 anonymous-denial endpoints. The failed workflow verification job is being rerun; confirm its final result.
+
+A current remote D1 time-travel bookmark was obtained read-only. No production data was modified. A narrow read found Naseem Moulden's current student status as On hold. The requested Graduated/Active/off-hold/supplemental/DMV state has not been applied because canonical hold fields, audit history and promotion rules need review. Targeted December 30 data includes Yard/Excused/0-hour records. Full roster reconciliation is not yet complete. Preserve historical training evidence and do not fabricate hours.
+
+See PROJECT_STABILITY_PROGRESS.md for repository inventory, release evidence, outstanding acceptance domains and exact continuation sequence.
+
+Follow-up: production release workflow 52800794815 completed successfully after rerunning the asset verification. Current release identity remains bd0ffe9b17b4079bada9a534d06898ed050129c7. Exact public build asset comparison is green. Authenticated operational Yard functionality is not yet accepted.
