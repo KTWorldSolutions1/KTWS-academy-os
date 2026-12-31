@@ -1,6 +1,16 @@
 import {activeSessions,type RecordData} from './training.ts';
 export const attendanceLocations=['Classroom','Yard','Road','All students'] as const;
-export function attendanceRoster(students:RecordData[],location:string){return students.filter(s=>s.kind==='students'&&!['Graduated','Suspended','On hold','On Hold','Withdrawn','Enrollment pending'].includes(s.status)&&(location==='All students'||s.status===location||(location==='Classroom'&&['Enrolled','Waiting for permit'].includes(s.status))));}
+export function attendanceRoster(students:RecordData[],location:string,scheduledStudentIds:ReadonlySet<string>=new Set()){return students.filter(s=>{
+ if(s.kind!=='students'||s.academicStatus==='Withdrawn'||s.status==='Enrollment pending')return false;
+ const legacyHold=['On hold','On Hold'].includes(s.status);
+ const held=s.holdStatus?s.holdStatus==='On Hold':legacyHold;
+ const inactive=s.operationalStatus?['Inactive','Suspended'].includes(s.operationalStatus):['Withdrawn','Suspended'].includes(s.status);
+ if(held||inactive)return false;
+ const scheduled=scheduledStudentIds.has(s.id);
+ const graduate=s.academicStatus?s.academicStatus==='Graduated':s.status==='Graduated';
+ if(graduate&&(!scheduled||s.supplementalTrainingEligible===false))return false;
+ return scheduled||location==='All students'||s.status===location||(location==='Classroom'&&['Enrolled','Waiting for permit'].includes(s.status));
+});}
 export function attendancePhase(student:RecordData,location:string,override?:string){return override|| (location==='All students'?(['Classroom','Yard','Road'].includes(student.status)?student.status:['Enrolled','Waiting for permit'].includes(student.status)?'Classroom':''):location);}
 
 /** Daily attendance must be explicitly marked; a blank is never an absence. */
@@ -70,7 +80,7 @@ export function attendanceChangeProblem(student:RecordData,prior:RecordData|unde
  const previous=prior?.sessions||[];
  const added=(student.sessions||[]).slice(previous.length);
  if(!added.length)return null;
- if(['Suspended','On hold','On Hold'].includes(student.status)&&added.some(x=>!x.correctionOf&&!(x.historicalAllocation&&x.historicalReplacementOf&&added.some(v=>v.attendance==='Voided'&&v.correctionOf===x.historicalReplacementOf))&&attended(x)))return 'Resolve the enrollment hold before recording new training.';
+ if((student.holdStatus==='On Hold'||(!student.holdStatus&&['Suspended','On hold','On Hold'].includes(student.status)))&&added.some(x=>!x.correctionOf&&!(x.historicalAllocation&&x.historicalReplacementOf&&added.some(v=>v.attendance==='Voided'&&v.correctionOf===x.historicalReplacementOf))&&attended(x)))return 'Resolve the enrollment hold before recording new training.';
  if((student.status==='Enrollment pending'||prior?.status==='Enrollment pending')&&added.some(attended))return 'Confirm enrollment before recording attended hours.';
  const ids=new Set(previous.map((r:any)=>r.id).filter(Boolean));
  const current=new Map(activeSessions(prior||{...student,sessions:[]}).filter((r:any)=>r.id).map((r:any)=>[r.id,r] as const));

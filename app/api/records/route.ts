@@ -28,7 +28,7 @@ import {roadGroupIssue,roadGroupSource,roadGroupWatchIssue} from '../../../lib/r
 import {campusWorkflowChange,campusWorkflowKinds} from '../../../lib/campus-workflows';
 import {getWorkspaceAccess,canWrite,canRead,projectRecord} from '../../../lib/workspace-access';
 import {database} from '../../../lib/storage';
-import {academicReviewIssue,historicalExamIssue} from '../../../lib/historical-theory';
+import {academicReviewIssue,historicalExamIssue,historicalFacts} from '../../../lib/historical-theory';
 import {needsTheoryTarget,instructionHours,validateRecord,preserveHistory,today,RecordData as R} from '../../../lib/training';
 import {validateAdmissions,appointmentConflict,classRoster,enrollmentChecks} from '../../../lib/admissions';
 export const dynamic='force-dynamic';
@@ -331,6 +331,14 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
    (String(x.email||'').toLowerCase()===loginEmail||x.ownerTimeClockEmail===loginEmail))){
    return Response.json({error:'This login already belongs to another employee time-clock profile.'},{status:409});
   }
+ }
+ if(r.kind==='students'&&old&&['academicStatus','operationalStatus','holdStatus','dmvTestingStatus','supplementalTrainingEligible'].some(k=>JSON.stringify(r[k]??null)!==JSON.stringify(old[k]??null))&&!['Owner','Regional admin','Campus manager'].includes(access.role))return Response.json({error:'Only campus management may change independent student lifecycle controls.'},{status:403});
+ if(r.kind==='students'&&old){
+  const allowed={academicStatus:['Applicant','In progress','Graduated','Withdrawn'],operationalStatus:['Active','Inactive','Review required'],holdStatus:['Off Hold','On Hold'],dmvTestingStatus:['Not recorded','Eligible for DMV testing','Scheduled','Partial pass','Passed','Failed','Retest required','CDL issued']};
+  for(const [field,values] of Object.entries(allowed))if(r[field]!=null&&!values.includes(r[field]))return Response.json({error:'Select a supported '+field+' value.'},{status:400});
+  if(r.supplementalTrainingEligible!=null&&typeof r.supplementalTrainingEligible!=='boolean')return Response.json({error:'Supplemental training eligibility must be explicitly selected.'},{status:400});
+  const alreadyGraduated=old.status==='Graduated'||old.academicStatus==='Graduated'||decisionFor(proposed,r,'School graduation')?.next==='Graduated'||historicalFacts(r,proposed).some(x=>x.category==='School graduation certificate');
+  if(r.academicStatus==='Graduated'&&!alreadyGraduated)return Response.json({error:'Use the graduation evidence workflow before setting academic status to Graduated.'},{status:409});
  }
  if(r.kind==='students'&&r.yardClearance!==old?.yardClearance&&!['Owner','Regional admin','Campus manager'].includes(access.role))return Response.json({error:'Only school management can record drug-screen clearance for yard eligibility.'},{status:403});if(old&&r.kind==='staff-unavailability')return Response.json({error:'Staff availability entries are permanent history. Create a separate restored entry instead of editing.'},{status:403});
  if(r.kind==='shifts'){
