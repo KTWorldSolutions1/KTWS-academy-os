@@ -1335,5 +1335,3 @@ button:focus-visible,a:focus-visible{outline:2px solid #68ccff}
 .tuition-summary>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;padding-block:3px}
 .tuition-summary b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .tuition-summary small{display:block;margin-top:6px}
-
-@media(max-width:340px){.trainingcenter .trainingtabs{margin-bottom:10px}.trainingcenter .trainingcontrols{gap:7px;margin-bottom:10px}.trainingcenter .trainingcontrols label{min-width:0;flex:1 1 calc(50% - 4px);gap:4px;font-size:11px}.trainingcenter .trainingcontrols label:last-child{flex:1 1 100%}.trainingcenter .boardintro{gap:8px;margin:6px 0 12px}.trainingcenter .boardintro p{line-height:1.4}.trainingcenter .dailycard{padding:12px}}
