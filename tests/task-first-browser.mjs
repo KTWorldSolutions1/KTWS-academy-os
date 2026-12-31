@@ -17,7 +17,7 @@ export async function taskFirst(ctx,origin){
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
   const first=roster.locator('.attendancebuttons button').first();
   const box=await first.boundingBox();
-  const layout=await page.evaluate(()=>Object.fromEntries(['.trainingcenter','.trainingtabs','.trainingcontrols','.boardintro','.dailyroster','.dailycard','.attendancebuttons'].map(selector=>{const e=document.querySelector(selector),r=e?.getBoundingClientRect(),s=e&&getComputedStyle(e);return [selector,e?{y:r.y,height:r.height,display:s.display,marginTop:s.marginTop,marginBottom:s.marginBottom,padding:s.padding,gap:s.gap}:null]})));
+  const layout=await page.evaluate(()=>Object.fromEntries(['.trainingcenter','.attendance-switch','.trainingcontrols','.attendance-toolbar','.attendance-actions','.attendance-actions details','.attendance-save','.dailyroster','.dailycard','.attendancebuttons'].map(selector=>{const e=document.querySelector(selector),r=e?.getBoundingClientRect(),s=e&&getComputedStyle(e);return [selector,e?{y:r.y,height:r.height,display:s.display,marginTop:s.marginTop,marginBottom:s.marginBottom,padding:s.padding,gap:s.gap}:null]})));
   assert.ok(box.y+box.height<=height-(width<950?60:0),width+' status '+JSON.stringify({box,layout,innerWidth:await page.evaluate(()=>innerWidth)}));
   assert.ok((await save.boundingBox()).y<height-100);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+' overflow');
