@@ -25,8 +25,11 @@ export function dutyChange(r:R,old:R|undefined,records:R[],role:string,actor:str
  const legacyHold=['On hold','On Hold'].includes(s.status);
  const held=s.holdStatus?s.holdStatus==='On Hold':legacyHold;
  const inactive=s.operationalStatus?['Inactive','Suspended'].includes(s.operationalStatus):['Withdrawn','Suspended'].includes(s.status);
+ const graduated=s.academicStatus?s.academicStatus==='Graduated':s.status==='Graduated';
+ const supplemental=typeof s.supplementalTrainingEligible==='boolean'?s.supplementalTrainingEligible:graduated&&!held;
+ const manuallyEligibleGraduate=graduated&&supplemental&&!held&&!inactive;
  const windows=dutyWindows(s,records,r.date);
- if(r.status!=='Present'||r.date>current||r.date<current&&!historical||s.startDate&&s.startDate>r.date||!windows.length||held||inactive||s.academicStatus==='Withdrawn'||s.status==='Enrollment pending')throw Error('Only an eligible student may be checked in. Historical presence requires management confirmation and a source note.');
+ if(r.status!=='Present'||r.date>current||r.date<current&&!historical||s.startDate&&s.startDate>r.date||(!windows.length&&!(historical&&manuallyEligibleGraduate))||held||inactive||s.academicStatus==='Withdrawn'||s.status==='Enrollment pending')throw Error('Only an eligible student may be checked in. Historical presence requires management confirmation and a source note.');
  if(r.date===current)return {id:r.id,kind:dutyKind,name:'Daily presence check-in',campusId:r.campusId,studentId:r.studentId,date:r.date,status:'Present',windows,checkedAt:now,checkedBy:actor,employeeId:r.employeeId||undefined};
  return {id:r.id,kind:dutyKind,name:'Management-reconciled student presence',campusId:r.campusId,studentId:r.studentId,date:r.date,status:'Present',windows,reconciliationSource,recordedAt:now,recordedBy:actor};
 }
