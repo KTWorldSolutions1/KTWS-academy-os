@@ -13,6 +13,7 @@ import {campusTimeZone} from '../lib/communication-policy';
 import {studentGroupWindows,validCalendarDay} from '../lib/group-plan';
 import {attendanceLocations,attendanceRoster,attendancePhase,drivingTimeSummary} from '../lib/attendance';
 import {studentLifecycle} from '../lib/student-lifecycle';
+import {campusClosedFor} from '../lib/school-closure';
 import {trainingManeuvers} from '../lib/campus-workflows';
 import ClassroomCurriculum from './classroom-curriculum';
 import {useMemo,useState} from 'react';
@@ -49,7 +50,8 @@ const windows=useMemo(()=>{
 const scheduledStudentIds=new Set([...windows.entries()].filter(([,entries])=>entries.length>0).map(([studentId])=>studentId));
 for(const id of manualRosterIds)scheduledStudentIds.add(id);
 const manualGraduateCandidates=records.filter(s=>s.kind==='students'&&(!campusScope||s.campusId===campusScope)&&studentLifecycle(s,records).graduated&&studentLifecycle(s,records).supplementalTrainingEligible&&studentLifecycle(s,records).holdStatus==='Off Hold'&&studentLifecycle(s,records).operationalStatus==='Active'&&!manualRosterIds.has(s.id)).sort((a,b)=>a.name.localeCompare(b.name));
-const dailyRoster=attendanceRoster(roster,location,scheduledStudentIds);
+const closedCampuses=records.filter(r=>r.kind==='closures'&&r.status==='Confirmed'&&r.startDate<=day&&day<=r.endDate).map(r=>records.find(c=>c.kind==='campuses'&&c.id===r.campusId)?.name||'Selected campus');
+const dailyRoster=attendanceRoster(roster,location,scheduledStudentIds).filter(s=>!campusClosedFor(records,s.campusId,day));
 const shown=dailyRoster.filter(s=>(!scheduled||windows.get(s.id)?.length)&&[s.name,s.studentNumber,s.id,s.cohort].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
 const weekly=roster.filter(s=>[s.name,s.studentNumber,s.id,s.cohort].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
 const pending=dailyRoster.filter(s=>drafts[s.id]);
@@ -148,7 +150,7 @@ return <div className="trainingcenter" data-unsaved-attendance={!!pending.length
  setDay(date);
  if(student){if(!pending.length)setLocation('All students');search(student.name);onlyScheduled(false);setBulkReady(false);setView('Daily board')}
 }}/>}
-{view==='Daily board'?<><div className="attendance-toolbar"><div className="attendance-actions">
+{view==='Daily board'?<>{closedCampuses.length>0&&<p className="notice" role="status"><b>Campus Closed — Non-Instructional.</b> {closedCampuses.join(', ')} · {day}. No student absence or instructional hours are recorded for a confirmed closure.</p>}<div className="attendance-toolbar"><div className="attendance-actions">
 <label><input type="checkbox" checked={scheduled} onChange={e=>{onlyScheduled(e.target.checked);setBulkReady(false)}}/> Scheduled only</label>
 {!demo&&shown.length>0&&['Classroom','Yard'].includes(location)&&shown.every(s=>currentDay(s)&&!manualRosterIds.has(s.id))&&<button className="primary" disabled={busy||readOnly} onClick={()=>void checkInStudents(shown,true)}>Check in visible students ({shown.filter(s=>!checkedIn(s)).length})</button>}{!demo&&!readOnly&&['Owner','Regional admin','Campus manager','Instructor'].includes(role)&&manualGraduateCandidates.length>0&&<details className="manual-roster-add"><summary>Add a returning graduate</summary><div className="manual-roster-add-controls"><label><span>Returning graduate</span><select aria-label="Returning graduate" value={manualStudentId} onChange={e=>setManualStudentId(e.target.value)}><option value="">Select student</option>{manualGraduateCandidates.map(s=><option key={s.id} value={s.id}>{s.name} • {s.cohort||s.campusId}</option>)}</select></label><button type="button" disabled={!manualStudentId||busy} onClick={()=>{setManualRosterIds(previous=>new Set([...previous,manualStudentId]));setManualStudentId('');setMessage('Returning graduate added to this attendance roster. Record only actual attendance and supported training.');}}>Add to attendance</button></div></details>}
 <details><summary>Bulk attendance</summary>

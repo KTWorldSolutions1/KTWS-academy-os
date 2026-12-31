@@ -92,7 +92,7 @@ export function calendarEntries(records:R[],year:number,month:number):CalendarEn
    }
   }else if(r.kind==='announcements'&&r.status==='Published')add(r,r.startDate,r.name,'Announcement');
   else if(r.kind==='classes'){add(r,r.startDate,r.name+' starts','Class start');add(r,r.endDate,r.name+' ends','Class end');}
-  else if(r.kind==='appointments'||r.kind==='schedules')add(r,r.date,r.name,'Appointment');
+  else if(r.kind==='appointments'||r.kind==='schedules'||r.kind==='test-bookings')add(r,r.date,r.name,'Appointment');
   else if(r.kind==='tasks'&&!['Complete','Cancelled'].includes(r.status))add(r,r.due,r.name,'Task');
   else if(r.kind==='students'&&r.dob){
    const md=monthDay(r.dob);
