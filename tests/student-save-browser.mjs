@@ -19,7 +19,10 @@ export async function studentSave(ctx,origin,dir,password){
  const status=modal.getByLabel('Status',{exact:true});
  const hours=modal.getByLabel(/Reported classroom/);
  const fields={campusId:'north',classId:'save-class',name:'Fictional Save',studentNumber:'FIC110',email:'edited11@example.test',phone:'3365550110',address:'11 Example St',city:'Greensboro',state:'NC',zip:'27401',program:'Class A - Winter',cohort:'Fictional winter cohort',fundingType:'Cash',registrationStatus:'Enrolled',reportedClassroomHours:45.75,yardClearance:'Not cleared',owner:'Example Staff',sponsor:'Self',tuition:'4000',targetTheory:'51',targetYard:'51',targetRoad:'61',targetRoadDriving:'21',targetRoadObservation:'40',targetNightDriving:'3'};
- const labels=modal.locator('.formgrid label');
+ // Keep the legacy student-profile assertions scoped to the main profile
+ // fields. Management-only lifecycle controls are intentionally in a separate
+ // fieldset and have their own API/roster regression coverage.
+ const labels=modal.locator(':scope > .formgrid label');
  await modal.getByLabel('Name / title').fill(fields.name);
  const keys=['campusId','studentNumber','email','phone','address','city','state','zip','program','classId','cohort','fundingType','registrationStatus','reportedClassroomHours','yardClearance','owner','sponsor','tuition','targetTheory','targetYard','targetRoad','targetRoadDriving','targetRoadObservation','targetNightDriving'];
  assert.equal(await labels.count(),keys.length);

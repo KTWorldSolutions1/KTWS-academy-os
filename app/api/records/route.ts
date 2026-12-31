@@ -292,7 +292,7 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
   if(JSON.stringify(r.sessions||[])!==JSON.stringify(old?.sessions||[])||JSON.stringify(r.evaluations||[])!==JSON.stringify(old?.evaluations||[])||JSON.stringify(r.assessments||[])!==JSON.stringify(old?.assessments||[]))return Response.json({error:'Enrollment cannot create or change instructional evidence.'},{status:403});
  }
  if(r.kind===dutyRestKind){if(list.length!==1)return Response.json({error:"Review one student rest log at a time."},{status:409});try{r=dutyRestChange(r,old,current,access.role,access.user.email,now)}catch(e:any){return Response.json({error:e.message},{status:409})}}
- if(r.kind===dutyKind){try{r=dutyChange({...r,employeeId:access.employeeId},old,current,access.role,access.user.email,now)}catch(e:any){return Response.json({error:e.message},{status:409})}}
+ if(r.kind===dutyKind){if(!campusAllowed(access.role,access.campusIds,r,current))return Response.json({error:'This student is outside your campus access.'},{status:403});try{r=dutyChange({...r,employeeId:access.employeeId},old,current,access.role,access.user.email,now)}catch(e:any){return Response.json({error:e.message},{status:409})}}
  if(r.kind===attendanceAuditKind){const issue=attendanceAuditProblem(r,old,proposed);if(issue)return Response.json({error:issue},{status:400});r={id:r.id,kind:r.kind,name:'PoliSchool attendance snapshot',status:r.status,campusId:r.campusId,studentId:r.studentId,source:r.source,asOf:r.asOf,sourceAttended:r.sourceAttended,sourceOffered:r.sourceOffered,sourceNotes:r.sourceNotes,...(r.sourceReportedAttended!=null?{sourceReportedAttended:r.sourceReportedAttended,sourceReportedOffered:r.sourceReportedOffered}:{}),auditedAt:now,auditedBy:access.user.email};}if(r.kind===contactKind){const issue=programContactProblem(r,old,proposed,today());if(issue)return Response.json({error:issue},{status:400});r=r.status==='Voided'?{id:r.id,kind:r.kind,name:'Texas program contact correction',status:r.status,campusId:r.campusId,studentId:r.studentId,correctionOf:r.correctionOf,notes:r.notes,reviewedAt:now,reviewedBy:access.user.email}:{id:r.id,kind:r.kind,name:'Texas program contact hours',status:r.status,campusId:r.campusId,studentId:r.studentId,category:r.category,date:r.date,start:r.start,end:r.end,breakMinutes:r.breakMinutes,hours:r.hours,notes:r.notes,reviewedAt:now,reviewedBy:access.user.email};}if(closureConflict(r,old,[...current,...list]))return Response.json({error:'Campus closed. Review the campus calendar.'},{status:409});
  if(r.kind==='rotation-days'){
   if(!campusAllowed(access.role,access.campusIds,r,current))return Response.json({error:'Outside campus scope.'},{status:403});
@@ -331,6 +331,15 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
    (String(x.email||'').toLowerCase()===loginEmail||x.ownerTimeClockEmail===loginEmail))){
    return Response.json({error:'This login already belongs to another employee time-clock profile.'},{status:409});
   }
+ }
+ const lifecycleChanged=r.kind==='students'&&old&&['academicStatus','operationalStatus','holdStatus','dmvTestingStatus','supplementalTrainingEligible'].some(k=>JSON.stringify(r[k]??null)!==JSON.stringify(old[k]??null));
+ if(lifecycleChanged&&!['Owner','Regional admin','Campus manager'].includes(access.role))return Response.json({error:'Only campus management may change independent student lifecycle controls.'},{status:403});
+ if(lifecycleChanged&&String(r.lifecycleStatusReason||'').trim().length<12)return Response.json({error:'Lifecycle changes require a documented management reason of at least 12 characters.'},{status:400});
+ if(r.kind==='students'&&old){
+  const allowed={academicStatus:['Applicant','In progress','Graduated','Withdrawn'],operationalStatus:['Active','Inactive','Review required'],holdStatus:['Off Hold','On Hold'],dmvTestingStatus:['Not recorded','Eligible for DMV testing','Scheduled','Partial pass','Passed','Failed','Retest required','CDL issued']};
+  for(const [field,values] of Object.entries(allowed))if(r[field]!=null&&!values.includes(r[field]))return Response.json({error:'Select a supported '+field+' value.'},{status:400});
+  if(r.supplementalTrainingEligible!=null&&typeof r.supplementalTrainingEligible!=='boolean')return Response.json({error:'Supplemental training eligibility must be explicitly selected.'},{status:400});
+  if(lifecycleChanged)r.lifecycleStatusReason=String(r.lifecycleStatusReason).trim().slice(0,1000);
  }
  if(r.kind==='students'&&r.yardClearance!==old?.yardClearance&&!['Owner','Regional admin','Campus manager'].includes(access.role))return Response.json({error:'Only school management can record drug-screen clearance for yard eligibility.'},{status:403});if(old&&r.kind==='staff-unavailability')return Response.json({error:'Staff availability entries are permanent history. Create a separate restored entry instead of editing.'},{status:403});
  if(r.kind==='shifts'){

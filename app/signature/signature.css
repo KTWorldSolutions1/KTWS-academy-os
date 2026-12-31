@@ -433,6 +433,7 @@ body:has(.sg-shell) .accountbar{display:none}
  .sg .sg-tool .task-content:has(.trainingcenter) .campusbar label{font-size:12px}
  .sg .sg-tool .trainingcenter .attendance-actions summary{padding:0}
 }
+@media(max-width:340px){.sg .sg-tool .trainingcenter .dailycard{padding:4px 8px;gap:2px}.sg .sg-tool .trainingcenter .dailycard .dailyname{gap:2px}.sg .sg-tool .trainingcenter .dailycard .dailyname h3{font-size:14px;line-height:1.2}.sg .sg-tool .trainingcenter .dailycard .dailyname small{font-size:11px;line-height:1.2}}
 .sg .task-secondary>summary,.sg .sg-staff-start>details>summary{cursor:pointer;color:var(--blue);font-weight:600;padding-block:10px}
 .sg .sg-staff-start:has(>details:not([open])){display:block;margin:0;padding:0 var(--workspace-gutter)}
 .sg .sg-main .sg-band{padding:12px 18px;min-height:0}

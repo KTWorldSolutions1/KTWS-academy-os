@@ -17,11 +17,18 @@ export async function taskFirst(ctx,origin){
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
   const first=roster.locator('.attendancebuttons button').first();
   const box=await first.boundingBox();
-  assert.ok(box.y+box.height<=height-(width<950?60:0),width+' status '+JSON.stringify(box));
+  const layout=await page.evaluate(()=>{const parts=Object.fromEntries(['.trainingcenter','.attendance-switch','.trainingcontrols','.attendance-toolbar','.attendance-actions','.attendance-actions details','.attendance-save','.dailyroster','.dailycard','.attendancebuttons'].map(selector=>{const e=document.querySelector(selector),r=e?.getBoundingClientRect(),s=e&&getComputedStyle(e);return [selector,e?{y:r.y,height:r.height,display:s.display,marginTop:s.marginTop,marginBottom:s.marginBottom,padding:s.padding,gap:s.gap}:null]}));const actions=document.querySelector('.attendance-actions');parts.actionChildren=actions?[...actions.children].map(e=>({tag:e.tagName,className:e.className,text:e.textContent.trim().slice(0,90),rect:e.getBoundingClientRect().toJSON(),display:getComputedStyle(e).display})):null;return parts});
+  assert.ok(box.y+box.height<=height-(width<950?60:0),width+' status '+JSON.stringify({box,layout,innerWidth:await page.evaluate(()=>innerWidth)}));
   assert.ok((await save.boundingBox()).y<height-100);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+' overflow');
  }
  await page.setViewportSize({width:390,height:844});
+ const returning=page.locator('.manual-roster-add');
+ await returning.locator('summary').tap();
+ await page.getByLabel('Returning graduate',{exact:true}).selectOption('s1');
+ await returning.getByRole('button',{name:'Add to attendance'}).tap();
+ await roster.getByText('Avery Brooks',{exact:true}).waitFor();
+ assert.equal(await roster.getByText('Avery Brooks',{exact:true}).count(),1);
  assert.equal(await page.locator('.trainingcontrols input[type=date]').inputValue(),'2026-12-28');
  await page.getByLabel('Scheduled only').check();
  assert.equal(await roster.getByText('June Franklin',{exact:true}).count(),1);
