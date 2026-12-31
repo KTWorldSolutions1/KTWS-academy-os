@@ -56,6 +56,7 @@ import {deskUpdate} from '../../../lib/desk-checks';
 import {visitIssue,reviewIssue} from '../../../lib/admission-followup';
 import {assignmentIssue} from '../../../lib/assignment-workflow';
 import {validateCalendarRecord} from '../../../lib/school-calendar';
+import {campusClosedFor,closureScheduleChanges,closureTrainingEntryProblem} from '../../../lib/school-closure';
 import {validateDailyReview} from '../../../lib/driver-training-plan';
 import {chargeLinkIssue,invoiceIssue,linkedInvoiceIssue} from '../../../lib/funding-invoices';
 import {validateSchoolKnowledge,canViewSchoolKnowledge} from '../../../lib/school-knowledge';
@@ -292,7 +293,7 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
   if(JSON.stringify(r.sessions||[])!==JSON.stringify(old?.sessions||[])||JSON.stringify(r.evaluations||[])!==JSON.stringify(old?.evaluations||[])||JSON.stringify(r.assessments||[])!==JSON.stringify(old?.assessments||[]))return Response.json({error:'Enrollment cannot create or change instructional evidence.'},{status:403});
  }
  if(r.kind===dutyRestKind){if(list.length!==1)return Response.json({error:"Review one student rest log at a time."},{status:409});try{r=dutyRestChange(r,old,current,access.role,access.user.email,now)}catch(e:any){return Response.json({error:e.message},{status:409})}}
- if(r.kind===dutyKind){if(!campusAllowed(access.role,access.campusIds,r,current))return Response.json({error:'This student is outside your campus access.'},{status:403});try{r=dutyChange({...r,employeeId:access.employeeId},old,current,access.role,access.user.email,now)}catch(e:any){return Response.json({error:e.message},{status:409})}}
+ if(r.kind===dutyKind){if(!campusAllowed(access.role,access.campusIds,r,current))return Response.json({error:'This student is outside your campus access.'},{status:403});if(campusClosedFor(current,r.campusId,r.date))return Response.json({error:'Campus Closed — Non-Instructional. No attendance or hours may be recorded.'},{status:409});try{r=dutyChange({...r,employeeId:access.employeeId},old,current,access.role,access.user.email,now)}catch(e:any){return Response.json({error:e.message},{status:409})}}
  if(r.kind===attendanceAuditKind){const issue=attendanceAuditProblem(r,old,proposed);if(issue)return Response.json({error:issue},{status:400});r={id:r.id,kind:r.kind,name:'PoliSchool attendance snapshot',status:r.status,campusId:r.campusId,studentId:r.studentId,source:r.source,asOf:r.asOf,sourceAttended:r.sourceAttended,sourceOffered:r.sourceOffered,sourceNotes:r.sourceNotes,...(r.sourceReportedAttended!=null?{sourceReportedAttended:r.sourceReportedAttended,sourceReportedOffered:r.sourceReportedOffered}:{}),auditedAt:now,auditedBy:access.user.email};}if(r.kind===contactKind){const issue=programContactProblem(r,old,proposed,today());if(issue)return Response.json({error:issue},{status:400});r=r.status==='Voided'?{id:r.id,kind:r.kind,name:'Texas program contact correction',status:r.status,campusId:r.campusId,studentId:r.studentId,correctionOf:r.correctionOf,notes:r.notes,reviewedAt:now,reviewedBy:access.user.email}:{id:r.id,kind:r.kind,name:'Texas program contact hours',status:r.status,campusId:r.campusId,studentId:r.studentId,category:r.category,date:r.date,start:r.start,end:r.end,breakMinutes:r.breakMinutes,hours:r.hours,notes:r.notes,reviewedAt:now,reviewedBy:access.user.email};}if(closureConflict(r,old,[...current,...list]))return Response.json({error:'Campus closed. Review the campus calendar.'},{status:409});
  if(r.kind==='rotation-days'){
   if(!campusAllowed(access.role,access.campusIds,r,current))return Response.json({error:'Outside campus scope.'},{status:403});
@@ -558,6 +559,7 @@ if(r.kind==='employment-offers'){
  }
 if(r.kind==='students'){
   if((r.sessions?.length||0)>(old?.sessions?.length||0)){
+   const closureIssue=closureTrainingEntryProblem(r,old,proposed);if(closureIssue)return Response.json({error:closureIssue},{status:409});
    if(!posting&&r.sessions.slice(old?.sessions?.length||0).some((x:any)=>x.watchId||String(x.id).startsWith('watch:')))return Response.json({error:'Use the verified Digital Log transfer.'},{status:403});
    if(!trainingWriter(access.role))return Response.json({error:'Attendance requires instructional write access.'},{status:403});
    const additions=r.sessions.slice(old?.sessions?.length||0);
@@ -678,6 +680,14 @@ if(r.kind==='students'){
  if(modernClash)return Response.json({error:'The assigned student or truck already has a lesson on the Daily Training Plan.'},{status:409});
  const clash=merged().find(x=>x.kind==='schedules'&&x.id!==r.id&&x.status==='Scheduled'&&x.date===r.date&&x.start<r.end&&x.end>r.start&&((x.unitId&&x.unitId===r.unitId)||x.studentId===r.studentId||x.instructor===r.instructor));if(clash)return Response.json({error:'Training schedule conflict with '+clash.name},{status:409});}
  if(r.kind==='leads'&&r.status==='Enrolled'&&!merged().some(x=>x.kind==='students'&&x.id===r.studentId&&x.sourceLead===r.id))return Response.json({error:'Use the enrollment workflow to create and link the student record.'},{status:400});if(r.kind==='enrollments'&&r.status==='Enrolled'){const cls=merged().find(c=>c.id===r.classId&&c.kind==='classes');if(!cls||!['Open for enrollment','In progress'].includes(cls.status))return Response.json({error:'This class is not open for enrollment.'},{status:400});if(['Agency sponsorship','Employer sponsorship'].includes(r.fundingMethod)&&!merged().some(x=>x.kind==='funding'&&x.id===r.sponsorId))return Response.json({error:'Select the funding agency or employer.'},{status:400});if(r.fundingMethod==='Pending authorization')return Response.json({error:'Resolve funding authorization before confirming enrollment.'},{status:400});if(!enrollmentChecks.every(k=>r.checks?.[k]))return Response.json({error:'Complete the enrollment review checklist.'},{status:400});if(Number(r.deposit||0)>Number(r.tuition||0)||Number(r.deposit||0)<0)return Response.json({error:'Deposit cannot exceed tuition.'},{status:400});if(!merged().some(s=>s.kind==='students'&&s.id===r.studentId&&s.classId===r.classId))return Response.json({error:'Enrollment must include its student record and selected class.'},{status:400});}
+ }
+ // Confirmed closures atomically cancel scheduled instructional blocks.
+ // Completed evidence is immutable; DMV bookings stay scheduled and receive
+ // a management-review marker instead of an assumed cancellation.
+ for(const closure of updates.filter(r=>r.kind==='closures'&&r.status==='Confirmed')){
+  const changes=closureScheduleChanges(closure,merged(),access.user.email,now);
+  if(changes.length>240)return Response.json({error:'This closure affects more than 240 schedule items. Narrow the dates or ask an administrator to review the schedule before confirming.'},{status:409});
+  for(const changed of changes)if(!updates.some(r=>r.id===changed.id))updates.push(changed);
  }
  for(const r of merged()){const p=growthLinkProblem(r,merged());if(p)return Response.json({error:p},{status:400});}
  for(const contract of updates.filter(r=>r.kind==='contracts'&&r.status==='Completed')){const old=current.find(r=>r.id===contract.id);if(old?.status==='Completed')continue;const s=merged().find(r=>r.id===contract.studentId&&r.kind==='students');if(!s)return Response.json({error:'Contract requires a student record.'},{status:400});const meta:any=await db.prepare('SELECT key FROM school_files WHERE key = ? AND owner = ? AND student = ?').bind(contract.completedFile.key,access.scope,s.id).first();if(!meta)return Response.json({error:'Upload the signed contract into this student’s file first.'},{status:400});const next={...s,documents:[...(s.documents||[]),{...contract.completedFile,category:'Signed contract',name:contract.name+' — signed',verified:true,reviewedAt:now,contractId:contract.id}]};const index=updates.findIndex(r=>r.id===s.id);if(index>=0)updates[index]=next;else updates.push(next);}

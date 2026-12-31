@@ -328,6 +328,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/safety-incidents.ts` · latestReviewFirst, validateSafetyRecord, safetyCaseSummary
 - `lib/scheduled-workflows.ts` · reviewCandidates, runScheduledReviews
 - `lib/school-calendar.ts` · monthDay, validateCalendarRecord, withinNoticeRange, studentFacingNotices, rotationCalendarEntries, calendarEntries
+- `lib/school-closure.ts` · closureTrainingEntryProblem, closureScheduleChanges
 - `lib/school-knowledge.ts` · validateSchoolKnowledge, canViewSchoolKnowledge, schoolKnowledgeNeedsReview
 - `lib/school-transfer-demo.ts` · transferDemoRecords, demoReleaseExample
 - `lib/school-transfers.ts` · transferHours, transferEarliestCompletion, validateTransfer, transferChange, transferHold, transferTprHold, transferCapacity
