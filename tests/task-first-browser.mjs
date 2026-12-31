@@ -23,6 +23,12 @@ export async function taskFirst(ctx,origin){
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+' overflow');
  }
  await page.setViewportSize({width:390,height:844});
+ const returning=page.locator('.manual-roster-add');
+ await returning.locator('summary').tap();
+ await page.getByLabel('Returning graduate',{exact:true}).selectOption('s1');
+ await returning.getByRole('button',{name:'Add to attendance'}).tap();
+ await roster.getByText('Avery Brooks',{exact:true}).waitFor();
+ assert.equal(await roster.getByText('Avery Brooks',{exact:true}).count(),1);
  assert.equal(await page.locator('.trainingcontrols input[type=date]').inputValue(),'2026-12-28');
  await page.getByLabel('Scheduled only').check();
  assert.equal(await roster.getByText('June Franklin',{exact:true}).count(),1);

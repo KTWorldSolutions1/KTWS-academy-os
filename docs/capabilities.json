@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3897,
+  "jsxSites": 3899,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -40598,7 +40598,27 @@
   {
    "file": "app/training-center.tsx",
    "line": 153,
-   "column": 496,
+   "column": 430,
+   "owner": "TrainingCenter",
+   "type": "details",
+   "label": "Inspect enclosing component",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-center.tsx",
+   "line": 153,
+   "column": 469,
+   "owner": "TrainingCenter",
+   "type": "summary",
+   "label": "Add a returning graduate",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-center.tsx",
+   "line": 153,
+   "column": 594,
    "owner": "TrainingCenter",
    "type": "select",
    "label": "\"Returning graduate\"",
@@ -40608,7 +40628,7 @@
   {
    "file": "app/training-center.tsx",
    "line": 153,
-   "column": 609,
+   "column": 707,
    "owner": "TrainingCenter",
    "type": "option",
    "label": "Select student",
@@ -40618,7 +40638,7 @@
   {
    "file": "app/training-center.tsx",
    "line": 153,
-   "column": 682,
+   "column": 780,
    "owner": "TrainingCenter",
    "type": "option",
    "label": "{s.name} • {s.cohort||s.campusId}",
@@ -40628,7 +40648,7 @@
   {
    "file": "app/training-center.tsx",
    "line": 153,
-   "column": 775,
+   "column": 873,
    "owner": "TrainingCenter",
    "type": "button",
    "label": "Add to attendance",
