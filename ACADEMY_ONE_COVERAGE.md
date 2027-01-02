@@ -353,7 +353,8 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/student-study.ts` · validateStudentStudyContent, studentStudyLibrary
 - `lib/tpr-identity-match.ts` · tprIdentityIssues
 - `lib/tpr-preflight.ts` · tprEvidenceReview, validateTprTracking
-- `lib/training-dispatch.ts` · validateTrainingDispatch, unresolvedVehicleDefects, dispatchOverlap, completedLessonEvidence, sameDayVehicleCheck, dispatchRecordProblem, scheduleForStudent
+- `lib/training-dispatch.ts` · sharedTrainingBlock, groupedStudentProblem, fieldBlockSlots, validateTrainingDispatch, unresolvedVehicleDefects, dispatchOverlap, completedLessonEvidence, sameDayVehicleCheck, dispatchRecordProblem, scheduleForStudent
+- `lib/training-schedule-builder.ts` · groupScheduleRows, checkBlockRows, planTrainingBlocks, moveTrainingBlock, publishedWeekMessages
 - `lib/training-statements.ts` · dailyStatement, statements
 - `lib/training.ts` · activeSessions, instructionHours, recordedTrainingHours, categoryHourProgress, categoryPlan, latestDaily, latestSkill, latestFinal, needsTheoryTarget, theoryState, gradeSummary, duration, overlappingTrainingSession, preservedGraduate, validateRecord, preserveHistory
 - `lib/utils.ts` · cn
