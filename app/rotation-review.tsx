@@ -1,4 +1,5 @@
 import GroupPlan from './group-plan';
+import {fullDayWindows} from '../lib/group-plan';
 import {regularFieldStudent} from '../lib/returning-training';
 import {useState} from 'react';
 import {today,type RecordData as R} from '../lib/training';
@@ -7,6 +8,7 @@ import {decemberPlan,reconcile} from '../lib/cohort-reconciliation';
 export default function RotationReview({records,campus,day,manager,busy,saveMany}:{
  records:R[],campus:string,day:string,manager:boolean,busy:boolean,saveMany:(rows:R[])=>Promise<boolean>
 }){
+ const [am,pm]=fullDayWindows(records,campus,day);
  const id='rotation:'+campus+':'+day;
  const prior=records.find(x=>x.kind==='rotation-days'&&x.id===id);
  const students=records.filter(x=>x.kind==='students'&&x.campusId===campus&&regularFieldStudent(x,records,day));
@@ -24,7 +26,7 @@ export default function RotationReview({records,campus,day,manager,busy,saveMany
  return <section className="panel">
   <GroupPlan day={day} campus={campus} records={records}/>
   <h2>Full-day yard roster · {day}</h2>
-  <p>07:00–11:00 and 12:00–16:00 Eastern · 8 scheduled hours. Lunch excluded.</p>
+  <p>{am[0]}–{am[1]} and {pm[0]}–{pm[1]} Eastern · 8 scheduled hours. Lunch excluded.</p>
   <p>{prior?'Published revision '+prior.revision+' · '+(names.join(', ')||'No full-day students'):'No published roster'}</p>
   {manager&&day>=today()&&<details><summary>Review roster and publish day</summary>
    <p>Check identity, availability, permits and equipment. Schedule returning graduates in separate supplemental lessons.</p>

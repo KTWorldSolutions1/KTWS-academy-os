@@ -19,7 +19,7 @@ The directory has 210 indexed entries. They overlap by design. A procedure, an a
 | review schedules | 4 |
 | department triggers | 9 |
 | catalog entries | 18 |
-| jsx sites | 3899 |
+| jsx sites | 3955 |
 | api methods | 61 |
 | table names | 54 |
 | directory entries | 210 |
@@ -315,10 +315,10 @@ Assign students, instructors, trucks and training areas
 
 Page access includes Owner, Regional admin, Campus manager, Admin assistant, Instructor. Implemented but awaiting authenticated acceptance. Signed-in role, campus and record access.
 
-1. Confirm enrollment, available staff and ready equipment.
-2. Assign the student, phase, instructor, vehicle and time. Resolve conflicts before confirming.
-3. Check the calendar and the assigned instructor’s block.
-4. A planned assignment is not attendance. Use supplemental scheduling for returning graduates.
+1. Confirm campus, student permit and medical evidence, instructor license and ready equipment. Owners and Campus managers can edit shared training blocks.
+2. Open Training schedule → Training Schedule Builder. Select returning or regular students, dates and a time, instructor and truck. Use Manual / repeat for the same group or Auto-schedule to distribute each student once. Generate preview and save valid drafts. Move or cancel an entire block from the board.
+3. Review weekly drafts and publish. Check published dates, student portal and Truck command board. Review individual schedule messages before sending them.
+4. A planned assignment is not attendance. Returning groups allow two students; regular field groups allow up to four in the planner, subject to actual approved capacity. Published moves create replacement drafts; notify students of cancellations separately.
 
 ### Take Attendance
 
@@ -355,7 +355,7 @@ Queue students, track individual wheel time and submit yard updates
 Page access includes Owner, Regional admin, Campus manager, Instructor. Implemented but awaiting authenticated acceptance. Signed-in role, campus and record access.
 
 1. Open Truck command board to see active Yard and Road trucks separately, with instructor, assigned students, current yard turns and last recorded road interval. Available and ended trucks are grouped below.
-2. Select Assign truck or Edit roster to choose Yard or Road, instructor and students. Select scheduled students when available, then Save roster or Start truck.
+2. Select Assign truck or Edit roster to choose Yard or Road, instructor and students. Use Load block to select one published training block and its instructor, phase and roster, then review and Save roster. Draft blocks are not arrivals. Start the truck only when ready.
 3. On an active yard truck, choose the student, maneuver and participation. Start the student turn, save coaching notes and end the actual turn without leaving the board. On an active road truck, set the current driver and coaching notes while parked, then Record road interval for the actual driver and riding observers. Manage yard turns and Record road interval also open the scoped detailed workspaces. Roster-only students require eligibility review. The truck start alone does not credit training.
 4. Use History & corrections for completed yard turns and management time corrections. Other workspaces include All yard turns, Road log, Arrivals and Daily update. Finish active yard turns before ending a truck assignment. Open Manage yard turns to focus a single truck; use All trucks to return to the overview. A planned empty truck opens roster assignment so you can choose students and start it.
 

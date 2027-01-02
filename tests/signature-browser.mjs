@@ -414,8 +414,11 @@ try{
    assert.equal((await post(ctx,outreachPath,{action:'respond',eventId:outreachId,status:'Accept'})).status(),200);
    const r=await (await ctx.request.get(origin+outreachPath)).json();assert.ok(r.events.find(x=>x.id===outreachId).responses.some(x=>x.mine&&x.status==='Accept'));
    await page.goto(origin+'/?view=calendar&campus='+campusId);
-   await page.getByText(testEvent.name,{exact:true}).waitFor();
-   await page.getByRole('combobox',{name:'My response'}).filter({visible:true}).first().waitFor();
+   const eventRow=page.locator('.vault-doc-row').filter({has:page.getByText(testEvent.name,{exact:true})});
+   await eventRow.waitFor();
+   const responseSelect=eventRow.getByRole('combobox',{name:'My response'});
+   await responseSelect.waitFor();
+   assert.equal(await responseSelect.inputValue(),'Accept');
   }
   await page.goto(origin+'/?signature=1&view=courses');
   await page.locator('.sg-side').getByLabel('All tools').click();
