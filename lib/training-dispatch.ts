@@ -14,12 +14,17 @@ export function sharedTrainingBlock(a:R,b:R){
  return a.kind==='training-assignments'&&b.kind==='training-assignments'&&typeof a.trainingGroupId==='string'&&a.trainingGroupId===b.trainingGroupId&&
  ['campusId','date','start','end','phase','employeeId','unitId','supplemental'].every(k=>a[k]===b[k])&&a.studentId!==b.studentId;
 }
-export function groupedStudentProblem(s:R,all:R[],date:string){
+export function groupedStudentDraftProblem(s:R,all:R[],date:string){
  const life=studentLifecycle(s,all);
  if(life.paused||life.operationalStatus==='Review required'||s.startDate&&s.startDate>date)return 'Student is on hold, inactive, under review or not yet enrolled.';
  const returning=returningStudent(s,all,date);
  if(returning&&s.supplementalTrainingEligible===false)return 'Supplemental training eligibility is not approved.';
  if(!returning&&!regularFieldStudent(s,all,date))return 'Student is not in a field training stage.';
+ return null;
+}
+export function groupedStudentProblem(s:R,all:R[],date:string){
+ const draftIssue=groupedStudentDraftProblem(s,all,date);if(draftIssue)return draftIssue;
+ const life=studentLifecycle(s,all),returning=returningStudent(s,all,date);
  if(!latestEvidence(s,'Commercial learner permit')?.verified&&!(returning&&life.issued&&latestEvidence(s,'Driver license')?.verified))return 'Verify the learner permit or issued CDL before scheduling field training.';
  if(!latestEvidence(s,'Medical qualification evidence')?.verified)return 'Verify medical qualification before scheduling field training.';
  return null;
@@ -102,7 +107,7 @@ export function dispatchRecordProblem(r:R,all:R[],role:string,date:string){
   if(peers.some(x=>!sharedTrainingBlock(r,x)))return {status:409,error:'All students in a shared block must have distinct identities and the same campus, time, instructor, truck, training phase and supplemental designation.'};
   if(peers.length+1>(r.supplemental?2:4))return {status:409,error:'Shared block exceeds its scheduling capacity.'};
   if(r.status!=='Completed'){
-   const issue=groupedStudentProblem(student,all,r.date);if(issue)return {status:409,error:issue};
+   const issue=r.status==='Planned'?groupedStudentDraftProblem(student,all,r.date):groupedStudentProblem(student,all,r.date);if(issue)return {status:409,error:issue};
    if(r.date<date)return {status:409,error:'Past training cannot be newly scheduled or published.'};
    if(r.supplemental&&studentGroupWindows(student,all,r.date).some(w=>w.date===r.date&&w.start<r.end&&w.end>r.start&&(w.label==='Full-day group'||w.start!==r.start||w.end!==r.end)))return {status:409,error:'Student overlaps an existing published group window.'};
    if(r.supplemental!==returningStudent(student,all,r.date))return {status:409,error:'Keep returning graduates and regular students in separate training groups.'};

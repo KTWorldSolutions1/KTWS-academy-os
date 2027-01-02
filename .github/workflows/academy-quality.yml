@@ -33,3 +33,8 @@ jobs:
           export ACADEMY_BROWSER_EXECUTABLE="$(command -v google-chrome)"
           test -x "$ACADEMY_BROWSER_EXECUTABLE"
           node tests/polischool-bridge-browser.mjs
+      - name: Check student selection, campus-wide search and draft publication safeguards
+        run: |
+          export ACADEMY_BROWSER_EXECUTABLE="$(command -v google-chrome)"
+          test -x "$ACADEMY_BROWSER_EXECUTABLE"
+          node tests/training-schedule-picker-browser.mjs

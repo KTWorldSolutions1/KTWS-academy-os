@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3955,
+  "jsxSites": 3960,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -473,6 +473,7 @@
     "tests/tpr-preflight.test.mjs",
     "tests/training-dispatch.test.mjs",
     "tests/training-schedule-builder.test.mjs",
+    "tests/training-schedule-picker-browser.mjs",
     "tests/training.test.mjs",
     "tests/tuition-baseline.test.mjs",
     "tests/workspace-parity.test.mjs",
@@ -925,8 +926,8 @@
    "summary": "Assign students, instructors, trucks and training areas",
    "actions": [],
    "steps": [
-    "Confirm campus, student permit and medical evidence, instructor license and ready equipment. Owners and Campus managers can edit shared training blocks.",
-    "Open Training schedule → Training Schedule Builder. Select returning or regular students, dates and a time, instructor and truck. Use Manual / repeat for the same group or Auto-schedule to distribute each student once. Generate preview and save valid drafts. Move or cancel an entire block from the board.",
+    "Confirm campus, instructor license and ready equipment. Owners and Campus managers can draft eligible regular or returning students before permit/medical document verification, but publication requires clearance.",
+    "Open Training schedule → Training Schedule Builder. Search all campus students by name, student ID or cohort; click cards to add or remove students. Choose dates, time, instructor and truck. Regular and returning students use separate blocks. Use Manual / repeat or Auto-schedule, preview and save drafts; review clearance before publishing.",
     "Review weekly drafts and publish. Check published dates, student portal and Truck command board. Review individual schedule messages before sending them.",
     "A planned assignment is not attendance. Returning groups allow two students; regular field groups allow up to four in the planner, subject to actual approved capacity. Published moves create replacement drafts; notify students of cancellations separately."
    ],
@@ -939,7 +940,7 @@
     "Instructor"
    ],
    "taskType": "Daily",
-   "prerequisite": "Confirm campus, student permit and medical evidence, instructor license and ready equipment. Owners and Campus managers can edit shared training blocks.",
+   "prerequisite": "Confirm campus, instructor license and ready equipment. Owners and Campus managers can draft eligible regular or returning students before permit/medical document verification, but publication requires clearance.",
    "expected": "Review weekly drafts and publish. Check published dates, student portal and Truck command board. Review individual schedule messages before sending them.",
    "limitations": "A planned assignment is not attendance. Returning groups allow two students; regular field groups allow up to four in the planner, subject to actual approved capacity. Published moves create replacement drafts; notify students of cancellations separately.",
    "related": [
@@ -1395,6 +1396,7 @@
     "tests/staff-credentials.test.mjs",
     "tests/training-dispatch.test.mjs",
     "tests/training-schedule-builder.test.mjs",
+    "tests/training-schedule-picker-browser.mjs",
     "tests/yard-turns-operations.test.mjs"
    ],
    "dependencies": "Signed-in role, campus and record access"
@@ -1667,6 +1669,7 @@
     "tests/tpr-preflight.test.mjs",
     "tests/training-dispatch.test.mjs",
     "tests/training-schedule-builder.test.mjs",
+    "tests/training-schedule-picker-browser.mjs",
     "tests/tuition-baseline.test.mjs",
     "tests/yard-turns-operations.test.mjs"
    ],
@@ -2484,6 +2487,7 @@
     "tests/tpr-preflight.test.mjs",
     "tests/training-dispatch.test.mjs",
     "tests/training-schedule-builder.test.mjs",
+    "tests/training-schedule-picker-browser.mjs",
     "tests/yard-turns-operations.test.mjs"
    ],
    "dependencies": "Signed-in role, campus and record access"
@@ -43045,7 +43049,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 91,
+   "line": 115,
    "column": 37,
    "owner": "TrainingScheduleBuilder",
    "type": "h2",
@@ -43055,7 +43059,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 92,
+   "line": 116,
    "column": 37,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43066,7 +43070,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 92,
+   "line": 116,
    "column": 175,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43077,7 +43081,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 92,
+   "line": 116,
    "column": 270,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43088,7 +43092,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 94,
+   "line": 118,
    "column": 86,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43098,7 +43102,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 109,
+   "line": 133,
    "column": 138,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43108,7 +43112,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 109,
+   "line": 133,
    "column": 197,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43118,7 +43122,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 111,
+   "line": 135,
    "column": 16,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43129,7 +43133,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 116,
+   "line": 140,
    "column": 4,
    "owner": "TrainingScheduleBuilder",
    "type": "h3",
@@ -43139,7 +43143,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 117,
+   "line": 141,
    "column": 38,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43149,7 +43153,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 117,
+   "line": 141,
    "column": 161,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43159,7 +43163,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 119,
+   "line": 143,
    "column": 132,
    "owner": "TrainingScheduleBuilder",
    "type": "input",
@@ -43170,7 +43174,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 119,
+   "line": 143,
    "column": 347,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43180,7 +43184,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 121,
+   "line": 145,
    "column": 25,
    "owner": "TrainingScheduleBuilder",
    "type": "select",
@@ -43190,7 +43194,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 121,
+   "line": 145,
    "column": 230,
    "owner": "TrainingScheduleBuilder",
    "type": "option",
@@ -43200,7 +43204,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 121,
+   "line": 145,
    "column": 251,
    "owner": "TrainingScheduleBuilder",
    "type": "option",
@@ -43210,37 +43214,47 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 122,
-   "column": 18,
+   "line": 146,
+   "column": 25,
    "owner": "TrainingScheduleBuilder",
    "type": "select",
    "label": "Inspect enclosing component",
-   "handler": "{e=>{setSupplemental(e.target.value==='returning');setSelected([]);setCohort('');resetPreview();}}",
+   "handler": "{e=>{setRosterFilter(e.target.value as StudentRosterFilter);setCohort('');}}",
    "status": "Partially implemented"
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 122,
-   "column": 177,
+   "line": 146,
+   "column": 140,
    "owner": "TrainingScheduleBuilder",
    "type": "option",
-   "label": "Returning graduates · max 2",
+   "label": "All campus students",
    "handler": "",
    "status": "Partially implemented"
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 122,
-   "column": 239,
+   "line": 146,
+   "column": 188,
    "owner": "TrainingScheduleBuilder",
    "type": "option",
-   "label": "Regular field students · max 4",
+   "label": "Returning graduates",
    "handler": "",
    "status": "Partially implemented"
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 123,
+   "line": 146,
+   "column": 242,
+   "owner": "TrainingScheduleBuilder",
+   "type": "option",
+   "label": "Regular field students",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-schedule-builder.tsx",
+   "line": 147,
    "column": 22,
    "owner": "TrainingScheduleBuilder",
    "type": "select",
@@ -43250,7 +43264,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 123,
+   "line": 147,
    "column": 109,
    "owner": "TrainingScheduleBuilder",
    "type": "option",
@@ -43260,7 +43274,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 123,
+   "line": 147,
    "column": 179,
    "owner": "TrainingScheduleBuilder",
    "type": "option",
@@ -43270,7 +43284,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 124,
+   "line": 148,
    "column": 17,
    "owner": "TrainingScheduleBuilder",
    "type": "select",
@@ -43280,7 +43294,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 124,
+   "line": 148,
    "column": 96,
    "owner": "TrainingScheduleBuilder",
    "type": "option",
@@ -43290,7 +43304,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 124,
+   "line": 148,
    "column": 152,
    "owner": "TrainingScheduleBuilder",
    "type": "option",
@@ -43300,7 +43314,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 125,
+   "line": 149,
    "column": 41,
    "owner": "TrainingScheduleBuilder",
    "type": "select",
@@ -43310,7 +43324,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 125,
+   "line": 149,
    "column": 134,
    "owner": "TrainingScheduleBuilder",
    "type": "option",
@@ -43320,17 +43334,17 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 126,
+   "line": 150,
    "column": 18,
    "owner": "TrainingScheduleBuilder",
    "type": "select",
-   "label": "{[...new Set(roster.map(r=>String(r.cohort||'')).filter(Boolean))].sort().map(c=><option key={c}>{c}</option>)}",
+   "label": "{[...new Set(roster.map(r=>r.cohort).filter(Boolean))].sort().map(c=><option key={c}>{c}</option>)}",
    "handler": "{e=>setCohort(e.target.value)}",
    "status": "Partially implemented"
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 126,
+   "line": 150,
    "column": 81,
    "owner": "TrainingScheduleBuilder",
    "type": "option",
@@ -43340,8 +43354,8 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 126,
-   "column": 199,
+   "line": 150,
+   "column": 187,
    "owner": "TrainingScheduleBuilder",
    "type": "option",
    "label": "{c}",
@@ -43350,7 +43364,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 128,
+   "line": 152,
    "column": 24,
    "owner": "TrainingScheduleBuilder",
    "type": "input",
@@ -43360,8 +43374,8 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 129,
-   "column": 38,
+   "line": 153,
+   "column": 75,
    "owner": "TrainingScheduleBuilder",
    "type": "input",
    "label": "\"Search students\"",
@@ -43370,38 +43384,71 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 129,
-   "column": 129,
+   "line": 153,
+   "column": 237,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
-   "label": "Select eligible shown",
-   "handler": "{()=>{setSelected(filtered.filter(s=>!groupedStudentProblem(s,records,day)).map(s=>s.id));resetPreview();}}",
+   "label": "Clear search",
+   "handler": "{()=>setQuery('')}",
    "status": "Partially implemented"
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 129,
-   "column": 283,
+   "line": 155,
+   "column": 38,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
-   "label": "Clear",
-   "handler": "{()=>{setSelected([]);resetPreview();}}",
+   "label": "Add matching students",
+   "handler": "{selectShown}",
+   "disabled": "{controlsLocked}",
    "status": "Partially implemented"
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 130,
-   "column": 129,
+   "line": 155,
+   "column": 138,
    "owner": "TrainingScheduleBuilder",
-   "type": "input",
-   "label": "Inspect enclosing component",
-   "handler": "{e=>{setSelected(e.target.checked?[...selected,s.id]:selected.filter(id=>id!==s.id));resetPreview();}}",
-   "disabled": "{!!issue||controlsLocked}",
+   "type": "button",
+   "label": "Clear selection",
+   "handler": "{()=>{setSelected([]);setSelectionMessage('');resetPreview();}}",
+   "disabled": "{controlsLocked||!selected.length}",
    "status": "Partially implemented"
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 131,
+   "line": 156,
+   "column": 122,
+   "owner": "TrainingScheduleBuilder",
+   "type": "button",
+   "label": "{'Remove '+x.student.name}",
+   "handler": "{()=>toggleStudent(x.student.id)}",
+   "disabled": "{controlsLocked}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-schedule-builder.tsx",
+   "line": 159,
+   "column": 5,
+   "owner": "TrainingScheduleBuilder",
+   "type": "button",
+   "label": "{(chosen?'Remove ':'Add ')+s.name}",
+   "handler": "{()=>toggleStudent(s.id)}",
+   "disabled": "{controlsLocked}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-schedule-builder.tsx",
+   "line": 161,
+   "column": 51,
+   "owner": "TrainingScheduleBuilder",
+   "type": "button",
+   "label": "Review record",
+   "handler": "{()=>onStudent(s.id)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-schedule-builder.tsx",
+   "line": 164,
    "column": 4,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43412,7 +43459,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 132,
+   "line": 165,
    "column": 45,
    "owner": "TrainingScheduleBuilder",
    "type": "h3",
@@ -43422,7 +43469,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 135,
+   "line": 169,
    "column": 5,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43433,7 +43480,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 139,
+   "line": 173,
    "column": 4,
    "owner": "TrainingScheduleBuilder",
    "type": "h3",
@@ -43443,7 +43490,17 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 140,
+   "line": 173,
+   "column": 312,
+   "owner": "TrainingScheduleBuilder",
+   "type": "button",
+   "label": "Review record",
+   "handler": "{()=>onStudent(student.id)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-schedule-builder.tsx",
+   "line": 174,
    "column": 13,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43454,19 +43511,19 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 140,
+   "line": 174,
    "column": 441,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
    "label": "Publish reviewed week",
    "handler": "{()=>void publish()}",
-   "disabled": "{!canWrite}",
+   "disabled": "{!canWrite||!!pendingDrafts.length}",
    "status": "Partially implemented"
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 140,
-   "column": 549,
+   "line": 174,
+   "column": 573,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
    "label": "Back",
@@ -43475,7 +43532,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 142,
+   "line": 176,
    "column": 4,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43486,7 +43543,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 143,
+   "line": 177,
    "column": 249,
    "owner": "TrainingScheduleBuilder",
    "type": "select",
@@ -43497,7 +43554,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 143,
+   "line": 177,
    "column": 368,
    "owner": "TrainingScheduleBuilder",
    "type": "option",
@@ -43507,7 +43564,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 143,
+   "line": 177,
    "column": 388,
    "owner": "TrainingScheduleBuilder",
    "type": "option",
@@ -43517,7 +43574,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 144,
+   "line": 178,
    "column": 22,
    "owner": "TrainingScheduleBuilder",
    "type": "details",
@@ -43527,7 +43584,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 144,
+   "line": 178,
    "column": 49,
    "owner": "TrainingScheduleBuilder",
    "type": "summary",
@@ -43537,7 +43594,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 144,
+   "line": 178,
    "column": 65,
    "owner": "TrainingScheduleBuilder",
    "type": "input",
@@ -43548,7 +43605,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 144,
+   "line": 178,
    "column": 391,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -43558,7 +43615,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 145,
+   "line": 179,
    "column": 5,
    "owner": "TrainingScheduleBuilder",
    "type": "button",
@@ -48788,7 +48845,7 @@
   },
   {
    "file": "app/training-schedule-builder.tsx",
-   "line": 14,
+   "line": 13,
    "name": "TrainingScheduleBuilder"
   },
   {
@@ -51144,71 +51201,81 @@
   {
    "file": "lib/training-dispatch.ts",
    "line": 17,
+   "name": "groupedStudentDraftProblem"
+  },
+  {
+   "file": "lib/training-dispatch.ts",
+   "line": 25,
    "name": "groupedStudentProblem"
   },
   {
    "file": "lib/training-dispatch.ts",
-   "line": 27,
+   "line": 32,
    "name": "fieldBlockSlots"
   },
   {
    "file": "lib/training-dispatch.ts",
-   "line": 31,
+   "line": 36,
    "name": "validateTrainingDispatch"
   },
   {
    "file": "lib/training-dispatch.ts",
-   "line": 55,
+   "line": 60,
    "name": "unresolvedVehicleDefects"
   },
   {
    "file": "lib/training-dispatch.ts",
-   "line": 59,
+   "line": 64,
    "name": "dispatchOverlap"
   },
   {
    "file": "lib/training-dispatch.ts",
-   "line": 66,
+   "line": 71,
    "name": "completedLessonEvidence"
   },
   {
    "file": "lib/training-dispatch.ts",
-   "line": 78,
+   "line": 83,
    "name": "sameDayVehicleCheck"
   },
   {
    "file": "lib/training-dispatch.ts",
-   "line": 81,
+   "line": 86,
    "name": "dispatchRecordProblem"
   },
   {
    "file": "lib/training-dispatch.ts",
-   "line": 134,
+   "line": 139,
    "name": "scheduleForStudent"
   },
   {
    "file": "lib/training-schedule-builder.ts",
    "line": 8,
+   "name": "scheduleRoster"
+  },
+  {
+   "file": "lib/training-schedule-builder.ts",
+   "line": 23,
    "name": "groupScheduleRows"
   },
   {
    "file": "lib/training-schedule-builder.ts",
-   "line": 15,
+   "line": 30,
    "name": "checkBlockRows"
   },
   {
    "file": "lib/training-schedule-builder.ts",
-   "line": 25,
+   "line": 40,
    "name": "planTrainingBlocks"
   },
   {
    "file": "lib/training-schedule-builder.ts",
-   "line": 71,
+   "line": 86,
    "name": "moveTrainingBlock"
   },
   {
    "file": "lib/training-schedule-builder.ts",
-   "line": 80,
+   "line": 95,
    "name": "publishedWeekMessages"
   },
   {
@@ -51878,6 +51945,7 @@
   "tests/tpr-preflight.test.mjs",
   "tests/training-dispatch.test.mjs",
   "tests/training-schedule-builder.test.mjs",
+  "tests/training-schedule-picker-browser.mjs",
   "tests/training.test.mjs",
   "tests/tuition-baseline.test.mjs",
   "tests/wioa-portal-access.test.mjs",
