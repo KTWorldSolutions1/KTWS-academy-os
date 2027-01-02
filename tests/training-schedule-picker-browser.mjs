@@ -37,12 +37,13 @@ try{
  const page=await ctx.newPage();page.setDefaultTimeout(15000);
  await page.goto(origin+'/?view=dispatch');
  const builder=page.locator('.schedule-builder');await builder.waitFor();
- await page.getByLabel('Campus',{exact:true}).first().selectOption(campusId);
- await page.getByLabel('Training date',{exact:true}).fill(date);
+ const dispatch=page.locator('.ops-dispatch > section').first();
+ await dispatch.locator('select').first().selectOption(campusId);
+ await dispatch.locator('input[type=date]').fill(date);
  // Pick a cell so the editor date is updated as well as the displayed week.
  await builder.getByRole('button',{name:'+ Add block',exact:true}).first().click();
  const search=builder.getByRole('searchbox',{name:'Search students'});
- await builder.getByLabel('Show students').selectOption('regular');
+ await builder.locator('.formgrid select').nth(1).selectOption('regular');
  await search.fill('G001');
  const first=builder.getByRole('button',{name:'Add Returning Learner',exact:true});
  await first.click();
