@@ -19,7 +19,7 @@ export default function YardRotation({initialTruck,saveError,role='Owner',signed
  const day=fieldClock(new Date(now).toISOString(),fieldZone(records,id||'')).date||today();
  const instructors=records.filter(r=>id&&yardInstructor(r,id)&&(role!=='Instructor'||!signedInId||r.id===signedInId));
  const vehicles=records.filter(r=>r.kind==='fleet'&&r.campusId===id&&r.status==='Ready');
- const scheduledIds=new Set(records.filter(r=>r.kind==='training-assignments'&&r.campusId===id&&r.date===day&&r.phase==='Yard'&&['Planned','Confirmed'].includes(r.status)).map(r=>r.studentId));
+ const scheduledIds=new Set(records.filter(r=>r.kind==='training-assignments'&&r.campusId===id&&r.date===day&&r.phase==='Yard'&&r.status==='Confirmed').map(r=>r.studentId));
  const students=records.filter(r=>r.kind==='students'&&campusOf(r,records)===id&&(scheduledIds.has(r.id)||regularFieldStudent(r,records,day)||(returningStudent(r,records,day)&&supplementalFieldWindows(r,records,id,day,'Yard').length>0)));
  const [employeeId,setEmployee]=useState(signedInId||'');
  const [unitId,setVehicle]=useState('');
@@ -62,7 +62,7 @@ export default function YardRotation({initialTruck,saveError,role='Owner',signed
  },[id,initialTruck]);
 
  if(!campus)return <p className="panel">No active campus is available.</p>;
- const blocks=records.filter(r=>r.kind==='training-assignments'&&r.campusId===id&&r.date===day&&r.phase==='Yard'&&['Planned','Confirmed'].includes(r.status)&&students.some(s=>s.id===r.studentId));
+ const blocks=records.filter(r=>r.kind==='training-assignments'&&r.campusId===id&&r.date===day&&r.phase==='Yard'&&r.status==='Confirmed'&&students.some(s=>s.id===r.studentId));
  const queuedBlocks=new Set(turns.map(r=>r.trainingAssignmentId).filter(Boolean));
  const arrivals=blocks.filter(r=>!queuedBlocks.has(r.id));
  const focusedArrivals=currentYardCrew?arrivals.filter(a=>currentYardCrew.studentIds?.includes(a.studentId)&&(!a.employeeId||a.employeeId===currentYardCrew.employeeId)&&(!a.unitId||a.unitId===currentYardCrew.unitId)):arrivals;

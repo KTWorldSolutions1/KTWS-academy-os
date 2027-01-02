@@ -1,6 +1,7 @@
 import {regularFieldStudent} from './returning-training.ts';
 import type {RecordData as R} from './training.ts';
 import {today} from './training.ts';
+import {fullDayWindows} from './group-plan.ts';
 
 export function publicationProblem(row:R,old:R|undefined,current:R[],batch:R[]){
  const date=row.date;
@@ -14,7 +15,7 @@ export function publicationProblem(row:R,old:R|undefined,current:R[],batch:R[]){
  const plans=current.filter(x=>x.kind==='training-assignments'&&x.campusId===row.campusId&&x.date===date&&['Confirmed','Planned'].includes(x.status));
  if(plans.some(x=>!current.some(s=>s.kind==='students'&&s.id===x.studentId&&s.campusId===row.campusId&&s.status!=='Withdrawn')))return 'Cancel withdrawn or missing student assignments before publishing.';
  if(!ids.length&&!plans.length&&!old)return 'Select students or plan a lesson first.';
- if(plans.some(x=>x.supplemental&&ids.includes(x.studentId)||x.start<'12:00'&&x.end>'11:00'||x.start<'07:00'||x.end>'16:00'))return 'Separate supplemental students and keep lessons within the two instruction windows.';
+ if(plans.some(x=>x.supplemental&&ids.includes(x.studentId)||!fullDayWindows(current,row.campusId,date).some(([start,end])=>x.start>=start&&x.end<=end)))return 'Separate supplemental students and keep lessons within the two instruction windows.';
  const drafts=plans.filter(x=>x.status==='Planned');
  if(batch.length!==drafts.length+1||drafts.some(x=>!batch.some(y=>y.id===x.id&&y.status==='Confirmed'&&y.revision===x.revision)))return 'The draft set changed. Refresh before publishing.';
  return null;
