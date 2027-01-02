@@ -19,7 +19,7 @@ The directory has 210 indexed entries. They overlap by design. A procedure, an a
 | review schedules | 4 |
 | department triggers | 9 |
 | catalog entries | 18 |
-| jsx sites | 3960 |
+| jsx sites | 3984 |
 | api methods | 61 |
 | table names | 54 |
 | directory entries | 210 |
@@ -315,10 +315,10 @@ Assign students, instructors, trucks and training areas
 
 Page access includes Owner, Regional admin, Campus manager, Admin assistant, Instructor. Implemented but awaiting authenticated acceptance. Signed-in role, campus and record access.
 
-1. Confirm campus, instructor license and ready equipment. Owners and Campus managers can draft eligible regular or returning students before permit/medical document verification, but publication requires clearance.
-2. Open Training schedule → Training Schedule Builder. Search all campus students by name, student ID or cohort; click cards to add or remove students. Choose dates, time, instructor and truck. Regular and returning students use separate blocks. Use Manual / repeat or Auto-schedule, preview and save drafts; review clearance before publishing.
-3. Review weekly drafts and publish. Check published dates, student portal and Truck command board. Review individual schedule messages before sending them.
-4. A planned assignment is not attendance. Returning groups allow two students; regular field groups allow up to four in the planner, subject to actual approved capacity. Published moves create replacement drafts; notify students of cancellations separately.
+1. Confirm campus and date. Owners and Campus managers create reporting rosters independently of truck/instructor assignments; permit/medical clearance is required before publishing new students.
+2. Open Training schedule. Click Full-day roster for regular students (no four-student reporting cap), or Training block for returning students (two hours, up to two). Search and select names, choose days, and Save schedule draft directly. Review and publish saved days separately. Use optional Advanced truck and instructor assignments for actual resource-specific lessons.
+3. Review saved reporting dates and clearance, then publish. Check student portal; assign approved instructors and safe trucks separately. Review individual messages before sending.
+4. A reporting roster is not a truck crew or attendance. Only supplemental blocks are two-hour reporting windows. The full-day roster has no per-truck cap; actual resource-specific lessons retain their existing capacity and safety checks. Notify students of published changes separately.
 
 ### Take Attendance
 

@@ -9,7 +9,7 @@
   "reviewSchedules": 4,
   "departmentTriggers": 9,
   "catalogEntries": 18,
-  "jsxSites": 3960,
+  "jsxSites": 3984,
   "apiMethods": 61,
   "tableNames": 54,
   "directoryEntries": 210
@@ -455,6 +455,7 @@
     "tests/render.test.mjs",
     "tests/road-categories.test.mjs",
     "tests/role-previews.test.mjs",
+    "tests/rotation-roster.test.mjs",
     "tests/scenario-rules.test.mjs",
     "tests/school-closure.test.mjs",
     "tests/school-transfers.test.mjs",
@@ -926,10 +927,10 @@
    "summary": "Assign students, instructors, trucks and training areas",
    "actions": [],
    "steps": [
-    "Confirm campus, instructor license and ready equipment. Owners and Campus managers can draft eligible regular or returning students before permit/medical document verification, but publication requires clearance.",
-    "Open Training schedule → Training Schedule Builder. Search all campus students by name, student ID or cohort; click cards to add or remove students. Choose dates, time, instructor and truck. Regular and returning students use separate blocks. Use Manual / repeat or Auto-schedule, preview and save drafts; review clearance before publishing.",
-    "Review weekly drafts and publish. Check published dates, student portal and Truck command board. Review individual schedule messages before sending them.",
-    "A planned assignment is not attendance. Returning groups allow two students; regular field groups allow up to four in the planner, subject to actual approved capacity. Published moves create replacement drafts; notify students of cancellations separately."
+    "Confirm campus and date. Owners and Campus managers create reporting rosters independently of truck/instructor assignments; permit/medical clearance is required before publishing new students.",
+    "Open Training schedule. Click Full-day roster for regular students (no four-student reporting cap), or Training block for returning students (two hours, up to two). Search and select names, choose days, and Save schedule draft directly. Review and publish saved days separately. Use optional Advanced truck and instructor assignments for actual resource-specific lessons.",
+    "Review saved reporting dates and clearance, then publish. Check student portal; assign approved instructors and safe trucks separately. Review individual messages before sending.",
+    "A reporting roster is not a truck crew or attendance. Only supplemental blocks are two-hour reporting windows. The full-day roster has no per-truck cap; actual resource-specific lessons retain their existing capacity and safety checks. Notify students of published changes separately."
    ],
    "href": "https://academy.ktworldsolutions.com/?view=dispatch",
    "roles": [
@@ -940,9 +941,9 @@
     "Instructor"
    ],
    "taskType": "Daily",
-   "prerequisite": "Confirm campus, instructor license and ready equipment. Owners and Campus managers can draft eligible regular or returning students before permit/medical document verification, but publication requires clearance.",
-   "expected": "Review weekly drafts and publish. Check published dates, student portal and Truck command board. Review individual schedule messages before sending them.",
-   "limitations": "A planned assignment is not attendance. Returning groups allow two students; regular field groups allow up to four in the planner, subject to actual approved capacity. Published moves create replacement drafts; notify students of cancellations separately.",
+   "prerequisite": "Confirm campus and date. Owners and Campus managers create reporting rosters independently of truck/instructor assignments; permit/medical clearance is required before publishing new students.",
+   "expected": "Review saved reporting dates and clearance, then publish. Check student portal; assign approved instructors and safe trucks separately. Review individual messages before sending.",
+   "limitations": "A reporting roster is not a truck crew or attendance. Only supplemental blocks are two-hour reporting windows. The full-day roster has no per-truck cap; actual resource-specific lessons retain their existing capacity and safety checks. Notify students of published changes separately.",
    "related": [
     "closeout",
     "school-transfers",
@@ -1655,6 +1656,7 @@
     "tests/polischool-bridge.test.mjs",
     "tests/render.test.mjs",
     "tests/role-previews.test.mjs",
+    "tests/rotation-roster.test.mjs",
     "tests/safety-incidents.test.mjs",
     "tests/sensitive-read-access.test.mjs",
     "tests/signature-browser.mjs",
@@ -2472,6 +2474,7 @@
     "tests/polischool-bridge.test.mjs",
     "tests/render.test.mjs",
     "tests/role-previews.test.mjs",
+    "tests/rotation-roster.test.mjs",
     "tests/safety-incidents.test.mjs",
     "tests/school-transfers.test.mjs",
     "tests/sensitive-read-access.test.mjs",
@@ -25997,7 +26000,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 63,
+   "line": 64,
    "column": 147,
    "owner": "SchoolDispatch",
    "type": "h2",
@@ -26007,7 +26010,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 63,
+   "line": 64,
    "column": 382,
    "owner": "SchoolDispatch",
    "type": "select",
@@ -26017,7 +26020,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 63,
+   "line": 64,
    "column": 509,
    "owner": "SchoolDispatch",
    "type": "option",
@@ -26027,7 +26030,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 63,
+   "line": 64,
    "column": 597,
    "owner": "SchoolDispatch",
    "type": "input",
@@ -26037,7 +26040,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 63,
+   "line": 64,
    "column": 1245,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26048,7 +26051,27 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 66,
+   "line": 65,
+   "column": 214,
+   "owner": "SchoolDispatch",
+   "type": "details",
+   "label": "Inspect enclosing component",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/school-dispatch.tsx",
+   "line": 65,
+   "column": 268,
+   "owner": "SchoolDispatch",
+   "type": "summary",
+   "label": "Advanced truck and instructor assignments (optional)",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/school-dispatch.tsx",
+   "line": 67,
    "column": 58,
    "owner": "SchoolDispatch",
    "type": "h2",
@@ -26058,7 +26081,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 67,
+   "line": 68,
    "column": 22,
    "owner": "SchoolDispatch",
    "type": "select",
@@ -26068,7 +26091,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 67,
+   "line": 68,
    "column": 83,
    "owner": "SchoolDispatch",
    "type": "option",
@@ -26078,7 +26101,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 67,
+   "line": 68,
    "column": 117,
    "owner": "SchoolDispatch",
    "type": "option",
@@ -26088,7 +26111,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 69,
+   "line": 70,
    "column": 2,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26098,7 +26121,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 70,
+   "line": 71,
    "column": 52,
    "owner": "SchoolDispatch",
    "type": "h1",
@@ -26108,7 +26131,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 72,
+   "line": 73,
    "column": 71,
    "owner": "SchoolDispatch",
    "type": "h2",
@@ -26118,7 +26141,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 78,
+   "line": 79,
    "column": 2,
    "owner": "SchoolDispatch",
    "type": "details",
@@ -26128,7 +26151,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 78,
+   "line": 79,
    "column": 38,
    "owner": "SchoolDispatch",
    "type": "summary",
@@ -26138,7 +26161,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 78,
+   "line": 79,
    "column": 149,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26148,7 +26171,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 81,
+   "line": 82,
    "column": 91,
    "owner": "SchoolDispatch",
    "type": "h2",
@@ -26158,7 +26181,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 81,
+   "line": 82,
    "column": 627,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26168,7 +26191,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 82,
+   "line": 83,
    "column": 63,
    "owner": "SchoolDispatch",
    "type": "h2",
@@ -26178,7 +26201,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 82,
+   "line": 83,
    "column": 320,
    "owner": "SchoolDispatch",
    "type": "h3",
@@ -26188,7 +26211,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 82,
+   "line": 83,
    "column": 617,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26198,7 +26221,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 82,
+   "line": 83,
    "column": 1195,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26209,7 +26232,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 82,
+   "line": 83,
    "column": 1286,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26220,7 +26243,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 82,
+   "line": 83,
    "column": 1414,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26231,7 +26254,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 82,
+   "line": 83,
    "column": 1812,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26242,7 +26265,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 83,
+   "line": 84,
    "column": 63,
    "owner": "SchoolDispatch",
    "type": "h2",
@@ -26252,7 +26275,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 83,
+   "line": 84,
    "column": 532,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26263,7 +26286,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 83,
+   "line": 84,
    "column": 618,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26274,7 +26297,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 84,
+   "line": 85,
    "column": 81,
    "owner": "SchoolDispatch",
    "type": "h2",
@@ -26284,7 +26307,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 84,
+   "line": 85,
    "column": 168,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26294,7 +26317,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 84,
+   "line": 85,
    "column": 225,
    "owner": "SchoolDispatch",
    "type": "form",
@@ -26304,7 +26327,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 85,
+   "line": 86,
    "column": 71,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26315,7 +26338,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 86,
+   "line": 87,
    "column": 9,
    "owner": "SchoolDispatch",
    "type": "input",
@@ -26327,7 +26350,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 42,
    "owner": "SchoolDispatch",
    "type": "select",
@@ -26339,7 +26362,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 261,
    "owner": "SchoolDispatch",
    "type": "option",
@@ -26350,7 +26373,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 318,
    "owner": "SchoolDispatch",
    "type": "option",
@@ -26361,7 +26384,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 469,
    "owner": "SchoolDispatch",
    "type": "select",
@@ -26372,7 +26395,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 580,
    "owner": "SchoolDispatch",
    "type": "option",
@@ -26383,7 +26406,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 668,
    "owner": "SchoolDispatch",
    "type": "select",
@@ -26395,7 +26418,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 844,
    "owner": "SchoolDispatch",
    "type": "option",
@@ -26406,7 +26429,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 930,
    "owner": "SchoolDispatch",
    "type": "select",
@@ -26417,7 +26440,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 1022,
    "owner": "SchoolDispatch",
    "type": "option",
@@ -26428,7 +26451,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 1161,
    "owner": "SchoolDispatch",
    "type": "option",
@@ -26439,7 +26462,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 1248,
    "owner": "SchoolDispatch",
    "type": "input",
@@ -26450,7 +26473,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 1489,
    "owner": "SchoolDispatch",
    "type": "input",
@@ -26461,7 +26484,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 1600,
    "owner": "SchoolDispatch",
    "type": "input",
@@ -26472,7 +26495,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 1722,
    "owner": "SchoolDispatch",
    "type": "input",
@@ -26483,7 +26506,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 1880,
    "owner": "SchoolDispatch",
    "type": "textarea",
@@ -26494,7 +26517,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 87,
+   "line": 88,
    "column": 2107,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26506,7 +26529,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 88,
+   "line": 89,
    "column": 87,
    "owner": "SchoolDispatch",
    "type": "h2",
@@ -26516,7 +26539,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 88,
+   "line": 89,
    "column": 241,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -26526,7 +26549,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 88,
+   "line": 89,
    "column": 304,
    "owner": "SchoolDispatch",
    "type": "form",
@@ -26536,7 +26559,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 88,
+   "line": 89,
    "column": 688,
    "owner": "SchoolDispatch",
    "type": "textarea",
@@ -26547,7 +26570,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 88,
+   "line": 89,
    "column": 870,
    "owner": "SchoolDispatch",
    "type": "button",
@@ -43048,12 +43071,246 @@
    "status": "Partially implemented"
   },
   {
+   "file": "app/training-roster-planner.tsx",
+   "line": 73,
+   "column": 37,
+   "owner": "TrainingRosterPlanner",
+   "type": "h2",
+   "label": "Training Schedule",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 74,
+   "column": 37,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "Previous week",
+   "handler": "{()=>changeWeek(shift(days[0],-7))}",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 74,
+   "column": 179,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "Next week",
+   "handler": "{()=>changeWeek(shift(days[0],7))}",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 74,
+   "column": 278,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "Current training week",
+   "handler": "{()=>changeWeek(weekDates(current).slice(0,5).some(d=>d>=current)?current:shift(weekDates(current)[0],7))}",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 78,
+   "column": 405,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "{d.fullDay.length?'Edit full-day roster':'+ Full-day roster'}",
+   "handler": "{()=>pick(d.date,'full')}",
+   "disabled": "{locked}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 79,
+   "column": 549,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "{block?'Edit training block':'+ Training block'}",
+   "handler": "{()=>pick(d.date,start)}",
+   "disabled": "{locked}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 82,
+   "column": 38,
+   "owner": "TrainingRosterPlanner",
+   "type": "h3",
+   "label": "{returning?'Two-hour training block · '+slot:'Full-day roster'}",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 82,
+   "column": 255,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "Close",
+   "handler": "{()=>setTarget(null)}",
+   "disabled": "{busy}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 83,
+   "column": 124,
+   "owner": "TrainingRosterPlanner",
+   "type": "input",
+   "label": "Inspect enclosing component",
+   "handler": "{e=>setDates(old=>e.target.checked?[...old,d]:old.filter(x=>x!==d))}",
+   "disabled": "{!available(d)||returning&&!fieldBlockSlots(records,campus.id,d).some(s=>s.start===slot)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 83,
+   "column": 371,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "All available days",
+   "handler": "{()=>setDates(days.filter(d=>available(d)&&(!returning||fieldBlockSlots(records,campus.id,d).some(s=>s.start===slot))))}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 84,
+   "column": 75,
+   "owner": "TrainingRosterPlanner",
+   "type": "input",
+   "label": "\"Find roster student\"",
+   "handler": "{e=>setQuery(e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 84,
+   "column": 233,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "Add eligible shown",
+   "handler": "{addShown}",
+   "disabled": "{locked}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 84,
+   "column": 319,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "Clear selection",
+   "handler": "{()=>setSelected([])}",
+   "disabled": "{locked}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 85,
+   "column": 96,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "{'Remove selected '+name(id)}",
+   "handler": "{()=>setSelected(old=>old.filter(x=>x!==id))}",
+   "disabled": "{locked}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 86,
+   "column": 392,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "{(chosen?'Remove ':'Add ')+x.student.name+' to roster'}",
+   "handler": "{()=>toggle(id)}",
+   "disabled": "{locked}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 86,
+   "column": 900,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "Review record",
+   "handler": "{()=>onStudent(id)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 89,
+   "column": 4,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "Save schedule draft",
+   "handler": "{()=>void save()}",
+   "disabled": "{locked||!dates.length}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 91,
+   "column": 36,
+   "owner": "TrainingRosterPlanner",
+   "type": "h3",
+   "label": "Publish reporting schedule",
+   "handler": "",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 93,
+   "column": 13,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "Review saved schedule",
+   "handler": "{()=>{setReview(true);setMessage('');setFailure(false);}}",
+   "disabled": "{locked||!draftDays.length}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 95,
+   "column": 56,
+   "owner": "TrainingRosterPlanner",
+   "type": "input",
+   "label": "\"Updated reporting schedule\"",
+   "handler": "{e=>setReason(e.target.value)}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 96,
+   "column": 5,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "Publish reviewed schedule",
+   "handler": "{()=>void publish()}",
+   "disabled": "{locked||!!publishIssues.length||draftDays.some(d=>d.prior)&&!reason.trim()}",
+   "status": "Partially implemented"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 96,
+   "column": 196,
+   "owner": "TrainingRosterPlanner",
+   "type": "button",
+   "label": "Back",
+   "handler": "{()=>setReview(false)}",
+   "status": "Partially implemented"
+  },
+  {
    "file": "app/training-schedule-builder.tsx",
    "line": 115,
    "column": 37,
    "owner": "TrainingScheduleBuilder",
    "type": "h2",
-   "label": "Training Schedule Builder",
+   "label": "Truck assignment builder",
    "handler": "",
    "status": "Partially implemented"
   },
@@ -44479,7 +44736,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 7562,
+   "column": 7580,
    "owner": "Academy",
    "type": "details",
    "label": "Inspect enclosing component",
@@ -44489,7 +44746,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 7598,
+   "column": 7616,
    "owner": "Academy",
    "type": "summary",
    "label": "TPR connection status and instructions",
@@ -44499,7 +44756,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 9869,
+   "column": 9887,
    "owner": "Academy",
    "type": "h2",
    "label": "Daily Campus Intelligence",
@@ -44509,7 +44766,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 10010,
+   "column": 10028,
    "owner": "Academy",
    "type": "button",
    "label": "Open Campus Intelligence",
@@ -44519,7 +44776,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 11315,
+   "column": 11333,
    "owner": "Academy",
    "type": "details",
    "label": "Inspect enclosing component",
@@ -44529,7 +44786,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 11346,
+   "column": 11364,
    "owner": "Academy",
    "type": "summary",
    "label": "Inspect enclosing component",
@@ -44539,7 +44796,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 11591,
+   "column": 11609,
    "owner": "Academy",
    "type": "h2",
    "label": "Student support signals",
@@ -44549,7 +44806,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 12014,
+   "column": 12032,
    "owner": "Academy",
    "type": "button",
    "label": "Review",
@@ -44559,7 +44816,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 12483,
+   "column": 12501,
    "owner": "Academy",
    "type": "h2",
    "label": "The student journey",
@@ -44569,7 +44826,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 12517,
+   "column": 12535,
    "owner": "Academy",
    "type": "button",
    "label": "View students",
@@ -44579,7 +44836,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 12740,
+   "column": 12758,
    "owner": "Academy",
    "type": "button",
    "label": "Inspect enclosing component",
@@ -44589,7 +44846,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 12963,
+   "column": 12981,
    "owner": "Academy",
    "type": "h3",
    "label": "Training in motion",
@@ -44599,7 +44856,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 13081,
+   "column": 13099,
    "owner": "Academy",
    "type": "button",
    "label": "Inspect enclosing component",
@@ -44609,7 +44866,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 13958,
+   "column": 13976,
    "owner": "Academy",
    "type": "button",
    "label": "Add student",
@@ -44619,7 +44876,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 14224,
+   "column": 14242,
    "owner": "Academy",
    "type": "h2",
    "label": "Your next best actions.",
@@ -44629,7 +44886,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 14499,
+   "column": 14517,
    "owner": "Academy",
    "type": "button",
    "label": "Review all {alerts.length} flags",
@@ -44639,7 +44896,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 14727,
+   "column": 14745,
    "owner": "Academy",
    "type": "h2",
    "label": "Team priorities",
@@ -44649,7 +44906,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 14751,
+   "column": 14769,
    "owner": "Academy",
    "type": "button",
    "label": "All assignments",
@@ -44659,7 +44916,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 14876,
+   "column": 14894,
    "owner": "Academy",
    "type": "button",
    "label": "{'Complete '+r.name}",
@@ -44669,7 +44926,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 15006,
+   "column": 15024,
    "owner": "Academy",
    "type": "button",
    "label": "Inspect enclosing component",
@@ -44679,7 +44936,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 15375,
+   "column": 15393,
    "owner": "Academy",
    "type": "h2",
    "label": "Fleet readiness",
@@ -44689,7 +44946,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 15399,
+   "column": 15417,
    "owner": "Academy",
    "type": "button",
    "label": "View fleet",
@@ -44699,7 +44956,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 15502,
+   "column": 15520,
    "owner": "Academy",
    "type": "button",
    "label": "Inspect enclosing component",
@@ -44709,7 +44966,7 @@
   {
    "file": "app/workspace.tsx",
    "line": 298,
-   "column": 16247,
+   "column": 16265,
    "owner": "Academy",
    "type": "h2",
    "label": "School attention center — {alerts.length} active flags",
@@ -47708,13 +47965,13 @@
   },
   {
    "file": "app/api/records/route.ts",
-   "line": 64,
+   "line": 65,
    "name": "GET",
    "path": "/api/records"
   },
   {
    "file": "app/api/records/route.ts",
-   "line": 88,
+   "line": 89,
    "name": "POST",
    "path": "/api/records"
   },
@@ -48545,7 +48802,7 @@
   },
   {
    "file": "app/school-dispatch.tsx",
-   "line": 15,
+   "line": 16,
    "name": "SchoolDispatch"
   },
   {
@@ -48842,6 +49099,11 @@
    "file": "app/training-packet.tsx",
    "line": 35,
    "name": "TrainingPacket"
+  },
+  {
+   "file": "app/training-roster-planner.tsx",
+   "line": 15,
+   "name": "TrainingRosterPlanner"
   },
   {
    "file": "app/training-schedule-builder.tsx",
@@ -50719,6 +50981,41 @@
    "name": "publicationProblem"
   },
   {
+   "file": "lib/rotation-roster.ts",
+   "line": 15,
+   "name": "rosterDay"
+  },
+  {
+   "file": "lib/rotation-roster.ts",
+   "line": 21,
+   "name": "rosterStudentProblem"
+  },
+  {
+   "file": "lib/rotation-roster.ts",
+   "line": 27,
+   "name": "rosterContentsProblem"
+  },
+  {
+   "file": "lib/rotation-roster.ts",
+   "line": 61,
+   "name": "rosterDraftProblem"
+  },
+  {
+   "file": "lib/rotation-roster.ts",
+   "line": 67,
+   "name": "rosterPublicationProblem"
+  },
+  {
+   "file": "lib/rotation-roster.ts",
+   "line": 75,
+   "name": "rosterDraftRow"
+  },
+  {
+   "file": "lib/rotation-roster.ts",
+   "line": 79,
+   "name": "rosterPublishRow"
+  },
+  {
    "file": "lib/safety-incidents.ts",
    "line": 3,
    "name": "latestReviewFirst"
@@ -51917,6 +52214,7 @@
   "tests/road-categories.test.mjs",
   "tests/role-previews.test.mjs",
   "tests/roster-import.test.mjs",
+  "tests/rotation-roster.test.mjs",
   "tests/safety-incidents.test.mjs",
   "tests/scenario-rules.test.mjs",
   "tests/school-closure.test.mjs",

@@ -3,16 +3,17 @@ import {returningStudent} from '../lib/returning-training';
 import {studentGroupWindows} from '../lib/group-plan';
 import RotationReview from './rotation-review';
 import TrainingScheduleBuilder from './training-schedule-builder';
+import TrainingRosterPlanner from './training-roster-planner';
 import {createPortal} from 'react-dom';
 import {weekDates} from '../lib/staff-scheduling';
 import {useState} from 'react';
 import {AlertTriangle,CalendarDays,CheckCircle2,ClipboardCheck,Plus,ShieldAlert,Truck} from 'lucide-react';
 import {today,type RecordData as R} from '../lib/training';
 import {completedLessonEvidence,sameDayVehicleCheck,dispatchRecordProblem,dispatchOverlap,unresolvedVehicleDefects} from '../lib/training-dispatch';
-type Props={initialDay?:string;records:R[];role:string;saveMany:(r:R[])=>Promise<boolean>;busy:boolean;demo:boolean;onStudent:(id:string)=>void};
+type Props={initialDay?:string;records:R[];role:string;saveMany:(r:R[])=>Promise<boolean>;busy:boolean;demo:boolean;saveError?:string;onStudent:(id:string)=>void};
 const phases=['Classroom','Yard','Road'];
 const statusOrder=['Planned','Confirmed','Completed','Cancelled'];
-export default function SchoolDispatch({initialDay,records,role,saveMany,busy,demo,onStudent}:Props){
+export default function SchoolDispatch({initialDay,records,role,saveMany,busy,demo,saveError,onStudent}:Props){
  const [scope,setScope]=useState('week');
  const [day,setDay]=useState(initialDay&&/^\d{4}-\d{2}-\d{2}$/.test(initialDay)&&Number.isFinite(Date.parse(initialDay))&&new Date(initialDay).toISOString().slice(0,10)===initialDay?initialDay:today()),[campusId,setCampusId]=useState(''),[form,setForm]=useState<any>(null),[inspection,setInspection]=useState<any>(null),[message,setMessage]=useState(''),[error,setError]=useState('');
  const manager=['Owner','Campus manager'].includes(role);
@@ -61,7 +62,7 @@ export default function SchoolDispatch({initialDay,records,role,saveMany,busy,de
   setInspection({id:crypto.randomUUID(),kind:'vehicle-checks',name:'Repair approval — '+vehicle.name,status:'Cleared',campusId:vehicle.campusId,unitId:vehicle.id,defectId:defect.id,date:today(),notes:''});
  }
  return <div className="ops-dispatch"><section className="panel"><div className="sectionhead"><div><p className="eyebrow">RUN THE TRAINING DAY</p><h2>Daily Training Plan</h2><p className="muted">See who trains, where, when and in which truck. Plans do not create attendance or certified driving hours.</p></div><CalendarDays size={30}/></div><div className="formgrid"><label>Campus<select value={campus?.id||''} onChange={e=>{setCampusId(e.target.value);setForm(null);setInspection(null);}}>{campuses.map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</select></label><label>Training date<input type="date" value={day} onChange={e=>{setDay(e.target.value);setForm(null);}}/></label></div><div className="dispatch-kpis"><span><strong>{runs.filter(r=>r.status!=='Cancelled').length}</strong><small>Lessons planned</small></span><span><strong>{new Set(runs.filter(r=>r.status!=='Cancelled').map(r=>r.studentId)).size}</strong><small>Students assigned</small></span><span><strong>{vehicles.filter(r=>r.status==='Ready'&&!unresolvedVehicleDefects(records,r.id).length).length}</strong><small>Trucks without recorded holds</small></span><span><strong>{unresolved.length}</strong><small>Safety reports still open</small></span></div>{manager&&<button className="primary" disabled={busy||!campus||!students.length||!instructors.length} onClick={add}><Plus size={17}/>Plan a lesson</button>}{!students.length&&<p className="muted">No active students are available at this campus. Check the student list before building a schedule.</p>}</section>
- {manager&&day&&campus&&<TrainingScheduleBuilder key={campus.id} records={records} campus={campus} day={day} onDay={setDay} role={role} busy={busy} demo={demo} saveMany={saveMany} onStudent={onStudent}/>} 
+ {manager&&day&&campus&&<><TrainingRosterPlanner key={campus.id} records={records} campus={campus} day={day} onDay={setDay} busy={busy} demo={demo} saveMany={saveMany} saveError={saveError} onStudent={onStudent}/><details className="panel advanced-truck-assignments"><summary>Advanced truck and instructor assignments (optional)</summary><TrainingScheduleBuilder key={campus.id} records={records} campus={campus} day={day} onDay={setDay} role={role} busy={busy} demo={demo} saveMany={saveMany} onStudent={onStudent}/></details></>}
  {day&&campus&&/greensboro/i.test(campus.name)&&<RotationReview key={campus.id+day} records={records} campus={campus.id} day={day} manager={manager&&!demo} busy={busy} saveMany={saveMany}/>}
  {day&&campus&&<section className="panel rotation-print"><h2>{campus.name} · Training rotation</h2>
  <label>Schedule view<select value={scope} onChange={e=>setScope(e.target.value)}><option value="week">Week</option><option value="day">Day</option></select></label>

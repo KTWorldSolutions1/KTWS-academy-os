@@ -28,18 +28,51 @@ try{
  const returning=student('returning','Returning Learner','Graduated','G001',[]);
  const returning2=student('returning2','Second Returning','Graduated','G002');
  const regular=student('regular','Field Learner','Yard','Y001');
+ const extra=Array.from({length:5},(_,i)=>student('field'+i,'Field Student '+i,'Yard','Y00'+(i+2)));
  const classroom=student('classroom','Classroom Learner','Classroom','C001');
  const other={...regular,id:'other',name:'Other Campus Learner',studentNumber:'X001',campusId:'outside'};
- for(const row of [campus,{...campus,id:'outside',name:'Other campus'},instructor,truck,credential,returning,returning2,regular,classroom,other])db.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(row.id,row.kind,JSON.stringify(row),new Date().toISOString());db.close();
+ for(const row of [campus,{...campus,id:'outside',name:'Other campus'},instructor,truck,credential,returning,returning2,regular,...extra,classroom,other])db.prepare("INSERT INTO records(id,owner,kind,payload,revision,updated) VALUES(?,'academy-owner',?,?,1,?)").run(row.id,row.kind,JSON.stringify(row),new Date().toISOString());db.close();
  browser=await chromium.launch({executablePath:process.env.ACADEMY_BROWSER_EXECUTABLE,headless:true});
  const ctx=await browser.newContext({viewport:{width:390,height:844}});
  const activate=await ctx.request.post(origin+'/api/auth/activate',{headers:{Origin:origin},data:{token,password:'synthetic picker test passphrase'}});assert.equal(activate.status(),200);
  const page=await ctx.newPage();page.setDefaultTimeout(15000);
  await page.goto(origin+'/?view=dispatch');
- const builder=page.locator('.schedule-builder');await builder.waitFor();
+ const planner=page.getByRole('region',{name:'Campus reporting schedule'});await planner.waitFor();
  const dispatch=page.locator('.ops-dispatch > section').first();
  await dispatch.locator('select').first().selectOption(campusId);
  await dispatch.locator('input[type=date]').fill(date);
+ // Regular students have a full-day reporting roster, independent of actual truck capacity.
+ await planner.getByRole('button',{name:'+ Full-day roster',exact:true}).first().click();
+ await planner.getByRole('button',{name:'Add eligible shown'}).click();
+ assert.equal(await planner.locator('.schedule-selection button').count(),6);
+ await planner.getByRole('button',{name:'Save schedule draft'}).click();
+ await planner.getByText('Saved 1 schedule draft.',{exact:false}).waitFor();
+ let data=(await (await ctx.request.get(origin+'/api/records')).json()).records;
+ const full=data.find(r=>r.kind==='rotation-roster-drafts'&&r.date===date);
+ assert.equal(full.fullDay.length,6);assert.ok(!full.employeeId&&!full.unitId);
+ await planner.getByRole('button',{name:'Review saved schedule'}).click();
+ await planner.getByRole('button',{name:'Publish reviewed schedule'}).click();
+ await planner.getByText('Published 1 reporting roster.',{exact:false}).waitFor();
+ await page.reload();await planner.waitFor();
+ await dispatch.locator('select').first().selectOption(campusId);
+ await dispatch.locator('input[type=date]').fill(date);
+ await planner.getByRole('button',{name:'Edit full-day roster',exact:true}).first().waitFor();
+ // Supplementals reserve only a two-hour reporting window; no instructor/truck selection.
+ await planner.getByRole('button',{name:'+ Training block',exact:true}).first().click();
+ const rosterSearch=planner.getByRole('searchbox',{name:'Find roster student'});
+ await rosterSearch.fill('G001');await planner.getByRole('button',{name:'Add Returning Learner to roster',exact:true}).click();
+ await rosterSearch.fill('G002');await planner.getByRole('button',{name:'Add Second Returning to roster',exact:true}).click();
+ await planner.getByRole('button',{name:'Save schedule draft'}).click();
+ await planner.getByText('Saved 1 schedule draft.',{exact:false}).waitFor();
+ data=(await (await ctx.request.get(origin+'/api/records')).json()).records;
+ const saved=data.find(r=>r.kind==='rotation-roster-drafts'&&r.date===date);
+ assert.equal(saved.fullDay.length,6);assert.equal(saved.blocks[0].studentIds.length,2);
+ assert.ok(data.find(r=>r.kind==='rotation-days'&&r.date===date).fullDay.length===6);
+ await planner.getByRole('button',{name:'Review saved schedule'}).click();
+ assert.equal(await planner.getByRole('button',{name:'Publish reviewed schedule'}).isDisabled(),true);
+ // Advanced per-truck assignment remains available and retains all previous controls.
+ await page.locator('.advanced-truck-assignments > summary').click();
+ const builder=page.locator('.advanced-truck-assignments .schedule-builder');await builder.waitFor();
  // Pick a cell so the editor date is updated as well as the displayed week.
  await builder.getByRole('button',{name:'+ Add block',exact:true}).first().click();
  const search=builder.getByRole('searchbox',{name:'Search students'});

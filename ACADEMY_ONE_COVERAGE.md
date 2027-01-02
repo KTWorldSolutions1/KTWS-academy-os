@@ -325,6 +325,7 @@ Classify exported operations individually before granting execution. Internal fu
 - `lib/roles.ts` · moduleAllowed, trainingWriter, startModule, bulkExportAllowed
 - `lib/roster-import.ts` · parseCsv, previewDmvCsv, previewBasicCohortCsv, previewStudentReconciliationCsv
 - `lib/rotation-publication.ts` · publicationProblem
+- `lib/rotation-roster.ts` · rosterDay, rosterStudentProblem, rosterContentsProblem, rosterDraftProblem, rosterPublicationProblem, rosterDraftRow, rosterPublishRow
 - `lib/safety-incidents.ts` · latestReviewFirst, validateSafetyRecord, safetyCaseSummary
 - `lib/scheduled-workflows.ts` · reviewCandidates, runScheduledReviews
 - `lib/school-calendar.ts` · monthDay, validateCalendarRecord, withinNoticeRange, studentFacingNotices, rotationCalendarEntries, calendarEntries

@@ -20,6 +20,7 @@ import {outreachKinds} from '../../../lib/outreach';
 import {attendanceAuditKind,attendanceAuditProblem} from '../../../lib/polischool-audit';
 import {closureConflict} from '../../../lib/group-plan';
 import {publicationProblem} from '../../../lib/rotation-publication';
+import {rosterDraftKind,rosterDraftProblem,rosterPublicationProblem} from '../../../lib/rotation-roster';
 import {reviewInstruction} from '../../../lib/instructional-outbox';
 import {latestReviewFirst} from '../../../lib/safety-incidents';
 import {transferKind,transferChange,transferHold,transferTprHold} from '../../../lib/school-transfers';
@@ -60,7 +61,7 @@ import {campusClosedFor,closureScheduleChanges,closureTrainingEntryProblem} from
 import {validateDailyReview} from '../../../lib/driver-training-plan';
 import {chargeLinkIssue,invoiceIssue,linkedInvoiceIssue} from '../../../lib/funding-invoices';
 import {validateSchoolKnowledge,canViewSchoolKnowledge} from '../../../lib/school-knowledge';
-const kinds=[dutyKind,dutyRestKind,historicalDraftKind,paperTrainingKind,'management-decisions','academic-review','enterprise-work',attendanceAuditKind,contactKind,'rotation-days','instructional-outbox',transferKind,...campusWorkflowKinds,...yardKinds,'students','leads','tasks','fleet','funding','finance','courses','staff','settings','quizzes','lessons','schedules','classes','appointments','enrollments','campuses','partners','mous','contracts','templates','messages','tpr','referrals','shifts','employment-offers','training-assignments','vehicle-checks','staff-unavailability','sponsorships','campus-readiness','staff-credentials','safety-incidents','safety-reviews','curriculum-units','unit-evidence','daily-lesson-reviews','funding-invoices','launch-acceptance','announcements','closures','school-knowledge'];
+const kinds=[dutyKind,dutyRestKind,historicalDraftKind,paperTrainingKind,'management-decisions','academic-review','enterprise-work',attendanceAuditKind,contactKind,'rotation-days',rosterDraftKind,'instructional-outbox',transferKind,...campusWorkflowKinds,...yardKinds,'students','leads','tasks','fleet','funding','finance','courses','staff','settings','quizzes','lessons','schedules','classes','appointments','enrollments','campuses','partners','mous','contracts','templates','messages','tpr','referrals','shifts','employment-offers','training-assignments','vehicle-checks','staff-unavailability','sponsorships','campus-readiness','staff-credentials','safety-incidents','safety-reviews','curriculum-units','unit-evidence','daily-lesson-reviews','funding-invoices','launch-acceptance','announcements','closures','school-knowledge'];
 export async function GET(){
  const access=await getWorkspaceAccess();if(!access)return Response.json({error:'Sign in required'},{status:401});
  try{
@@ -295,12 +296,20 @@ export async function POST(req:Request){const access=await getWorkspaceAccess();
  if(r.kind===dutyRestKind){if(list.length!==1)return Response.json({error:"Review one student rest log at a time."},{status:409});try{r=dutyRestChange(r,old,current,access.role,access.user.email,now)}catch(e:any){return Response.json({error:e.message},{status:409})}}
  if(r.kind===dutyKind){if(!campusAllowed(access.role,access.campusIds,r,current))return Response.json({error:'This student is outside your campus access.'},{status:403});if(campusClosedFor(current,r.campusId,r.date))return Response.json({error:'Campus Closed — Non-Instructional. No attendance or hours may be recorded.'},{status:409});try{r=dutyChange({...r,employeeId:access.employeeId},old,current,access.role,access.user.email,now)}catch(e:any){return Response.json({error:e.message},{status:409})}}
  if(r.kind===attendanceAuditKind){const issue=attendanceAuditProblem(r,old,proposed);if(issue)return Response.json({error:issue},{status:400});r={id:r.id,kind:r.kind,name:'PoliSchool attendance snapshot',status:r.status,campusId:r.campusId,studentId:r.studentId,source:r.source,asOf:r.asOf,sourceAttended:r.sourceAttended,sourceOffered:r.sourceOffered,sourceNotes:r.sourceNotes,...(r.sourceReportedAttended!=null?{sourceReportedAttended:r.sourceReportedAttended,sourceReportedOffered:r.sourceReportedOffered}:{}),auditedAt:now,auditedBy:access.user.email};}if(r.kind===contactKind){const issue=programContactProblem(r,old,proposed,today());if(issue)return Response.json({error:issue},{status:400});r=r.status==='Voided'?{id:r.id,kind:r.kind,name:'Texas program contact correction',status:r.status,campusId:r.campusId,studentId:r.studentId,correctionOf:r.correctionOf,notes:r.notes,reviewedAt:now,reviewedBy:access.user.email}:{id:r.id,kind:r.kind,name:'Texas program contact hours',status:r.status,campusId:r.campusId,studentId:r.studentId,category:r.category,date:r.date,start:r.start,end:r.end,breakMinutes:r.breakMinutes,hours:r.hours,notes:r.notes,reviewedAt:now,reviewedBy:access.user.email};}if(closureConflict(r,old,[...current,...list]))return Response.json({error:'Campus closed. Review the campus calendar.'},{status:409});
+ if(r.kind===rosterDraftKind){
+  if(!campusAllowed(access.role,access.campusIds,r,current))return Response.json({error:'Outside campus scope.'},{status:403});
+  const problem=rosterDraftProblem(r,old,current,today());
+  if(problem)return Response.json({error:problem},{status:409});
+  const {id,kind,campusId,date,status,fullDay,blocks,baseId,baseRevision,revision}=r;
+  r={id,kind,campusId,date,status,fullDay,blocks,baseId,baseRevision,revision,name:'Reporting roster draft '+date};
+ }
  if(r.kind==='rotation-days'){
   if(!campusAllowed(access.role,access.campusIds,r,current))return Response.json({error:'Outside campus scope.'},{status:403});
-  const problem=publicationProblem(r,old,current,list);
+  const rosterEdit=typeof r.rosterDraftId==='string';
+  const problem=rosterEdit?rosterPublicationProblem(r,old,current,today()):publicationProblem(r,old,current,list);
   if(problem)return Response.json({error:problem},{status:409});
   const {id,kind,campusId,date,status,fullDay,revision}=r;
-  r={blocks:old?.blocks,coverage:old?.coverage,id,kind,campusId,date,status,fullDay,revision,name:'Training rotation '+date,publishedAt:now,publishedBy:access.user.email,reason:String(r.reason||'').slice(0,500)};
+  r={blocks:rosterEdit?r.blocks:old?.blocks,coverage:old?.coverage,id,kind,campusId,date,status,fullDay,revision,name:'Training rotation '+date,publishedAt:now,publishedBy:access.user.email,reason:String(r.reason||'').slice(0,500)};
  }
  if(r.kind==='instructional-outbox'){
   if(list.length!==1||!campusAllowed(access.role,access.campusIds,r,current))return Response.json({error:'Review one authorized lesson at a time.'},{status:403});

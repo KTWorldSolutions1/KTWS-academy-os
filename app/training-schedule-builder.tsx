@@ -21,7 +21,7 @@ export default function TrainingScheduleBuilder({records,campus,day,onDay,role,b
  const [draft,setDraft]=useState<ReturnType<typeof planTrainingBlocks>|null>(null),[message,setMessage]=useState(''),[move,setMove]=useState<string|null>(null),[review,setReview]=useState(false);
  const [notify,setNotify]=useState(false),[channel,setChannel]=useState<'Email'|'SMS'>('SMS'),[recipients,setRecipients]=useState<string[]>([]),[sending,setSending]=useState(false),[results,setResults]=useState<Record<string,string>>({});
  const groups=groupScheduleRows(weekRecords),draftRows=weekRecords.filter(r=>r.kind==='training-assignments'&&r.status==='Planned'&&r.date>=today());
- const messages=publishedWeekMessages(weekRecords,students);
+ const messages=publishedWeekMessages(weekRecords,students,records);
  const name=(id:string)=>records.find(x=>x.id===id)?.name||'Unknown';
  const dateOptions=dates.filter(d=>days.includes(d)&&d>=today());
  const selectionDate=[...dateOptions].sort()[0]||day;
@@ -112,7 +112,7 @@ export default function TrainingScheduleBuilder({records,campus,day,onDay,role,b
  }
  const controlsLocked=busy||sending;
  return <section className="panel schedule-builder">
-  <div className="sectionhead"><div><h2>Training Schedule Builder</h2><p className="muted">Select a block to schedule students together. Search every student at this campus. Reserve eligible field students in draft blocks; verified permit/medical evidence is required before publishing or training.</p></div></div>
+  <div className="sectionhead"><div><h2>Truck assignment builder</h2><p className="muted">Select a block to schedule students together. Search every student at this campus. Reserve eligible field students in draft blocks; verified permit/medical evidence is required before publishing or training.</p></div></div>
   <div className="schedule-toolbar"><button disabled={controlsLocked} onClick={()=>changeWeek(shift(days[0],-7))}>Previous week</button><b>{fmt(days[0])} – {fmt(days[4])}</b><button disabled={controlsLocked} onClick={()=>changeWeek(shift(days[0],7))}>Next week</button><button disabled={controlsLocked} onClick={()=>changeWeek(today())}>This week</button></div>
   {message&&<p className="notice" role="status">{message}</p>}
   {move&&<p className="notice">Choose another available time cell to move the block. <button onClick={()=>setMove(null)}>Cancel move</button></p>}

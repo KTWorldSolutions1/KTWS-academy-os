@@ -92,10 +92,17 @@ export function moveTrainingBlock(group:R[],date:string,start:string,all:R[],rol
  const error=checkBlockRows(rows,all,role,today);
  return {rows,error};
 }
-export function publishedWeekMessages(rows:R[],students:R[]){
+export function publishedWeekMessages(rows:R[],students:R[],all:R[]=rows){
  const groups=new Map<string,R[]>();
  for(const r of rows.filter(x=>x.kind==='training-assignments'&&x.status==='Confirmed')){
   groups.set(r.studentId,[...(groups.get(r.studentId)||[]),r]);
  }
- return students.filter(s=>groups.has(s.id)).map(s=>({studentId:s.id,name:s.name,body:'Hi '+s.name.split(' ')[0]+', your Academy training schedule is:\n'+groups.get(s.id)!.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).map(r=>r.date+' '+r.start+'–'+r.end+' '+r.phase).join('\n')+'\nPlease report as scheduled and check your student portal for updates. Contact the campus if you cannot attend.'}));
+ const days=new Set(rows.filter(r=>r.kind==='rotation-days'&&r.status==='Published').map(r=>r.date));
+ return students.map(s=>{
+  const entries=[...(groups.get(s.id)||[]).map(r=>({date:r.date,start:r.start,end:r.end,label:r.phase})),...studentGroupWindows(s,all,'0000-01-01').filter(w=>days.has(w.date)&&!w.label.startsWith('Conditional')&&w.label!=='Confirmation pending').map(w=>({...w,label:w.label==='Full-day group'?'Full-day training':'Supplemental training'}))];
+  // A reporting window takes precedence over a matching truck assignment in the notification.
+  const unique=new Map(entries.map(w=>[w.date+'|'+w.start+'|'+w.end,w]));
+  const windows=[...unique.values()].sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  return {studentId:s.id,name:s.name,body:windows.length?'Hi '+s.name.split(' ')[0]+', your Academy training schedule is:\n'+windows.map(w=>w.date+' '+w.start+'–'+w.end+' '+w.label).join('\n')+'\nPlease report as scheduled and check your student portal for updates. Contact the campus if you cannot attend.':''};
+ }).filter(m=>m.body);
 }

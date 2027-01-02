@@ -1,7 +1,7 @@
 {
   "revision": [
     "2027-01-02",
-    "Search all authorized campus students regardless of roster or cohort filter. Add or remove students directly from their cards; selection stays visible across searches. Eligible field students with missing permit/medical verification may be reserved in drafts only; publication remains blocked until clearance."
+    "Reporting schedule separates full-day regular field students from two-hour supplemental blocks. Save roster drafts without assigning a truck or instructor, then review and publish cleared schedules. Advanced per-truck assignments are optional and retain resource safeguards."
   ],
   "inventory": {
     "Owner": [
@@ -397,7 +397,7 @@
     "app/api/payroll-report/route.ts": "9bc9b2b5f733aeb5",
     "app/api/punch-corrections/route.ts": "cbbb1596d2ab7582",
     "app/api/readiness/route.ts": "afc2b036b8dba19d",
-    "app/api/records/route.ts": "5054dfa379fa6117",
+    "app/api/records/route.ts": "c692ae76c42f4210",
     "app/api/scheduled-workflows/route.ts": "5fc6cecab9a3d4f7",
     "app/api/staff-learning/route.ts": "39bf0cbc46a88410",
     "app/api/student/billing/route.ts": "39d03e815ac49b68",
@@ -495,7 +495,7 @@
     "app/school-app-sidebar.tsx": "995de118d957ca79",
     "app/school-calendar.tsx": "a89a4b7cb687919a",
     "app/school-control-tower.tsx": "0c65e0a3183c0a22",
-    "app/school-dispatch.tsx": "6f3421c15d161ab0",
+    "app/school-dispatch.tsx": "3d03145b6730beb1",
     "app/school-insights.tsx": "9026ce4a1d0fa2e3",
     "app/school-knowledge-hub.tsx": "6dd686ba40e26269",
     "app/school-transfers.tsx": "908560ea00ac65f4",
@@ -549,8 +549,9 @@
     "app/tpr-webservice-console.tsx": "e9ef77d64392a29c",
     "app/training-center.tsx": "7abf4b36c5b3cbc4",
     "app/training-packet.tsx": "ff90b74ed640d11d",
+    "app/training-roster-planner.tsx": "caf425f9621807b5",
     "app/training-schedule-builder.css": "ba4ca083e1ada035",
-    "app/training-schedule-builder.tsx": "7b139180403b2d56",
+    "app/training-schedule-builder.tsx": "b37064f9af3a4bb3",
     "app/tuition-balances.tsx": "5b146c7974a74967",
     "app/tuition-summary.tsx": "ea331cc9f4eb1627",
     "app/vehicle-familiarization.tsx": "17552126d084db5e",
@@ -558,7 +559,7 @@
     "app/weight-practice.tsx": "ab36d72eb4c6a56a",
     "app/workspace-error-boundary.tsx": "c592405679d16007",
     "app/workspace-layout.css": "27324543680fc075",
-    "app/workspace.tsx": "2c152ef8573681eb",
+    "app/workspace.tsx": "7a909c5c7336ae9a",
     "app/yard-rotation.tsx": "b9d0b17b88da36b2",
     "lib/academy-enterprise.ts": "336b189d363fecd6",
     "lib/academy-help.ts": "61a02aba816afc11",
@@ -628,7 +629,7 @@
     "lib/learning-diagnostics.ts": "b32f06348f02a0f7",
     "lib/learning-history.ts": "60df459226c2631b",
     "lib/lesson-checkoffs.ts": "359b2c70cc35be9d",
-    "lib/live-guide.ts": "9a609b055a565208",
+    "lib/live-guide.ts": "42ba4e6332b81448",
     "lib/login-name.ts": "f9e06e8077349de3",
     "lib/lone-star-program.ts": "87f87d92be8952a8",
     "lib/management.ts": "d687b347d431b9f0",
@@ -664,6 +665,7 @@
     "lib/roles.ts": "8ef5306fe0ec1293",
     "lib/roster-import.ts": "71882d80f85201e4",
     "lib/rotation-publication.ts": "92577042d77dca86",
+    "lib/rotation-roster.ts": "4df7c9047f045bed",
     "lib/safety-incidents.ts": "14c629deb4a8e57a",
     "lib/scheduled-workflows.ts": "4cc4219039114c8e",
     "lib/school-calendar.ts": "be53a692b3c0588d",
@@ -693,7 +695,7 @@
     "lib/tpr-identity-match.ts": "6ba3d778ebd7aa81",
     "lib/tpr-preflight.ts": "488d93c1b3403f32",
     "lib/training-dispatch.ts": "f31180e2073823e4",
-    "lib/training-schedule-builder.ts": "77bd16dc427482ce",
+    "lib/training-schedule-builder.ts": "4505d497f1add6fc",
     "lib/training-statements.ts": "0e584553fc59aeca",
     "lib/training.ts": "984bd5cb984f69ae",
     "lib/utils.ts": "53f3d3d070f0a908",
@@ -701,7 +703,7 @@
     "lib/view-preference.ts": "cb128d817ac64701",
     "lib/weight-practice.ts": "0d60bdfe85a3f040",
     "lib/wioa-portal-access.ts": "c2530dd382cbb69f",
-    "lib/workspace-access.ts": "5c9c19ad7ca024a2",
+    "lib/workspace-access.ts": "2efb9ac579257d26",
     "lib/yard-promotion.ts": "203a4c1b37ba1ea6",
     "lib/yard-rotation.ts": "78446b64b2b68d19",
     "lib/zip-packet.ts": "66b2aca8e56fe88a"
