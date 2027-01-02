@@ -19,7 +19,7 @@ The directory has 210 indexed entries. They overlap by design. A procedure, an a
 | review schedules | 4 |
 | department triggers | 9 |
 | catalog entries | 18 |
-| jsx sites | 3955 |
+| jsx sites | 3960 |
 | api methods | 61 |
 | table names | 54 |
 | directory entries | 210 |
@@ -315,8 +315,8 @@ Assign students, instructors, trucks and training areas
 
 Page access includes Owner, Regional admin, Campus manager, Admin assistant, Instructor. Implemented but awaiting authenticated acceptance. Signed-in role, campus and record access.
 
-1. Confirm campus, student permit and medical evidence, instructor license and ready equipment. Owners and Campus managers can edit shared training blocks.
-2. Open Training schedule → Training Schedule Builder. Select returning or regular students, dates and a time, instructor and truck. Use Manual / repeat for the same group or Auto-schedule to distribute each student once. Generate preview and save valid drafts. Move or cancel an entire block from the board.
+1. Confirm campus, instructor license and ready equipment. Owners and Campus managers can draft eligible regular or returning students before permit/medical document verification, but publication requires clearance.
+2. Open Training schedule → Training Schedule Builder. Search all campus students by name, student ID or cohort; click cards to add or remove students. Choose dates, time, instructor and truck. Regular and returning students use separate blocks. Use Manual / repeat or Auto-schedule, preview and save drafts; review clearance before publishing.
 3. Review weekly drafts and publish. Check published dates, student portal and Truck command board. Review individual schedule messages before sending them.
 4. A planned assignment is not attendance. Returning groups allow two students; regular field groups allow up to four in the planner, subject to actual approved capacity. Published moves create replacement drafts; notify students of cancellations separately.
 

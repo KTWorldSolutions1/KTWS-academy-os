@@ -1,7 +1,7 @@
 {
   "revision": [
-    "2027-01-01",
-    "Training Schedule Builder: campus managers and owners create shared blocks, repeat or auto-schedule verified students, review and publish the week, and explicitly send reviewed individual schedules. Truck command board loads a published block roster without starting training or recording hours. Review credentials and campus lunch; notify students of cancellations separately."
+    "2027-01-02",
+    "Search all authorized campus students regardless of roster or cohort filter. Add or remove students directly from their cards; selection stays visible across searches. Eligible field students with missing permit/medical verification may be reserved in drafts only; publication remains blocked until clearance."
   ],
   "inventory": {
     "Owner": [
@@ -495,7 +495,7 @@
     "app/school-app-sidebar.tsx": "995de118d957ca79",
     "app/school-calendar.tsx": "a89a4b7cb687919a",
     "app/school-control-tower.tsx": "0c65e0a3183c0a22",
-    "app/school-dispatch.tsx": "91f9051d0cb4986e",
+    "app/school-dispatch.tsx": "6f3421c15d161ab0",
     "app/school-insights.tsx": "9026ce4a1d0fa2e3",
     "app/school-knowledge-hub.tsx": "6dd686ba40e26269",
     "app/school-transfers.tsx": "908560ea00ac65f4",
@@ -549,8 +549,8 @@
     "app/tpr-webservice-console.tsx": "e9ef77d64392a29c",
     "app/training-center.tsx": "7abf4b36c5b3cbc4",
     "app/training-packet.tsx": "ff90b74ed640d11d",
-    "app/training-schedule-builder.css": "ae4384001d48244d",
-    "app/training-schedule-builder.tsx": "d721cb322a54fa2e",
+    "app/training-schedule-builder.css": "ba4ca083e1ada035",
+    "app/training-schedule-builder.tsx": "7b139180403b2d56",
     "app/tuition-balances.tsx": "5b146c7974a74967",
     "app/tuition-summary.tsx": "ea331cc9f4eb1627",
     "app/vehicle-familiarization.tsx": "17552126d084db5e",
@@ -628,7 +628,7 @@
     "lib/learning-diagnostics.ts": "b32f06348f02a0f7",
     "lib/learning-history.ts": "60df459226c2631b",
     "lib/lesson-checkoffs.ts": "359b2c70cc35be9d",
-    "lib/live-guide.ts": "6b3f92d014b09f07",
+    "lib/live-guide.ts": "9a609b055a565208",
     "lib/login-name.ts": "f9e06e8077349de3",
     "lib/lone-star-program.ts": "87f87d92be8952a8",
     "lib/management.ts": "d687b347d431b9f0",
@@ -692,8 +692,8 @@
     "lib/student-study.ts": "4fbe18fd8a033c01",
     "lib/tpr-identity-match.ts": "6ba3d778ebd7aa81",
     "lib/tpr-preflight.ts": "488d93c1b3403f32",
-    "lib/training-dispatch.ts": "1c430daa4a87b939",
-    "lib/training-schedule-builder.ts": "d73ca463a6d6f213",
+    "lib/training-dispatch.ts": "f31180e2073823e4",
+    "lib/training-schedule-builder.ts": "77bd16dc427482ce",
     "lib/training-statements.ts": "0e584553fc59aeca",
     "lib/training.ts": "984bd5cb984f69ae",
     "lib/utils.ts": "53f3d3d070f0a908",

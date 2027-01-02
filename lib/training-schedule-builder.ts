@@ -1,9 +1,24 @@
 import type {RecordData as R} from './training.ts';
-import {dispatchRecordProblem,fieldBlockSlots,groupedStudentProblem,validateTrainingDispatch} from './training-dispatch.ts';
+import {dispatchRecordProblem,fieldBlockSlots,groupedStudentDraftProblem,groupedStudentProblem,validateTrainingDispatch} from './training-dispatch.ts';
 import {returningStudent} from './returning-training.ts';
 import {studentGroupWindows} from './group-plan.ts';
 
 export type BlockRequest={campusId:string;dates:string[];studentIds:string[];employeeId:string;unitId:string;phase:'Yard'|'Road';objective:string;supplemental:boolean;start?:string;maxStudents:number;mode:'repeat'|'auto'};
+export type StudentRosterFilter='all'|'returning'|'regular';
+export function scheduleRoster(all:R[],campusId:string,date:string,query='',filter:StudentRosterFilter='all',cohort=''){
+ const terms=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ return all.filter(s=>s.kind==='students'&&s.campusId===campusId).map(s=>{
+  const returning=returningStudent(s,all,date);
+  const draftProblem=groupedStudentDraftProblem(s,all,date);
+  const publishProblem=groupedStudentProblem(s,all,date);
+  const klass=all.find(r=>r.kind==='classes'&&r.id===s.classId&&r.campusId===campusId);
+  const cohortName=String(s.cohort||klass?.name||s.startDate||'');
+  const haystack=[s.name,s.studentNumber,s.id,s.status,cohortName,klass?.name,klass?.startDate,s.startDate].filter(Boolean).join(' ').toLowerCase();
+  return {student:s,returning,draftProblem,publishProblem,cohort:cohortName,haystack};
+ }).filter(x=>terms.length?terms.every(t=>x.haystack.includes(t)):
+  (filter==='all'||(filter==='returning'?x.returning:!x.returning&&!x.draftProblem))&&(!cohort||x.cohort===cohort))
+ .sort((a,b)=>Number(!!a.draftProblem)-Number(!!b.draftProblem)||a.student.name.localeCompare(b.student.name));
+}
 export const blockKey=(r:R)=>r.trainingGroupId||r.id;
 export function groupScheduleRows(rows:R[]){
  const groups=new Map<string,R[]>();
@@ -34,7 +49,7 @@ export function planTrainingBlocks(req:BlockRequest,all:R[],role:string,today:st
   const s=all.find(x=>x.kind==='students'&&x.id===id&&x.campusId===req.campusId);
   if(!s){issues.push('Student not found at this campus: '+id);return false;}
   if(returningStudent(s,all,dates[0])!==req.supplemental){issues.push(s.name+': choose the correct regular or returning roster.');return false;}
-  const problem=groupedStudentProblem(s,all,dates[0]);if(problem){issues.push(s.name+': '+problem);return false;}
+  const problem=groupedStudentDraftProblem(s,all,dates[0]);if(problem){issues.push(s.name+': '+problem);return false;}
   return true;
  });
  const remaining=[...valid];
