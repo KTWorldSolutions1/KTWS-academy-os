@@ -434,6 +434,9 @@ if(r.kind==='staff-unavailability'&&['recordedBy','recordedAt'].some(k=>r[k]!=nu
   }
  }
  if(r.kind==='training-assignments'){
+  if(r.trainingGroupId&&r.status==='Confirmed'&&(!old||old.status!=='Planned'&&old.status!=='Confirmed'))return Response.json({error:'Save and review a group draft before publishing.'},{status:409});
+  if(old&&old.trainingGroupId!==r.trainingGroupId)return Response.json({error:'A saved lesson cannot change its shared block identity. Cancel and create a new plan.'},{status:409});
+  if(old&&r.status==='Confirmed'&&r.trainingGroupId&&['campusId','studentId','employeeId','unitId','date','start','end','phase','supplemental','lessonObjective','routeName'].some(k=>r[k]!==old[k]))return Response.json({error:'Save changed group drafts before publishing.'},{status:409});
   if(!old&&r.status==='Cancelled')return Response.json({error:'Only an existing scheduled lesson may be cancelled.'},{status:403});
   if(old&&r.replacesId!==old.replacesId)return Response.json({error:'The original replacement link is immutable.'},{status:403});
   if(old&&['Completed','Cancelled'].includes(old.status))return Response.json({error:'Completed and cancelled lessons are permanent school history. Record a new plan instead of rewriting the original.'},{status:403});
